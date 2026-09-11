@@ -138,3 +138,38 @@ export function compareSizes(a: string, b: string): number {
   if (na !== nb) return na - nb;
   return sa.localeCompare(sb);
 }
+
+
+/**
+ * 잘린 상품명인가. 괄호가 안 닫혔거나 쉼표·여는 괄호로 끝나면 잘린 것이다.
+ *
+ * 실측(캐나다구스): JSON-LD 의 name 이 중간에서 끊긴다 —
+ *   "Canada Goose Freestyle Crew Vest Black Disc (Men, Northstar White,"
+ * 그대로 쓰면 그 문자열이 리포트와 상품 폴더 이름에 그대로 나온다.
+ */
+export function looksTruncated(name: string): boolean {
+  const t = name.trim();
+  if (/[,(]$/.test(t)) return true;
+  return (t.match(/\(/g) ?? []).length !== (t.match(/\)/g) ?? []).length;
+}
+
+/**
+ * 화면에 쓸 상품명. **공식몰이 준 값 중 멀쩡한 것**을 고른다.
+ *
+ * 순서는 JSON-LD → 문서 제목 → 주소 꼬리다. 지어내지 않는다.
+ * 확장이 캡처 봉투에 적는 제목("RICKY 확장 수집")은 상품명이 아니므로
+ * 애초에 여기까지 오면 안 된다 — 실측: Murray Parka 가 그 이름으로 리포트에 실렸다.
+ */
+export function productDisplayName(
+  ldName: string | null | undefined,
+  docTitle: string | null | undefined,
+  url: string,
+): string {
+  const ld = (ldName ?? '').trim();
+  if (ld && !looksTruncated(ld)) return ld;
+
+  const fromTitle = (docTitle ?? '').split(/[|·—–]/)[0]?.trim() ?? '';
+  if (fromTitle) return fromTitle;
+  if (ld) return ld;
+  return url.split('?')[0]?.split('/').filter(Boolean).pop() ?? url;
+}

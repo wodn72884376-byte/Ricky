@@ -4,7 +4,7 @@ import { COLLECTOR_TAIL } from '../extension/collector.ts';
 import { collectorSource } from '../stock/bookmarklet.ts';
 import { manifest } from '../extension/manifest.ts';
 import { POPUP_JS } from '../extension/popup.ts';
-import { splitByAutomation } from '../extension/build.ts';
+import { pendingIntakeUrls, splitByAutomation } from '../extension/build.ts';
 import { targetsFingerprint } from '../stock/bookmarklet.ts';
 import { BRANDS } from '../config/brands.ts';
 
@@ -114,6 +114,7 @@ describe('splitByAutomation', () => {
     { brand: 'polo' as const },
     { brand: 'lululemon' as const },
     { brand: 'canadagoose' as const },
+    { brand: 'tumi' as const },
   ];
 
   it('서버에서 받아지는 브랜드는 확장에 넣지 않는다', () => {
@@ -126,15 +127,30 @@ describe('splitByAutomation', () => {
     expect(skipped).toEqual([BRANDS.arcteryx.labelKo, BRANDS.coach.labelKo].sort());
   });
 
-  it('--all-brands 는 전부 넣는다', () => {
+  it('--all-brands 는 서버가 받는 브랜드까지 넣는다', () => {
+    const openable = all.filter((t) => BRANDS[t.brand].ca.automation !== 'manual');
     const { kept, skipped } = splitByAutomation(all, true);
-    expect(kept).toHaveLength(all.length);
+    expect(kept).toHaveLength(openable.length);
     expect(skipped).toEqual([]);
   });
 
   it('막힌 브랜드는 automation 표시가 있어야 한다 — 없으면 확장에서 빠진다', () => {
     for (const key of ['polo', 'lululemon', 'canadagoose', 'tumi'] as const) {
-      expect(BRANDS[key].ca.automation).toBe('bookmarklet');
+      expect(BRANDS[key].ca.automation).not.toBeUndefined();
+      expect(BRANDS[key].ca.automation).not.toBe('auto');
+    }
+  });
+
+  /*
+   * 확장이 스스로 연 탭도 막히는 곳이 있다(실측: ca.tumi.com 3건 전부 '읽기 실패').
+   * 대상에 넣어 두면 회차마다 열고 회차마다 실패하는데, 실패가 로그에만 남아 안 보인다.
+   */
+  it('확장도 못 여는 브랜드는 --all-brands 로도 넣지 않는다', () => {
+    expect(BRANDS.tumi.ca.automation).toBe('manual');
+    for (const includeAuto of [false, true]) {
+      const { kept, manual } = splitByAutomation(all, includeAuto);
+      expect(kept.some((t) => t.brand === 'tumi')).toBe(false);
+      expect(manual).toContain(BRANDS.tumi.labelKo);
     }
   });
 });
@@ -218,8 +234,10 @@ describe('고시 항목은 한 번만 걷는다', () => {
   });
 
   it('확장이 그 플래그를 수집기에 넘긴다', () => {
-    expect(BACKGROUND_SOURCE).toContain('window.__rickyCollect(want)');
-    expect(BACKGROUND_SOURCE).toContain('args: [target.needsDetails === true]');
+    expect(BACKGROUND_SOURCE).toContain('window.__rickyCollect(want, wantImages)');
+    expect(BACKGROUND_SOURCE).toContain(
+      'args: [target.needsDetails === true, target.needsImages === true]',
+    );
   });
 
   it('플래그가 꺼져 있으면 구획을 걷지 않는다', () => {
@@ -230,6 +248,249 @@ describe('고시 항목은 한 번만 걷는다', () => {
     expect(collectorSource()).toContain('function readSections(doc)');
     // 무엇이 소재이고 취급주의인지는 서버가 정한다
     expect(collectorSource()).not.toMatch(/material\s*[:=]/i);
+  });
+});
+
+/*
+ * 이미지도 한 번만 걷는다.
+ *
+ * 재고는 6시간마다 바뀌지만 상품 사진은 안 바뀐다. 매 회차 걷으면 캡처 파일만 커지고
+ * 같은 주소를 다시 읽는다 — 고시 항목과 같은 이유로, 아직 등록되지 않은 상품
+ * (신규상품.txt)에서만 켠다.
+ */
+describe('이미지는 한 번만 걷는다', () => {
+  const known = ['https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html'];
+
+  it('이미 카탈로그에 있는 주소는 목록에서 스스로 빠진다', () => {
+    const lines = [
+      '# 주석',
+      'https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html',
+      'https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html',
+    ];
+    expect(pendingIntakeUrls(lines, known)).toEqual([
+      'https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html',
+    ]);
+  });
+
+  /*
+   * 예전엔 이 주소를 "같은 페이지" 로 보고 걸렀다. 틀린 판단이었다 —
+   * 캐나다구스는 **쿼리가 곧 색상**이라(`?Color=61`), 그러면 한 색상만 등록된 상품의
+   * 나머지 색상 주소가 전부 걸러진다. 목록에 적어도 확장이 열지 않는다.
+   * official-urls.json 도 색상마다 주소를 따로 들고 있다 — 그게 이 사이트의 사실이다.
+   */
+  it('쿼리가 다르면 다른 색상 페이지다', () => {
+    const lines = ['https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html?Color=61'];
+    expect(pendingIntakeUrls(lines, known)).toEqual(lines);
+  });
+
+  it('해시만 붙은 것은 같은 페이지다', () => {
+    const lines = ['https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html#reviews'];
+    expect(pendingIntakeUrls(lines, known)).toEqual([]);
+  });
+
+  /*
+   * 실측: TUMI 3건이 카탈로그에 등록된 뒤에도 목록에 남았다. 등록된 주소를
+   * `resolved`(확장이 맡은 브랜드)에서만 모았기 때문이다 — 확장이 안 맡는
+   * 브랜드는 등록돼도 '아직 등록 안 됨'으로 남아 영영 안 빠진다.
+   */
+  /*
+   * 실측 위험: `신규상품.txt` 의 열쇠가 쿼리를 떼고 있었다. 캐나다구스는 쿼리가 곧
+   * 색상이라(`?Color=9339`), 한 색상만 등록된 상품의 **나머지 색상 주소가 전부
+   * '이미 아는 것' 으로 걸러졌다.** 목록에 적어도 확장이 열지 않는다.
+   */
+  it('색상만 다른 주소는 새 주소다 — 쿼리를 떼면 안 된다', () => {
+    const have = 'https://www.canadagoose.com/ca/en/pr/shelburne-parka-tonal-disc-3802WT.html';
+    const other = `${have}?Color=9339`;
+    expect(pendingIntakeUrls([other], [have])).toEqual([other]);
+  });
+
+  it('해시만 다른 주소는 같은 주소다', () => {
+    const u = 'https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html';
+    expect(pendingIntakeUrls([`${u}#reviews`], [u])).toEqual([]);
+  });
+
+  it('확장이 맡지 않는 브랜드도 등록됐으면 목록에서 빠진다', () => {
+    const u = 'https://ca.tumi.com/en/p/search-backpack-01424801041/';
+    expect(pendingIntakeUrls([u], [u])).toEqual([]);
+  });
+
+  it('같은 주소가 두 번 적혀 있어도 한 번만 연다', () => {
+    const u = 'https://ca.tumi.com/en/p/search-backpack-01424801041/';
+    expect(pendingIntakeUrls([u, u], [])).toEqual([u]);
+  });
+
+  it('주소가 아닌 줄은 버린다', () => {
+    expect(pendingIntakeUrls(['# 캐나다구스', '', '그냥 글자'], [])).toEqual([]);
+  });
+
+  it('플래그가 꺼져 있으면 갤러리를 걷지 않는다', () => {
+    expect(COLLECTOR_TAIL).toContain("wantImages && typeof readGallery === 'function'");
+  });
+
+  it('수집기는 이미지 주소만 담는다 — 파일을 담으면 캡처가 수 MB 가 된다', () => {
+    expect(collectorSource()).toContain('function readGallery(doc,win)');
+    expect(collectorSource()).toContain("u.indexOf('data:')!==0");
+  });
+});
+
+/*
+ * 수집 코드는 문자열로 들고 다닌다. 보통 템플릿 리터럴에서 `\s` 는 **s 로 먹힌다** —
+ * 코드가 멀쩡해 보이는데 정규식만 조용히 달라진다. 실측: readGallery 의
+ * `/\s+/` 가 `/s+/` 로, `(\d+)` 가 `(d+)` 로 나가서 srcset 파싱이 통째로 틀렸다.
+ * 그래서 문자열을 보는 게 아니라 **꺼내서 돌린다.**
+ */
+type FakeEl = Record<string, unknown>;
+
+function img(
+  src: string,
+  opts: { w?: number; h?: number; srcset?: string; dataSrc?: string } = {},
+): FakeEl {
+  const attrs: Record<string, string> = {};
+  if (opts.srcset) attrs.srcset = opts.srcset;
+  if (opts.dataSrc) attrs['data-src'] = opts.dataSrc;
+  return {
+    src,
+    currentSrc: '',
+    naturalWidth: opts.w ?? 0,
+    naturalHeight: opts.h ?? 0,
+    getAttribute: (k: string) => attrs[k] ?? null,
+    getBoundingClientRect: () => ({ width: 0, height: 0 }),
+    parentElement: null,
+  };
+}
+
+/** 큰 이미지들을 한 상자에 담는다 — 갤러리 조상 찾기가 볼 것이다. */
+function boxed(...els: FakeEl[]): FakeEl {
+  const box: FakeEl = { parentElement: null, contains: (n: FakeEl) => els.includes(n) };
+  for (const e of els) e.parentElement = box;
+  return box;
+}
+
+function fakeDoc(images: FakeEl[], metas: FakeEl[] = []) {
+  return {
+    title: 'Canada Goose Shelburne Parka',
+    images,
+    querySelectorAll: (sel: string) => (sel.indexOf('meta[') === 0 ? metas : []),
+    querySelector: () => null,
+    body: { textContent: '' },
+  };
+}
+
+function meta(content: string): FakeEl {
+  return { getAttribute: (k: string) => (k === 'content' ? content : null) };
+}
+
+const PAGE = 'https://www.canadagoose.com/ca/en/pr/shelburne-parka-3802W.html';
+
+function readGallery(doc: unknown): string[] {
+  const fn = new Function(`${collectorSource()}; return readGallery;`)() as (
+    d: unknown,
+    w: unknown,
+  ) => string[];
+  return fn(doc, { location: { href: PAGE } });
+}
+
+const CDN = 'https://images.canadagoose.com/image/upload';
+
+describe('갤러리 읽기', () => {
+  it('srcset 에서 가장 큰 컷을 고른다 — 카드용으로 다시 줄일 것이라 원본이 클수록 좋다', () => {
+    const hero = img(`${CDN}/a.jpg`, {
+      w: 800,
+      h: 800,
+      srcset: `${CDN}/a_400.jpg 400w, ${CDN}/a_1600.jpg 1600w`,
+    });
+    boxed(hero, img(`${CDN}/b.jpg`, { w: 800, h: 800 }));
+    expect(readGallery(fakeDoc([hero]))[0]).toBe(`${CDN}/a_1600.jpg`);
+  });
+
+  it('큰 이미지가 모인 상자 밖은 버린다 — 추천 상품 캐러셀이 갤러리로 들어오면 안 된다', () => {
+    const a = img(`${CDN}/a.jpg`, { w: 900, h: 900 });
+    const b = img(`${CDN}/b.jpg`, { w: 900, h: 900 });
+    boxed(a, b);
+    const far = img(`${CDN}/recommended.jpg`, { w: 900, h: 900 });
+    boxed(far);
+    expect(readGallery(fakeDoc([a, b, far]))).toEqual([`${CDN}/a.jpg`, `${CDN}/b.jpg`]);
+  });
+
+  /*
+   * 확장은 탭을 active:false 로 연다. 배치가 그려지지 않으면 rect 도 naturalWidth 도
+   * 0 이라 크기로는 한 장도 못 고른다 — 실측: 캐나다구스 5건이 전부 0장으로 왔다.
+   */
+  it('크기를 못 읽는 배경 탭에서도 상품 컷을 고른다', () => {
+    const doc = fakeDoc([
+      img('https://www.canadagoose.com/on/demandware.static/nav-sprite.svg'),
+      img(`${CDN}/3802W_front.jpg`),
+      img(`${CDN}/3802W_back.jpg`),
+      img('https://cdn.trustpilot.com/stars-4.png'),
+    ]);
+    expect(readGallery(doc)).toEqual([`${CDN}/3802W_front.jpg`, `${CDN}/3802W_back.jpg`]);
+  });
+
+  it('로고·결제배지는 크기가 커도 버린다', () => {
+    const logo = img('https://www.canadagoose.com/static/logo-wordmark.png', { w: 900, h: 900 });
+    const a = img(`${CDN}/a.jpg`, { w: 900, h: 900 });
+    const b = img(`${CDN}/b.jpg`, { w: 900, h: 900 });
+    boxed(logo, a, b);
+    expect(readGallery(fakeDoc([logo, a, b]))).toEqual([`${CDN}/a.jpg`, `${CDN}/b.jpg`]);
+  });
+
+  /*
+   * 실측(TUMI): 갤러리에 "이미지 없음" 자리표시가 상품 컷과 나란히 걸려 있어
+   * 2장 중 1장이 깨진 그림이었다. 상품 폴더에 들어가면 그대로 상세에 뜬다.
+   */
+  it('"이미지 없음" 자리표시는 버린다', () => {
+    const real = img(`${CDN}/1619209641_main.jpg`);
+    const stub = img(
+      'https://ca.tumi.com/on/demandware.static/Sites-tumi-ca-Site/-/default/dw979fadf7/images/product-image-not-found-plp-carousel.jpg',
+    );
+    expect(readGallery(fakeDoc([real, stub]))).toEqual([`${CDN}/1619209641_main.jpg`]);
+  });
+
+  it('아무것도 못 고르면 대표 이미지 한 장이라도 남긴다', () => {
+    expect(readGallery(fakeDoc([], [meta(`${CDN}/og.jpg`)]))).toEqual([`${CDN}/og.jpg`]);
+  });
+
+  it('data: 인라인 이미지는 담지 않는다 — 캡처가 수 MB 가 된다', () => {
+    const inline = img('data:image/png;base64,AAAA', { w: 900, h: 900 });
+    expect(readGallery(fakeDoc([inline]))).toEqual([]);
+  });
+});
+
+/*
+ * 실측 사고: 캐나다구스 색상 페이지는 스와치가 하나뿐이라 색상 순회가 곧바로
+ * 빈손으로 돌아온다. 갤러리를 담는 자리가 순회 안에만 있어서 5건이 전부
+ * 이미지 0장으로 왔고, **오류는 하나도 나지 않았다.**
+ */
+describe('색상을 못 도는 페이지', () => {
+  it('순회가 빈손이어도 지금 화면의 이미지는 담는다', async () => {
+    const a = img(`${CDN}/3802W_front.jpg`, { w: 900, h: 900 });
+    const b = img(`${CDN}/3802W_back.jpg`, { w: 900, h: 900 });
+    boxed(a, b);
+    const doc = fakeDoc([a, b]);
+    const win = { location: { href: PAGE, pathname: '/ca/en/pr/shelburne-parka-3802W.html' } };
+    const collect = new Function(
+      'window',
+      'document',
+      `${collectorSource()}\n${COLLECTOR_TAIL}\nreturn window.__rickyCollect;`,
+    )(win, doc) as (want: boolean, wantImages: boolean) => Promise<{ gallery?: unknown[] }>;
+
+    const out = await collect(false, true);
+    expect(out.gallery).toEqual([
+      { colour: null, images: [`${CDN}/3802W_front.jpg`, `${CDN}/3802W_back.jpg`] },
+    ]);
+  });
+
+  it('이미지를 안 걷는 회차에는 갤러리가 없다 — 등록된 상품은 재고만 본다', async () => {
+    const a = img(`${CDN}/3802W_front.jpg`, { w: 900, h: 900 });
+    boxed(a);
+    const win = { location: { href: PAGE, pathname: '/ca/en/pr/shelburne-parka-3802W.html' } };
+    const collect = new Function(
+      'window',
+      'document',
+      `${collectorSource()}\n${COLLECTOR_TAIL}\nreturn window.__rickyCollect;`,
+    )(win, fakeDoc([a])) as (w: boolean, i: boolean) => Promise<{ gallery?: unknown[] }>;
+
+    expect((await collect(false, false)).gallery).toBeUndefined();
   });
 });
 
@@ -301,5 +562,226 @@ describe('회차가 붙잡히지 않게', () => {
   it('정지는 죽은 회차도 푼다 — 유일한 탈출구가 아무 일도 안 하면 안 된다', () => {
     const stop = BACKGROUND_SOURCE.slice(BACKGROUND_SOURCE.indexOf("msg.type === 'stop'"));
     expect(stop.slice(0, 600)).toContain('recovered: true');
+  });
+});
+
+
+/*
+ * 실측(TUMI 백팩): 목록 페이저의 5·6 이 신발 치수로 읽혀 **가방에 사이즈 5, 6 이
+ * 생겼다.** 없는 재고를 만드는 쪽이라 품절 오판보다 나쁘다.
+ *   <li class="tt-o-page-list__number"><a aria-label="Go to Page 5" rel="nofollow">5</a>
+ */
+describe('사이즈로 오인하는 것들', () => {
+  function readDoc(doc: unknown) {
+    const fn = new Function(`${collectorSource()}; return readDoc;`)() as (
+      d: unknown,
+      w: unknown,
+    ) => { dom: { sizes: { label: string }[] } };
+    return fn(doc, { location: { href: PAGE } });
+  }
+
+  function el(html: string, text: string, cls = '', aria: string | null = null, rel: string | null = null) {
+    const attrs: Record<string, string | null> = { 'aria-label': aria, rel };
+    const node: Record<string, unknown> = {
+      tagName: 'A',
+      className: cls,
+      textContent: text,
+      outerHTML: html,
+      getAttribute: (k: string) => attrs[k] ?? null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      parentElement: null,
+    };
+    return node;
+  }
+
+  function docWith(nodes: unknown[]) {
+    return {
+      title: 'Dynamic Backpack',
+      images: [],
+      body: { textContent: '' },
+      querySelector: () => null,
+      querySelectorAll: (sel: string) =>
+        sel.startsWith('button,') ? nodes : [],
+    };
+  }
+
+  it('페이지 번호는 사이즈가 아니다', () => {
+    const pager = el('<a>5</a>', '5', 'tt-o-page-list__link', 'Go to Page 5', 'nofollow');
+    expect(readDoc(docWith([pager])).dom.sizes).toEqual([]);
+  });
+
+  it('진짜 신발 치수는 그대로 읽는다 — 페이저만 골라 뺀다', () => {
+    const size = el('<a>9</a>', '9', 'chakra-button', '9');
+    expect(readDoc(docWith([size])).dom.sizes.map((x) => x.label)).toEqual(['9']);
+  });
+});
+
+/*
+ * 캐나다구스·TUMI 는 색상이 화면 안의 선택지가 아니라 **각자 다른 주소**다.
+ * 주소 하나를 주면 색상 하나만 온다 — 실측: 6상품이 전부 색상 1개로 들어왔다.
+ */
+describe('색상 주소 걷기', () => {
+  function readColourLinks(doc: unknown) {
+    const fn = new Function(`${collectorSource()}; return readColourLinks;`)() as (
+      d: unknown,
+      w: unknown,
+    ) => { label: string | null; url: string }[];
+    return fn(doc, { location: { href: PAGE, origin: 'https://www.canadagoose.com' } });
+  }
+
+  function link(href: string, label = '', marker = '') {
+    const attrs: Record<string, string> = { 'aria-label': label, 'data-id': marker };
+    return {
+      href,
+      className: '',
+      textContent: label,
+      getAttribute: (k: string) => attrs[k] ?? null,
+    };
+  }
+
+  function docOf(links: unknown[]) {
+    return { querySelectorAll: (sel: string) => (sel === 'a[href]' ? links : []) };
+  }
+
+  it('?Color= 가 붙은 같은 상품 주소를 걷는다', () => {
+    const other = 'https://www.canadagoose.com/ca/en/pr/shelburne-parka-3802W.html?Color=9061';
+    expect(readColourLinks(docOf([link(other, 'Black')]))).toEqual([
+      { label: 'Black', url: other },
+    ]);
+  });
+
+  it('지금 보고 있는 주소는 빼고 남의 사이트도 뺀다', () => {
+    const links = [link(PAGE, 'Taupe Grey'), link('https://example.com/x?Color=1', 'Other')];
+    expect(readColourLinks(docOf(links))).toEqual([]);
+  });
+
+  it('색상과 무관한 링크는 걷지 않는다 — 목록이 쓰레기가 되면 아무도 안 본다', () => {
+    const nav = 'https://www.canadagoose.com/ca/en/c/womens';
+    expect(readColourLinks(docOf([link(nav, 'Women')]))).toEqual([]);
+  });
+});
+
+
+/*
+ * 실측(캐나다구스): 고시 항목이 8상품에서 통째로 비었다. 페이지에는 분명히 적혀
+ * 있는데, 아코디언이 접혀 있어 본문이 DOM 에 없었기 때문이다. 그러면 제목의 다음
+ * 형제가 **옆 항목 제목**이라, 소재로 "Size & Fit Shipping & Returns Product Warranty"
+ * 가 저장됐다. 게시되면 그게 그대로 고객에게 보인다.
+ */
+describe('접힌 아코디언', () => {
+  function readSections(doc: unknown) {
+    const fn = new Function(`${collectorSource()}; return readSections;`)() as (
+      d: unknown,
+    ) => { h: string; t: string }[];
+    return fn(doc);
+  }
+
+  function node(tag: string, text: string, sel: string[] = []) {
+    const self: Record<string, unknown> = {
+      tagName: tag.toUpperCase(),
+      textContent: text,
+      nextElementSibling: null,
+      parentElement: null,
+      matches: (q: string) => sel.some((x) => q.includes(x)),
+      querySelector: () => null,
+      querySelectorAll: () => [],
+    };
+    return self;
+  }
+
+  it('본문 자리에 옆 항목 제목이 오면 담지 않는다', () => {
+    const care = node('h3', 'Materials & Care', ['h3']);
+    const fit = node('h3', 'Size & Fit', ['h3']);
+    care.nextElementSibling = fit;
+    const doc = {
+      querySelectorAll: (q: string) => (q.includes('h2,h3') ? [care, fit] : []),
+    };
+    expect(readSections(doc)).toEqual([]);
+  });
+
+  it('진짜 본문은 담는다', () => {
+    const care = node('h3', 'Materials & Care', ['h3']);
+    const body = node('div', '나일론 100%. 단독 세탁.');
+    care.nextElementSibling = body;
+    const doc = {
+      querySelectorAll: (q: string) => (q.includes('h2,h3') ? [care] : []),
+    };
+    expect(readSections(doc)).toEqual([{ h: 'Materials & Care', t: '나일론 100%. 단독 세탁.' }]);
+  });
+
+  it('펼치기 버튼만 누른다 — 장바구니·검색은 건드리지 않는다', () => {
+    const clicked: string[] = [];
+    const btn = (label: string) => ({
+      getAttribute: (k: string) => (k === 'aria-label' ? label : null),
+      textContent: label,
+      click: () => clicked.push(label),
+    });
+    const fn = new Function(`${collectorSource()}; return expandSections;`)() as (
+      d: unknown,
+    ) => Promise<void>;
+    fn({
+      querySelectorAll: () => [btn('Materials & Care'), btn('Open cart'), btn('Search')],
+    });
+    expect(clicked).toEqual(['Materials & Care']);
+  });
+});
+
+
+/*
+ * 실측 2026-09-04: 캐나다구스 435행·폴로 439행이 **품절 0건**으로 들어왔다.
+ * 공식몰에서 품절인 사이즈까지 재고 있음으로 기록된 것이다 — 없는 재고를 파는 쪽이라
+ * 가장 나쁘다. 캐나다구스는 품절을 이 속성 하나로만 말한다:
+ *   <a data-id="Size-swatch" aria-label="S" data-orderable="false" role="radio">
+ * disabled 도 aria-disabled 도 없고 클래스는 emotion 해시(css-19sd6l6)라 뜻이 없다.
+ */
+describe('품절 판정', () => {
+  function readDoc(nodes: unknown[]) {
+    const fn = new Function(`${collectorSource()}; return readDoc;`)() as (
+      d: unknown,
+      w: unknown,
+    ) => { dom: { sizes: { label: string; available: boolean }[] } };
+    return fn(
+      {
+        title: '',
+        images: [],
+        body: { textContent: '' },
+        querySelector: () => null,
+        querySelectorAll: (sel: string) => (sel.startsWith('button,') ? nodes : []),
+      },
+      { location: { href: PAGE } },
+    );
+  }
+
+  const size = (label: string, orderable: string) => {
+    const attrs: Record<string, string> = {
+      'aria-label': label,
+      'data-orderable': orderable,
+      role: 'radio',
+    };
+    return {
+      tagName: 'A',
+      className: 'chakra-button css-epaelk',
+      textContent: label,
+      outerHTML: `<a data-orderable="${orderable}">${label}</a>`,
+      getAttribute: (k: string) => attrs[k] ?? null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      parentElement: null,
+    };
+  };
+
+  it('data-orderable="false" 는 품절이다', () => {
+    const out = readDoc([size('XS', 'true'), size('S', 'false'), size('M', 'true')]);
+    expect(out.dom.sizes).toEqual([
+      { label: 'XS', available: true, selected: false },
+      { label: 'S', available: false, selected: false },
+      { label: 'M', available: true, selected: false },
+    ]);
+  });
+
+  it('3XL 처럼 표기가 다른 사이즈도 같은 규칙이다', () => {
+    const out = readDoc([size('3XL', 'false')]);
+    expect(out.dom.sizes[0]).toMatchObject({ label: 'XXXL', available: false });
   });
 });

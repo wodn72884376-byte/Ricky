@@ -22,6 +22,7 @@ export const POPUP_HTML = String.raw`<!doctype html>
 <div class="row"><span class="dim">받은 상품</span><span id="got">—</span></div>
 <div class="row" id="blockrow" hidden><span class="warn">robots 가 막음</span><span id="blocked"></span></div>
 <div class="row" id="unkrow" hidden><span class="warn">robots 못 읽음</span><span id="unknown"></span></div>
+<div class="row" id="imgrow" hidden><span id="imglabel" class="dim">신규 상품 이미지</span><span id="imgs"></span></div>
 <div class="row"><span class="dim">주기</span>
   <select id="hours">
     <option value="3">3시간</option><option value="6">6시간</option>
@@ -55,6 +56,13 @@ async function paint() {
   $('blocked').textContent = (s.skippedRobots || 0) + '건';
   $('unkrow').hidden = !s.skippedUnknown;
   $('unknown').textContent = (s.skippedUnknown || 0) + '건 · 건너뜀';
+  /*
+   * 신규 상품 이미지는 한 번만 걷는다 — 실패하면 다음 회차도 같은 자리에서 실패한다.
+   * 0/8 은 '완료' 가 아니라 고장이므로 회차 요약과 따로 세워 눈에 띄게 둔다.
+   */
+  $('imgrow').hidden = !s.imagesWanted;
+  $('imgs').textContent = (s.imagesGot || 0) + '/' + (s.imagesWanted || 0) + '건';
+  $('imglabel').className = s.imagesWanted && !s.imagesGot ? 'warn' : 'dim';
   /*
    * 정지는 도는 중에만 보인다. 늘 띄워 두면 눌러도 아무 일이 없어 고장으로 읽힌다.
    * 멈춘 회차는 '정지됨' 으로 적는다 — '완료' 로 적으면 덜 받은 걸 다 받은 줄 안다.

@@ -8,7 +8,7 @@ import {
   variantsCsv,
   type AdminVariantRow,
 } from './product-export';
-import type { AdminProductRow } from '@/components/admin/product-table';
+import { publishBlockers, type AdminProductRow } from '@/components/admin/product-table';
 
 /**
  * CSV 생성.
@@ -283,5 +283,26 @@ describe('variantCsvRow — 옵션 단위', () => {
   it('헤더와 열 수가 맞는다', () => {
     const csv = variantsCsv([variant()]).trimEnd().split('\r\n');
     expect(csv[0]!.split(',')).toHaveLength(csv[1]!.split(',').length);
+  });
+});
+
+
+/*
+ * 화면의 "게시 조건" 은 DB 의 products_disclosure_complete 를 비추는 값이다.
+ * 둘이 어긋나면 실제로는 게시할 수 있는 상품이 못 하는 것처럼 보이고, 운영자는
+ * 화면을 믿으므로 손을 놓는다 — 실측: 아크테릭스 27건이 그 상태로 남아 있었다.
+ * DB 쪽 짝은 src/lib/db/schema.test.ts 의 게시 게이트 시험이다.
+ */
+describe('publishBlockers — DB 게시 게이트와 같은 목록', () => {
+  it('구매 경로는 게시 조건이 아니다 (20260831000015)', () => {
+    expect(publishBlockers(row({ smartstore_url: null }))).toEqual([]);
+  });
+
+  it('고시 항목이 비면 그것만 짚는다', () => {
+    expect(publishBlockers(row({ origin_country: null, care: null }))).toEqual(['원산지', '취급주의']);
+  });
+
+  it('다 갖춰지면 비어 있다', () => {
+    expect(publishBlockers(row())).toEqual([]);
   });
 });

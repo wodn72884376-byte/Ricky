@@ -2,7 +2,7 @@
  * ⚠️ 생성 파일 — 직접 수정하지 말 것. `npm run catalog:import`로 재생성한다.
  *
  * 원본: 아크테릭스/(+가격표 비교.xlsx) · 코치/ · 폴로/ · 룰루레몬/
- * 생성: 2026-09-01
+ * 생성: 2026-09-03
  *
  * 아직 채워야 하는 값:
  *   - originCountry: 전부 null이다. **실물 라벨을 보고** 채운다. 브랜드 국적으로 추정 금지.
@@ -9538,6 +9538,644 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 59500,
         "costKrw": 643365,
         "priceKrw": 823600
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-freestyle-vest-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Freestyle Vest",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Canada Goose",
+    "cadCents": 69500,
+    "costKrw": 750465,
+    "priceKrw": 960600,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-black-disc-2836LB.html",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "variants": [
+      {
+        "color": "Black Disc / North Star White",
+        "colorKo": "블랙 디스크 / 노스 스타 화이트",
+        "sku": "2836LB-BLACK-DISC-NORTH-STAR-WHITE",
+        "cardImage": "/images/products/canada-goose-freestyle-vest-women-black-disc-north-star-white-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-freestyle-vest-women-black-disc-north-star-white.webp",
+          "/images/products/canada-goose-freestyle-vest-women-black-disc-north-star-white-2.webp",
+          "/images/products/canada-goose-freestyle-vest-women-black-disc-north-star-white-3.webp",
+          "/images/products/canada-goose-freestyle-vest-women-black-disc-north-star-white-4.webp",
+          "/images/products/canada-goose-freestyle-vest-women-black-disc-north-star-white-5.webp",
+          "/images/products/canada-goose-freestyle-vest-women-black-disc-north-star-white-6.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-black-disc-2836LB.html",
+        "smartstoreUrl": null,
+        "cadCents": 69500,
+        "costKrw": 750465,
+        "priceKrw": 960600
+      },
+      {
+        "color": "Classic Disc / Black",
+        "colorKo": "클래식 디스크 / 블랙",
+        "sku": "2836L-CLASSIC-DISC-BLACK",
+        "cardImage": "/images/products/canada-goose-freestyle-vest-women-classic-disc-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-freestyle-vest-women-classic-disc-black.webp",
+          "/images/products/canada-goose-freestyle-vest-women-classic-disc-black-2.webp",
+          "/images/products/canada-goose-freestyle-vest-women-classic-disc-black-3.webp",
+          "/images/products/canada-goose-freestyle-vest-women-classic-disc-black-4.webp",
+          "/images/products/canada-goose-freestyle-vest-women-classic-disc-black-5.webp",
+          "/images/products/canada-goose-freestyle-vest-women-classic-disc-black-6.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-2836L.html",
+        "smartstoreUrl": null,
+        "cadCents": 69500,
+        "costKrw": 750465,
+        "priceKrw": 960600
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-mystique-parka-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Mystique Parka",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Canada Goose",
+    "cadCents": 179500,
+    "costKrw": 1928565,
+    "priceKrw": 2468600,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "3035W-BLACK",
+        "cardImage": "/images/products/canada-goose-mystique-parka-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-mystique-parka-women-black.webp",
+          "/images/products/canada-goose-mystique-parka-women-black-2.webp",
+          "/images/products/canada-goose-mystique-parka-women-black-3.webp",
+          "/images/products/canada-goose-mystique-parka-women-black-4.webp",
+          "/images/products/canada-goose-mystique-parka-women-black-5.webp",
+          "/images/products/canada-goose-mystique-parka-women-black-6.webp",
+          "/images/products/canada-goose-mystique-parka-women-black-7.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html",
+        "smartstoreUrl": null,
+        "cadCents": 179500,
+        "costKrw": 1928565,
+        "priceKrw": 2468600
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-shelburne-parka-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Shelburne Parka",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Canada Goose",
+    "cadCents": 159500,
+    "costKrw": 1714365,
+    "priceKrw": 2194400,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-black-disc-3802WB.html",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "variants": [
+      {
+        "color": "Black Disc / North Star White",
+        "colorKo": "블랙 디스크 / 노스 스타 화이트",
+        "sku": "3802WB-BLACK-DISC-NORTH-STAR-WHITE",
+        "cardImage": "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white.webp",
+          "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-2.webp",
+          "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-3.webp",
+          "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-4.webp",
+          "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-5.webp",
+          "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-6.webp",
+          "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-7.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-black-disc-3802WB.html",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1714365,
+        "priceKrw": 2194400
+      },
+      {
+        "color": "Tonal Disc / Taupe Grey",
+        "colorKo": "토널 디스크 / 토프 그레이",
+        "sku": "3802WT-TONAL-DISC-TAUPE-GREY",
+        "cardImage": "/images/products/canada-goose-shelburne-parka-women-tonal-disc-taupe-grey-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-shelburne-parka-women-tonal-disc-taupe-grey.webp",
+          "/images/products/canada-goose-shelburne-parka-women-tonal-disc-taupe-grey-2.webp",
+          "/images/products/canada-goose-shelburne-parka-women-tonal-disc-taupe-grey-3.webp",
+          "/images/products/canada-goose-shelburne-parka-women-tonal-disc-taupe-grey-4.webp",
+          "/images/products/canada-goose-shelburne-parka-women-tonal-disc-taupe-grey-5.webp",
+          "/images/products/canada-goose-shelburne-parka-women-tonal-disc-taupe-grey-6.webp",
+          "/images/products/canada-goose-shelburne-parka-women-tonal-disc-taupe-grey-7.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-tonal-disc-3802WT.html",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1714365,
+        "priceKrw": 2194400
+      }
+    ]
+  },
+  {
+    "slug": "nobis-alta-performance-shell-jacket-men",
+    "brand": "Nobis",
+    "brandSlug": "nobis",
+    "name": "Alta Performance Shell Jacket",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Nobis",
+    "cadCents": 69700,
+    "costKrw": 752607,
+    "priceKrw": 963400,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://nobis.com/products/alta-mens-performance-shell-jacket",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "3XL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "7127430627503-BLACK",
+        "cardImage": "/images/products/nobis-alta-performance-shell-jacket-men-black-card.webp",
+        "detailImages": [
+          "/images/products/nobis-alta-performance-shell-jacket-men-black.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-black-2.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-black-3.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-black-4.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-black-5.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-black-6.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-black-7.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-black-8.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-black-9.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 69700,
+        "costKrw": 752607,
+        "priceKrw": 963400
+      },
+      {
+        "color": "Clover",
+        "colorKo": "클로버",
+        "sku": "7127430627503-CLOVER",
+        "cardImage": "/images/products/nobis-alta-performance-shell-jacket-men-clover-card.webp",
+        "detailImages": [
+          "/images/products/nobis-alta-performance-shell-jacket-men-clover.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-clover-2.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-clover-3.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-clover-4.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-clover-5.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-clover-6.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 69700,
+        "costKrw": 752607,
+        "priceKrw": 963400
+      },
+      {
+        "color": "Concrete",
+        "colorKo": "콘크리트",
+        "sku": "7127430627503-CONCRETE",
+        "cardImage": "/images/products/nobis-alta-performance-shell-jacket-men-concrete-card.webp",
+        "detailImages": [
+          "/images/products/nobis-alta-performance-shell-jacket-men-concrete.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-concrete-2.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-concrete-3.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-concrete-4.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 69700,
+        "costKrw": 752607,
+        "priceKrw": 963400
+      },
+      {
+        "color": "Wheat Desert",
+        "colorKo": "휘트 데저트",
+        "sku": "7127430627503-WHEAT-DESERT",
+        "cardImage": "/images/products/nobis-alta-performance-shell-jacket-men-wheat-desert-card.webp",
+        "detailImages": [
+          "/images/products/nobis-alta-performance-shell-jacket-men-wheat-desert.webp",
+          "/images/products/nobis-alta-performance-shell-jacket-men-wheat-desert-2.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 69700,
+        "costKrw": 752607,
+        "priceKrw": 963400
+      }
+    ]
+  },
+  {
+    "slug": "nobis-heritage-furless-parka-men",
+    "brand": "Nobis",
+    "brandSlug": "nobis",
+    "name": "Heritage Furless Parka",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Nobis",
+    "cadCents": 76700,
+    "costKrw": 827577,
+    "priceKrw": 1059300,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://nobis.com/products/heritage-furless-mens-parka",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "3XL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "4725546090566-BLACK",
+        "cardImage": "/images/products/nobis-heritage-furless-parka-men-black-card.webp",
+        "detailImages": [
+          "/images/products/nobis-heritage-furless-parka-men-black.webp",
+          "/images/products/nobis-heritage-furless-parka-men-black-2.webp",
+          "/images/products/nobis-heritage-furless-parka-men-black-3.webp",
+          "/images/products/nobis-heritage-furless-parka-men-black-4.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 76700,
+        "costKrw": 827577,
+        "priceKrw": 1059300
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "4725546090566-NAVY",
+        "cardImage": "/images/products/nobis-heritage-furless-parka-men-navy-card.webp",
+        "detailImages": [
+          "/images/products/nobis-heritage-furless-parka-men-navy.webp",
+          "/images/products/nobis-heritage-furless-parka-men-navy-2.webp",
+          "/images/products/nobis-heritage-furless-parka-men-navy-3.webp",
+          "/images/products/nobis-heritage-furless-parka-men-navy-4.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 76700,
+        "costKrw": 827577,
+        "priceKrw": 1059300
+      }
+    ]
+  },
+  {
+    "slug": "nobis-milo-performance-short-parka-men",
+    "brand": "Nobis",
+    "brandSlug": "nobis",
+    "name": "Milo Performance Short Parka",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Nobis",
+    "cadCents": 69700,
+    "costKrw": 752607,
+    "priceKrw": 963400,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://nobis.com/products/milo-mens-performance-short-parka",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "3XL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "8072127250607-BLACK",
+        "cardImage": "/images/products/nobis-milo-performance-short-parka-men-black-card.webp",
+        "detailImages": [
+          "/images/products/nobis-milo-performance-short-parka-men-black.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-black-2.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-black-3.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-black-4.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-black-5.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 69700,
+        "costKrw": 752607,
+        "priceKrw": 963400
+      },
+      {
+        "color": "Duck Green",
+        "colorKo": "덕 그린",
+        "sku": "8072127250607-DUCK-GREEN",
+        "cardImage": "/images/products/nobis-milo-performance-short-parka-men-duck-green-card.webp",
+        "detailImages": [
+          "/images/products/nobis-milo-performance-short-parka-men-duck-green.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-duck-green-2.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-duck-green-3.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-duck-green-4.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-duck-green-5.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 69700,
+        "costKrw": 752607,
+        "priceKrw": 963400
+      },
+      {
+        "color": "Poseidon",
+        "colorKo": "포세이돈",
+        "sku": "8072127250607-POSEIDON",
+        "cardImage": "/images/products/nobis-milo-performance-short-parka-men-poseidon-card.webp",
+        "detailImages": [
+          "/images/products/nobis-milo-performance-short-parka-men-poseidon.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-poseidon-2.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-poseidon-3.webp",
+          "/images/products/nobis-milo-performance-short-parka-men-poseidon-4.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 69700,
+        "costKrw": 752607,
+        "priceKrw": 963400
+      }
+    ]
+  },
+  {
+    "slug": "nobis-ronin-performance-utility-jacket-men",
+    "brand": "Nobis",
+    "brandSlug": "nobis",
+    "name": "Ronin Performance Utility Jacket",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Nobis",
+    "cadCents": 89700,
+    "costKrw": 966807,
+    "priceKrw": 1237600,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://nobis.com/products/ronin-mens-performance-utility-jacket",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "3XL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "7586984362159-BLACK",
+        "cardImage": "/images/products/nobis-ronin-performance-utility-jacket-men-black-card.webp",
+        "detailImages": [
+          "/images/products/nobis-ronin-performance-utility-jacket-men-black.webp",
+          "/images/products/nobis-ronin-performance-utility-jacket-men-black-2.webp",
+          "/images/products/nobis-ronin-performance-utility-jacket-men-black-3.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 89700,
+        "costKrw": 966807,
+        "priceKrw": 1237600
+      },
+      {
+        "color": "Concrete",
+        "colorKo": "콘크리트",
+        "sku": "7586984362159-CONCRETE",
+        "cardImage": "/images/products/nobis-ronin-performance-utility-jacket-men-concrete-card.webp",
+        "detailImages": [
+          "/images/products/nobis-ronin-performance-utility-jacket-men-concrete.webp",
+          "/images/products/nobis-ronin-performance-utility-jacket-men-concrete-2.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 89700,
+        "costKrw": 966807,
+        "priceKrw": 1237600
+      },
+      {
+        "color": "Marine",
+        "colorKo": "마린",
+        "sku": "7586984362159-MARINE",
+        "cardImage": "/images/products/nobis-ronin-performance-utility-jacket-men-marine-card.webp",
+        "detailImages": [
+          "/images/products/nobis-ronin-performance-utility-jacket-men-marine.webp",
+          "/images/products/nobis-ronin-performance-utility-jacket-men-marine-2.webp",
+          "/images/products/nobis-ronin-performance-utility-jacket-men-marine-3.webp",
+          "/images/products/nobis-ronin-performance-utility-jacket-men-marine-4.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 89700,
+        "costKrw": 966807,
+        "priceKrw": 1237600
+      }
+    ]
+  },
+  {
+    "slug": "tumi-dynamic-backpack",
+    "brand": "TUMI",
+    "brandSlug": "tumi",
+    "name": "Dynamic Backpack",
+    "gender": "unisex",
+    "category": "bag",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "TUMI",
+    "cadCents": 64000,
+    "costKrw": 691560,
+    "priceKrw": 885200,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://ca.tumi.com/en/p/dynamic-backpack-01426141041/",
+    "sizes": [
+      "ONE SIZE"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "01426141041-BLACK",
+        "cardImage": "/images/products/tumi-dynamic-backpack-black-card.webp",
+        "detailImages": [
+          "/images/products/tumi-dynamic-backpack-black.webp",
+          "/images/products/tumi-dynamic-backpack-black-2.webp",
+          "/images/products/tumi-dynamic-backpack-black-3.webp",
+          "/images/products/tumi-dynamic-backpack-black-4.webp",
+          "/images/products/tumi-dynamic-backpack-black-5.webp",
+          "/images/products/tumi-dynamic-backpack-black-6.webp"
+        ],
+        "officialUrl": "https://ca.tumi.com/en/p/dynamic-backpack-01426141041/",
+        "smartstoreUrl": null,
+        "cadCents": 64000,
+        "costKrw": 691560,
+        "priceKrw": 885200
+      }
+    ]
+  },
+  {
+    "slug": "tumi-search-backpack",
+    "brand": "TUMI",
+    "brandSlug": "tumi",
+    "name": "Search Backpack",
+    "gender": "unisex",
+    "category": "bag",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "TUMI",
+    "cadCents": 84500,
+    "costKrw": 911115,
+    "priceKrw": 1166300,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://ca.tumi.com/en/p/search-backpack-01424801041/",
+    "sizes": [
+      "ONE SIZE"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "01424801041-BLACK",
+        "cardImage": "/images/products/tumi-search-backpack-black-card.webp",
+        "detailImages": [
+          "/images/products/tumi-search-backpack-black.webp",
+          "/images/products/tumi-search-backpack-black-2.webp",
+          "/images/products/tumi-search-backpack-black-3.webp",
+          "/images/products/tumi-search-backpack-black-4.webp",
+          "/images/products/tumi-search-backpack-black-5.webp"
+        ],
+        "officialUrl": "https://ca.tumi.com/en/p/search-backpack-01424801041/",
+        "smartstoreUrl": null,
+        "cadCents": 84500,
+        "costKrw": 911115,
+        "priceKrw": 1166300
+      }
+    ]
+  },
+  {
+    "slug": "tumi-tumi-brief-pack",
+    "brand": "TUMI",
+    "brandSlug": "tumi",
+    "name": "TUMI Brief Pack®",
+    "gender": "unisex",
+    "category": "bag",
+    "originCountry": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "TUMI",
+    "cadCents": 90000,
+    "costKrw": 970020,
+    "priceKrw": 1241700,
+    "krRetailKrw": null,
+    "shippingKrw": null,
+    "smartstoreUrl": null,
+    "officialUrl": "https://ca.tumi.com/en/p/tumi-brief-pack--01589571041/",
+    "sizes": [
+      "ONE SIZE"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "01589571041-BLACK",
+        "cardImage": "/images/products/tumi-tumi-brief-pack-black-card.webp",
+        "detailImages": [
+          "/images/products/tumi-tumi-brief-pack-black.webp",
+          "/images/products/tumi-tumi-brief-pack-black-2.webp",
+          "/images/products/tumi-tumi-brief-pack-black-3.webp",
+          "/images/products/tumi-tumi-brief-pack-black-4.webp",
+          "/images/products/tumi-tumi-brief-pack-black-5.webp",
+          "/images/products/tumi-tumi-brief-pack-black-6.webp"
+        ],
+        "officialUrl": "https://ca.tumi.com/en/p/tumi-brief-pack--01589571041/",
+        "smartstoreUrl": null,
+        "cadCents": 90000,
+        "costKrw": 970020,
+        "priceKrw": 1241700
       }
     ]
   }

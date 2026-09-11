@@ -91,6 +91,25 @@ export type StockSummary = {
   sizes: number;
 };
 
+/**
+ * 사이즈 정보를 하나도 못 받은 색상 수.
+ *
+ * 사이즈 축이 있는 상품에서 사이즈가 안 붙은 행은 "색상만 알고 재고는 모르는" 상태다.
+ * 랄프로렌은 이런 행에도 `InStock` 을 적어 보내므로, 그대로 세면 **아무것도 모르는
+ * 상품이 "재고 15/15" 로 보인다** — 실측 사고(638616). 모르는 것을 재고로 세지 않는다.
+ *
+ * 가방처럼 사이즈 축이 원래 없는 품목은 해당 없음(0)이다.
+ */
+export function unknownColours(rows: StockRow[]): number {
+  const known = new Map<string, boolean>();
+  for (const r of rows) {
+    const c = r.colour ?? '(색상 없음)';
+    known.set(c, (known.get(c) ?? false) || r.size.label !== '-');
+  }
+  if ([...known.values()].every((v) => !v)) return 0;
+  return [...known.values()].filter((v) => !v).length;
+}
+
 export function summarize(rows: StockRow[]): StockSummary {
   const count = (a: Availability) => rows.filter((r) => r.availability === a).length;
   return {

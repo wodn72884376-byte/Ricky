@@ -77,18 +77,3 @@ export function computeTotals(lines: CheckoutLine[]): CheckoutTotals {
   };
 }
 
-/**
- * 주문번호. 서버의 `next_order_no()`와 같은 형식이다 —
- * `R<YYMMDD>-<6자 Crockford Base32>` (docs/IA.md §5-2).
- * TODO(server): 실제 주문은 DB 기본값으로 생성된다. 이건 미리보기용이다.
- */
-export function previewOrderNo(): string {
-  const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  const now = new Date();
-  const yy = String(now.getUTCFullYear()).slice(2);
-  const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(now.getUTCDate()).padStart(2, '0');
-  const bytes = crypto.getRandomValues(new Uint8Array(6));
-  const suffix = Array.from(bytes, (b) => alphabet[b % 32]).join('');
-  return `R${yy}${mm}${dd}-${suffix}`;
-}

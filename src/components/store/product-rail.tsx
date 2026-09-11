@@ -52,9 +52,16 @@ export function ProductRail({
 
       <ul
         ref={railRef}
-        /* 스크롤바를 숨기지 않는다 — 스크롤 가능하다는 유일한 시각 단서다.
-           스냅으로 카드가 잘린 채 멈추지 않게 한다. */
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4"
+        /*
+          스크롤바를 감춘다 (2026-09-02 운영자 요청). 원래는 "스크롤 가능하다는 유일한
+          시각 단서"라서 남겨 뒀지만, 이 레일에는 좌우 화살표가 이미 그 역할을 한다 —
+          단서가 둘이면 두꺼운 회색 막대가 지면을 가로지르는 값만 치른다.
+          헤더 브랜드 행과 같은 방식이다(`[scrollbar-width:none]`).
+
+          스냅은 유지한다 — 카드가 잘린 채 멈추지 않게 한다.
+          `pb-4` 도 유지: 막대가 사라져도 카드와 다음 섹션 사이 숨은 필요하다.
+        */
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {products.map((product) => (
           <li

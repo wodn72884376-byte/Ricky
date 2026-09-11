@@ -11,7 +11,7 @@
 import { BRANDS } from '../config/brands.ts';
 import { EVENT_LABEL, sortEvents, type StockEvent, type StockEventType } from './diff.ts';
 import { compareSizes } from './normalize.ts';
-import { summarize, type ProductStock, type StockRow } from './types.ts';
+import { summarize, unknownColours, type ProductStock, type StockRow } from './types.ts';
 
 const esc = (s: unknown): string =>
   String(s ?? '')
@@ -138,18 +138,6 @@ function verifiedRows(rows: StockRow[]): StockRow[] {
   const hasSizeAxis = rows.some((r) => r.size.label !== '-');
   if (!hasSizeAxis) return rows; // 가방처럼 사이즈가 원래 없는 품목
   return rows.filter((r) => r.size.label !== '-');
-}
-
-/** 사이즈 정보를 하나도 못 받은 색상 수. 요약 숫자가 실제보다 좋아 보이지 않게 한다. */
-function unknownColours(rows: StockRow[]): number {
-  const byColour = new Map<string, boolean>();
-  for (const r of rows) {
-    const c = r.colour ?? '(색상 없음)';
-    byColour.set(c, (byColour.get(c) ?? false) || r.size.label !== '-');
-  }
-  // 사이즈 축이 아예 없는 상품(가방)은 해당 없음
-  if ([...byColour.values()].every((v) => !v)) return 0;
-  return [...byColour.values()].filter((v) => !v).length;
 }
 
 function priceLabel(rows: StockRow[]): string {

@@ -167,8 +167,8 @@ async function readOne(target) {
       chrome.scripting.executeScript({
         target: { tabId: tab.id },
         world: 'MAIN',
-        func: (want) => window.__rickyCollect(want),
-        args: [target.needsDetails === true],
+        func: (want, wantImages) => window.__rickyCollect(want, wantImages),
+        args: [target.needsDetails === true, target.needsImages === true],
       }),
       deadline,
     ]);
@@ -179,7 +179,7 @@ async function readOne(target) {
     const res = raced[0];
     const r = res && res.result;
     if (!r) return { url: target.url, slug: target.slug, jsonld: [], error: '읽기 실패' };
-    return { url: target.url, slug: target.slug, title: r.title, jsonld: r.jsonld, dom: r.dom, sections: r.sections };
+    return { url: target.url, slug: target.slug, title: r.title, jsonld: r.jsonld, dom: r.dom, sections: r.sections, gallery: r.gallery, colourUrls: r.colourUrls };
   } catch (e) {
     return { url: target.url, slug: target.slug, jsonld: [], error: String(e).slice(0, 120) };
   } finally {
@@ -205,6 +205,12 @@ async function runOnce(reason) {
 
   const out = [];
   const skipped = { robots: 0, unknown: 0 };
+  /*
+   * 신규 상품 이미지는 **한 번만** 걷는다. 그래서 한 번 실패하면 다음 회차에도
+   * 같은 자리에서 실패하는데, 세지 않으면 아무 표시가 없다 —
+   * 실측: 캐나다구스 5건이 전부 0장으로 왔고 회차는 '완료 37건' 이라고 적혔다.
+   */
+  const images = { want: 0, got: 0 };
   let done = 0;
 
   try {
@@ -214,7 +220,12 @@ async function runOnce(reason) {
       if (allowed === null) { skipped.unknown += 1; continue; }
       if (allowed === false) { skipped.robots += 1; continue; }
 
-      out.push(await readOne(t));
+      const got = await readOne(t);
+      out.push(got);
+      if (t.needsImages === true) {
+        images.want += 1;
+        if (got.gallery && got.gallery.length) images.got += 1;
+      }
       done += 1;
       await setState({ done });
       if (cancelled) break;
@@ -250,10 +261,12 @@ async function runOnce(reason) {
       collected: out.length,
       skippedRobots: skipped.robots,
       skippedUnknown: skipped.unknown,
+      imagesWanted: images.want,
+      imagesGot: images.got,
       stopped: cancelled,
       lastError: null,
     });
-    log(cancelled ? '정지' : '완료', out.length, '건 · robots 제외', skipped.robots, '· robots 못읽음', skipped.unknown);
+    log(cancelled ? '정지' : '완료', out.length, '건 · robots 제외', skipped.robots, '· robots 못읽음', skipped.unknown, '· 신규 이미지', images.got + '/' + images.want);
   } catch (e) {
     await setState({ running: false, lastError: String(e).slice(0, 200) });
     log('실패', e);

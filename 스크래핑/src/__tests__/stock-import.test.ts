@@ -196,6 +196,21 @@ describe('bookmarkletSource', () => {
     // textContent 를 그대로 싣고, 파싱·정규화는 import 쪽 추출기가 맡는다
     expect(bookmarkletSource()).toContain('textContent');
   });
+
+  /*
+   * 확장이 스스로 연 탭은 봇 방어에 걸린다(실측: ca.tumi.com 3건 전부 '읽기 실패').
+   * 사람이 직접 연 탭에서 누르는 이 북마클릿이 그런 사이트의 유일한 길이므로,
+   * 확장이 담는 것(고시 항목·이미지)을 여기서도 담아야 한다.
+   */
+  it('확장이 못 여는 사이트를 대신한다 — 고시 항목과 이미지까지 담는다', () => {
+    const src = bookmarkletSource();
+    expect(src).toContain('readSections(document)');
+    expect(src).toContain('readGallery(document,window)');
+  });
+
+  it('이미지가 없으면 갤러리 칸을 비운다 — 빈 갤러리는 0장짜리 폴더를 만든다', () => {
+    expect(bookmarkletSource()).toContain('g.length?[{colour:');
+  });
 });
 
 describe('captureToStock — 상품코드', () => {
@@ -343,6 +358,31 @@ describe('북마클릿 소스 — 문법', () => {
   ])('%s 수집 북마클릿은 실행 가능한 JS 다', (_name, src) => {
     const body = src.replace(/^javascript:/, '');
     expect(() => new Function(body)).not.toThrow();
+  });
+
+  /*
+   * **문법 검사로는 못 잡는다.** 실측 사고: 단건 북마클릿이 `readColourLinks(...)` 를
+   * 부르는데 그 함수를 본문에 안 넣었다. `new Function` 은 통과하고, 브라우저에서
+   * 누르면 ReferenceError 로 죽는다 — 알림도 파일도 없이 **아무 반응이 없다.**
+   * 부르는 함수는 반드시 같은 본문 안에 있어야 한다.
+   */
+  it.each([
+    ['단건', bookmarkletSource()],
+    ['목록', batchBookmarkletSource()],
+  ])('%s 북마클릿은 자기가 부르는 함수를 모두 들고 있다', (_name, src) => {
+    const body = src.replace(/^javascript:/, '');
+    const ours = [
+      'readDoc', 'readColours', 'readSections', 'readGallery', 'readColourLinks',
+      'expandSections', 'download', 'toast', 'isProduct', 'codeInUrl', 'slugInUrl',
+      'swatchesOf', 'normSize',
+    ];
+    const missing = ours.filter((fn) => {
+      if (!new RegExp(`\\b${fn}\\(`).test(body)) return false;
+      if (body.includes(`function ${fn}(`)) return false;
+      // `typeof f === 'function'` 으로 감싼 호출은 없어도 되는 것이다 — 있으면 쓴다.
+      return !new RegExp(`typeof\\s+${fn}\\s*===?\\s*'function'`).test(body);
+    });
+    expect(missing).toEqual([]);
   });
 
   it.each([
@@ -935,10 +975,19 @@ describe('자동 수집 가능 여부 표시', () => {
    * 그 뒤로 매 회차 차단된 사이트를 헛되이 두드리고, 리포트가 '수집 실패'로 채워져
    * 진짜 실패가 묻힌다. 실측(2026-08-29) 기준을 코드에 박아 둔다.
    */
-  it('앞문까지 막힌 브랜드는 북마클릿 전용으로 표시돼 있다', () => {
+  it('앞문까지 막힌 브랜드는 서버 자동 수집 대상이 아니다', () => {
     for (const key of ['canadagoose', 'polo', 'lululemon', 'tumi'] as const) {
-      expect(BRANDS[key].ca.automation).toBe('bookmarklet');
+      expect(BRANDS[key].ca.automation).not.toBeUndefined();
+      expect(BRANDS[key].ca.automation).not.toBe('auto');
     }
+  });
+
+  /*
+   * TUMI 만 한 칸 더 나쁘다 — 서버도 확장도 못 열고 사람이 연 탭만 통한다
+   * (실측 2026-09-02: 서버 307 + px-captcha, 확장 3건 전부 '읽기 실패').
+   */
+  it('TUMI 는 사람이 연 탭에서만 받는다', () => {
+    expect(BRANDS.tumi.ca.automation).toBe('manual');
   });
 
   it('사이트맵이 열리는 브랜드는 자동이다', () => {
@@ -982,5 +1031,238 @@ describe('카탈로그의 공식몰 URL', () => {
   it('URL 이 없는 상품은 빈 배열로 드러난다 — 조용히 사라지지 않는다', async () => {
     const { catalogTargets } = await import('../stock/catalog.ts');
     for (const t of catalogTargets()) expect(Array.isArray(t.officialUrls)).toBe(true);
+  });
+});
+
+describe('colourSizePasses — 색상 전용 페이지의 JSON-LD', () => {
+  /*
+   * 실측 2026-09-04. 랄프로렌 대표 페이지(625239)는 색상이 많아지면
+   * `hasVariant` 에서 사이즈를 통째로 빼고 색상마다 `InStock` 만 적어 보낸다.
+   * 화면에서 읽는 길도 막혀 있었다 — 같은 배치의 랄프로렌 11개 페이지가
+   * **전부** 화면 사이즈 0개였다. 그래서 3상품 33색이 사이즈 없이 들어왔고,
+   * 리포트에는 "재고 15/15" 로 실렸다. 아무것도 모르는 상태가 만점으로 보인 것이다.
+   *
+   * 남은 출처는 사이트가 스스로 알려 준 색상별 전용 주소뿐이다.
+   */
+  const colourPage = (colour: string, sizes: Array<[string, boolean]>) => ({
+    colour,
+    url: `https://www.ralphlauren.ca/x/00459532${sizes.length}0.html`,
+    jsonld: [
+      JSON.stringify({
+        '@type': 'ProductGroup',
+        name: 'Cable-Knit Wool-Cashmere Sweater',
+        hasVariant: sizes.map(([size, ok]) => ({
+          '@type': 'Product',
+          color: colour,
+          size,
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'CAD',
+            price: 228,
+            availability: ok ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          },
+        })),
+      }),
+    ],
+  });
+
+  const sizeless = (colours: string[]) =>
+    capture({
+      url: 'https://www.ralphlauren.ca/x/625239.html',
+      jsonld: [
+        JSON.stringify({
+          '@type': 'ProductGroup',
+          name: 'Cable-Knit Wool-Cashmere Sweater',
+          hasVariant: colours.map((color) => ({
+            '@type': 'Product',
+            color,
+            offers: {
+              '@type': 'Offer',
+              priceCurrency: 'CAD',
+              price: 228,
+              availability: 'https://schema.org/InStock',
+            },
+          })),
+        }),
+      ],
+    });
+
+  it('색상 페이지에서 받은 사이즈가 제자리에 붙는다', () => {
+    const s = captureToStock({
+      ...sizeless(['Polo Black', 'Hunter Navy']),
+      colourJsonld: [
+        colourPage('Polo Black', [['S', true], ['M', false]]),
+        colourPage('Hunter Navy', [['S', false], ['M', true]]),
+      ],
+    });
+    const at = (c: string, sz: string) =>
+      s.rows.find((r) => r.colour === c && r.size.label === sz)?.availability;
+
+    expect(at('Polo Black', 'S')).toBe('in_stock');
+    expect(at('Polo Black', 'M')).toBe('out_of_stock');
+    expect(at('Hunter Navy', 'S')).toBe('out_of_stock');
+    expect(at('Hunter Navy', 'M')).toBe('in_stock');
+  });
+
+  it('사이즈를 알아낸 색상에는 사이즈 없는 자리표시가 남지 않는다', () => {
+    // 남으면 그 한 줄이 재고 한 칸으로 세어져 요약이 실제보다 좋아 보인다.
+    const s = captureToStock({
+      ...sizeless(['Polo Black']),
+      colourJsonld: [colourPage('Polo Black', [['S', true]])],
+    });
+    expect(s.rows.filter((r) => r.size.label === '-')).toHaveLength(0);
+  });
+
+  it('못 받아 온 색상은 사이즈 없는 채로 남는다 — 품절이 아니다', () => {
+    const s = captureToStock({
+      ...sizeless(['Polo Black', 'Hunter Navy']),
+      colourJsonld: [colourPage('Polo Black', [['S', true]])],
+    });
+    const navy = s.rows.filter((r) => r.colour === 'Hunter Navy');
+    expect(navy).toHaveLength(1);
+    expect(navy[0]?.size.label).toBe('-');
+  });
+
+  it('색상 페이지가 여러 색상을 담고 있으면 그 색상 것만 쓴다', () => {
+    /*
+     * 옆 색상의 사이즈를 이 색상 재고로 적으면 없는 재고를 만든다.
+     * 색상 페이지가 대표 페이지로 되돌려주는 사이트가 있어 실제로 일어날 수 있다.
+     */
+    const mixed = {
+      colour: 'Polo Black',
+      url: 'https://www.ralphlauren.ca/x/0045952611.html',
+      jsonld: [
+        JSON.stringify({
+          '@type': 'ProductGroup',
+          name: 'Cable-Knit Wool-Cashmere Sweater',
+          hasVariant: [
+            { '@type': 'Product', color: 'Polo Black', size: 'S',
+              offers: { '@type': 'Offer', priceCurrency: 'CAD', price: 228,
+                availability: 'https://schema.org/InStock' } },
+            { '@type': 'Product', color: 'Hunter Navy', size: 'XXL',
+              offers: { '@type': 'Offer', priceCurrency: 'CAD', price: 228,
+                availability: 'https://schema.org/InStock' } },
+          ],
+        }),
+      ],
+    };
+    const s = captureToStock({ ...sizeless(['Polo Black', 'Hunter Navy']), colourJsonld: [mixed] });
+    expect(s.rows.find((r) => r.colour === 'Hunter Navy')?.size.label).toBe('-');
+    expect(s.rows.filter((r) => r.colour === 'Polo Black').map((r) => r.size.label)).toEqual(['S']);
+  });
+
+  it('사이즈처럼 생기지 않은 라벨은 버린다', () => {
+    // 실측 사고: 수량 드롭다운의 "1" 이 사이즈 축에 열로 섞였다.
+    const s = captureToStock({
+      ...sizeless(['Polo Black']),
+      colourJsonld: [colourPage('Polo Black', [['1', true], ['S', true]])],
+    });
+    expect(s.rows.map((r) => r.size.label)).toEqual(['S']);
+  });
+});
+
+describe('목록수집 북마클릿 — 사이즈를 못 읽었을 때의 마지막 길', () => {
+  const src = batchBookmarkletSource({ 'ralphlauren.ca': ['625239'] });
+
+  it('호출하는 함수를 모두 싣고 있다', () => {
+    // 호출만 하고 정의를 빠뜨리면 ReferenceError 로 조용히 죽는다 — 실제로 겪었다.
+    for (const fn of ['ldColourUrls', 'ldNodes', 'ldReady', 'ldFromFrame']) {
+      expect(src).toContain(`function ${fn}(`);
+    }
+  });
+
+  /** 북마클릿에 실제로 실린 코드를 그대로 꺼내 돌린다. 규칙을 옮겨 적으면 갈라진다. */
+  const ldColourUrls = (() => {
+    const body = src.slice(src.indexOf('function ldNodes('), src.indexOf('function ldReady('));
+    return new Function('location', `${body};return ldColourUrls;`)({
+      href: 'https://www.ralphlauren.ca/x/625239.html',
+    }) as (list: string[]) => Array<{ colour: string; url: string }>;
+  })();
+
+  const group = (variants: Array<Record<string, unknown>>) => [
+    JSON.stringify({ '@type': 'ProductGroup', name: 'Sweater', hasVariant: variants }),
+  ];
+
+  it('사이즈 없이 색상만 오면 색상별 주소를 뽑는다', () => {
+    expect(
+      ldColourUrls(
+        group([
+          { color: 'Polo Black', url: 'https://www.ralphlauren.ca/x/0045952611.html' },
+          { color: 'Hunter Navy', url: 'https://www.ralphlauren.ca/x/0045952678.html' },
+        ]),
+      ),
+    ).toEqual([
+      { colour: 'Polo Black', url: 'https://www.ralphlauren.ca/x/0045952611.html' },
+      { colour: 'Hunter Navy', url: 'https://www.ralphlauren.ca/x/0045952678.html' },
+    ]);
+  });
+
+  it('사이즈가 하나라도 실려 있으면 빈손으로 돌아온다', () => {
+    // 그쪽이 이미 완전한 소스다. 색상 페이지를 더 여는 건 사이트에 쓸데없는 부담이다.
+    expect(
+      ldColourUrls(
+        group([
+          { color: 'Polo Black', size: 'S', url: 'https://www.ralphlauren.ca/x/a.html' },
+          { color: 'Hunter Navy', url: 'https://www.ralphlauren.ca/x/b.html' },
+        ]),
+      ),
+    ).toEqual([]);
+  });
+
+  it('지금 보고 있는 주소는 다시 열지 않는다', () => {
+    expect(
+      ldColourUrls(
+        group([
+          { color: 'Park Ave Red', url: 'https://www.ralphlauren.ca/x/625239.html' },
+          { color: 'Polo Black', url: 'https://www.ralphlauren.ca/x/0045952611.html' },
+        ]),
+      ).map((c) => c.colour),
+    ).toEqual(['Polo Black']);
+  });
+
+  it('색상이나 주소가 빠진 variant 는 건너뛴다', () => {
+    // 대표 variant(색상 없음)와 주소 없는 항목이 실제로 섞여 온다.
+    expect(
+      ldColourUrls(
+        group([
+          { sku: '625239', url: 'https://www.ralphlauren.ca/x/625239.html' },
+          { color: 'Andover Cream' },
+          { color: 'Polo Black', url: 'https://www.ralphlauren.ca/x/0045952611.html' },
+        ]),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('깨진 JSON-LD 블록 하나가 나머지를 막지 않는다', () => {
+    expect(
+      ldColourUrls([
+        '{not json',
+        ...group([{ color: 'Polo Black', url: 'https://www.ralphlauren.ca/x/a.html' }]),
+      ]),
+    ).toHaveLength(1);
+  });
+});
+
+describe('색상 페이지는 그려야 읽힌다', () => {
+  const src = batchBookmarkletSource({ 'ralphlauren.ca': ['625239'] });
+
+  it('원문만 받는 fetch 로 읽지 않는다', () => {
+    /*
+     * 실측 2026-09-04. 처음엔 fetch 로 원문을 받아 ld+json 을 긁었다. 랄프로렌은
+     * 상품 JSON-LD 를 서버가 심어 보내지 않는다 — 받아 온 원문에는 Organization 과
+     * WebSite 두 블록뿐이었고, 색상 33개를 전부 헛읽었다. 조용히 빈손으로 왔다.
+     */
+    expect(src).not.toContain('fetchLd');
+    expect(src).toContain('function ldFromFrame(');
+  });
+
+  it('상품 블록이 뜨면 기다리지 않고 끝낸다', () => {
+    // 고정 6초로 기다리면 색상 14개짜리 상품 하나가 84초다.
+    expect(src).toContain('ldReady(got)');
+  });
+
+  it('색상 읽기에 시간 상한이 있다', () => {
+    // 상한이 없으면 바깥 시간 초과에 걸려 상품이 통째로 수집 실패가 된다.
+    expect(src).toContain('COLOUR_BUDGET');
   });
 });

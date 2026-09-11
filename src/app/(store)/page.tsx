@@ -24,10 +24,12 @@ import { allProducts, bestSellers, categoryTabs, toCardProps } from '@/lib/catal
  *
  * 상품 데이터는 `아크테릭스/` 폴더 + 가격표에서 임포트한 실제 카탈로그다 (npm run catalog:import).
  * TODO(data): DB 연결 후 `store_variants` 뷰 조회로 교체한다 — 호출부는 그대로다.
- * TODO(image): 사진은 전부 임시본이다. public/images/gateways/ATTRIBUTION.md 참조.
- *               특히 약속 카드는 검수 사진·영수증·포장 사진이 들어갈 자리인데 실물이 없어
- *               관련 없는 임시 컷을 쓰고 있다. alt는 **실제 사진 내용**을 쓴다 —
- *               없는 것을 있다고 적으면 스크린리더 사용자에게 거짓말이 된다.
+ * TODO(image): 관문 사진은 아직 임시본이다. public/images/gateways/ATTRIBUTION.md 참조.
+ *               약속 카드는 2026-09-03에 운영자가 준 선화 아이콘으로 바꿨다
+ *               (.omd/preferences.md #24). 그 전에는 관련 없는 임시 사진을 쓰고 있었다 —
+ *               `출고 전 꼼꼼한 실물 검수` 옆에 가죽가방 컷이 붙어 있었다.
+ *               **최종형은 아니다.** 실제 검수 사진과 매입 영수증이 이 자리의 정답이다.
+ *               alt는 **실제 그림 내용**을 쓴다 — 없는 것을 있다고 적으면 거짓말이 된다.
  */
 
 /*
@@ -40,8 +42,9 @@ const PROMISES: PromiseCard[] = [
     label: '정품',
     title: '캐나다 공식 스토어 100% 직접 바잉',
     body: '현지 파트너나 도매상을 거치지 않고, 캘거리 현지에서 직접 매입 및 발송합니다. 글로벌 워런티 접수에 필요한 정식 매입 영수증(인보이스) 원본을 상품과 함께 동봉해 드립니다.',
-    imageUrl: '/images/samples/accessories.webp',
-    imageAlt: '가죽 지갑과 선글라스, 시계 등 소품이 평면으로 놓여 있다',
+    imageUrl: '/images/promise/authenticity.webp',
+    imageAlt: '캐나다 단풍잎을 배경으로 손이 영수증이 붙은 쇼핑백을 들고 있고 옆에 보증 배지가 있는 선화',
+    fit: 'contain',
     href: '/guide/inspection',
     cta: '검수 방식 보기',
   },
@@ -49,8 +52,9 @@ const PROMISES: PromiseCard[] = [
     label: '검수',
     title: '출고 전 꼼꼼한 실물 검수와 기록',
     body: '포장 전 모든 상품의 택, 시리얼 넘버, 주요 봉제 상태 등을 사진으로 꼼꼼히 기록합니다. 고객님이 온전히 믿으실 수 있도록 어떠한 보정도 거치지 않은 원본 그대로 검수합니다.',
-    imageUrl: '/images/samples/jacket-black.webp',
-    imageAlt: '카멜색 후드 재킷을 입은 뒷모습, 배경은 안개',
+    imageUrl: '/images/promise/inspection.webp',
+    imageAlt: '클립보드 위에 돋보기와 체크 표시, 카메라 조리개, 그 아래 문서 다섯 장이 놓인 선화',
+    fit: 'contain',
     href: '/guide/inspection',
     cta: '검수 사진 보기',
   },
@@ -58,8 +62,9 @@ const PROMISES: PromiseCard[] = [
     label: '배송',
     title: '주 3회 정기 항공 출고',
     body: '캘거리 현지에서 신속하게 주 3회 정기 출고를 진행합니다. 밴쿠버를 거쳐 한국(인천)까지, 출고일 기준 영업일 7~14일 이내에 가장 안전한 경로로 배송됩니다.',
-    imageUrl: '/images/samples/bag-leather.webp',
-    imageAlt: '나무 테이블 위에 놓인 갈색 가죽 가방과 노트',
+    imageUrl: '/images/promise/shipping.webp',
+    imageAlt: '상자에서 출발한 화살표가 비행기를 지나 태극 무늬 지구로 이어지는 선화',
+    fit: 'contain',
     href: '/policy/shipping',
     cta: '배송 안내 보기',
   },
@@ -67,8 +72,9 @@ const PROMISES: PromiseCard[] = [
     label: '교환·반품',
     title: '해외 직구 안심 교환·반품 시스템',
     body: '해외 직구의 불안감을 덜어드립니다. 국제 배송 중 발생하는 파손 및 분실 사고는 100% 책임지고 보상해 드리며, 투명한 기준에 따라 교환 및 반품 절차를 지원합니다.',
-    imageUrl: '/images/samples/boots-tan.webp',
-    imageAlt: '카디건과 부츠를 착용하고 스툴에 앉은 인물',
+    imageUrl: '/images/promise/returns.webp',
+    imageAlt: '지구를 얹은 방패 안에 순환 화살표가 그려진 선화',
+    fit: 'contain',
     href: '/policy/returns',
     cta: '정책 보기',
   },

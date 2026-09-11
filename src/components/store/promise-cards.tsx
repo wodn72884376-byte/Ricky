@@ -21,6 +21,16 @@ export type Promise = {
   imageAlt: string;
   href: string;
   cta: string;
+  /**
+   * 그림을 어떻게 앉힐지.
+   *
+   * `cover`(기본) — 사진. 상자를 꽉 채우고 넘치는 부분은 잘린다.
+   * `contain`     — 선화 아이콘. **자르면 안 되므로** 상자 안에 통째로 앉힌다.
+   *                 흰 바탕 위 검은 선이라 배경을 칠하지 않고(§2), 호버 확대도 걸지 않는다.
+   *
+   * 한 섹션 안에서 둘을 섞지 않는다 — 그리드의 리듬이 깨진다 (§8 Image Behavior).
+   */
+  fit?: 'cover' | 'contain';
 };
 
 export function PromiseCards({ promises }: { promises: Promise[] }) {
@@ -37,15 +47,42 @@ export function PromiseCards({ promises }: { promises: Promise[] }) {
       {promises.map((promise) => (
         <article key={promise.title} className="group flex flex-col">
           <Link href={promise.href} className="flex h-full flex-col">
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-skeleton">
-              <Image
-                src={promise.imageUrl}
-                alt={promise.imageAlt}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-[var(--motion-standard)] ease-out group-hover:scale-[var(--scale-image-hover)]"
-              />
-            </div>
+            {promise.fit === 'contain' ? (
+              /*
+                선화 아이콘.
+
+                **호버 확대를 걸지 않는다** (2026-09-03 운영자 요청). `overflow-hidden` 상자
+                안에서 1.04배로 키우면 선 끝이 상자 밖으로 나가 잘린다 — 사진은 원래
+                잘려 있어서 티가 안 나지만 선화는 가장자리가 곧 그림이다.
+                §15-1의 호버 스케일은 "사진이 커서 쪽으로 기울어진다"는 규칙이고,
+                여기 있는 것은 사진이 아니다.
+
+                크기는 **고정 높이**다. 상자에 `aspect-ratio` 가 걸린 상태에서 자식에게
+                퍼센트 높이를 주면 순환 참조가 된다 — 상자 높이는 비율로 정해지는데
+                그 비율은 다시 내용 높이에 밀린다. 실제로 모바일에서 16:9 상자가
+                350×239(=1.46)로 부풀었다. px 로 못박으면 그 고리가 끊긴다.
+              */
+              <div className="flex aspect-video w-full items-center justify-center bg-paper md:aspect-square">
+                <Image
+                  src={promise.imageUrl}
+                  alt={promise.imageAlt}
+                  width={900}
+                  height={900}
+                  sizes="(max-width: 768px) 60vw, (max-width: 1440px) 30vw, 15vw"
+                  className="h-28 w-auto max-w-[70%] object-contain md:h-48"
+                />
+              </div>
+            ) : (
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-skeleton">
+                <Image
+                  src={promise.imageUrl}
+                  alt={promise.imageAlt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1440px) 50vw, 25vw"
+                  className="object-cover transition-transform duration-[var(--motion-standard)] ease-out group-hover:scale-[var(--scale-image-hover)]"
+                />
+              </div>
+            )}
 
             <div className="flex flex-1 flex-col gap-2 pt-4">
               <span className="text-meta font-bold text-muted-text">{promise.label}</span>

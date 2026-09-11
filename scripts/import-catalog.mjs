@@ -11,7 +11,7 @@
  * **가격 공식은 src/lib/pricing 과 같아야 한다.** 여기 상수를 고치면 거기도 고친다.
  */
 import { mkdir, writeFile, rm, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { colourKey, parseAll } from './parse-arcteryx.mjs';
@@ -49,7 +49,38 @@ async function loadOfficialUrls(warn) {
   const manual = await loadManualUrls('scripts/official-urls.json', warn);
   Object.assign(out, manual.byProduct);
 
-  return { byProduct: out, byColor: manual.byColor };
+  return { byProduct: out, byColor: manual.byColor, byDir: await loadIntakeUrls(warn) };
+}
+
+/**
+ * intake 가 받아 온 상품의 공식몰 주소 (`scripts/product-urls.json`).
+ *
+ * **키가 색상 폴더 경로다.** 슬러그가 아니다 — 슬러그를 만드는 규칙은 이 파일에 있고,
+ * 스크래핑 쪽에서 그걸 흉내 내면 두 곳이 서로 다르게 변해도 아무도 모른다.
+ * 폴더는 양쪽이 다 아는 값이라 어긋날 자리가 없다.
+ *
+ * 손으로 넣은 `official-urls.json` 이 언제나 이긴다. 이건 그게 없을 때의 바닥이다.
+ */
+async function loadIntakeUrls(warn) {
+  const byDir = {};
+  let raw;
+  try {
+    raw = await readFile(join(ROOT, 'scripts/product-urls.json'), 'utf8');
+  } catch {
+    return byDir; // 아직 intake 를 안 돌린 것뿐이다
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    warn(`scripts/product-urls.json 이 올바른 JSON 이 아니다 (${e.message}) — 이 파일의 URL 을 전부 버린다`);
+    return byDir;
+  }
+  for (const [key, v] of Object.entries(parsed)) {
+    if (key.startsWith('_')) continue;
+    if (v?.url) byDir[key] = v.url;
+  }
+  return byDir;
 }
 
 /**
@@ -166,6 +197,9 @@ const KO = {
   'Oxford Navy': '옥스퍼드 네이비', 'Ozone Blue': '오존 블루', 'Pink Lemonade': '핑크 레모네이드',
   Sagebrush: '세이지브러시', 'Taupe Grey': '토프 그레이', Terra: '테라',
   'Vireo Green': '비레오 그린', Volcano: '볼케이노',
+  // 색상 (노비스)
+  Clover: '클로버', Concrete: '콘크리트', 'Wheat Desert': '휘트 데저트',
+  Navy: '네이비', 'Duck Green': '덕 그린', Poseidon: '포세이돈', Marine: '마린',
 };
 
 /**
@@ -286,6 +320,8 @@ const MANUFACTURER = {
   polo: 'Ralph Lauren',
   lululemon: 'lululemon athletica',
   'canada-goose': 'Canada Goose',
+  nobis: 'Nobis',
+  tumi: 'TUMI',
 };
 
 // ── 이미지 변환 ───────────────────────────────────────────────────
@@ -352,6 +388,16 @@ const smartstoreUrls = await loadManualUrls('scripts/smartstore-urls.json', (w) 
  * 없으면 null 이다 — 상품 주소로 떨어뜨리는 판단은 읽는 쪽이 한다.
  */
 const colorUrl = (productSlug, color) => officialUrls.byColor[productSlug]?.[color] ?? null;
+
+/**
+ * 색상 폴더로 찾는 공식몰 주소. intake 가 적어 둔 값이다.
+ * 손으로 넣은 값이 없을 때만 쓴다 — `colorUrl` 뒤에 둔다.
+ */
+const dirUrl = (dir) => {
+  if (!dir) return null;
+  const rel = relative(ROOT, dir).split(sep).join('/');
+  return officialUrls.byDir[rel] ?? null;
+};
 
 /** 채워 넣은 색상 중 카탈로그에 없는 것. 색상명을 고치면 조용히 버려지므로 경고한다. */
 function warnStrayColors(productSlug, colors) {
@@ -549,7 +595,7 @@ for (const p of others) {
       cardImage: `/images/products/${base}-card.webp`,
       detailImages: [`/images/products/${base}.webp`, ...extras],
       // 캐나다구스는 색상(·디스크)마다 PDP 가 따로다. 있으면 그것이 정확하다.
-      officialUrl: colorUrl(productSlug, c.label),
+      officialUrl: colorUrl(productSlug, c.label) ?? dirUrl(c.dir),
       smartstoreUrl: smartstoreOf(productSlug, c.label),
       // 코치는 소재가 다르면 값이 다르다. 상품 하나에 가격 하나로 뭉치지 않는다.
       cadCents: Math.round(c.priceCad * 100),
@@ -604,7 +650,12 @@ for (const p of others) {
     shippingKrw: null,
     // TODO(data): 스마트스토어에 상품을 올리고 URL을 넣는다. 없으면 구매 버튼이 안 뜬다.
     smartstoreUrl: smartstoreUrls.byProduct[productSlug] ?? null,
-    officialUrl: officialUrls.byProduct[productSlug] ?? null,
+    /*
+      상품 대표 페이지. 색상마다 PDP 가 다른 브랜드는 색상 것 중 하나면 충분하다 —
+      없으면 재고 수집이 열 페이지를 모르고, 상품만 올라간 채 재고가 안 붙는다.
+    */
+    officialUrl:
+      officialUrls.byProduct[productSlug] ?? variants.find((v) => v.officialUrl)?.officialUrl ?? null,
     sizes: p.sizes,
     variants,
   });

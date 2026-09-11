@@ -1,0 +1,31 @@
+{
+  "_주석": [
+    "intake 가 받아 온 상품의 공식몰 주소. 키는 색상 폴더 경로다.",
+    "scripts/official-urls.json 과 달리 이 파일은 자동 생성이다 — 손으로 고치면 다음 실행에 덮인다.",
+    "손으로 정한 값이 필요하면 official-urls.json 에 적어라. 그쪽이 언제나 이긴다."
+  ],
+  "캐나다구스/여성/Freestyle Vest/Black Disc/North Star White": {
+    "url": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-black-disc-2836LB.html"
+  },
+  "캐나다구스/여성/Freestyle Vest/Classic Disc/Black": {
+    "url": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-2836L.html"
+  },
+  "캐나다구스/여성/Mystique Parka/Classic Disc/Black": {
+    "url": "https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html"
+  },
+  "캐나다구스/여성/Shelburne Parka/Black Disc/North Star White": {
+    "url": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-black-disc-3802WB.html"
+  },
+  "캐나다구스/여성/Shelburne Parka/Tonal Disc/Taupe Grey": {
+    "url": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-tonal-disc-3802WT.html"
+  },
+  "투미/Dynamic Backpack/Black": {
+    "url": "https://ca.tumi.com/en/p/dynamic-backpack-01426141041/"
+  },
+  "투미/Search Backpack/Black": {
+    "url": "https://ca.tumi.com/en/p/search-backpack-01424801041/"
+  },
+  "투미/TUMI Brief Pack®/Black": {
+    "url": "https://ca.tumi.com/en/p/tumi-brief-pack--01589571041/"
+  }
+}

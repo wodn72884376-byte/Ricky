@@ -87,3 +87,108 @@ describe('사이즈 표기', () => {
     expect(collectorSource()).toMatch(/colou\?r\|색상/);
   });
 });
+
+
+/*
+ * 실측 사고: 캐나다구스 8페이지를 북마클릿으로 걷었는데 고시 항목이 한 건도 안 들어왔다.
+ * 슬러그는 **확장만** 붙여 준다 — 확장은 카탈로그 대상을 열어서 무슨 상품인지 알지만,
+ * 사람이 누르는 단건 북마클릿은 지금 페이지를 읽을 뿐이라 모른다.
+ * 그래서 확장이 못 여는 브랜드(= 북마클릿으로만 받는 브랜드)의 고시 항목이 통째로 버려졌다.
+ */
+describe('단건 북마클릿 캡처의 고시 항목', () => {
+  const URL = 'https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html';
+  const sections = [{ h: 'Materials & Care', t: '나일론 100%' }];
+
+  it('주소로 상품을 찾아 준다', async () => {
+    const { sectionsBySlug } = await import('../details/collect.ts');
+    const capture = { v: 2, url: URL, title: '', jsonld: [], sections } as never;
+    const found = sectionsBySlug(capture, (u) =>
+      u === URL ? 'canada-goose-mystique-parka-women' : null,
+    );
+    expect([...found.keys()]).toEqual(['canada-goose-mystique-parka-women']);
+  });
+
+  it('주소를 못 찾으면 버린다 — 엉뚱한 상품에 붙이지 않는다', async () => {
+    const { sectionsBySlug } = await import('../details/collect.ts');
+    const capture = { v: 2, url: URL, title: '', jsonld: [], sections } as never;
+    expect(sectionsBySlug(capture, () => null).size).toBe(0);
+  });
+
+  it('확장이 붙여 준 슬러그가 있으면 그것이 이긴다', async () => {
+    const { sectionsBySlug } = await import('../details/collect.ts');
+    const capture = {
+      v: 2,
+      url: 'chrome-extension://ricky',
+      title: '',
+      jsonld: [],
+      batch: [{ url: URL, slug: '확장이-정한-슬러그', title: '', jsonld: [], sections }],
+    } as never;
+    expect([...sectionsBySlug(capture, () => '주소로-찾은-슬러그').keys()]).toEqual([
+      '확장이-정한-슬러그',
+    ]);
+  });
+});
+
+
+/*
+ * 실측(TUMI): 소재가 "Primary Material / Ballistic Nylon" 로 적혀 있는데
+ * 제목을 `^material` 로만 잠가 둬서 못 읽었다. 40개 구획을 다 걷어 놓고 0건이었다.
+ */
+describe('한정어가 붙은 소재 제목', () => {
+  it('Primary Material 을 소재로 읽는다', async () => {
+    const { readDisclosure } = await import('../details/disclose.ts');
+    expect(readDisclosure([{ h: 'Primary Material', t: 'Ballistic Nylon' }]).material).toBe(
+      'Ballistic Nylon',
+    );
+  });
+
+  it('Recycled Materials 는 소재가 아니다 — 다른 것을 말하는 제목이다', async () => {
+    const { readDisclosure } = await import('../details/disclose.ts');
+    const out = readDisclosure([
+      { h: 'Recycled Materials', t: 'The following components incorporate recycled materials' },
+    ]);
+    expect(out.material).toBeNull();
+  });
+
+  it('앞의 것이 이긴다 — Primary Material 이 Recycled Materials 보다 먼저다', async () => {
+    const { readDisclosure } = await import('../details/disclose.ts');
+    const out = readDisclosure([
+      { h: 'Primary Material', t: 'Ballistic Nylon' },
+      { h: 'Material', t: '다른 값' },
+    ]);
+    expect(out.material).toBe('Ballistic Nylon');
+  });
+});
+
+
+/*
+ * 접힌 아코디언의 "본문"은 옆 항목 제목들이다. 수집기에서도 막지만 이미 받아 둔
+ * 캡처에는 남아 있고, 그게 최신이면 그대로 이긴다 — 없는 것보다 틀린 것이 나쁘다.
+ */
+describe('제목을 본문으로 오인한 값', () => {
+  const CG = [
+    { h: 'Materials & Care', t: 'Size & Fit Shipping & Returns Product Warranty' },
+    { h: 'Size & Fit', t: 'Shipping & Returns Product Warranty' },
+    { h: 'Shipping & Returns', t: 'Product Warranty' },
+    { h: 'Product Warranty', t: 'Packaging' },
+  ];
+
+  it('옆 제목들로 채워진 본문은 소재로 쓰지 않는다', async () => {
+    const { readDisclosure } = await import('../details/disclose.ts');
+    expect(readDisclosure(CG).material).toBeNull();
+  });
+
+  it('진짜 본문은 그대로 읽는다', async () => {
+    const { readDisclosure } = await import('../details/disclose.ts');
+    const out = readDisclosure([
+      ...CG,
+      { h: 'Material', t: 'Recycled Organic Arctic Tech® 85% 폴리에스터' },
+    ]);
+    expect(out.material).toBe('Recycled Organic Arctic Tech® 85% 폴리에스터');
+  });
+
+  it('제목 하나만 겹치는 것은 본문으로 본다 — 지나치게 버리지 않는다', async () => {
+    const { isHeadingList } = await import('../details/disclose.ts');
+    expect(isHeadingList('Ballistic Nylon', [{ h: 'Ballistic Nylon', t: '' }])).toBe(false);
+  });
+});

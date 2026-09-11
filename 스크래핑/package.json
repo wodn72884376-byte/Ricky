@@ -22,7 +22,9 @@
     "autostart": "tsx src/cli.ts autostart",
     "manage": "tsx src/cli.ts manage",
     "disclose": "tsx src/cli.ts disclose",
-    "intake": "tsx src/cli.ts intake"
+    "intake": "tsx src/cli.ts intake",
+    "catalog:import": "npm --prefix .. run catalog:import --",
+    "db:seed": "npm --prefix .. run db:seed --"
   },
   "dependencies": {
     "dotenv": "^17.2.3",

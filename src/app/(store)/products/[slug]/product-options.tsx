@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { NaverPayButton } from '@/components/store/naver-pay-button';
+import { WishButton } from '@/components/store/wish-button';
 import { Button } from '@/components/ui/button';
 import { add } from '@/lib/cart-store';
 import { cn } from '@/lib/utils/cn';
@@ -26,9 +27,12 @@ import type { StockCell } from '@/app/api/stock/[slug]/route';
 export function ProductOptions({
   product,
   colorIndex,
+  wishedKeys = [],
 }: {
   product: CatalogProduct;
   colorIndex: number;
+  /** 서버가 읽어 온 "이미 찜한" 색상·사이즈 조합. 비로그인이면 빈 배열이다 */
+  wishedKeys?: string[];
 }) {
   const router = useRouter();
   const [size, setSize] = useState<string | null>(
@@ -207,6 +211,12 @@ export function ProductOptions({
         <Button variant="ghost" size="lg" onClick={addToCart} className="w-full">
           장바구니 담기
         </Button>
+
+        {/*
+          찜은 장바구니 아래다. 담기(지금 산다)와 찜(나중에 본다)이 같은 위계로 나란히
+          있으면 무엇이 다음 행동인지 흐려진다 — 순서가 곧 권유다.
+        */}
+        <WishButton slug={product.slug} color={variant.color} size={size} wishedKeys={wishedKeys} />
       </div>
 
       {/*

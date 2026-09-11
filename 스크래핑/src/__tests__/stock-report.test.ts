@@ -202,3 +202,41 @@ describe('renderStockHtml — 미확인 색상', () => {
     expect(md).not.toContain('사이즈 미확인');
   });
 });
+
+
+/*
+ * 실측 2026-09-04: 캐나다구스 435행·폴로 439행이 전부 in_stock 이었다.
+ * 캐나다구스가 품절을 `data-orderable="false"` 하나로만 말하는데 그걸 안 보고 있었다.
+ * **오류가 안 나는 고장**이라 수치는 멀쩡해 보였고, 없는 재고를 파는 쪽이라 더 나쁘다.
+ */
+describe('품절이 한 건도 없는 브랜드', () => {
+  const rows = (brand: string, n: number, out = 0) =>
+    Array.from({ length: n }, (_, i) => ({
+      brand,
+      availability: i < out ? 'out_of_stock' : 'in_stock',
+    }));
+
+  it('행이 많은데 품절 0건이면 짚는다', async () => {
+    const { allInStockBrands } = await import('../stock/report.ts');
+    expect(allInStockBrands(rows('canadagoose', 435))).toEqual([
+      { brand: 'canadagoose', rows: 435 },
+    ]);
+  });
+
+  it('품절이 하나라도 있으면 짚지 않는다', async () => {
+    const { allInStockBrands } = await import('../stock/report.ts');
+    expect(allInStockBrands(rows('canadagoose', 435, 1))).toEqual([]);
+  });
+
+  it('행이 적은 브랜드는 짚지 않는다 — 정말 다 있을 수 있다', async () => {
+    const { allInStockBrands } = await import('../stock/report.ts');
+    expect(allInStockBrands(rows('tumi', 6))).toEqual([]);
+  });
+
+  it('low_stock 도 품절 신호로 센다 — 판정이 살아 있다는 뜻이다', async () => {
+    const { allInStockBrands } = await import('../stock/report.ts');
+    const mixed = [...rows('arcteryx', 100)];
+    mixed[0]!.availability = 'low_stock';
+    expect(allInStockBrands(mixed)).toEqual([]);
+  });
+});

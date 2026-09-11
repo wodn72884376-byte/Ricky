@@ -45,7 +45,26 @@ export type SiteConfig = {
    *
    * 기본값은 `'auto'`. 막힌 것만 표시한다.
    */
-  automation?: 'auto' | 'bookmarklet';
+  /**
+   * 재고를 무엇이 받아 오는가.
+   *   auto        서버가 그냥 받는다 (노비스·아크테릭스·코치)
+   *   bookmarklet 서버는 막히고 **확장**(사람의 브라우저)이 연다
+   *   manual      확장도 못 연다. 사람이 직접 연 탭에서 북마클릿을 눌러야 한다
+   *
+   * 셋을 가르는 이유는 하나다 — 못 여는 곳에 확장을 보내면 회차마다 조용히 실패한다.
+   */
+  automation?: 'auto' | 'bookmarklet' | 'manual';
+
+  /**
+   * 스토어 플랫폼. 어댑터를 고르는 데 쓴다.
+   *
+   * `'shopify'` 면 상품마다 `<URL>.js` 가 열려 있어 색상·사이즈·재고를 원본 그대로
+   * 받는다. Shopify 의 JSON-LD 는 **축이 없어서**(offer 만 있고 색상·사이즈를
+   * 말하지 않는다) 범용 어댑터로는 한 상품이 사이즈 없는 여러 줄이 된다.
+   *
+   * 기본값은 `'generic'` — JSON-LD 를 읽는다.
+   */
+  platform?: 'generic' | 'shopify';
 
   /**
    * 같은 브랜드로 인정하는 **추가 호스트**.
@@ -464,14 +483,30 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
     labelKo: '투미',
     defaultCategory: '여행 가방',
     ca: {
-      origin: 'https://www.tumi.ca',
-      entry: 'https://www.tumi.ca/',
+      /*
+       * 캐나다 공식몰은 `ca.tumi.com` 이다. 예전에 적어 둔 `www.tumi.ca` 는
+       * 연결 자체가 끊겨 "차단"으로 기록돼 있었는데, 실은 그 주소가 아니었다
+       * (2026-09-01 실측: ca.tumi.com 은 robots.txt 를 200 으로 내준다).
+       */
+      origin: 'https://ca.tumi.com',
+      entry: 'https://ca.tumi.com/en/',
       transport: 'browser',
-      // 일반 요청은 연결 자체가 끊긴다 — 자동 수집 경로가 없다.
-      automation: 'bookmarklet',
-      sitemapUrls: ['https://www.tumi.ca/sitemap_index.xml', 'https://www.tumi.ca/sitemap.xml'],
+      /*
+       * 주소는 맞췄지만 PDP 는 여전히 막힌다 — "Access to this page has been denied".
+       * 게다가 robots 가 `Visit-time: 0515-0915` (ET) 로 방문 시간대까지 못박아 두었다.
+       * 자동 수집 경로가 없으므로 재고는 확장(사람의 브라우저)으로만 받는다.
+       */
+      /*
+       * **확장도 못 연다.** 확장이 스스로 연 탭은 PerimeterX 에 걸린다
+       * (실측 2026-09-02: 3건 전부 '읽기 실패', 서버 요청은 307 + px-captcha).
+       * 대상에 넣어 두면 회차마다 3페이지를 열어 3번 실패하고, 아무도 안 본다.
+       * 사람이 직접 연 탭에서 북마클릿을 누르는 것만 통한다.
+       */
+      automation: 'manual',
+      extraHosts: ['www.tumi.ca'],
+      sitemapUrls: ['https://ca.tumi.com/sitemap_index.xml', 'https://www.tumi.com/sitemap_index.xml'],
       isProductUrl: (u) => /\/p\//.test(u) || /-\d{9,}\.html/.test(u),
-      searchUrl: (q) => `https://www.tumi.ca/search?q=${encodeURIComponent(q)}`,
+      searchUrl: (q) => `https://ca.tumi.com/en/search?q=${encodeURIComponent(q)}`,
       pdpWaitSelector: 'script[type="application/ld+json"]',
       // TUMI 는 전 세계 공통 스타일번호(예: 1171581041)를 쓴다 → 매칭 키로 최적
       productCodeFromUrl: (u) => u.match(/(\d{9,12})/)?.[1] ?? null,
@@ -498,8 +533,49 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
       슬리브: 'Sleeve',
     },
     notes:
-      '2026-08-26 실측: CA 는 연결 자체가 차단된다(HTTP·브라우저 모두 타임아웃). KR 은 열리지만 사이트맵이 없다. ' +
-      '전 세계 공통 스타일번호 덕에 CA 만 뚫리면 정확 매칭이 가능하다.',
+      '2026-09-01 실측: CA 공식몰은 ca.tumi.com 이다(예전 www.tumi.ca 는 응답이 없다). robots.txt 는 열리지만 ' +
+      'PDP 는 "Access to this page has been denied" 로 막히고, robots 가 Crawl-delay 5 · Visit-time 0515-0915(ET) 를 ' +
+      '명시한다. 재고는 확장(사람의 브라우저)으로만 받는다. 전 세계 공통 스타일번호 덕에 매칭 키는 정확하다.',
+  },
+
+  // -------------------------------------------------------------------------
+  nobis: {
+    key: 'nobis',
+    label: 'Nobis',
+    labelKo: '노비스',
+    defaultCategory: '다운 아우터',
+    ca: {
+      origin: 'https://nobis.com',
+      entry: 'https://nobis.com/',
+      /*
+       * Shopify 스토어프론트다. robots 가 `/products/` 를 허용하고 일반 요청에 200 을 준다
+       * (2026-09-01 실측). 봇 방어가 없어 지금까지 붙인 브랜드 중 가장 순하다.
+       */
+      transport: 'http',
+      platform: 'shopify',
+      sitemapUrls: ['https://nobis.com/sitemap.xml'],
+      isProductUrl: (u) => u.includes('/products/'),
+      followSitemap: (u) => /products/i.test(u),
+      searchUrl: (q) => `https://nobis.com/search?q=${encodeURIComponent(q)}`,
+      /*
+       * 브랜드 상품코드가 URL 에 없다. Shopify 핸들(`alta-mens-performance-shell-jacket`)이
+       * 그 자리를 대신하지만 숫자 코드가 아니므로 여기서는 null 로 둔다 —
+       * 상품코드 자리에 이름을 넣으면 코드로 대조하는 쪽이 조용히 틀린다.
+       */
+      productCodeFromUrl: () => null,
+    },
+    kr: null,
+    naverSeeds: ['노비스 패딩', '노비스 파카', '노비스 자켓'],
+    aliases: {
+      파카: 'Parka',
+      자켓: 'Jacket',
+      패딩: 'Parka',
+      베스트: 'Vest',
+    },
+    notes:
+      'Shopify 라 `<상품 URL>.js` 가 색상·사이즈·재고·가격을 원본 그대로 내준다. ' +
+      'JSON-LD 는 offer 만 있고 축이 없어 범용 어댑터로는 안 되므로 shopify 어댑터를 쓴다. ' +
+      '국내 공식몰이 없다 — 한국 정발가 비교 대상이 아니다.',
   },
 };
 

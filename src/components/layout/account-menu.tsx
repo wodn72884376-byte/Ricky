@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils/cn';
  * 헤더 우측 계정 영역.
  *
  * 비로그인: `로그인` 고스트 버튼 하나
- * 로그인:   프로필 아이콘 → 드롭다운 (내 정보 / 주문 내역 / 1:1 문의 / 로그아웃)
+ * 로그인:   프로필 아이콘 → 드롭다운 (내 정보 / 주문 내역 / 찜한 상품 / 1:1 문의 / 로그아웃)
  *
  * 세션은 클라이언트에서 구독한다. 레이아웃에서 서버로 읽으면 홈이 정적 렌더를 잃는다.
  * `onAuthStateChange`는 외부 시스템 구독이므로 effect의 정당한 용도다.
@@ -22,6 +22,8 @@ import { cn } from '@/lib/utils/cn';
 const MENU = [
   { label: '내 정보', href: '/account' },
   { label: '주문 내역', href: '/account/orders' },
+  /* 2026-08-28에 뺐다가 2026-09-02에 되살렸다. DESIGN.md §4 계정 드롭다운 규격에 원래 있다 */
+  { label: '찜한 상품', href: '/account/wishlist' },
   { label: '1:1 문의', href: '/support' },
 ];
 

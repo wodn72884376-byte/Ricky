@@ -12,7 +12,8 @@ export type BrandKey =
   | 'canadagoose'
   | 'lululemon'
   | 'coach'
-  | 'tumi';
+  | 'tumi'
+  | 'nobis';
 
 export type Region = 'CA' | 'KR';
 

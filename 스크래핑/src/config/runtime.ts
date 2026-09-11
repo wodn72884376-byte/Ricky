@@ -39,6 +39,15 @@ export const runtime = {
   /** 신제품 판정: releaseDate/lastmod 가 최근 N일 이내 */
   newProductWindowDays: 120,
 
+  /**
+   * 회차 산출물·수집 파일을 몇 개까지 두는가.
+   *
+   * 수집 파일은 개수로 자르지 않는다 — 브랜드마다 담긴 주소가 달라서, 개수로 세면
+   * 브랜드가 통째로 사라진다(실측 2026-09-04 사고). 더 새 파일이 같은 주소를 전부
+   * 덮을 때만 지운다. `retention.ts` 참고.
+   */
+  keepRuns: int(process.env.KEEP_RUNS, 5),
+
   paths: {
     cache: new URL('../../cache/', import.meta.url),
     data: new URL('../../data/', import.meta.url),

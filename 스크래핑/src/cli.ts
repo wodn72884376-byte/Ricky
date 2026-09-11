@@ -29,7 +29,8 @@ import { renderReport } from './report/markdown.ts';
 import { collectBrandSignals } from './signals/collect.ts';
 import { runStockCheck } from './stock/check.ts';
 import { diffStock } from './stock/diff.ts';
-import { renderStockReport, toStockCsv } from './stock/report.ts';
+import { allInStockBrands, renderStockReport, toStockCsv } from './stock/report.ts';
+import { sweep } from './stock/retention.ts';
 import { renderStockHtml } from './stock/html.ts';
 import { toSupabaseCsv, toSupabasePayload } from './stock/supabase.ts';
 import {
@@ -43,7 +44,9 @@ import { collectReports, renderDashboard } from './stock/dashboard.ts';
 import { buildExtension } from './extension/build.ts';
 import { watchCaptures } from './stock/watch.ts';
 import { writeDisclosure } from './details/collect.ts';
-import { intakeProduct } from './details/intake.ts';
+import { intakeFromCaptures, intakeProduct } from './details/intake.ts';
+import { writeIntakeUrls } from './details/urls.ts';
+import { unknownColourUrls } from './stock/colours.ts';
 import {
   buildConsoleData,
   consolePage,
@@ -66,7 +69,7 @@ import {
   catalogFingerprint,
   nameSlug,
 } from './stock/bookmarklet.ts';
-import { importCaptures } from './stock/import.ts';
+import { canonicalUrl, importCaptures } from './stock/import.ts';
 import { naverMode, naverSearch, NaverNotConfiguredError } from './signals/naverClient.ts';
 
 // 프로젝트 경로에 한글이 포함된다 → fileURLToPath (CLAUDE.md 코드 컨벤션)
@@ -107,6 +110,10 @@ type Args = {
   into: string | null;
   /** 파일을 쓰지 않고 무엇을 할지만 보여 준다. */
   dryRun: boolean;
+  /** `intake --from-captures` — 확장이 걷어 온 캡처에서 상품 폴더를 만든다. */
+  fromCaptures: boolean;
+  /** 주소·이름으로 성별을 못 읽는 상품에 사람이 주는 값. */
+  gender: '남성' | '여성' | null;
   /** watch 의 폴링 간격(초). */
   everySec: number;
   /** 수집 후 Supabase 적재를 건너뛴다. 수집만 시험할 때 쓴다. */
@@ -145,6 +152,8 @@ export function parseArgs(argv: string[]): Args {
     positionals,
     into: flags.get('into') ?? null,
     dryRun: flags.get('dry') === 'true',
+    fromCaptures: flags.get('from-captures') === 'true',
+    gender: flags.get('gender') === '남성' ? '남성' : flags.get('gender') === '여성' ? '여성' : null,
     everySec: num('every', 20),
     noLoad: flags.get('no-load') === 'true',
   };
@@ -428,18 +437,44 @@ async function stock(args: Args): Promise<void> {
        * 확장이 지금 열어야 할 페이지 목록. 캡처에 실린 것과 다르면 크롬의 확장이
        * 낡은 것이다 — 상품 목록이 그대로여도 주소가 새로 채워지면 달라진다.
        */
+      /*
+       * **한 번만 푼다.** 세 군데(지문·색상 대조·고시 슬러그)에서 각각 부르면
+       * 캐나다구스 사이트맵 429 재시도를 세 번 겪는다 — 실측: 회차가 2분 넘게 걸렸다.
+       */
+      const resolved = await resolveTargetUrls(catalogTargets(), { fresh: args.fresh });
       const targetsFp = targetsFingerprint(
-        (await resolveTargetUrls(catalogTargets(), { fresh: args.fresh }))
+        resolved
           .filter((t) => BRANDS[t.brand].ca.automation === 'bookmarklet')
           .flatMap((t) => t.urls),
       );
       results.push(...(await importCaptures(dir, { catalogFp: fp, targetsFp })));
 
       /*
+       * 화면에 있던 **다른 색상 주소** 중 카탈로그가 모르는 것. 색상이 곧 주소인
+       * 브랜드는 이걸 안 알려 주면 색상이 한두 개로 끝난 채 아무 표시가 없다
+       * (실측: 캐나다구스 3상품·TUMI 3상품이 그렇게 등록을 마쳤다).
+       */
+      const newColours = await unknownColourUrls(dir, resolved.flatMap((t) => t.urls));
+      if (newColours.length > 0) {
+        log.warn(`카탈로그에 없는 색상 주소 ${newColours.length}건 — 신규상품.txt 에 넣으면 받아 온다`);
+        for (const c of newColours.slice(0, 12)) {
+          console.log(`    ${(c.label ?? '이름 없음').padEnd(22)} ${c.url}`);
+        }
+        if (newColours.length > 12) console.log(`    … 외 ${newColours.length - 12}건`);
+      }
+
+      /*
        * 고시 항목도 같은 파일에서 나온다. 따로 명령을 치게 하면 결국 안 치게 되고,
        * 확장이 걷어 온 값이 파일에만 남는다. 여기서 같이 뽑는다 — 네트워크를 쓰지 않는다.
        */
-      const { count } = await writeDisclosure(dir);
+      /*
+       * 확장 캡처에는 slug 가 실려 있지만 단건 북마클릿 캡처에는 없다 — 사람이 누른
+       * 페이지가 어느 상품인지 모르기 때문이다. 카탈로그 주소로 되찾아 준다.
+       * 이게 없으면 확장이 못 여는 브랜드(캐나다구스·TUMI)의 고시 항목이 통째로 버려진다.
+       */
+      const slugByUrl = new Map<string, string>();
+      for (const t of resolved) for (const u of t.urls) slugByUrl.set(canonicalUrl(u), t.slug);
+      const { count } = await writeDisclosure(dir, (u) => slugByUrl.get(canonicalUrl(u)) ?? null);
       if (count > 0) {
         console.log('    카탈로그에 반영하려면: npm run catalog:import (상위 프로젝트)');
       }
@@ -533,6 +568,17 @@ async function stock(args: Args): Promise<void> {
 
     const c = payload.meta.counts;
     log.info(`  연동 대상 variant ${c.linked}건 · 미연결 ${c.unlinked}건`);
+
+    /*
+     * 품절 판정이 깨지면 오류가 안 난다 — 수치는 멀쩡하고 재고만 부풀어 있다.
+     * 없는 재고를 파는 쪽이라 품절 오판보다 나쁘므로 회차마다 확인한다.
+     */
+    for (const b of allInStockBrands(rows)) {
+      log.warn(
+        `${b.brand}: ${b.rows}행이 전부 재고 있음 — 품절 판정이 깨졌을 수 있다.\n` +
+          '    공식몰에서 품절인 사이즈를 하나 골라 리포트와 대조해 봐라.',
+      );
+    }
     const moved = payload.variants.filter((v) => v.priceChanged).length;
     if (moved > 0) log.warn(`  카탈로그와 원가가 달라진 variant ${moved}건 — 판매가 재계산 필요`);
     for (const a of payload.priceAlerts) {
@@ -542,6 +588,26 @@ async function stock(args: Args): Promise<void> {
           `${a.odd.map((o) => `${o.color} CA$${(o.cadCents / 100).toFixed(2)}`).join(', ')})`,
       );
     }
+  }
+
+  /*
+   * 지난 회차가 남긴 파일을 치운다. **이번 회차 파일을 다 쓴 뒤**에 한다 —
+   * 먼저 지우면 방금 만든 것이 셈에 들어가 지워질 수 있다.
+   *
+   * 수집 파일은 회차마다 전부 다시 읽힌다. 오래 두면 사흘 전 값이 지금 재고에 섞이고,
+   * 고친 값이 옛 캡처에 덮여 되살아난다 — 정리가 아니라 교정이다.
+   * 다만 **더 새 파일이 같은 주소를 전부 덮은 것만** 지운다.
+   */
+  const swept = await sweep({
+    dataDir: DATA_DIR,
+    captureDir: args.importDir ?? defaultDownloadsDir(),
+    keepRuns: runtime.keepRuns,
+  });
+  if (swept.runs + swept.captures > 0) {
+    log.info(
+      `지난 회차 정리 — 산출물 ${swept.runs}건 · 수집 파일 ${swept.captures}건 지웠다 ` +
+        `(최근 ${runtime.keepRuns}회차 · 새 수집분이 덮은 캡처만)`,
+    );
   }
 
   // 고정 주소 대시보드를 갱신한다. 타임스탬프 파일을 매번 찾지 않게 하려는 것이다.
@@ -752,8 +818,68 @@ async function manage(): Promise<void> {
  */
 async function intake(args: Args): Promise<void> {
   const urls = args.positionals;
+
+  /*
+   * 서버가 페이지를 못 여는 브랜드(캐나다구스·TUMI)는 확장이 걷어 온 캡처에서 받는다.
+   * 이미지 CDN 은 막혀 있지 않으므로 주소만 받아 오고 내려받는 일은 서버가 한다.
+   */
+  if (args.fromCaptures) {
+    const dir = args.importDir ?? defaultDownloadsDir();
+    log.step(`캡처에서 상품 폴더 받아 오기 (${dir})`);
+    const results = await intakeFromCaptures({
+      dir,
+      ...(args.gender ? { gender: args.gender } : {}),
+      dryRun: args.dryRun,
+    });
+
+    let failed = 0;
+    for (const r of results) {
+      if (r.error) {
+        log.warn(`${r.url}\n    ${r.error}`);
+        failed += 1;
+        continue;
+      }
+      log.info(`${r.productName} (${r.productCode ?? '코드 없음'}) → ${r.dir}`);
+      for (const c of r.colours) {
+        console.log(`      ${c.label.padEnd(24)} 이미지 ${String(c.files.length).padStart(2)}장 · ${c.cad === null ? 'CAD ?' : `CAD ${c.cad}`}`);
+      }
+      for (const s of r.skipped) log.warn(`    ${s}`);
+      /*
+       * 색상이 곧 주소인 브랜드는 주소 하나에 색상 하나뿐이다. 화면에서 본 나머지
+       * 색상 주소를 그대로 보여 준다 — 손으로 찾아 적게 하면 결국 안 적는다.
+       */
+      if (r.moreColourUrls?.length) {
+        console.log(`      이 상품엔 색상 주소가 ${r.moreColourUrls.length}개 더 있다 — 신규상품.txt 에 넣으면 다음 회차에 받는다`);
+        for (const c of r.moreColourUrls) {
+          console.log(`        ${(c.label ?? '이름 없음').padEnd(22)} ${c.url}`);
+        }
+      }
+    }
+    if (args.dryRun) {
+      console.log('\n    --dry 라 아무것도 쓰지 않았다.');
+      return;
+    }
+    /*
+     * 어느 페이지에서 받아 왔는지 남긴다. 이걸 안 적으면 상품은 올라가는데
+     * 재고 수집이 열 페이지를 몰라 재고만 영영 안 붙는다(실측: 6건).
+     */
+    await writeIntakeUrls(results);
+    if (failed > 0) process.exitCode = 1;
+    console.log(
+      '\n    details.txt 의 원산지·소재를 채운 뒤 상위 프로젝트에서 반영:\n' +
+        '      cd ..                        여기(스크래핑)에는 그 명령이 없다\n' +
+        '      npm run catalog:import       카탈로그·이미지 재생성\n' +
+        '      npm run db:seed -- --commit  DB 반영',
+    );
+    return;
+  }
+
   if (urls.length === 0) {
-    log.error('공식몰 상품 URL 을 하나 이상 줘야 한다.\n  예: npm run intake -- https://outlet.arcteryx.com/ca/en/shop/mens/sabre-sv-jacket-9910');
+    log.error(
+      '공식몰 상품 URL 을 하나 이상 줘야 한다.\n' +
+        '  예: npm run intake -- https://outlet.arcteryx.com/ca/en/shop/mens/sabre-sv-jacket-9910\n' +
+        '  서버가 못 여는 브랜드(캐나다구스·TUMI)는: npm run intake -- --from-captures',
+    );
     process.exitCode = 1;
     return;
   }
@@ -784,6 +910,7 @@ async function intake(args: Args): Promise<void> {
   if (failed > 0) process.exitCode = 1;
   console.log(
     '\n    상위 프로젝트에서 반영:\n' +
+      '      cd ..                        여기(스크래핑)에는 그 명령이 없다\n' +
       '      npm run catalog:import       카탈로그·이미지 재생성\n' +
       '      npm run db:seed -- --commit  DB 반영',
   );
@@ -800,7 +927,7 @@ async function disclose(args: Args): Promise<void> {
     );
     return;
   }
-  console.log('    상위 프로젝트에서 반영: npm run catalog:import && npm run db:seed -- --commit');
+  console.log('    상위 프로젝트에서 반영: cd .. && npm run catalog:import && npm run db:seed -- --commit');
 }
 
 async function scan(args: Args): Promise<void> {
@@ -938,14 +1065,16 @@ function bookmarkletCatalog(): {
  * 그 안에서만 성립한다(실측: 새 프로필 Playwright 는 헤드리스를 벗어도 막혔다).
  */
 async function extension(args: Args): Promise<void> {
-  const { dir, targets, missing, hosts, skipped, needDetails } = await buildExtension({
+  const { dir, targets, missing, hosts, skipped, manual, needDetails, needImages } = await buildExtension({
     fresh: args.fresh,
     all: args.allBrands,
   });
 
   const byBrand = new Map<string, number>();
   for (const t of targets) {
-    byBrand.set(BRANDS[t.brand as BrandKey].labelKo, (byBrand.get(BRANDS[t.brand as BrandKey].labelKo) ?? 0) + 1);
+    // 아직 등록 전인 상품은 브랜드를 못 읽을 수 있다. 그때는 '신규' 로 묶는다.
+    const label = BRANDS[t.brand as BrandKey]?.labelKo ?? '신규';
+    byBrand.set(label, (byBrand.get(label) ?? 0) + 1);
   }
 
   console.log();
@@ -963,11 +1092,31 @@ async function extension(args: Args): Promise<void> {
     );
   }
 
+  if (needImages > 0) {
+    log.info(
+      `아직 등록하지 않은 상품 ${needImages}건(신규상품.txt)은 **이미지 주소도 함께** 걷는다.\n` +
+        '  이미지는 한 번만 받으면 되는 값이라, 등록이 끝나면 다음 빌드에서 저절로 꺼진다.\n' +
+        '  받아 온 뒤:  npm run intake -- --from-captures',
+    );
+  }
+
   if (skipped.length > 0) {
     log.info(
       `${skipped.join('·')}는 확장에 넣지 않았다 — 서버에서 그냥 받아진다.\n` +
         '  npm run stock:all 이 이 브랜드를 자동 수집하면서 확장이 받아 둔 파일도 함께 읽는다.\n' +
         '  (확장까지 열면 같은 페이지를 두 번 긁는다. 굳이 넣으려면 --all-brands)',
+    );
+  }
+
+  /*
+   * 확장도 못 여는 브랜드. 대상에 넣어 두면 회차마다 열고 회차마다 실패하는데,
+   * 실패가 로그에만 남아 아무도 안 본다. 사람이 해야 하는 일이면 사람에게 말한다.
+   */
+  if (manual.length > 0) {
+    log.warn(
+      `${manual.join('·')}는 확장도 열지 못한다 — 봇 방어가 확장이 연 탭을 막는다.\n` +
+        '  이 브랜드는 사장님이 직접 상품 페이지를 열고 「RICKY 재고수집」 북마클릿을 눌러야 한다.\n' +
+        '  npm run bookmarklet 으로 설치 페이지를 만든다.',
     );
   }
 
@@ -1104,6 +1253,8 @@ RICKY 소싱 리서치 파이프라인
   npm run autostart                  위 감시를 재부팅 후에도 자동으로 켜지게 등록
   npm run manage                     재고관리.html 생성 (공식몰 주소 넣는 곳)
   npm run intake -- <공식몰 상품 URL>  상품 폴더를 받아 온다 (이미지 + 가격.txt)
+  npm run intake -- --from-captures  확장이 걷어 온 캡처에서 상품 폴더를 만든다
+                                     (캐나다구스·TUMI — 서버가 페이지를 못 연다)
                                      --into="Beta AR Jacket Men's" 면 기존 상품에 색상만 더한다
                                      --dry 면 무엇을 받을지만 보여 준다
   npm run disclose                   고시 항목만 다시 추출 (stock:all 이 이미 한다)
@@ -1127,6 +1278,9 @@ RICKY 소싱 리서치 파이프라인
                         기본은 상위 프로젝트에 등록된 상품만 조회한다
   --into=<폴더명>       intake 전용. 상품 폴더명을 직접 준다
   --dry                 intake 전용. 파일을 쓰지 않고 무엇을 할지만 보여 준다
+  --from-captures       intake 전용. 확장이 걷어 온 캡처에서 폴더를 만든다
+                        (서버가 못 여는 브랜드 — 캐나다구스·TUMI)
+  --gender=남성|여성    intake 전용. 주소·이름에 성별이 없을 때 준다
 
 준비
   1) npm install

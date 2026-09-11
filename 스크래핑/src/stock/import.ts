@@ -18,10 +18,12 @@ import {
   extractStyleCode,
   normalizeColour,
   normalizeSize,
+  productDisplayName,
 } from './normalize.ts';
 import {
   CAPTURE_FILE_PREFIX,
   type BatchItem,
+  type ColourJsonld,
   type DomOption,
   type StockCapture,
 } from './bookmarklet.ts';
@@ -51,10 +53,15 @@ export function captureToStocks(capture: StockCapture): ProductStock[] {
     captureToStock({
       v: capture.v,
       url: item.url,
-      title: item.title || capture.title,
+      /*
+       * 봉투 제목("RICKY 확장 수집")으로 떨어뜨리지 않는다 — 그건 상품명이 아니다.
+       * 실측: 렌더에 실패한 Murray Parka 가 그 이름으로 리포트에 실렸다.
+       */
+      title: item.title ?? '',
       capturedAt: capture.capturedAt,
       jsonld: item.jsonld ?? [],
       ...(item.dom ? { dom: item.dom } : {}),
+      ...(item.colourJsonld ? { colourJsonld: item.colourJsonld } : {}),
     }),
   );
 }
@@ -67,7 +74,7 @@ export function captureToStock(capture: StockCapture): ProductStock {
   const base = {
     brand: brand ?? ('arcteryx' as BrandKey),
     productUrl: capture.url,
-    productName: capture.title,
+    productName: productDisplayName(null, capture.title, capture.url),
     productCode: null,
     rows: [] as StockRow[],
     checkedAt,
@@ -108,10 +115,17 @@ export function captureToStock(capture: StockCapture): ProductStock {
   const productCode =
     product.productCode ?? BRANDS[brand].ca.productCodeFromUrl?.(capture.url) ?? null;
 
+  /*
+   * 상품명은 JSON-LD 가 먼저지만 **잘린 값은 쓰지 않는다** — 실측(캐나다구스):
+   * "Canada Goose Freestyle Crew Vest Black Disc (Men, Northstar White," 가
+   * 리포트에 그대로 실렸다. 문서 제목은 멀쩡하다.
+   */
+  const displayName = productDisplayName(product.name, capture.title, capture.url);
+
   const rows: StockRow[] = product.variants.map((v) => ({
     brand,
     productCode,
-    productName: product.name,
+    productName: displayName,
     productUrl: capture.url,
     sku: v.sku,
     gtin: v.gtin,
@@ -143,7 +157,7 @@ export function captureToStock(capture: StockCapture): ProductStock {
     return {
       ...base,
       brand,
-      productName: product.name,
+      productName: displayName,
       productCode: product.productCode,
       error: 'variant 정보가 없다 (사이즈·색상 마크업 변경 의심)',
     };
@@ -152,12 +166,69 @@ export function captureToStock(capture: StockCapture): ProductStock {
   return {
     brand,
     productUrl: capture.url,
-    productName: product.name,
+    productName: displayName,
     productCode,
     rows: merged,
     error: null,
     checkedAt,
   };
+}
+
+/**
+ * 색상 전용 페이지의 JSON-LD 를 "색상 + 사이즈 목록" 한 벌로 바꾼다.
+ *
+ * 랄프로렌 대표 페이지는 색상이 많아지면 사이즈를 통째로 빼고 색상마다 `InStock`
+ * 만 적어 보낸다 — 실측 2026-09-04, 3상품(625239·638616·648895) 33색이 전부
+ * 사이즈 없이 들어왔다. 화면에서 읽는 길도 막혀 있어(같은 배치의 랄프로렌 11개
+ * 페이지 전부 화면 사이즈 0개) 색상 전용 주소가 유일한 출처다.
+ *
+ * 색상 페이지가 그래도 여러 색상을 담고 있으면 **이 색상 것만** 남긴다.
+ * 안 그러면 옆 색상의 사이즈가 이 색상 재고로 들어간다 — 없는 재고를 만드는 쪽이다.
+ */
+export function colourSizePasses(
+  colourJsonld: ColourJsonld[],
+): Array<{ colour: string | null; sizes: DomOption[] }> {
+  const out: Array<{ colour: string | null; sizes: DomOption[] }> = [];
+
+  for (const entry of colourJsonld) {
+    const nodes: Array<Record<string, unknown>> = [];
+    for (const raw of entry.jsonld ?? []) {
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        for (const n of Array.isArray(parsed) ? parsed : [parsed]) {
+          if (n && typeof n === 'object') nodes.push(n as Record<string, unknown>);
+          const graph = (n as Record<string, unknown>)?.['@graph'];
+          if (Array.isArray(graph)) {
+            for (const g of graph) if (g && typeof g === 'object') nodes.push(g);
+          }
+        }
+      } catch {
+        // 상품과 무관한 블록이 섞여 있다
+      }
+    }
+
+    const product = extractProductFromNodes(nodes, 'CAD');
+    if (!product) continue;
+
+    const want = normalizeColour(entry.colour);
+    const named = product.variants.filter((v) => v.color);
+    const mine = named.length
+      ? named.filter((v) => normalizeColour(v.color) === want)
+      : product.variants;
+
+    const sizes: DomOption[] = [];
+    const seen = new Set<string>();
+    for (const v of mine) {
+      if (!v.size) continue;
+      const label = v.size.trim();
+      if (seen.has(label)) continue;
+      seen.add(label);
+      sizes.push({ label, available: v.availability === 'in_stock', selected: false });
+    }
+    if (sizes.length) out.push({ colour: entry.colour, sizes });
+  }
+
+  return out;
 }
 
 /**
@@ -185,17 +256,21 @@ function applyDomTruth(
   productName: string,
 ): StockRow[] {
   const dom = capture.dom;
-  if (!dom) return rows;
 
   /*
    * 색상을 눌러 가며 읽은 결과가 있으면 그것도 함께 합친다.
    * 랄프로렌은 색상이 6개 이상이면 JSON-LD 에서 사이즈를 빼기 때문에,
    * 그 상품들은 이 경로가 유일한 사이즈 출처다.
+   *
+   * 화면조차 못 읽은 경우를 위해 색상 전용 페이지에서 받아 온 JSON-LD 도 함께 넣는다.
+   * 셋 다 같은 모양(색상 + 사이즈 목록)으로 맞춰 두면 합치는 규칙은 하나로 끝난다.
    */
   const passes: Array<{ colour: string | null; sizes: DomOption[] }> = [
-    ...(dom.byColour ?? []),
-    { colour: dom.selectedColour, sizes: dom.sizes ?? [] },
+    ...colourSizePasses(capture.colourJsonld ?? []),
+    ...(dom?.byColour ?? []),
+    ...(dom ? [{ colour: dom.selectedColour, sizes: dom.sizes ?? [] }] : []),
   ];
+  if (passes.length === 0) return rows;
 
   const ctx: MergeContext = { brand, checkedAt, productCode, productName, url: capture.url };
 
@@ -309,6 +384,13 @@ function mergeColourSizes(
       source: 'manual',
     });
   }
+
+  /*
+   * 사이즈를 알아냈으면 "색상만 알고 사이즈는 모름" 자리표시(`-`)는 지운다.
+   * 남겨 두면 그 한 줄이 재고 한 칸으로 세어져 요약이 실제보다 좋아 보인다
+   * (실측: 638616 이 사이즈를 하나도 못 받고 "재고 15/15" 로 실렸다).
+   */
+  if ([...byLabel.keys()].some((l) => l !== '-')) byLabel.delete('-');
 
   return [...others, ...byLabel.values()];
 }

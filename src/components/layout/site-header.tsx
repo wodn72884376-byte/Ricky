@@ -118,6 +118,10 @@ export function SiteHeader({ menus }: {
 
   // 브랜드가 7개다. 좁은 데스크톱에서는 줄바꿈 대신 가로 스크롤로 흘린다 —
   // 내비 행이 두 줄이 되면 헤더 높이가 흔들리고 스티키 계산이 깨진다.
+  //
+  // 글자는 lg에서 18px(`text-util`), 1440px부터 22px(`text-nav`)다 (2026-09-02).
+  // 22px 고정은 브랜드 7개 + Sizing/Customs 가 1280px 노트북에서 끝까지 차서
+  // 가로 스크롤로 밀렸다 — 폭이 좁을수록 항목이 많이 보여야 하는 행이다.
   const brandRow = (
     <div className="flex min-w-0 items-center gap-6 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {BRAND_COLUMNS.map((brand) => (
@@ -126,7 +130,7 @@ export function SiteHeader({ menus }: {
           href={brandHref(brand.slug)}
           className={cn(
             'flex shrink-0 items-center',
-            condensed ? 'h-9 text-util' : 'h-11 text-nav',
+            condensed ? 'h-9 text-util' : 'h-11 text-util xl:text-nav',
             pathname.startsWith(`/brands/${brand.slug}`)
               ? 'font-extrabold text-ink'
               : 'font-semibold text-ink',
@@ -138,10 +142,10 @@ export function SiteHeader({ menus }: {
         </Link>
       ))}
       <span aria-hidden="true" className="h-3 w-px shrink-0 bg-outline" />
-      <Link href="/guide/sizing" className={cn('flex shrink-0 items-center font-semibold text-ink', condensed ? 'h-9 text-util' : 'h-11 text-nav', 'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',)}>
+      <Link href="/guide/sizing" className={cn('flex shrink-0 items-center font-semibold text-ink', condensed ? 'h-9 text-util' : 'h-11 text-util xl:text-nav', 'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',)}>
         Sizing
       </Link>
-      <Link href="/guide/customs" className={cn('flex shrink-0 items-center font-semibold text-ink', condensed ? 'h-9 text-util' : 'h-11 text-nav', 'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',)}>
+      <Link href="/guide/customs" className={cn('flex shrink-0 items-center font-semibold text-ink', condensed ? 'h-9 text-util' : 'h-11 text-util xl:text-nav', 'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',)}>
         Customs
       </Link>
     </div>

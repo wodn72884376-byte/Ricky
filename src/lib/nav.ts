@@ -70,6 +70,13 @@ const OUTERWEAR_LED: CategoryEntry[] = [
   { label: '악세서리', value: 'accessory' },
 ];
 
+/** 가방이 전부인 브랜드. 의류 칸을 열어 두면 늘 비어 있는 목록이 생긴다 */
+const BAGS: CategoryEntry[] = [
+  { label: '전체', value: null },
+  { label: '가방', value: 'bag' },
+  { label: '악세서리', value: 'accessory' },
+];
+
 export const BRAND_COLUMNS: BrandColumn[] = [
   { slug: 'arcteryx', label: "Arc'teryx", categories: APPAREL },
   { slug: 'lululemon', label: 'lululemon', categories: APPAREL },
@@ -77,7 +84,9 @@ export const BRAND_COLUMNS: BrandColumn[] = [
   { slug: 'polo', label: 'Polo Ralph Lauren', short: 'Polo', categories: APPAREL },
   { slug: 'tommy', label: 'Tommy Hilfiger', short: 'Tommy', categories: APPAREL, comingSoon: true },
   { slug: 'canada-goose', label: 'Canada Goose', categories: OUTERWEAR_LED },
-  { slug: 'nobis', label: 'Nobis', categories: OUTERWEAR_LED, comingSoon: true },
+  { slug: 'nobis', label: 'Nobis', categories: OUTERWEAR_LED },
+  // 재고는 확장(사람의 브라우저)으로만 들어온다 — 공식몰이 서버 요청을 막는다
+  { slug: 'tumi', label: 'TUMI', categories: BAGS, comingSoon: true },
 ];
 
 /** 헤더 3행·푸터처럼 좁은 줄에서 쓰는 표기 */

@@ -95,6 +95,16 @@ export async function fetchJson<T>(url: string, opts: FetchOptions = {}): Promis
   return JSON.parse(body) as T;
 }
 
+/** JSON 엔드포인트용. 실패해도 파이프라인을 멈추지 않아야 하는 자리에서 쓴다. */
+export async function tryFetchJson<T>(url: string, opts: FetchOptions = {}): Promise<T | null> {
+  try {
+    return await fetchJson<T>(url, opts);
+  } catch (err) {
+    log.warn(`JSON fetch 실패 ${url}`, err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
 /** 실패해도 파이프라인을 멈추지 않아야 하는 자리에서 쓴다. */
 export async function tryFetchText(
   url: string,

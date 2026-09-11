@@ -1,10 +1,18 @@
+import { mkdtemp, mkdir, readdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
   candidateUrls,
   genderDirOf,
   imageBaseOf,
+  discFromUrl,
+  imageRenditions,
+  looksTruncated,
   priceFileText,
+  productFactsOf,
+  stripDisc,
   targetFileName,
   VIEW_SUFFIXES,
 } from '../details/intake.ts';
@@ -133,5 +141,165 @@ describe('브랜드 호스트', () => {
     expect(belongsToSite(BRANDS.arcteryx.ca, 'https://arcteryx.com.evil.example/x')).toBe(false);
     expect(belongsToSite(BRANDS.arcteryx.ca, 'not a url')).toBe(false);
     expect(brandFromUrl('https://example.com/x')).toBeNull();
+  });
+});
+
+
+/*
+ * 실측(2026-09-02, 캐나다구스): JSON-LD 의 name 이 중간에서 끊긴다.
+ *   tonal-disc 페이지  "Canada Goose Shelburne Parka Black Disc (Women,"
+ *   black-disc 페이지  "Canada Goose Shelburne Parka Black Disc (Women,"
+ * 두 상품이 **같은 문자열**이라 그대로 쓰면 한 폴더로 합쳐진다 — 오류 없이 상품이 사라진다.
+ */
+describe('잘린 상품명', () => {
+  const ld = (name: string) => [JSON.stringify({ '@type': 'Product', name })];
+
+  it('괄호가 안 닫힌 이름은 버리고 문서 제목을 쓴다', () => {
+    const facts = productFactsOf(
+      ld('Canada Goose Shelburne Parka Black Disc (Women,'),
+      'Shelburne Parka Tonal Disc | Canada Goose',
+    );
+    expect(facts.name).toBe('Shelburne Parka Tonal Disc');
+  });
+
+  it('두 상품이 서로 다른 폴더가 된다', () => {
+    const a = productFactsOf(ld('Canada Goose Shelburne Parka Black Disc (Women,'), 'Shelburne Parka Tonal Disc | Canada Goose');
+    const b = productFactsOf(ld('Canada Goose Shelburne Parka Black Disc (Women,'), 'Shelburne Parka Black Disc | Canada Goose');
+    expect(a.name).not.toBe(b.name);
+  });
+
+  it('멀쩡한 이름은 그대로 쓴다 — 제목보다 JSON-LD 가 정확하다', () => {
+    const facts = productFactsOf(ld('Alta Performance Shell Jacket'), 'Alta | Nobis');
+    expect(facts.name).toBe('Alta Performance Shell Jacket');
+  });
+
+  it('괄호가 짝을 이루면 잘린 게 아니다', () => {
+    expect(looksTruncated('Freestyle Vest (Women, Black)')).toBe(false);
+    expect(looksTruncated('Freestyle Vest (Women,')).toBe(true);
+    expect(looksTruncated('Search Backpack')).toBe(false);
+  });
+});
+
+/*
+ * TUMI 는 Scene7 을 쓴다. 갤러리에 걸린 주소는 480x583·32KB 라 상세에 못 쓰고,
+ * 곁뷰는 200px 미만 썸네일이라 아예 걷히지 않는다 — 상품당 1장으로 끝났다.
+ */
+describe('Scene7 렌디션', () => {
+  const S7 = 'https://tumi.scene7.com/is/image/Tumi/1619209641_main';
+
+  it('원본 크기를 요구하고 비율을 깨는 값을 뗀다', () => {
+    const [first] = imageRenditions(`${S7}?wid=480&hei=582&qlt=75&fmt=webp`);
+    expect(first).toBe(`${S7}?wid=2000`);
+  });
+
+  it('_main 옆의 곁뷰를 함께 시도한다 — 없는 뷰는 403 이고 오류가 아니다', () => {
+    const out = imageRenditions(`${S7}?wid=480`);
+    expect(out).toHaveLength(7);
+    expect(out[1]).toBe('https://tumi.scene7.com/is/image/Tumi/1619209641_alt1?wid=2000');
+    expect(out[6]).toBe('https://tumi.scene7.com/is/image/Tumi/1619209641_alt6?wid=2000');
+  });
+
+  it('Scene7 이 아니면 손대지 않는다', () => {
+    const u = 'https://images.canadagoose.com/image/upload/v1/product-image/3802WT_9394_a.jpg';
+    expect(imageRenditions(u)).toEqual([u]);
+  });
+});
+
+
+/*
+ * 실측(캐나다구스): 갤러리 주소가 문서 기준 상대 경로라 그대로 절대주소를 만들면
+ * 상품 페이지 밑으로 붙는다. 5건 전부 "이미지를 하나도 못 받았다" 로 끝났다.
+ */
+describe('캐나다구스 이미지 주소 바로잡기', () => {
+  const WRONG =
+    'https://www.canadagoose.com/ca/en/pr/q_auto/v1753385213/product-image/3802WT_9394_fsph.jpg';
+  const RIGHT =
+    'https://images.canadagoose.com/image/upload/q_auto/v1753385213/product-image/3802WT_9394_fsph.jpg';
+
+  it('상품 페이지 밑에 붙은 주소를 이미지 CDN 으로 옮긴다', () => {
+    expect(imageRenditions(WRONG)).toEqual([RIGHT]);
+  });
+
+  it('이미 올바른 주소는 그대로다', () => {
+    expect(imageRenditions(RIGHT)).toEqual([RIGHT]);
+  });
+
+  it('파일 이름은 손대지 않는다 — 임포터가 여기서 SKU·색상·뷰를 읽는다', () => {
+    expect(imageRenditions(WRONG)[0]!.endsWith('3802WT_9394_fsph.jpg')).toBe(true);
+  });
+
+  it('상품 이미지가 아닌 주소는 옮기지 않는다', () => {
+    const nav = 'https://www.canadagoose.com/on/demandware.static/nav-sprite.svg';
+    expect(imageRenditions(nav)).toEqual([nav]);
+  });
+});
+
+
+/*
+ * 이미지를 다시 받으면 1.jpg 부터 덮어쓴다. 이번에 덜 받으면 지난 회차의 뒷번호가
+ * 그대로 남는다 — 실측: 자리표시를 거르게 고친 뒤에도 TUMI 폴더에 7.jpg (깨진 그림)가
+ * 남아 상세 마지막 컷으로 들어갔다.
+ */
+describe('다시 받을 때 남는 파일', () => {
+  it('우리가 붙인 번호 파일만 지우고 사람이 넣은 파일은 둔다', async () => {
+    const { clearNumberedForTest } = await import('../details/intake.ts');
+    const dir = await mkdtemp(join(tmpdir(), 'ricky-intake-'));
+    await mkdir(dir, { recursive: true });
+    for (const n of ['1.jpg', '7.jpg', '2.png', '실측-라벨.jpg', 'notes.txt']) {
+      await writeFile(join(dir, n), 'x');
+    }
+
+    await clearNumberedForTest(dir);
+
+    expect((await readdir(dir)).sort()).toEqual(['notes.txt', '실측-라벨.jpg']);
+  });
+});
+
+
+/*
+ * 실측(캐나다구스): JSON-LD 에 sku 가 없어 5건 전부 "코드 없음" 으로 들어갔고,
+ * 임포터가 "재고 조회 대상에서 빠진다" 고 경고했다 — 상품은 올라가는데 재고가
+ * 영영 안 붙는, 조용한 쪽의 사고다. 규칙은 어댑터가 이미 들고 있다.
+ */
+describe('주소에서 읽는 상품코드', () => {
+  it('캐나다구스 주소 끝의 코드를 읽는다', async () => {
+    const { BRANDS } = await import('../config/brands.ts');
+    const read = BRANDS.canadagoose.ca.productCodeFromUrl!;
+    expect(read('https://www.canadagoose.com/ca/en/pr/shelburne-parka-tonal-disc-3802WT.html')).toBe('3802WT');
+    expect(read('https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html')).toBe('3035W');
+    expect(read('https://www.canadagoose.com/ca/en/pr/freestyle-vest-2836L.html')).toBe('2836L');
+  });
+
+  it('JSON-LD 에 코드가 있으면 그쪽이 이긴다 — 공식몰이 말한 값이 우선이다', () => {
+    const facts = productFactsOf(
+      [JSON.stringify({ '@type': 'Product', name: 'Search Backpack', sku: '01424801041' })],
+      'Search Backpack | TUMI',
+    );
+    expect(facts.code).toBe('01424801041');
+  });
+});
+
+
+/*
+ * 캐나다구스는 같은 파카를 가슴 디스크만 바꿔 따로 판다. 상품 폴더를 따로 두면
+ * 상품명이 같아 슬러그가 겹친다 — 실측: canada-goose-shelburne-parka-women 이
+ * 카탈로그에 두 번 들어갔고, 둘 중 하나가 조용히 사라질 자리였다.
+ */
+describe('캐나다구스 디스크', () => {
+  it('주소가 디스크를 말한다 — 말이 없으면 Classic 이다', () => {
+    const pr = 'https://www.canadagoose.com/ca/en/pr';
+    expect(discFromUrl(`${pr}/shelburne-parka-tonal-disc-3802WT.html`)).toBe('Tonal Disc');
+    expect(discFromUrl(`${pr}/shelburne-parka-black-disc-3802WB.html`)).toBe('Black Disc');
+    expect(discFromUrl(`${pr}/freestyle-vest-2836L.html`)).toBe('Classic Disc');
+  });
+
+  it('상품명에서 디스크를 떼면 두 SKU 가 같은 상품이 된다', () => {
+    expect(stripDisc('Shelburne Parka Tonal Disc')).toBe('Shelburne Parka');
+    expect(stripDisc('Shelburne Parka Black Disc')).toBe('Shelburne Parka');
+    expect(stripDisc('Mystique Parka')).toBe('Mystique Parka');
+  });
+
+  it('상품명 안쪽의 말은 건드리지 않는다 — 끝에 붙은 표기만 뗀다', () => {
+    expect(stripDisc('Freestyle Crew Vest')).toBe('Freestyle Crew Vest');
   });
 });

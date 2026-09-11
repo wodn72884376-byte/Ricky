@@ -7,7 +7,7 @@
 import { BRANDS } from '../config/brands.ts';
 import { EVENT_LABEL, sortEvents, type StockEvent } from './diff.ts';
 import { compareSizes } from './normalize.ts';
-import { summarize, type ProductStock, type StockRow } from './types.ts';
+import { summarize, unknownColours, type ProductStock, type StockRow } from './types.ts';
 
 const cad = (c: number | null) => (c === null ? '—' : `CA$${(c / 100).toFixed(2)}`);
 
@@ -209,9 +209,16 @@ export function renderStockReport(
       const s = summarize(p.rows);
       out.push(`#### [${p.productName}](${p.productUrl})`);
       out.push('');
+      /*
+       * 사이즈를 하나도 못 받은 색상은 "재고 있음"이 아니라 **모르는 것**이다.
+       * 안 적으면 랄프로렌처럼 사이즈를 빼고 전부 InStock 으로 주는 사이트에서
+       * 아무것도 모르는 상품이 만점으로 보인다 — 실측 사고(638616 "재고 15/15").
+       */
+      const unknown = unknownColours(p.rows);
       out.push(
         `\`${p.productCode ?? '-'}\` · ${priceLabel(p.rows)}` +
-          ` · 색상 ${s.colours} × 사이즈 ${s.sizes || 1} · **재고 ${s.inStock}/${s.totalVariants}**`,
+          ` · 색상 ${s.colours} × 사이즈 ${s.sizes || 1} · **재고 ${s.inStock}/${s.totalVariants}**` +
+          (unknown > 0 ? ` · ⚠️ 사이즈 미확인 ${unknown}색` : ''),
       );
       out.push('');
       out.push(...renderProduct(p.rows));
@@ -261,4 +268,32 @@ function priceLabel(rows: StockRow[]): string {
 function trim(s: string, n: number): string {
   const c = s.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
   return c.length > n ? `${c.slice(0, n - 1)}…` : c;
+}
+
+
+/**
+ * **품절이 한 건도 없는 브랜드**를 짚는다.
+ *
+ * 실측 2026-09-04: 캐나다구스 435행·폴로 439행이 전부 in_stock 으로 들어왔다.
+ * 공식몰에서 품절인 사이즈까지 재고 있음으로 기록된 것이다 — 원인은 캐나다구스가
+ * 품절을 `data-orderable="false"` 하나로만 말하는데 그걸 안 보고 있었던 것.
+ *
+ * 이런 고장은 **오류를 내지 않는다.** 수치가 멀쩡해 보이고, 없는 재고를 파는 쪽이라
+ * 품절 오판보다 나쁘다. 사이즈를 여럿 가진 브랜드가 품절 0건이면 대개 판정이 깨진 것이다.
+ */
+export function allInStockBrands(
+  rows: { brand: string; availability: string | null }[],
+  minRows = 20,
+): { brand: string; rows: number }[] {
+  const tally = new Map<string, { rows: number; out: number }>();
+  for (const r of rows) {
+    const t = tally.get(r.brand) ?? { rows: 0, out: 0 };
+    t.rows += 1;
+    if (r.availability === 'out_of_stock' || r.availability === 'low_stock') t.out += 1;
+    tally.set(r.brand, t);
+  }
+  return [...tally.entries()]
+    .filter(([, t]) => t.rows >= minRows && t.out === 0)
+    .map(([brand, t]) => ({ brand, rows: t.rows }))
+    .sort((a, b) => b.rows - a.rows);
 }

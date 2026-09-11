@@ -166,7 +166,12 @@ export async function runStockCheck(opts: CheckOptions): Promise<ProductStock[]>
      *
      * 이 브랜드들의 재고는 북마클릿 캡처로만 들어온다.
      */
-    if (cfg.ca.automation === 'bookmarklet') {
+    /*
+     * `manual` 도 같다 — 오히려 한 칸 더 막혀 있다(확장도 못 연다).
+     * 두 값을 따로 다루면 새로 표시한 브랜드가 조용히 서버 조회로 떨어진다.
+     * 실측 2026-09-03: TUMI 를 manual 로 옮긴 회차에 3건이 PerimeterX 차단으로 찍혔다.
+     */
+    if (cfg.ca.automation === 'bookmarklet' || cfg.ca.automation === 'manual') {
       log.info(`${cfg.labelKo}: 자동 수집 불가 — 북마클릿 수집분만 쓴다`);
       continue;
     }

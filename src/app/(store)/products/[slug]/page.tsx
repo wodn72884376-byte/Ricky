@@ -8,6 +8,7 @@ import { ProductSpecs } from '@/components/store/product-specs';
 import { ProductDetails } from '@/components/store/product-details';
 import { Disclosure } from '@/components/store/disclosure';
 import { ProductOptions } from './product-options';
+import { loadWishedKeys } from './wished';
 import { allProducts, byBrand, findProduct, hasVariantPricing, priceOf, shippingKrwOf, toCardProps } from '@/lib/catalog';
 import { brandHref, type Gender } from '@/lib/nav';
 import { formatKrw } from '@/lib/money';
@@ -55,6 +56,12 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
   const raw = Number(typeof sp.color === 'string' ? sp.color : 0);
   const colorIndex = Number.isInteger(raw) && raw >= 0 && raw < product.variants.length ? raw : 0;
   const variant = product.variants[colorIndex]!;
+
+  /*
+    이미 찜한 조합. 비로그인이면 빈 배열이라 이 페이지는 여전히 정적 렌더에 가깝다 —
+    실패해도 화면이 죽지 않고 버튼이 "찜하기"로 보일 뿐이다 (`wished.ts`).
+  */
+  const wishedKeys = await loadWishedKeys(slug);
 
   // 코치는 소재가 다르면 값이 다르다. 고른 색상의 값으로 계산한다.
   const priceKrw = priceOf(product, variant);
@@ -136,7 +143,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
             배송비 <span data-numeric>{formatKrw(shippingKrw)}</span>
           </p>
 
-          <ProductOptions product={product} colorIndex={colorIndex} />
+          <ProductOptions product={product} colorIndex={colorIndex} wishedKeys={wishedKeys} />
 
           <div className="mt-10">
             <Disclosure title="배송 정보">

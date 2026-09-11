@@ -69,7 +69,8 @@ export function ProductFilterBar({
       )}
     >
       {/* 카테고리 탭 — 모바일에서는 가로 스크롤 (§8) */}
-      <div className="-mx-1 flex flex-1 gap-1 overflow-x-auto">
+      {/* 스크롤바는 감춘다 — 레일과 같은 이유다 (2026-09-02). 탭 자체가 넘친다는 단서다 */}
+      <div className="-mx-1 flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((tab) => {
           const active = activeTab === tab.value;
           return (

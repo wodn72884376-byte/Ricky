@@ -17,7 +17,12 @@ import { ButtonLink } from '@/components/ui/button';
  * 영상은 **장식이다.** 소리도 자막도 없고 정보를 싣지 않으므로 `aria-hidden` 이며,
  * 읽어야 하는 것은 전부 그 위의 텍스트에 있다.
  *
- * 높이는 관문 토큰(`--h-gateway-*`)을 쓰되 **`h-` 가 아니라 `min-h-` 다.**
+ * 높이는 **첫 화면에서 크롬을 뺀 만큼**이다 — `calc(100svh - var(--h-chrome-*))`.
+ * 관문 토큰(60/70/85svh)을 쓰던 때는 위에 고지바 44px + 헤더 65/233px 이 얹혀서
+ * 데스크톱에서 히어로 하단이 115~157px 접혔다. 영상을 끝까지 보여주려면 남은 높이를
+ * 그대로 쓰는 수밖에 없고, `object-cover` 라 줄어든 만큼 영상이 잘려 나간다.
+ *
+ * **`h-` 가 아니라 `min-h-` 다.**
  * 고정 높이면 세로가 짧은 화면(가로로 눕힌 휴대폰, 낮은 창)에서 문구와 CTA가
  * `overflow-hidden` 에 잘려 나간다 — 영상을 가두려고 건 속성이 글자까지 가둔다.
  * 최소 높이로 두면 내용이 더 필요할 때 섹션이 늘어난다: 잘리는 대신 자란다.
@@ -26,9 +31,13 @@ import { ButtonLink } from '@/components/ui/button';
  * 지면 꼭대기에 닿지 않게 하는 것이고, 내용이 짧을 때는 `justify-end` 가 아래로
  * 밀어 붙이므로 이 여백은 보이지 않는다.
  *
- * 토큰 자체는 `svh` 다 (2026-08-31). 모바일 브라우저에서 `vh` 는 주소창이 숨은
+ * 단위는 `svh` 다 (2026-08-31). 모바일 브라우저에서 `vh` 는 주소창이 숨은
  * **큰 뷰포트** 기준이라, 아래에 붙인 CTA가 첫 화면에서 접히는 자리에 놓였다.
  * `svh` 는 주소창이 보이는 상태를 기준으로 하므로 항상 화면 안에 들어온다.
+ *
+ * 세로가 아주 짧은 화면(가로로 눕힌 휴대폰)에서는 남은 높이보다 글이 길어진다.
+ * 그때는 위아래 여백과 간격을 먼저 줄여 맞추고, 그래도 넘치면 잘리는 대신 자란다 —
+ * 글자를 줄이지는 않는다. 읽을 수 없는 히어로는 다 보여도 소용이 없다.
  */
 export function VideoHero() {
   const ref = useRef<HTMLVideoElement>(null);
@@ -48,7 +57,7 @@ export function VideoHero() {
   }, []);
 
   return (
-    <section className="relative flex w-full overflow-hidden bg-ink min-h-[var(--h-gateway-mobile)] md:min-h-[var(--h-gateway-tablet)] lg:min-h-[var(--h-gateway-desktop)]">
+    <section className="relative flex w-full overflow-hidden bg-ink min-h-[calc(100svh-var(--h-chrome-mobile))] lg:min-h-[calc(100svh-var(--h-chrome-desktop))]">
       <video
         ref={ref}
         src="/videos/hero-rocky-mountain.mp4"
@@ -64,7 +73,7 @@ export function VideoHero() {
       {/* 딤 60%. 이 값이 아래 흰 글자의 대비 근거다 — 임의로 낮추지 말 것 */}
       <div className="pointer-events-none absolute inset-0 bg-ink/60" />
 
-      <div className="relative flex w-full flex-col items-start justify-end gap-4 px-[var(--gutter-mobile)] pt-16 pb-12 md:gap-5 md:px-[var(--gutter-tablet)] md:pt-24 md:pb-16 lg:px-[var(--gutter-desktop)] lg:pb-20">
+      <div className="relative flex w-full flex-col items-start justify-end gap-4 px-[var(--gutter-mobile)] pt-16 pb-12 md:gap-5 md:px-[var(--gutter-tablet)] md:pt-24 md:pb-16 lg:px-[var(--gutter-desktop)] lg:pb-20 [@media(max-height:560px)]:gap-3 [@media(max-height:560px)]:pt-6 [@media(max-height:560px)]:pb-6">
         <h1 className="max-w-[22ch] text-balance text-headline font-bold text-paper">
           캐나다 직배송, 100% 확실한 정품
         </h1>

@@ -573,12 +573,139 @@ export async function parseCanadaGoose() {
   }
 }
 
+// ── 노비스 ────────────────────────────────────────────────────────
+
+/** 다운·셸 아우터 브랜드다. 상품명이 카테고리를 그대로 말한다. */
+function nobisCategory(name) {
+  if (/Parka|Jacket|Coat|Vest|Bomber|Shell/i.test(name)) return 'outerwear';
+  if (/Hoodie|Sweater|Tee|Shirt/i.test(name)) return 'top';
+  if (/Pant|Short/i.test(name)) return 'bottom';
+  return 'outerwear';
+}
+
+/**
+ * 사이즈는 `details.txt` 에 없다. **폴더가 아니라 공식몰이 아는 값**이라,
+ * 여기 적은 것은 표준 전개일 뿐이고 실제 판매 사이즈는 재고 수집이 채운다
+ * (`seed-catalog.mjs` 의 관측 사이즈 병합). 3XL 까지 파는 상품이 있어 넣어 둔다.
+ */
+const NOBIS_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+
+export async function parseNobis() {
+  const src = join(ROOT, '노비스');
+  const out = [];
+
+  for (const genderDir of await dirs(src)) {
+    const gender = genderDir === '남성' ? 'men' : genderDir === '여성' ? 'women' : null;
+    if (!gender) continue;
+
+    for (const name of await dirs(join(src, genderDir))) {
+      const productDir = join(src, genderDir, name);
+      const details = await readText(join(productDir, 'details.txt'));
+      const priceCad = priceCadOf(details);
+      const colors = [];
+
+      for (const folder of await dirs(productDir)) {
+        const colorDir = join(productDir, folder);
+        const files = (await readdir(colorDir)).filter(isImage);
+        if (files.length === 0) continue;
+        colors.push({
+          key: folder,
+          color: folder,
+          label: folder,
+          material: null,
+          priceCad,
+          styleNo: styleNoOf(details),
+          dir: colorDir,
+          // 파일명이 `1.jpg`·`2.jpg` 다 — 받아 올 때 대표 컷을 1번으로 두었다.
+          images: [...files].sort((a, b) => trailingNum(a) - trailingNum(b)),
+        });
+      }
+
+      if (colors.length === 0) {
+        parseWarnings.push(`노비스 ${genderDir}/${name}: 색상 폴더가 없어 건너뜀`);
+        continue;
+      }
+      if (!priceCad) {
+        parseWarnings.push(`노비스 ${genderDir}/${name}: details.txt 에 가격(<n>CAD)이 없다 — 건너뛰게 된다`);
+      }
+
+      out.push({
+        brand: 'Nobis',
+        brandSlug: 'nobis',
+        name: name.replace(/\s+(Men|Women)'s\s+/i, ' ').replace(/\s+(Men|Women)'s$/i, '').trim(),
+        gender,
+        category: nobisCategory(name),
+        sizes: NOBIS_SIZES,
+        detailsText: details,
+        colors,
+      });
+    }
+  }
+  return out;
+}
+
+// ── 투미 ─────────────────────────────────────────────────────────
+
+/** 여행 가방 브랜드다. 성별 층이 없다 — 룰루레몬과 같은 모양의 폴더를 쓴다. */
+function tumiCategory(name) {
+  if (/Wallet|Card Case/i.test(name)) return 'wallet';
+  if (/Backpack|Brief|Bag|Tote|Duffel|Sling|Pack|Luggage|Carry-?On|Case/i.test(name)) return 'bag';
+  return 'accessory';
+}
+
+export async function parseTumi() {
+  const src = join(ROOT, '투미');
+  const out = [];
+
+  for (const name of await dirs(src)) {
+    const productDir = join(src, name);
+    const details = await readText(join(productDir, 'details.txt'));
+    const priceCad = priceCadOf(details);
+    const colors = [];
+
+    for (const folder of await dirs(productDir)) {
+      const colorDir = join(productDir, folder);
+      const files = (await readdir(colorDir)).filter(isImage);
+      if (files.length === 0) continue;
+      colors.push({
+        key: folder,
+        color: folder,
+        label: folder,
+        material: null,
+        priceCad,
+        styleNo: styleNoOf(details),
+        dir: colorDir,
+        // 파일명이 `1.jpg`·`2.jpg` 다 — 받아 올 때 대표 컷을 1번으로 두었다.
+        images: [...files].sort((a, b) => trailingNum(a) - trailingNum(b)),
+      });
+    }
+
+    if (colors.length === 0) {
+      parseWarnings.push(`투미 ${name}: 색상 폴더가 없어 건너뜀`);
+      continue;
+    }
+
+    out.push({
+      brand: 'TUMI',
+      brandSlug: 'tumi',
+      name,
+      // 가방은 성별로 갈리지 않는다. 목록에서 남녀 어느 쪽에도 걸리게 둔다.
+      gender: 'unisex',
+      category: tumiCategory(name),
+      sizes: ['ONE SIZE'],
+      detailsText: details,
+      colors,
+    });
+  }
+  return out;
+}
+
 export async function parseNewBrands() {
   parseWarnings.length = 0;
-  const [coach, polo, lulu, goose] = await Promise.all([
-    parseCoach(), parsePolo(), parseLululemon(), parseCanadaGoose(),
+  const [coach, polo, lulu, goose, nobis, tumi] = await Promise.all([
+    parseCoach(), parsePolo(), parseLululemon(), parseCanadaGoose(), parseNobis(), parseTumi(),
   ]);
-  return [...coach, ...polo, ...lulu, ...goose];
+  return [...coach, ...polo, ...lulu, ...goose, ...nobis, ...tumi];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

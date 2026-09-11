@@ -54,10 +54,16 @@ export type AdminProductRow = {
   product_variants: { price_krw: number | null; active: boolean; smartstore_url: string | null }[] | null;
 };
 
-/** 게시를 막고 있는 것들. DB의 products_disclosure_complete와 같은 목록이다. */
+/**
+ * 게시를 막고 있는 것들. DB의 products_disclosure_complete와 **같은 목록이어야 한다.**
+ *
+ * 구매 경로(smartstore_url)는 2026-08-31 이후 게시 조건이 아니다(20260831000015).
+ * 여기에 남겨 두면 실제로는 게시할 수 있는 상품이 화면에서 "구매 경로 없음"으로
+ * 보여, 운영자가 못 올리는 줄 알고 손을 놓는다 — 실측: 아크테릭스 27건이 그 상태였다.
+ * 살 수 없다는 사실은 스토어가 이미 정직하게 말한다("아직 판매를 준비하고 있어요").
+ */
 export function publishBlockers(row: AdminProductRow): string[] {
   const missing: string[] = [];
-  if (!row.smartstore_url) missing.push('구매 경로');
   if (!row.origin_country) missing.push('원산지');
   if (!row.material) missing.push('소재');
   if (!row.care) missing.push('취급주의');

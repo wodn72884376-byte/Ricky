@@ -97,6 +97,16 @@ export type BatchItem = {
   title: string;
   jsonld: string[];
   dom?: DomState;
+  /** 화면에서 걷어 온 제목·본문 짝. 고시 항목을 여기서 캔다. */
+  sections?: DocSection[];
+  /** 색상별 상품 이미지 주소. 아직 등록되지 않은 상품에만 실린다. */
+  gallery?: GalleryShot[];
+  /** 이 상품의 다른 색상 페이지 주소. 색상이 곧 주소인 브랜드에서만 찬다. */
+  colourUrls?: ColourLink[];
+  /** 색상 전용 페이지에서 받아 온 JSON-LD. 대표 페이지에 사이즈가 없을 때만 찬다. */
+  colourJsonld?: ColourJsonld[];
+  /** 상위 프로젝트 카탈로그의 상품 slug. 아직 등록 전이면 없다. */
+  slug?: string;
   /** 렌더에 실패한 경우 사유 */
   error?: string;
 };
@@ -130,9 +140,43 @@ export type StockCapture = {
   probe?: SizeProbe[];
   /** 목록 수집분. 있으면 이 파일 하나에 상품 여러 건이 들어 있다. */
   batch?: BatchItem[];
+  /** 색상 전용 페이지에서 받아 온 JSON-LD. 대표 페이지에 사이즈가 없을 때만 찬다. */
+  colourJsonld?: ColourJsonld[];
   /** 화면에서 걷어 온 제목·본문 짝. 고시 항목(소재·취급주의·원산지)을 여기서 캔다. */
   sections?: DocSection[];
+  /**
+   * 색상별 상품 이미지 **주소**. 아직 등록되지 않은 상품을 받아 올 때만 실린다.
+   *
+   * 이미지는 한 번만 받으면 되는 값이다 — 재고처럼 6시간마다 바뀌지 않는다.
+   * 그래서 `신규상품.txt` 에 적힌 주소에서만 걷고, 상품이 카탈로그에 들어오면
+   * 다음 `npm run extension` 에서 저절로 빠진다.
+   *
+   * **주소만 싣는다.** 이미지 자체를 담으면 캡처 파일이 상품 하나에 수 MB 가 되고,
+   * 어차피 이미지 CDN 은 봇 방어 뒤에 있지 않아 서버가 직접 받을 수 있다
+   * (실측 2026-09-01: images.canadagoose.com 은 일반 요청에 200 을 준다).
+   */
+  gallery?: GalleryShot[];
+  colourUrls?: ColourLink[];
 };
+
+/** 색상 하나에서 본 상품 이미지들. 대표 컷이 맨 앞이다. */
+export type GalleryShot = { colour: string | null; images: string[] };
+
+/** 이 상품의 다른 색상 페이지. 색상이 주소인 브랜드(캐나다구스·TUMI)에서만 찬다. */
+export type ColourLink = { label: string | null; url: string };
+
+/**
+ * 색상 전용 페이지에서 받아 온 JSON-LD 원문.
+ *
+ * 랄프로렌은 색상이 많아지면 대표 페이지 JSON-LD 에서 **사이즈를 통째로 뺀다**
+ * (실측 2026-09-04: 625239·638616·648895 세 상품 33색이 전부 사이즈 없이
+ * `InStock` 으로만 왔다). 대신 색상마다 전용 주소를 알려 준다 —
+ * 그 페이지는 한 색상만 담으므로 사이즈가 들어 있다.
+ *
+ * **해석하지 않고 원문 그대로 싣는다.** 규칙이 틀린 걸 나중에 알게 돼도
+ * 북마클릿을 다시 설치하지 않고 서버 쪽에서 고칠 수 있어야 한다.
+ */
+export type ColourJsonld = { colour: string; url: string; jsonld: string[] };
 
 export const CAPTURE_FILE_PREFIX = 'ricky-stock-';
 
@@ -198,16 +242,30 @@ function readSections(doc){
    * 제목 + 바로 뒤 본문. 아코디언을 details 로 안 만든 사이트가 많다.
    * 제목 자신의 텍스트는 빼야 한다 — 안 그러면 제목이 본문 앞에 붙어 들어온다.
    */
-  var hs=doc.querySelectorAll('h2,h3,h4,h5,summary,button[aria-expanded]');
+  var HEAD_SEL='h2,h3,h4,h5,summary,button[aria-expanded]';
+  var hs=doc.querySelectorAll(HEAD_SEL);
   for(var k=0;k<hs.length;k++){
     var head=txt(hs[k]);
     if(!head||head.length>80)continue;
     var sib=hs[k].nextElementSibling,body='';
-    for(var n=0;n<3&&sib;n++){ body+=' '+txt(sib); sib=sib.nextElementSibling; }
+    for(var n=0;n<3&&sib;n++){
+      /*
+       * 다음 제목을 만나면 멈춘다. 아코디언은 제목들이 서로 형제라, 안 멈추면
+       * **옆 항목 제목들이 본문으로 들어온다** — 실측(캐나다구스): "Materials & Care" 의
+       * 본문이 "Size & Fit Shipping & Returns Product Warranty" 로 저장됐다.
+       * 그게 그대로 상품 소재가 될 뻔했다.
+       */
+      if(sib.matches&&sib.matches(HEAD_SEL))break;
+      if(sib.querySelector&&sib.querySelector(HEAD_SEL))break;
+      body+=' '+txt(sib); sib=sib.nextElementSibling;
+    }
     body=body.trim();
     if(!body){
       var par=hs[k].parentElement;
-      if(par){ var whole=txt(par); body=whole.slice(head.length).trim(); }
+      // 제목이 여럿 든 상자는 본문이 아니다 — 위와 같은 이유다.
+      if(par&&par.querySelectorAll(HEAD_SEL).length<=1){
+        var whole=txt(par); body=whole.slice(head.length).trim();
+      }
     }
     push(head,body);
   }
@@ -215,8 +273,188 @@ function readSections(doc){
 }
 `;
 
+/**
+ * 화면에 보이는 **상품 이미지 주소**를 걷어 온다.
+ *
+ * 갤러리 컨테이너를 셀렉터로 찍지 않는다 — 사이트마다 다르고 배포마다 바뀐다.
+ * 대신 세 겹으로 고른다. 앞 겹이 빈손이면 다음 겹으로 내려간다.
+ *
+ *   1. 크기   상품 컷은 페이지에서 가장 큰 이미지다. 가장 큰 컷을 품은 가장 가까운
+ *             조상 중 큰 이미지를 둘 이상 가진 것을 갤러리로 본다. 추천 상품 캐러셀은
+ *             훨씬 위쪽에 있어 걸리지 않는다(실측: 아크테릭스 PDP 20장 중 12장이 추천).
+ *   2. 주소   **배경 탭에는 크기가 없다.** 확장은 탭을 active:false 로 열고, 그러면
+ *             배치가 그려지지 않아 rect 가 0 이고 지연 로딩 이미지는 naturalWidth 도
+ *             0 이다 — 실측: 캐나다구스 5건이 전부 0장으로 왔다. 그때는 주소만 본다.
+ *             상품 컷은 같은 CDN 경로에 몰려 있으므로 가장 큰 무리를 갤러리로 본다.
+ *   3. 대표   그것도 없으면 og:image 한 장. 없는 것보다 낫다.
+ *
+ * srcset 이 있으면 가장 큰 후보를 고른다. 카드용으로 다시 줄일 것이라 원본이 클수록 좋다.
+ */
+const READ_GALLERY = `
+function readGallery(doc,win){
+  function abs(u){ try{ return new URL(u, win.location.href).href }catch(e){ return null } }
+  function best(e){
+    var ss=e.getAttribute('srcset')||e.getAttribute('data-srcset')||'';
+    var top=null,topW=-1;
+    var parts=ss.split(',');
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i].trim(); if(!p)continue;
+      var bits=p.split(/\\s+/), u=bits[0];
+      var m=/^(\\d+)w$/.exec(bits[1]||'');
+      var w=m?parseInt(m[1],10):0;
+      if(u&&w>topW){ topW=w; top=u; }
+    }
+    return abs(top||e.currentSrc||e.src||e.getAttribute('data-src')||'');
+  }
+  /*
+   * 상품 컷이 아닌 것들. 크기로 거르지 못하는 2단계에서 특히 필요하다 —
+   * 로고·결제배지가 섞이면 상품 폴더에 엉뚱한 파일이 들어간다.
+   */
+  /*
+   * 마지막 항목 \`w_0\` 는 폭 0 짜리 자리표시다 — 실측(캐나다구스): 아코디언을 펼친 뒤
+   * 갤러리가 다시 그려지면서 7장이 \`.../image/upload/w_0\` 한 장으로 바뀌었다.
+   * 폭 0 이미지는 어떤 경우에도 상품 컷이 아니다.
+   */
+  var JUNK=/(sprite|logo|icon|favicon|placeholder|image-not-found|no-?image|coming-?soon|swatch|flag|badge|payment|visa|mastercard|paypal|klarna|afterpay|social|pixel|spacer|blank|[/_]w_0(?:[/,]|$))/i;
+  function ok(u){ return !!u && u.indexOf('data:')!==0 && !JUNK.test(u) }
+
+  var all=doc.images||[], pick=[];
+
+  var big=[];
+  for(var i=0;i<all.length;i++){
+    var e=all[i], r=e.getBoundingClientRect?e.getBoundingClientRect():{width:0,height:0};
+    var w=Math.max(r.width||0,e.naturalWidth||0), h=Math.max(r.height||0,e.naturalHeight||0);
+    if(w<200||h<200)continue;
+    var src=best(e);
+    if(!ok(src))continue;
+    big.push({el:e,src:src,area:w*h});
+  }
+
+  if(big.length){
+    /*
+     * doc.images 가 이미 문서 순서다. 갤러리 순서는 화면에 놓인 순서이므로
+     * big 은 그대로 두고, 조상 찾기에만 넓이순 사본을 쓴다 —
+     * 크기순으로 담으면 대표 컷이 뒤로 밀린다.
+     */
+    var byArea=big.slice(0).sort(function(a,b){return b.area-a.area});
+    var node=byArea[0].el.parentElement, root=null;
+    for(var d=0;d<6&&node;d++){
+      var inside=0;
+      for(var j=0;j<big.length;j++)if(node.contains(big[j].el))inside++;
+      if(inside>=2){ root=node; break; }
+      node=node.parentElement;
+    }
+    for(var k=0;k<big.length;k++)if(!root||root.contains(big[k].el))pick.push(big[k].src);
+    if(!pick.length)pick=[byArea[0].src];
+  }
+
+  if(!pick.length){
+    var cands=[];
+    for(var a=0;a<all.length;a++){ var s1=best(all[a]); if(ok(s1))cands.push(s1) }
+    var srcs=doc.querySelectorAll?doc.querySelectorAll('source[srcset]'):[];
+    for(var b=0;b<srcs.length;b++){ var s2=best(srcs[b]); if(ok(s2))cands.push(s2) }
+    function keyOf(u){ try{ var p=new URL(u); return p.host+p.pathname.split('/').slice(0,2).join('/') }catch(e){ return '' } }
+    var count={};
+    for(var c=0;c<cands.length;c++){ var kk=keyOf(cands[c]); count[kk]=(count[kk]||0)+1 }
+    var topKey=null,topN=0;
+    for(var kx in count)if(count[kx]>topN){ topN=count[kx]; topKey=kx }
+    for(var c2=0;c2<cands.length;c2++)if(topN<2||keyOf(cands[c2])===topKey)pick.push(cands[c2]);
+  }
+
+  if(!pick.length&&doc.querySelectorAll){
+    var metas=doc.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]');
+    for(var m2=0;m2<metas.length;m2++){
+      var mu=abs(metas[m2].getAttribute('content')||'');
+      if(ok(mu))pick.push(mu);
+    }
+  }
+
+  var out=[],seen={};
+  for(var n=0;n<pick.length&&out.length<24;n++){
+    var u=pick[n], key=u.split('?')[0];
+    if(seen[key])continue; seen[key]=1;
+    out.push(u);
+  }
+  return out;
+}
+`;
+
+/**
+ * 이 상품의 **다른 색상 주소**를 걷어 온다.
+ *
+ * 브랜드에 따라 색상은 화면 안의 선택지가 아니라 **각자 다른 주소**다.
+ *   캐나다구스  같은 페이지에 `?Color=9061` 만 다르다 (official-urls.json 의 byColor 가 그 모양이다)
+ *   TUMI        색상마다 상품코드가 달라 주소가 통째로 다르다
+ * 그래서 주소 하나를 주면 색상 하나만 온다 — 실측: 캐나다구스 3상품·TUMI 3상품이
+ * 전부 색상 1개로 들어왔다. 스와치를 눌러 도는 것은 답이 아니다. 누르면 페이지가
+ * 옮겨 가고, `readColours` 는 경로가 바뀌면 멈추도록 되어 있다(다른 상품을 읽지 않으려고).
+ *
+ * 그러니 **주소를 적어 온다.** 사람이 색상 주소를 손으로 찾아 적는 일이 없어진다.
+ */
+const READ_COLOUR_LINKS = `
+function readColourLinks(doc,win){
+  var out=[],seen={},here=win.location.href.split('#')[0];
+  var as=doc.querySelectorAll('a[href]');
+  for(var i=0;i<as.length&&out.length<24;i++){
+    var a=as[i],href=(a.href||'').split('#')[0];
+    if(!href||href.indexOf(win.location.origin)!==0)continue;
+    if(href===here)continue;
+
+    /*
+     * 색상 링크의 표지는 두 가지다. 하나만 보면 브랜드 하나만 걸린다.
+     *   ?Color=       주소 자체가 색상을 말한다 (캐나다구스)
+     *   swatch 표지    data-id/data-testid/class 가 색상 스와치라고 말한다 (TUMI·그 밖)
+     */
+    var lbl=String(a.getAttribute('aria-label')||a.getAttribute('title')||(a.textContent||'')).trim();
+    lbl=lbl.replace(/^(colou?r:?\\s*)/i,'').replace(/\\s+/g,' ').trim();
+
+    var marker=String(a.getAttribute('data-id')||'')+' '+String(a.getAttribute('data-testid')||'')+' '+String(a.className||'');
+    var isSwatch=/colou?r/i.test(marker)&&/swatch|option|variant/i.test(marker);
+    if(!/[?&]colou?r=/i.test(href)&&!isSwatch)continue;
+
+    /*
+     * 사이즈 링크를 색상으로 세지 않는다. 캐나다구스 사이즈 스와치도 색상을 달고 다닌다 —
+     * \`?Color=9394&Size=XS\` 라서 Color= 만 보면 전부 걸린다(실측: 48건 중 절반이 사이즈였다).
+     * 같은 색상에 사이즈만 다른 주소는 새 색상이 아니다.
+     */
+    if(/[?&]size=/i.test(href))continue;
+    if(/^(XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|[2-4]XL|[2-4]XS|([5-9]|1[0-5])(\\.5)?)$/i.test(lbl))continue;
+
+    if(seen[href])continue; seen[href]=1;
+    out.push({label:lbl?lbl.slice(0,40):null,url:href});
+  }
+  return out;
+}
+`;
+
+/**
+ * 접힌 아코디언을 펼친다. **펼치기 전에는 본문이 DOM 에 없다.**
+ *
+ * 실측(캐나다구스): 소재·취급주의가 "Product Details / Materials & Care / Size & Fit"
+ * 아코디언 안에 있는데, 접힌 상태에서는 제목만 있고 내용이 없다. 그래서 고시 항목이
+ * 8상품에서 통째로 비었다 — 페이지에는 분명히 적혀 있는데도.
+ *
+ * 아무거나 누르지 않는다. `aria-expanded="false"` 인 열기 버튼만 누르고,
+ * 장바구니·검색·메뉴처럼 화면을 옮기는 것은 이름으로 걸러 낸다.
+ */
+const READ_EXPAND = `
+function expandSections(doc){
+  var SKIP=/cart|bag|search|menu|login|sign|account|filter|sort|language|country|region|chat|cookie|consent|newsletter/i;
+  var btns=doc.querySelectorAll('[aria-expanded="false"]');
+  var n=0;
+  for(var i=0;i<btns.length&&n<12;i++){
+    var b=btns[i];
+    var lbl=(b.getAttribute('aria-label')||'')+' '+(b.getAttribute('title')||'')+' '+(b.textContent||'');
+    if(SKIP.test(lbl))continue;
+    try{ b.click(); n++; }catch(e){}
+  }
+  // 펼친 게 없으면 기다릴 이유도 없다.
+  return new Promise(function(res){ setTimeout(res, n?900:0) });
+}
+`;
+
 export const collectorSource = () =>
-  `${READ_DOC}\n${READ_COLOURS}\n${READ_SECTIONS}`;
+  `${READ_DOC}\n${READ_COLOURS}\n${READ_SECTIONS}\n${READ_GALLERY}\n${READ_COLOUR_LINKS}\n${READ_EXPAND}`;
 
 const READ_DOC = `
 function readDoc(doc,win){
@@ -243,6 +481,14 @@ function readDoc(doc,win){
     if(e.getAttribute('aria-disabled')==='true')return true;
     if(e.getAttribute('data-available')==='false')return true;
     if(e.getAttribute('data-instock')==='false')return true;
+    /*
+     * 캐나다구스는 이것 하나로만 품절을 말한다 — 실측 2026-09-04:
+     *   <a data-id="Size-swatch" aria-label="S" data-orderable="false" role="radio">
+     * disabled 도 aria-disabled 도 없고 클래스도 emotion 해시(css-19sd6l6)라 뜻이 없다.
+     * 이걸 안 보면 **품절이 전부 재고 있음으로 들어온다** — 캐나다구스 435행·폴로 439행이
+     * 품절 0건이었다. 없는 재고를 파는 쪽이라 가장 나쁘다.
+     */
+    if(e.getAttribute('data-orderable')==='false')return true;
     var c=(e.className||'')+' '+(e.getAttribute('data-state')||'')+' '+(e.getAttribute('data-status')||'');
     if(typeof c!=='string')c=String(c);
     return /disabled|unavailable|sold-?out|\\boos\\b|out-of-stock|notify-me/i.test(c);
@@ -284,11 +530,29 @@ function readDoc(doc,win){
     if(e.checked)return true;
     return /selected|active|is-current/i.test(e.className||'');
   }
+  /*
+   * 페이지 번호는 사이즈가 아니다.
+   *
+   * 실측(TUMI 백팩): 목록 페이저의 5·6 이 신발 치수로 읽혀 **가방에 사이즈 5, 6 이
+   * 생겼다.** 가장 나쁜 종류다 — 없는 재고를 만든다.
+   *   <li class="tt-o-page-list__number"><a aria-label="Go to Page 5" rel="nofollow">5</a>
+   * 자신·부모의 표지를 함께 본다. 숫자는 껍데기에, 표지는 감싼 li 에 붙는다.
+   */
+  function paging(e){
+    for(var n=e,d=0;n&&d<3;n=n.parentElement,d++){
+      if(!n.getAttribute)continue;
+      if(/go to page|page \d+/i.test(n.getAttribute('aria-label')||''))return true;
+      if(/pagination|page-list|pager|paging/i.test(String(n.className||'')))return true;
+      if((n.getAttribute('rel')||'')==='nofollow')return true;
+    }
+    return false;
+  }
   var seen={},sizes=[],probe=[];
   var cand=doc.querySelectorAll('button,[role=radio],[role=button],label,li,a,option');
   for(var i=0;i<cand.length&&sizes.length<60;i++){
     var e=cand[i],t=txt(e);
     if(!t||t.length>5||!SZ.test(t))continue;
+    if(paging(e))continue;
     if(seen[t.toUpperCase()])continue;
     seen[t.toUpperCase()]=1;
     sizes.push({label:normSize(t.toUpperCase()),available:!unavail(e),selected:selected(e)});
@@ -359,7 +623,7 @@ function swatchesOf(doc){
   }
   return out;
 }
-function readColours(getDoc,getWin,budget,done){
+function readColours(getDoc,getWin,budget,done,wantImages){
   var d0=getDoc(), w0=getWin();
   if(!d0||!w0){ done([]); return; }
   var basePath=w0.location?w0.location.pathname:'';
@@ -382,12 +646,135 @@ function readColours(getDoc,getWin,budget,done){
       if(!dd||!ww){ done(got); return; }
       if(ww.location&&ww.location.pathname!==basePath){ done(got); return; }
       var r=readDoc(dd,ww);
-      if(r.dom.sizes.length)got.push({colour:r.dom.selectedColour||label,sizes:r.dom.sizes});
+      if(r.dom.sizes.length){
+        var one={colour:r.dom.selectedColour||label,sizes:r.dom.sizes};
+        // 이미지는 색상마다 다르다. 순회하는 김에 같은 방문에서 담는다 — 추가 요청이 없다.
+        if(wantImages&&typeof readGallery==='function')one.images=readGallery(dd,ww);
+        got.push(one);
+      }
       step();
     },1400);
   }
   step();
 }`;
+
+/**
+ * JSON-LD 가 색상만 알려 주고 사이즈를 안 줄 때, 색상별 전용 주소를 뽑는다.
+ *
+ * 랄프로렌 대표 페이지(실측 625239)의 `hasVariant` 는 이렇게 온다 —
+ *   { color: 'Fawn Grey Heather', size: null, url: '.../0045953270.html',
+ *     offers: { availability: 'InStock' } }
+ * 색상 13개 전부 사이즈가 없고 전부 InStock 이다. 그대로 담으면 **사이즈를
+ * 하나도 모르는 상품이 "재고 13/13" 으로 보인다** — 없는 재고를 파는 쪽이라 가장 나쁘다.
+ *
+ * 사이즈가 하나라도 실려 있으면 빈손으로 돌아온다. 그쪽이 이미 완전한 소스라
+ * 색상 페이지를 더 열 이유가 없다 — 같은 배치의 나머지 8상품이 그 경우다.
+ */
+const READ_LD_COLOURS = `
+function ldNodes(list){
+  var out=[];
+  for(var i=0;i<list.length;i++){
+    try{
+      var o=JSON.parse(list[i]);
+      var ns=(o&&o['@graph'])?o['@graph']:((o&&o.length)?o:[o]);
+      for(var j=0;j<ns.length;j++)if(ns[j]&&typeof ns[j]==='object')out.push(ns[j]);
+    }catch(e){}
+  }
+  return out;
+}
+function ldColourUrls(list){
+  var ns=ldNodes(list),out=[],seen={},sized=false;
+  for(var i=0;i<ns.length;i++){
+    var hv=ns[i].hasVariant;
+    if(!hv||!hv.length)continue;
+    for(var j=0;j<hv.length;j++){
+      var v=hv[j];
+      if(!v||typeof v!=='object')continue;
+      if(v.size){sized=true;continue}
+      if(!v.color||!v.url)continue;
+      var k=String(v.url).split('#')[0];
+      if(k===location.href.split('#')[0]||seen[k])continue;
+      seen[k]=1;out.push({colour:String(v.color),url:k});
+    }
+  }
+  return sized?[]:out;
+}`;
+
+/**
+ * 다른 주소를 숨은 iframe 에 띄워 JSON-LD 만 읽는다.
+ *
+ * **fetch 로는 안 된다.** 처음엔 원문만 받아 `<script type="application/ld+json">`
+ * 을 긁었는데, 랄프로렌은 상품 JSON-LD 를 서버가 심어 보내지 않는다 —
+ * 실측 2026-09-04: 받아 온 원문에는 `Organization` 과 `WebSite` 두 블록뿐이었고,
+ * 같은 주소를 iframe 으로 그리면 7블록이 나온다. 그려야만 있는 값이다.
+ *
+ * 그래서 그리되 **끝나는 대로 뗀다.** 고정 시간을 기다리지 않고 상품 블록이
+ * 나타나는지 0.4초마다 본다 — 색상 14개짜리 상품에서 고정 6초는 84초가 된다.
+ */
+const READ_LD_FRAME = `
+function ldReady(list){
+  var ns=ldNodes(list);
+  for(var i=0;i<ns.length;i++){
+    var t=ns[i]['@type'];
+    t=(t&&t.join)?t.join(' '):String(t||'');
+    if(t.indexOf('Product')>=0)return true;
+  }
+  return false;
+}
+function ldFromFrame(url,cb){
+  var f=document.createElement('iframe');
+  f.style.cssText='position:fixed;left:-9999px;top:0;width:1280px;height:900px;border:0';
+  var done=false,tries=0;
+  function fin(v){
+    if(done)return; done=true;
+    try{f.remove()}catch(e){}
+    cb(v);
+  }
+  function look(){
+    if(done)return;
+    var got=null;
+    try{
+      var d=f.contentDocument;
+      if(d){
+        var n=d.querySelectorAll('script[type="application/ld+json"]');
+        got=[].map.call(n,function(x){return x.textContent});
+      }
+    }catch(e){ fin(null); return; }
+    // 상품 블록이 뜨면 그 자리에서 끝낸다. 더 기다릴 이유가 없다.
+    if(got&&got.length&&ldReady(got)){ fin(got); return; }
+    if(++tries>20){ fin(got&&got.length?got:null); return; }
+    setTimeout(look,400);
+  }
+  f.onload=function(){ setTimeout(look,400) };
+  f.onerror=function(){ fin(null) };
+  f.src=url;
+  document.body.appendChild(f);
+  // 8초 넘게 안 나오면 이 색상은 포기한다. 한 색상 때문에 상품 전체가 잘리면 안 된다.
+  setTimeout(function(){ fin(null) },8600);
+}`;
+
+/**
+ * 화면 구석에 한 줄 띄운다.
+ *
+ * 북마클릿은 눌러도 **아무 표시가 없다.** 파일이 조용히 다운로드 폴더에 떨어질 뿐이라
+ * 사장님이 "눌러도 반응이 없다"고 하셨다 — 됐는지 안 됐는지 알 방법이 없었던 것이다.
+ * 무엇을 몇 개 걷었는지 그 자리에서 보여 준다.
+ */
+const TOAST = `
+function toast(msg){
+  var id='__ricky_toast', el=document.getElementById(id);
+  if(!el){
+    el=document.createElement('div'); el.id=id;
+    el.style.cssText='position:fixed;z-index:2147483647;right:20px;bottom:20px;max-width:360px;'+
+      'background:#111;color:#fff;padding:14px 18px;border-radius:10px;'+
+      'font:13px/1.5 -apple-system,Segoe UI,Malgun Gothic,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.3)';
+    document.body.appendChild(el);
+  }
+  el.textContent=msg;
+  clearTimeout(el.__t);
+  el.__t=setTimeout(function(){ if(el.parentNode)el.parentNode.removeChild(el) },6000);
+}
+`;
 
 /** 수집 결과를 파일로 내려받는다. */
 const DOWNLOAD = `
@@ -464,18 +851,46 @@ const minify = (s: string) =>
 
 // ---------------------------------------------------------------------------
 
-/** 단건 수집 — 상품 상세 페이지에서 그 상품 하나. */
+/**
+ * 단건 수집 — 상품 상세 페이지에서 그 상품 하나.
+ *
+ * **확장이 못 여는 페이지의 유일한 길이다.** 확장은 탭을 스스로 열기 때문에
+ * 봇 방어에 걸린다(실측: ca.tumi.com 3건이 전부 '읽기 실패'). 사람이 직접 연 탭은
+ * 통과하므로, 그 탭에서 이걸 누르면 같은 캡처 파일이 나온다.
+ * 그래서 고시 항목(sections)과 이미지(gallery)까지 여기서도 담는다 —
+ * `intake --from-captures` 는 어느 쪽이 만든 파일인지 구분하지 않는다.
+ */
 export function bookmarkletSource(): string {
   const body = `
     ${READ_DOC}
+    ${READ_SECTIONS}
+    ${READ_GALLERY}
+    ${READ_COLOUR_LINKS}
+    ${READ_EXPAND}
     ${DOWNLOAD}
+    ${TOAST}
     var r=readDoc(document,window);
     if(!r.jsonld.length&&!r.dom.sizes.length){
       alert('이 페이지에서 상품 데이터를 찾지 못했습니다.\\n상품 상세 페이지에서 눌렀는지 확인해 주세요.');
-    } else {
-      download({v:${CAPTURE_VERSION},url:location.href,title:document.title,
-        capturedAt:new Date().toISOString(),jsonld:r.jsonld,dom:r.dom,probe:r.probe});
+      return;
     }
+    toast('읽는 중…');
+    /*
+     * **이미지와 색상 주소를 먼저 읽는다.** 아코디언을 펼치면 화면이 다시 그려지는데,
+     * 그 뒤에 읽으면 갤러리가 자리표시로 바뀌어 있다 — 실측(캐나다구스): 7장이
+     * \`.../image/upload/w_0\` 한 장이 됐다. 펼치기가 필요한 것은 고시 항목뿐이다.
+     */
+    var g=readGallery(document,window);
+    var cl=readColourLinks(document,window);
+    expandSections(document).then(function(){
+      var sec=readSections(document);
+      download({v:${CAPTURE_VERSION},url:location.href,title:document.title,
+        capturedAt:new Date().toISOString(),jsonld:r.jsonld,dom:r.dom,probe:r.probe,
+        sections:sec,
+        gallery:g.length?[{colour:r.dom.selectedColour||null,images:g}]:undefined,
+        colourUrls:cl.length?cl:undefined});
+      toast('저장했습니다 — 이미지 '+g.length+'장 · 다른 색상 '+cl.length+'개 · 설명 '+sec.length+'항목');
+    });
   `;
   return `javascript:(function(){${minify(body)}})()`;
 }
@@ -561,6 +976,8 @@ export function batchBookmarkletSource(
   const body = `
     ${READ_DOC}
     ${READ_COLOURS}
+    ${READ_LD_COLOURS}
+    ${READ_LD_FRAME}
     ${DOWNLOAD}
     ${IS_PRODUCT}
     ${CODE_IN_URL}
@@ -570,7 +987,7 @@ export function batchBookmarkletSource(
     var SLUG_HOST=${JSON.stringify(slugsByHost)};
     var WANT=[],WANT_NAMES=[],WANT_SLUGS=[];
     for(var hk in BY_HOST){ if(location.hostname.indexOf(hk)>=0){ WANT=BY_HOST[hk]; WANT_NAMES=NAME_HOST[hk]||[]; WANT_SLUGS=SLUG_HOST[hk]||[]; break; } }
-    var MAX=60, GAP=1200, RENDER=6000;
+    var MAX=60, GAP=1200, RENDER=6000, COLOUR_GAP=800, COLOUR_BUDGET=100000;
     var langM=location.pathname.match(/^\\/([a-z]{2})\\//);
     var lang=langM?langM[1]:null;
     function sameLang(u){
@@ -705,7 +1122,40 @@ export function batchBookmarkletSource(
               14,
               function(byColour){
                 r.dom.byColour=byColour;
-                finish({url:url,title:d.title||'',jsonld:r.jsonld,dom:r.dom});
+                var got=0;
+                for(var b=0;b<byColour.length;b++)
+                  if(byColour[b].sizes&&byColour[b].sizes.length)got++;
+                if(got){ finish({url:url,title:d.title||'',jsonld:r.jsonld,dom:r.dom}); return; }
+                /*
+                 * 화면에서도 못 읽었다.
+                 *
+                 * 랄프로렌이 이 자리다 — 11개 페이지 전부 화면 사이즈 0개였다(실측).
+                 * 마크업을 볼 수 없는 사이트라 셀렉터를 고칠 수도 없다. 대신 사이트가
+                 * JSON-LD 로 알려 준 **색상별 전용 주소**를 직접 읽는다. 사이트 자신이
+                 * 적어 준 값이라 화면을 읽어 맞히는 것보다 확실하다.
+                 */
+                var cu=ldColourUrls(r.jsonld).slice(0,14);
+                if(!cu.length){ finish({url:url,title:d.title||'',jsonld:r.jsonld,dom:r.dom}); return; }
+                var acc=[],ci=0,until=Date.now()+COLOUR_BUDGET;
+                (function nextColour(){
+                  /*
+                   * 시간이 다 되면 **읽은 데까지 담고 끝낸다.**
+                   * 바깥 시간 초과에 걸리면 상품이 통째로 '수집 실패'가 된다 —
+                   * 색상 절반이라도 아는 편이 아무것도 모르는 것보다 낫다.
+                   */
+                  if(ci>=cu.length||Date.now()>until){
+                    finish({url:url,title:d.title||'',jsonld:r.jsonld,dom:r.dom,
+                      colourJsonld:acc.length?acc:undefined});
+                    return;
+                  }
+                  var c=cu[ci++];
+                  box.textContent='수집 중 '+(idx+1)+' / '+urls.length+' — 색상 '+ci+'/'+cu.length;
+                  ldFromFrame(c.url,function(ld){
+                    if(ld&&ld.length)acc.push({colour:c.colour,url:c.url,jsonld:ld});
+                    // 잇달아 때리지 않는다. 사이트 부담도 부담이고, 봇 방어도 이걸 본다.
+                    setTimeout(nextColour,COLOUR_GAP);
+                  });
+                })();
               });
             return;
           }catch(e){
@@ -721,8 +1171,13 @@ export function batchBookmarkletSource(
       f.onerror=function(){ finish({url:url,title:'',jsonld:[],error:'iframe 로드 실패'}); };
       f.src=url;
       document.body.appendChild(f);
-      // 색상 순회는 색상당 약 1.1초가 든다. 넉넉히 잡지 않으면 멀쩡한 수집이 잘린다.
-      setTimeout(function(){ finish({url:url,title:'',jsonld:[],error:'시간 초과'}) },RENDER+40000);
+      /*
+       * 색상 순회가 색상당 약 1.1초(최대 14색), 색상 페이지 읽기가 COLOUR_BUDGET 이다.
+       * 여유를 두고 잡는다 — 여기 걸리면 상품이 통째로 '수집 실패'가 되는데,
+       * 그것도 하필 **사이즈를 유일하게 알 수 있는 상품에서만** 그렇게 된다.
+       */
+      setTimeout(function(){ finish({url:url,title:'',jsonld:[],error:'시간 초과'}) },
+        RENDER+COLOUR_BUDGET+40000);
     }
 
     function step(){
