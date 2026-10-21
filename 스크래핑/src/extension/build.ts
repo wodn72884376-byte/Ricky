@@ -20,7 +20,6 @@ import { join } from 'node:path';
 
 import { BRANDS } from '../config/brands.ts';
 import { colourKey } from '../stock/colours.ts';
-import { CATALOG } from '@app/lib/catalog.generated.ts';
 import type { BrandKey } from '../core/types.ts';
 import { runtime } from '../config/runtime.ts';
 import { catalogTargets, resolveTargetUrls } from '../stock/catalog.ts';
@@ -28,8 +27,11 @@ import { brandFromUrl } from '../stock/import.ts';
 import { CAPTURE_VERSION, collectorSource, targetsFingerprint } from '../stock/bookmarklet.ts';
 import { COLLECTOR_TAIL } from './collector.ts';
 import { BACKGROUND_SOURCE } from './background.ts';
+import { AUTH_WALL_SOURCE } from '../extract/authwall.ts';
+import { extensionCodeFp } from './fingerprint.ts';
 import { POPUP_HTML, POPUP_JS } from './popup.ts';
 import { manifest } from './manifest.ts';
+import { catalogProducts } from '../stock/products.ts';
 
 export type ExtensionTarget = {
   slug: string;
@@ -116,9 +118,10 @@ export type BuildResult = {
   manual: string[];
 };
 
-export async function buildExtension(
+/** 확장이 열 페이지 목록을 계산한다. 빌드와 targets.json 갱신이 같이 쓴다. */
+async function computeTargets(
   opts: { fresh?: boolean; all?: boolean } = {},
-): Promise<BuildResult> {
+): Promise<Omit<BuildResult, 'dir' | 'needDetails' | 'needImages'>> {
   const all = await resolveTargetUrls(catalogTargets(), { fresh: opts.fresh });
 
   /*
@@ -132,7 +135,7 @@ export async function buildExtension(
    * 원산지는 실물 라벨 기준이라(규칙 5) 카탈로그에 있으면 그것이 답이고, 덮지 않는다.
    */
   const incomplete = new Set(
-    CATALOG.filter((p) => !p.material || !p.care || !p.originCountry).map((p) => p.slug),
+    catalogProducts().filter((p) => !p.material || !p.care || !p.originCountry).map((p) => p.slug),
   );
 
   const targets: ExtensionTarget[] = [];
@@ -193,9 +196,54 @@ export async function buildExtension(
    * 브랜드 전체를 적으면 쓰지도 않는 사이트 권한을 사용자에게 요구하게 된다.
    */
   const hosts = [...new Set(targets.map((t) => `${new URL(t.url).origin}/*`))].sort();
+  return { targets, missing, hosts, skipped, manual };
+}
 
-  const dir = join(fileURLToPath(runtime.paths.data), 'extension');
+const extensionDir = () => join(fileURLToPath(runtime.paths.data), 'extension');
+
+/**
+ * 확장이 회차마다 읽는 대상 목록 파일. background.js 의 TARGETS 는 이 파일을 못 읽을 때만 쓴다.
+ * 지문(fp)은 가져오기가 "확장이 낡았나"를 볼 때 쓰는 값과 같은 방식으로 만든다.
+ */
+async function writeTargetsFile(dir: string, targets: ExtensionTarget[]): Promise<void> {
+  const body = {
+    generatedAt: new Date().toISOString(),
+    fp: targetsFingerprint(targets.map((t) => t.url)),
+    targets,
+  };
+  await writeFile(join(dir, 'targets.json'), `${JSON.stringify(body, null, 2)}\n`, 'utf8');
+}
+
+/**
+ * 확장을 다시 만들지 않고 **대상 목록만** 새로 쓴다 — 감시 서비스가 회차 전에 부른다.
+ *
+ * 관리자 화면에서 상품을 등록하면 다음 회차에 확장이 그 페이지를 연다. 확장을 크롬에서
+ * 다시 불러올(⟳) 필요가 없다. 단, **처음 보는 사이트**(새 브랜드)는 권한이 없어 열 수 없다 —
+ * 그건 `newHosts` 로 돌려줘 사람에게 알린다.
+ */
+export async function refreshExtensionTargets(
+  opts: { fresh?: boolean } = {},
+): Promise<{ count: number; newHosts: string[] } | null> {
+  const dir = extensionDir();
+  let granted: string[];
+  try {
+    granted = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8')).host_permissions ?? [];
+  } catch {
+    return null; // 확장을 아직 만든 적이 없다 — npm run extension 이 먼저다
+  }
+  const { targets, hosts } = await computeTargets(opts);
+  await writeTargetsFile(dir, targets);
+  return { count: targets.length, newHosts: hosts.filter((h) => !granted.includes(h)) };
+}
+
+export async function buildExtension(
+  opts: { fresh?: boolean; all?: boolean } = {},
+): Promise<BuildResult> {
+  const { targets, missing, hosts, skipped, manual } = await computeTargets(opts);
+
+  const dir = extensionDir();
   await mkdir(dir, { recursive: true });
+  await writeTargetsFile(dir, targets);
 
   await writeFile(join(dir, 'manifest.json'), manifest({ hosts, version: buildVersion() }), 'utf8');
 
@@ -205,13 +253,22 @@ export async function buildExtension(
       `const TARGETS = ${JSON.stringify(targets, null, 2)};`,
       `const CAPTURE_VERSION = ${CAPTURE_VERSION};`,
       `const TARGETS_FP = ${JSON.stringify(targetsFingerprint(targets.map((t) => t.url)))};`,
+      // 이 코드의 지문. 크롬이 옛 확장을 돌리고 있으면 가져오기가 알아본다.
+      `const CODE_FP = ${JSON.stringify(extensionCodeFp())};`,
+      // 로그인·결제 영역 판정. 규칙은 extract/authwall.ts 한 곳에서 온다.
+      AUTH_WALL_SOURCE,
       BACKGROUND_SOURCE,
     ].join('\n'),
     'utf8',
   );
 
   // 추출 규칙은 북마클릿과 같은 소스에서 온다 — 두 벌로 두면 결과가 조용히 갈린다.
-  await writeFile(join(dir, 'collector.js'), `${collectorSource()}\n${COLLECTOR_TAIL}`, 'utf8');
+  await writeFile(
+    join(dir, 'collector.js'),
+    // 로그인·결제 주소 판정은 페이지 안에서도 쓴다 (색상 링크를 걷을 때).
+    `${AUTH_WALL_SOURCE}\n${collectorSource()}\n${COLLECTOR_TAIL}`,
+    'utf8',
+  );
   await writeFile(join(dir, 'popup.html'), POPUP_HTML, 'utf8');
   await writeFile(join(dir, 'popup.js'), POPUP_JS, 'utf8');
 

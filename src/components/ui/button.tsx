@@ -33,8 +33,9 @@ const VARIANT: Record<Variant, string> = {
   // 사진 위 스크림에 얹는 고스트의 거울상. 흰 보더·흰 글자·투명 배경.
   // 호버 시 흰색으로 채워지고 글자가 검게 반전된다 (§6 Inverted의 같은 원리).
   'on-image':
-    'bg-transparent text-paper border border-paper rounded-ghost ' +
-    'hover:bg-paper hover:text-ink',
+    'bg-transparent text-paper border border-paper/80 rounded-ghost backdrop-blur-sm ' +
+    'transition-all duration-500 ease-out ' +
+    'hover:bg-paper hover:text-ink hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] hover:border-paper',
 };
 
 const SIZE: Record<Size, string> = {

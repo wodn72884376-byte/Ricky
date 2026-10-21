@@ -3,6 +3,7 @@ import { brandFromUrl, captureToStock } from '../stock/import.ts';
 import {
   arcteryxNameCandidates,
   cachedUrls,
+  coverage,
   codeFromSku,
   genderOf,
   matchToCatalog,
@@ -1264,5 +1265,41 @@ describe('색상 페이지는 그려야 읽힌다', () => {
   it('색상 읽기에 시간 상한이 있다', () => {
     // 상한이 없으면 바깥 시간 초과에 걸려 상품이 통째로 수집 실패가 된다.
     expect(src).toContain('COLOUR_BUDGET');
+  });
+});
+
+describe('coverage — 수집 실패는 사라지지 않는다', () => {
+  /*
+   * 실측 2026-10-06. 캐나다구스 19건이 전부 시간 초과였는데 리포트에는 캐나다구스 0건,
+   * 수집 실패 0건으로 나왔다. 실패분을 covered 에도 extra 에도 넣지 않아 그냥 버렸기 때문이다.
+   * 브랜드 하나가 아무 말 없이 빠졌고, 사람이 로그인 화면을 직접 보고서야 알았다.
+   */
+  const URL_CG = 'https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html';
+  const target = {
+    slug: 'canada-goose-langford-parka-men',
+    brand: 'canadagoose',
+    name: 'Langford Parka',
+    codes: ['2052M'],
+    urls: [`${URL_CG}?Color=9061`],
+  } as unknown as CatalogTarget;
+  const failedStock = (url: string): ProductStock => ({
+    brand: 'canadagoose',
+    productUrl: url,
+    productName: 'langford-parka-2052M.html',
+    productCode: null,
+    rows: [],
+    error: '로그인 화면으로 넘어갔다 — 들어가지 않는다',
+    checkedAt: '2026-10-06T04:14:28.683Z',
+  });
+
+  it('카탈로그 상품의 실패는 사유와 함께 남는다', () => {
+    const cov = coverage([failedStock(URL_CG)], [target]);
+    expect(cov.failed).toHaveLength(1);
+    expect(cov.failed[0]!.error).toContain('로그인');
+  });
+
+  it('카탈로그에 없는 페이지의 실패는 남기지 않는다 — 목록에서 주워 온 남의 상품이다', () => {
+    const cov = coverage([failedStock('https://www.canadagoose.com/ca/en/pr/other-9999M.html')], [target]);
+    expect(cov.failed).toHaveLength(0);
   });
 });

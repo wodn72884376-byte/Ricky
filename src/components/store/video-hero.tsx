@@ -74,7 +74,7 @@ export function VideoHero() {
       <div className="pointer-events-none absolute inset-0 bg-ink/60" />
 
       <div className="relative flex w-full flex-col items-start justify-end gap-4 px-[var(--gutter-mobile)] pt-16 pb-12 md:gap-5 md:px-[var(--gutter-tablet)] md:pt-24 md:pb-16 lg:px-[var(--gutter-desktop)] lg:pb-20 [@media(max-height:560px)]:gap-3 [@media(max-height:560px)]:pt-6 [@media(max-height:560px)]:pb-6">
-        <h1 className="max-w-[22ch] text-balance text-headline font-bold text-paper">
+        <h1 className="max-w-[22ch] text-balance text-headline lg:text-[clamp(48px,5vw,72px)] font-bold text-paper">
           캐나다 직배송, 100% 확실한 정품
         </h1>
         {/*

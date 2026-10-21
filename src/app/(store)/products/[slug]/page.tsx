@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container } from '@/components/layout/container';
 import { ProductCard } from '@/components/store/product-card';
+import { ProductRail } from '@/components/store/product-rail';
 import { ProductGallery } from '@/components/store/product-gallery';
 import { ProductDisclosureTable } from '@/components/store/product-disclosure-table';
 import { ProductSpecs } from '@/components/store/product-specs';
@@ -105,7 +106,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
         남는 20%는 지면 오른쪽 여백이 된다.
         (grid의 flex factor 합이 1보다 작으면 남는 공간을 다 쓰지 않는다. `justify-start`가 그 공간을 뒤로 보낸다.)
       */}
-      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_400px] lg:justify-start lg:gap-12">
+      <div className="mt-6 grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-12">
         <ProductGallery images={variant.detailImages} alt={`${product.name} ${variant.colorKo}`} />
 
         {/* 구매 패널 — 스크롤해도 따라온다. 헤더 높이만큼 띄운다. */}
@@ -188,15 +189,8 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
       <ProductDisclosureTable product={product} />
 
       {related.length > 0 && (
-        <section className="mt-20">
-          <h2 className="text-editorial font-bold">같은 브랜드</h2>
-                  {/* 열 수를 카탈로그 그리드와 맞춘다. 4열 고정이면 넓은 화면에서 카드 하나가
-            600px가 되어 본 상품보다 커진다. */}
-        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-            {related.map((p) => (
-              <ProductCard key={p.id} {...p} />
-            ))}
-          </div>
+        <section className="mt-20 border-t border-outline pt-10">
+          <ProductRail title="같은 브랜드" description="" products={related} />
         </section>
       )}
 

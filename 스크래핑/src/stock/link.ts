@@ -47,13 +47,44 @@ const skeleton = (s: unknown) => key(s).replace(/[AEIOU]/g, '');
  */
 const firstLocale = (s: string | null) => (s ?? '').split('/')[0]!.trim();
 
-/** 캐나다구스 색상 대조. 정확히 맞지 않으면 뼈대로 한 번 더 본다. */
+/** 캐나다구스 색상 대조. 정확히 맞지 않으면 뼈대로, 그래도 안 되면 단어별 줄임으로 본다. */
 function canadaGooseColourMatches(catalogTail: string, rowColour: string | null): boolean {
   const site = firstLocale(rowColour);
   if (!site) return false;
   if (key(catalogTail).endsWith(key(site))) return true;
   const sk = skeleton(site);
-  return sk.length >= 4 && skeleton(catalogTail).endsWith(sk);
+  if (sk.length >= 4 && skeleton(catalogTail).endsWith(sk)) return true;
+  return abbreviates(site, catalogTail);
+}
+
+/**
+ * 단어마다 줄인 표기 — `Nrth Star Wh` ↔ `North Star White`.
+ *
+ * 캐나다구스 Shopify 는 색상 이름을 단어별로 줄인다(2026-10 실측). 모음만 빼는 게
+ * 아니라 꼬리도 자르므로(`Wh`) 뼈대 대조로는 안 붙는다. 그런데 안 붙으면 그냥 '모름'으로
+ * 끝나지 않는다 — 같은 상품의 다른 색을 읽었으면 `soldOutColour` 가 **그 색상 전체를
+ * 품절로** 판정한다. 재고가 있는 색을 통째로 못 팔게 된다.
+ *
+ * 사이트 단어가 카탈로그 단어의 **첫 글자부터 순서대로 고른 글자**여야 한다
+ * (Nrth ⊂ North, Wh ⊂ White). 단어 수가 같아야 하고 끝에서부터 맞춘다 —
+ * 카탈로그 쪽 앞에는 디스크 이름(`BLACK-DISC-`)이 붙어 있다.
+ */
+function abbreviates(site: string, catalogTail: string): boolean {
+  const words = (s: string) => s.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  const short = words(site);
+  const long = words(catalogTail);
+  if (short.length === 0 || short.length > long.length) return false;
+  // 너무 짧으면 우연히 겹친다 (`Bl` 은 Black 도 Blue 도 된다)
+  if (short.join('').length < 4) return false;
+  const tail = long.slice(long.length - short.length);
+  return short.every((w, i) => isAbbreviation(w, tail[i]!));
+}
+
+function isAbbreviation(short: string, long: string): boolean {
+  if (short[0] !== long[0]) return false;
+  let j = 0;
+  for (const ch of long) if (ch === short[j]) j += 1;
+  return j === short.length;
 }
 
 /** 이름 대조 임계. 이보다 낮으면 다른 상품으로 본다. */

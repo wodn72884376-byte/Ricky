@@ -7,17 +7,22 @@
  * `official-urls.json` 과 같은 자리에 두는 이유도 같다 — 카탈로그 임포트가
  * 손으로 관리하는 값을 먼저 읽고, 없으면 여기서 채운다.
  *
- * 원산지는 참고값으로만 싣는다(규칙 5). 실물 라벨을 확인한 사람이 덮어쓸 수 있게
+ * 원산지도 싣는다 — 규칙 5 는 실물 라벨 또는 그 상품의 공식몰 표기를 인정한다(2026-10-08 개정).
+ * 라벨이 다르면 라벨이 이기므로, 확인한 사람이 details.txt 로 덮어쓸 수 있게
  * 원문(`originText`)을 함께 남긴다.
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
+import { BRANDS, toBrandKey } from '../config/brands.ts';
 import { runtime } from '../config/runtime.ts';
+import { tryFetchText } from '../core/fetcher.ts';
 import { log } from '../core/logger.ts';
+import { detectBlockPage } from '../extract/blockpage.ts';
 import { CAPTURE_FILE_PREFIX, type DocSection, type StockCapture } from '../stock/bookmarklet.ts';
-import { readDisclosure } from './disclose.ts';
+import { readDisclosure, SNIFFED, type Disclosure } from './disclose.ts';
+import { catalogProducts } from '../stock/products.ts';
 
 export type DisclosureFile = Record<
   string,
@@ -54,35 +59,123 @@ export function sectionsBySlug(
   return out;
 }
 
+/**
+ * 서버가 직접 읽을 수 있는 상품 페이지 중 고시가 아직 빈 것.
+ *
+ * 확장은 봇 방어가 있는 브랜드만 연다. 노비스처럼 서버가 바로 받는 브랜드는 확장이
+ * 안 가므로, 여기서 한 번씩 받는다 — 고시는 바뀌지 않는 값이라 캐시에서 다시 쓴다.
+ */
+export function serverDisclosurePages(): Array<{ slug: string; url: string }> {
+  return catalogProducts().filter((p) => {
+    const brand = toBrandKey(p.brandSlug);
+    if (!brand || !p.officialUrl) return false;
+    const ca = BRANDS[brand].ca;
+    const serverReadable = ca.platform === 'shopify' && ca.transport === 'http' && !ca.automation;
+    return serverReadable && (!p.material || !p.care);
+  }).map((p) => ({ slug: p.slug, url: p.officialUrl! }));
+}
+
+async function readServerPages(
+  pages: Array<{ slug: string; url: string }>,
+): Promise<Map<string, DocSection[]>> {
+  const out = new Map<string, DocSection[]>();
+  for (const pg of pages) {
+    const html = (await tryFetchText(pg.url))?.body;
+    if (!html || detectBlockPage(html)) continue;
+    const sections = sectionsFromHtml(html);
+    if (sections.length) out.set(pg.slug, sections);
+  }
+  return out;
+}
+
 export async function collectDisclosure(
   dir: string,
   slugOfUrl?: (url: string) => string | null,
+  serverPages: Array<{ slug: string; url: string }> = [],
 ): Promise<DisclosureFile> {
   const files = (await readdir(dir))
     .filter((f) => f.startsWith(CAPTURE_FILE_PREFIX) && f.endsWith('.json'))
     .sort();
 
-  const bySlug = new Map<string, DocSection[]>();
+  /*
+   * 상품마다 **회차 순서대로** 읽고, 항목마다 비어 있지 않은 마지막 값을 쓴다.
+   *
+   * 예전엔 마지막 캡처의 구획을 통째로 썼다. 그러면 나중 캡처가 메뉴 잡음뿐일 때
+   * 앞에서 제대로 읽은 소재가 지워진다 — 확장은 고시가 이미 찬 상품의 구획을
+   * 다시 걷지 않으므로, 나중 캡처일수록 오히려 빈손인 경우가 많다.
+   */
+  const bySlug = new Map<string, DocSection[][]>();
   for (const f of files) {
     try {
       const capture = JSON.parse(await readFile(join(dir, f), 'utf8')) as StockCapture;
-      for (const [slug, sections] of sectionsBySlug(capture, slugOfUrl)) bySlug.set(slug, sections);
+      for (const [slug, sections] of sectionsBySlug(capture, slugOfUrl)) {
+        bySlug.set(slug, [...(bySlug.get(slug) ?? []), sections]);
+      }
     } catch {
       // 형식이 다른 파일은 조용히 넘긴다 — import 쪽이 이미 세고 있다
     }
   }
 
+  // 서버에서 받은 페이지는 지금 읽은 값이라 맨 뒤 회차로 둔다.
+  for (const [slug, sections] of await readServerPages(serverPages)) {
+    bySlug.set(slug, [...(bySlug.get(slug) ?? []), sections]);
+  }
+
   const out: DisclosureFile = {};
-  for (const [slug, sections] of bySlug) {
-    const d = readDisclosure(sections);
-    if (!d.material && !d.care && !d.origin) continue;
-    out[slug] = {
-      ...(d.material ? { material: d.material } : {}),
-      ...(d.care ? { care: d.care } : {}),
-      ...(d.origin ? { origin: d.origin } : {}),
-      ...(d.originText ? { originText: d.originText } : {}),
-      source: 'collected',
-    };
+  for (const [slug, rounds] of bySlug) {
+    const merged = mergeRounds(rounds.map(readDisclosure));
+    const entry = toEntry(merged);
+    if (entry) out[slug] = entry;
+  }
+  return out;
+}
+
+/** 회차들의 판독을 합친다. 항목마다 비어 있지 않은 **마지막** 값이 이긴다. */
+export function mergeRounds(rounds: Disclosure[]): Disclosure {
+  const last = <K extends keyof Disclosure>(k: K) =>
+    [...rounds].reverse().find((r) => r[k])?.[k] ?? null;
+  const withOrigin = [...rounds].reverse().find((r) => r.origin);
+  return {
+    material: last('material'),
+    care: last('care'),
+    origin: withOrigin?.origin ?? null,
+    originText: withOrigin?.originText ?? null,
+  };
+}
+
+function toEntry(d: Disclosure): DisclosureFile[string] | null {
+  if (!d.material && !d.care && !d.origin) return null;
+  return {
+    ...(d.material ? { material: d.material } : {}),
+    ...(d.care ? { care: d.care } : {}),
+    ...(d.origin ? { origin: d.origin } : {}),
+    ...(d.originText ? { originText: d.originText } : {}),
+    source: 'collected',
+  };
+}
+
+/**
+ * 서버가 직접 받을 수 있는 페이지(노비스 같은 Shopify 상점)에서 고시 문장을 뽑는다.
+ *
+ * 브라우저 수집기의 `readSections` 가 하는 일을 HTML 문자열에 한다 — 머리말·메뉴·
+ * 바닥글을 걷어 내고, 혼용률·관리 문장이 든 목록·문단만 구획으로 만든다.
+ * 해석은 같은 `readDisclosure` 가 한다. 규칙을 두 벌 두지 않는다.
+ */
+export function sectionsFromHtml(html: string): DocSection[] {
+  const body = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<(header|nav|footer)\b[\s\S]*?<\/\1>/gi, ' ');
+  const text = (s: string) =>
+    s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const out: DocSection[] = [];
+  const seen = new Set<string>();
+  for (const m of body.matchAll(/<(li|p|dd|td)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const t = text(m[2]!);
+    if (t.length < 6 || t.length > 500 || seen.has(t)) continue;
+    if (!/\d{1,3}\s?%\s*[A-Za-z]|machine wash|hand wash|dry clean|do not (bleach|iron|tumble|wash)|tumble dry|lay flat|wipe clean|spot clean/i.test(t)) continue;
+    seen.add(t);
+    out.push({ h: SNIFFED, t });
   }
   return out;
 }
@@ -90,16 +183,17 @@ export async function collectDisclosure(
 export async function writeDisclosure(
   dir: string,
   slugOfUrl?: (url: string) => string | null,
+  serverPages: Array<{ slug: string; url: string }> = serverDisclosurePages(),
 ): Promise<{ path: string; count: number }> {
-  const data = await collectDisclosure(dir, slugOfUrl);
+  const data = await collectDisclosure(dir, slugOfUrl, serverPages);
   const path = join(fileURLToPath(runtime.paths.app), 'scripts', 'product-disclosure.json');
 
   const withNote = {
     _주석: [
       '확장·북마클릿이 상품 페이지에서 걷어 온 고시 항목. npm run disclose 로 다시 만든다.',
       'scripts/official-urls.json 과 달리 이 파일은 자동 생성이다 — 손으로 고치면 다음 실행에 덮인다.',
-      '원산지(origin)는 브랜드 페이지가 말한 값이지 실물 라벨이 아니다. CKFTA 판정에 쓰기 전에',
-      '실물 라벨을 확인하고, 확인한 값은 원본 폴더의 details.txt 에 적어라 (CLAUDE.md 규칙 5).',
+      '원산지(origin)는 그 상품 페이지가 말한 값이다 — 규칙 5 가 인정하는 출처라 카탈로그에 들어간다.',
+      '실물 라벨이 다르면 라벨이 우선이다. 원본 폴더의 details.txt 에 적으면 이 값을 덮는다 (CLAUDE.md 규칙 5).',
     ],
     ...data,
   };

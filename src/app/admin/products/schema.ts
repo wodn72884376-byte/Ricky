@@ -42,20 +42,20 @@ export function skuPart(value: string): string {
 }
 
 const numeric = (label: string) =>
-  z.coerce.number({ message: `${label}을 숫자로 입력해 주세요.` });
+  z.coerce.number({ message: `${label}을 숫자로 입력해 주십시오.` });
 
 /** 비울 수 있는 숫자. `''`와 `0`은 다른 뜻이므로 빈 문자열을 유지한 채 통과시킨다. */
 const optionalNumeric = (label: string, min = 0) =>
   z.union([z.literal(''), numeric(label).min(min)]).optional();
 
 const shared = {
-  brandSlug: z.string().min(1, '브랜드를 골라 주세요.'),
-  name: z.string().trim().min(1, '한국어 상품명을 입력해 주세요.'),
+  brandSlug: z.string().min(1, '브랜드를 골라 주십시오.'),
+  name: z.string().trim().min(1, '한국어 상품명을 입력해 주십시오.'),
   nameEn: z.string().trim().optional(),
   slug: z
     .string()
     .trim()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'URL 주소는 영소문자·숫자·하이픈만 쓸 수 있어요.'),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'URL 주소는 영소문자·숫자·하이픈만 쓸 수 있습니다.'),
   category: z.enum(CATEGORIES),
   gender: z.enum(['men', 'women', 'unisex', 'kids']),
   stockType: z.enum(['preheld', 'on_demand']),
@@ -65,10 +65,10 @@ const shared = {
   /** BEST 큐레이션 순서. 비우면 BEST가 아니다 */
   featuredRank: optionalNumeric('BEST 순서'),
 
-  weightG: numeric('무게').int().positive('무게를 입력해 주세요.'),
+  weightG: numeric('무게').int().positive('무게를 입력해 주십시오.'),
   // 비우면 무게·부피 계산값을 쓴다. 0은 "무료배송"이라는 뜻이므로 빈값과 구분한다.
   shippingKrw: z
-    .union([z.literal(''), numeric('배송비').int().nonnegative('배송비는 0 이상이어야 해요.')])
+    .union([z.literal(''), numeric('배송비').int().nonnegative('배송비는 0 이상이어야 합니다.')])
     .optional(),
   lengthMm: numeric('가로').int().nonnegative(),
   widthMm: numeric('세로').int().nonnegative(),
@@ -78,7 +78,7 @@ const shared = {
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z]{2}$/, '원산지는 두 글자 국가코드예요. 예: VN, CA, CN')
+    .regex(/^[A-Z]{2}$/, '원산지는 두 글자 국가코드입니다. 예: VN, CA, CN')
     .or(z.literal('')),
   hsCode: z.string().trim().optional(),
 
@@ -96,20 +96,31 @@ const shared = {
         .trim()
         .regex(
           /^https:\/\/(smartstore|brand)\.naver\.com\/\S+$/,
-          '스마트스토어 상품 주소를 넣어 주세요. https://smartstore.naver.com/… 형태예요.',
+          '스마트스토어 상품 주소를 넣어 주십시오. https://smartstore.naver.com/… 형태입니다.',
         ),
     ])
     .optional(),
 
-  sizes: z.string().trim().min(1, '사이즈를 하나 이상 입력해 주세요.'),
-  colors: z.string().trim().min(1, '색상을 하나 이상 입력해 주세요.'),
+  /*
+   * 캐나다 공식몰 상품 페이지. 재고·가격 수집기가 이 주소를 연다 — 비우면 수집 대상이 아니다.
+   * https 만 받는다. 로그인·결제 주소는 수집기가 어차피 열지 않는다 (CLAUDE.md 규칙 8).
+   */
+  officialUrl: z
+    .union([
+      z.literal(''),
+      z.string().trim().regex(/^https:\/\/[^\s/]+\.[^\s/]+\/\S+$/, '공식몰 상품 페이지 주소를 넣어 주십시오. https://… 형태입니다.'),
+    ])
+    .optional(),
+
+  sizes: z.string().trim().min(1, '사이즈를 하나 이상 입력해 주십시오.'),
+  colors: z.string().trim().min(1, '색상을 하나 이상 입력해 주십시오.'),
 };
 
 export const CreateSchema = z.object({
   ...shared,
-  unitCostCad: numeric('매입가').positive('매입가는 0보다 커야 해요.'),
-  cadKrwRate: numeric('환율').positive('환율은 0보다 커야 해요.'),
-  marginPercent: numeric('마진율').min(0, '마진율은 0 이상이어야 해요.'),
+  unitCostCad: numeric('매입가').positive('매입가는 0보다 커야 합니다.'),
+  cadKrwRate: numeric('환율').positive('환율은 0보다 커야 합니다.'),
+  marginPercent: numeric('마진율').min(0, '마진율은 0 이상이어야 합니다.'),
   publish: z.enum(['draft', 'active']),
 });
 
@@ -131,13 +142,13 @@ export function missingForPublish(input: {
   smartstoreUrl?: string;
 }): Record<string, string> {
   const missing: Record<string, string> = {};
-  if (!input.originCountry) missing.originCountry = '게시하려면 실물 라벨의 원산지가 필요해요.';
-  if (!input.material) missing.material = '게시하려면 소재 표기가 필요해요.';
-  if (!input.care) missing.care = '게시하려면 취급 시 주의사항이 필요해요.';
-  if (!input.manufacturer) missing.manufacturer = '게시하려면 제조자가 필요해요.';
-  if (!input.asContact) missing.asContact = '게시하려면 A/S 책임자와 연락처가 필요해요.';
+  if (!input.originCountry) missing.originCountry = '게시하려면 원산지가 필요합니다. 실물 라벨이나 공식몰 상품 페이지를 확인해 주십시오.';
+  if (!input.material) missing.material = '게시하려면 소재 표기가 필요합니다.';
+  if (!input.care) missing.care = '게시하려면 취급 시 주의사항이 필요합니다.';
+  if (!input.manufacturer) missing.manufacturer = '게시하려면 제조자가 필요합니다.';
+  if (!input.asContact) missing.asContact = '게시하려면 A/S 책임자와 연락처가 필요합니다.';
   if (!input.smartstoreUrl)
-    missing.smartstoreUrl = '게시하려면 스마트스토어 상품 주소가 필요해요. 결제가 거기서 일어나요.';
+    missing.smartstoreUrl = '게시하려면 스마트스토어 상품 주소가 필요합니다. 결제가 거기서 일어납니다.';
   return missing;
 }
 

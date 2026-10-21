@@ -70,8 +70,36 @@ export async function snapshot(dir: string): Promise<Snapshot> {
   return out;
 }
 
+/**
+ * 켤 때 이미 있던 파일 가운데 **이미 처리한 것**.
+ *
+ * 처음엔 켤 때 있던 파일을 전부 처리한 것으로 쳤다 — 재시작마다 옛 수집분으로
+ * 헛돌지 않게. 그런데 실측(2026-10-06~09): WSL 이 꺼져 있는 동안 확장이 3시간마다
+ * 수집 파일을 떨어뜨렸고, 감시가 다시 켜지면서 그걸 전부 "이미 본 것"으로 넘겼다.
+ * 서비스는 멀쩡히 돌고 있었는데 **사흘 동안 파이프라인이 한 번도 안 돌았다.**
+ *
+ * 그래서 기준을 "켤 때 있었나"가 아니라 "**마지막으로 파이프라인을 돌린 뒤에 생겼나**"로
+ * 바꾼다. 파일 이름의 시각(`ricky-stock-<epoch>.json`)으로 가른다. 마지막 회차를
+ * 모르면(아직 한 번도 안 돌렸으면) 전부 새것이다 — 한 번 돌면 그만이다.
+ */
+export function alreadyProcessed(names: Iterable<string>, lastRunAt: number | null): Set<string> {
+  const out = new Set<string>();
+  if (lastRunAt === null) return out;
+  for (const name of names) {
+    const epoch = Number(/^ricky-stock-(\d+)\.json$/.exec(name)?.[1]);
+    // 이름에 시각이 없으면 언제 생겼는지 모른다 — 처리한 것으로 쳐서 헛돌지 않게 한다
+    if (!Number.isFinite(epoch) || epoch <= lastRunAt) out.add(name);
+  }
+  return out;
+}
+
 export type WatchOptions = {
   dir: string;
+  /**
+   * 마지막으로 파이프라인을 돌린 시각(epoch ms). 이보다 새 파일은 켜자마자 처리한다.
+   * 없으면 예전처럼 켤 때 있던 파일을 전부 건너뛴다.
+   */
+  lastRunAt?: number | null;
   /** 폴링 간격(ms). 기본 20초 — 사람이 기다리는 일이 아니라 자주 볼 이유가 없다. */
   everyMs?: number;
   /** 파일이 안정되면 부르는 것. 여기서 파이프라인을 돌린다. */
@@ -86,15 +114,19 @@ export async function watchCaptures(opts: WatchOptions): Promise<void> {
   const sleep = opts.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
 
   /*
-   * 켤 때 이미 있던 파일은 처리한 것으로 친다. 안 그러면 켤 때마다 예전 수집분으로
-   * 파이프라인이 한 번 돈다 — 새로 수집된 게 없는데 리포트만 쌓인다.
+   * 켤 때 이미 있던 파일 중 마지막 회차 **이전** 것만 처리한 것으로 친다.
+   * 그 뒤에 생긴 파일(감시가 꺼져 있는 동안 들어온 것)은 첫 회차에 바로 돌린다.
    */
-  const processed = new Set<string>((await snapshot(opts.dir)).keys());
-  let prev = await snapshot(opts.dir);
+  const initial = await snapshot(opts.dir);
+  const processed =
+    opts.lastRunAt === undefined ? new Set<string>(initial.keys()) : alreadyProcessed(initial.keys(), opts.lastRunAt);
+  let prev = initial;
+  const pending = initial.size - processed.size;
 
   log.info(
     `지켜보는 중: ${opts.dir}\n` +
-      `  ${everyMs / 1000}초마다 ${CAPTURE_FILE_PREFIX}*.json 을 확인한다 (이미 있는 ${processed.size}개는 건너뛴다).\n` +
+      `  ${everyMs / 1000}초마다 ${CAPTURE_FILE_PREFIX}*.json 을 확인한다 (이미 처리한 ${processed.size}개는 건너뛴다).\n` +
+      (pending > 0 ? `  꺼져 있는 동안 들어온 ${pending}개를 첫 회차에 처리한다.\n` : '') +
       '  멈추려면 Ctrl+C.',
   );
 

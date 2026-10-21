@@ -19,6 +19,7 @@
     "db:stock-check": "tsx scripts/check-stock-pipeline.mjs",
     "db:stock-load": "tsx scripts/load-stock.mjs",
     "db:seed": "tsx scripts/seed-catalog.mjs",
+    "db:export-catalog": "tsx scripts/export-db-catalog.mjs",
     "urls": "tsx scripts/list-urls.mjs"
   },
   "dependencies": {

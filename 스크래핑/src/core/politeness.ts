@@ -8,6 +8,7 @@
  *
  * 이 모듈을 우회하는 직접 fetch 는 파이프라인 어디에도 두지 않는다.
  */
+import { AuthWallError } from '../extract/authwall.ts';
 import { runtime } from '../config/runtime.ts';
 import { log } from './logger.ts';
 
@@ -93,7 +94,11 @@ export async function withBackoff<T>(
     } catch (err) {
       lastErr = err;
       const status = err instanceof HttpStatusError ? err.status : 0;
-      const retryable = status === 0 || RETRYABLE.has(status);
+      /*
+       * 로그인 벽은 다시 눌러도 같은 화면이다. 재시도하면 로그인 영역을
+       * 반복해서 두드리는 꼴이 된다 (CLAUDE.md 8번).
+       */
+      const retryable = !(err instanceof AuthWallError) && (status === 0 || RETRYABLE.has(status));
       if (!retryable || attempt === maxRetry) break;
 
       const serverHint = err instanceof HttpStatusError ? err.retryAfterMs : null;

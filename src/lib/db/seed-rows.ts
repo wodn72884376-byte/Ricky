@@ -33,7 +33,10 @@ const NO_SIZE_ALIASES = new Set(['-', '', 'OS', 'ONESIZE', 'ONE SIZE', 'ONE-SIZE
 /** 사이즈 표기를 한 축으로 모은다. variant 생성과 재고 적재가 **같은 함수**를 써야 한다. */
 export function canonicalSize(label: string): string {
   const t = label.trim().toUpperCase();
-  return NO_SIZE_ALIASES.has(t) ? NO_SIZE : label.trim();
+  if (NO_SIZE_ALIASES.has(t)) return NO_SIZE;
+  // 2XL·2XS 는 XXL·XXS 와 같은 사이즈다(캐나다구스 Shopify 표기). 이미 쌓인 수집 파일에도 있다.
+  const n = /^([2-4])X([LS])$/.exec(t);
+  return n ? `${'X'.repeat(Number(n[1]))}${n[2]}` : label.trim();
 }
 
 export type ProductRowSeed = {

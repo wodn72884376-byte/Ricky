@@ -15,9 +15,13 @@ import { cn } from '@/lib/utils/cn';
  */
 export function ProductRail({
   products,
+  title = 'BEST',
+  description = '한국 정발가와 가장 크게 벌어지는 상품입니다.',
   className,
 }: {
   products: (ProductCardProps & { id: string })[];
+  title?: string;
+  description?: string;
   className?: string;
 }) {
   const railRef = useRef<HTMLUListElement>(null);
@@ -35,13 +39,8 @@ export function ProductRail({
     <div className={className}>
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-editorial font-bold lg:text-headline">BEST</h2>
-          {/*
-            **판매량 순위가 아니다.** `bestSellers()` 는 한국 정발가와의 차이가 큰 순으로
-            고른다. 주문이 쌓이기 전이라 판매량을 알 수 없고, `/best` 도 같은 사실을 밝힌다 —
-            두 화면이 다른 말을 하면 어느 쪽도 못 믿는다 (DESIGN.md §12-8).
-          */}
-          <p className="mt-1 text-body text-muted-text">한국 정발가와 가장 크게 벌어지는 상품입니다.</p>
+          <h2 className="text-editorial font-bold lg:text-headline">{title}</h2>
+          {description && <p className="mt-1 text-body text-muted-text">{description}</p>}
         </div>
 
         <div className="flex shrink-0 gap-2">
@@ -61,12 +60,12 @@ export function ProductRail({
           스냅은 유지한다 — 카드가 잘린 채 멈추지 않게 한다.
           `pb-4` 도 유지: 막대가 사라져도 카드와 다음 섹션 사이 숨은 필요하다.
         */
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 scrollbar-hide"
       >
         {products.map((product) => (
           <li
             key={product.id}
-            className="w-[calc(50%-8px)] shrink-0 snap-start md:w-[calc(33.333%-11px)] lg:w-[calc(25%-12px)] xl:w-[calc(20%-13px)] 2xl:w-[calc(16.666%-14px)]"
+            className="w-[calc(70%-8px)] shrink-0 snap-start sm:w-[calc(50%-8px)] md:w-[calc(33.333%-11px)] lg:w-[calc(25%-12px)] xl:w-[calc(20%-13px)] 2xl:w-[calc(16.666%-14px)]"
           >
             <ProductCard {...product} />
           </li>

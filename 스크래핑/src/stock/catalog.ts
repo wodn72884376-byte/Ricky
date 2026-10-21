@@ -14,7 +14,6 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-import { CATALOG } from '@app/lib/catalog.generated.ts';
 import { BRANDS, toBrandKey } from '../config/brands.ts';
 import { runtime } from '../config/runtime.ts';
 import { log } from '../core/logger.ts';
@@ -22,7 +21,8 @@ import type { BrandKey } from '../core/types.ts';
 import { collectFromSitemap } from '../extract/sitemap.ts';
 import { jaccard, tokenize } from '../match/normalize.ts';
 import { profileOf } from '../match/matcher.ts';
-import { mergeProductStock } from './import.ts';
+import { canonicalUrl, mergeProductStock } from './import.ts';
+import { catalogProducts } from './products.ts';
 import type { ProductStock } from './types.ts';
 
 const DATA_DIR = fileURLToPath(runtime.paths.data);
@@ -104,7 +104,8 @@ function officialUrlsOf(p: {
 export function catalogTargets(brands?: BrandKey[]): CatalogTarget[] {
   const want = brands ? new Set(brands) : null;
 
-  return CATALOG.filter((p) => toBrandKey(p.brandSlug) !== null)
+  // 원본 폴더 카탈로그 + 관리자 화면에서 등록한 상품 (products.ts)
+  return catalogProducts().filter((p) => toBrandKey(p.brandSlug) !== null)
     .filter((p) => !want || want.has(toBrandKey(p.brandSlug)!))
     .map((p) => ({
       slug: p.slug,
@@ -450,6 +451,11 @@ export type CatalogCoverage = {
   missing: CatalogTarget[];
   /** 카탈로그에 없는데 수집된 것 — 목록수집이 주변 상품까지 담아 온 경우 */
   extra: ProductStock[];
+  /**
+   * 카탈로그 상품인데 **수집에 실패한 것.** 사유가 리포트의 '수집 실패' 표에 실린다.
+   * 같은 상품을 다른 회차에 제대로 읽었으면 여기 오지 않는다(병합에서 성공이 이긴다).
+   */
+  failed: ProductStock[];
 };
 
 /** 카탈로그 대비 수집 현황. 무엇을 더 받아와야 하는지 알려 준다. */
@@ -467,14 +473,30 @@ export function coverage(stocks: ProductStock[], targets: CatalogTarget[]): Cata
    */
   const byTarget = new Map<string, { target: CatalogTarget; parts: ProductStock[] }>();
 
+  /*
+   * 실패한 수집분은 이름·코드가 비어 있어 이름 대조로는 못 찾는다. 대신 **연 주소**는
+   * 남아 있으니 그걸로 카탈로그 상품을 찾는다.
+   *
+   * 예전엔 실패분을 covered 에도 extra 에도 넣지 않아 **그냥 사라졌다.** 실측 2026-10-06:
+   * 캐나다구스 19건이 전부 시간 초과였는데 리포트에는 캐나다구스가 0건, 실패 0건으로
+   * 나왔다 — 브랜드 하나가 아무 말 없이 빠진 것이다. 사람이 로그인 화면을 직접 보고서야 알았다.
+   */
+  const targetByUrl = new Map<string, CatalogTarget>();
+  for (const t of targets) for (const u of t.urls) targetByUrl.set(canonicalUrl(u), t);
+  const failed: ProductStock[] = [];
+
   for (const s of stocks) {
-    const t = s.error ? null : matchToCatalog(s, targets);
+    if (s.error) {
+      if (targetByUrl.has(canonicalUrl(s.productUrl))) failed.push(s);
+      continue;
+    }
+    const t = matchToCatalog(s, targets);
     if (t) {
       const entry = byTarget.get(t.slug) ?? { target: t, parts: [] };
       entry.parts.push(s);
       byTarget.set(t.slug, entry);
       hit.add(t.slug);
-    } else if (!s.error) {
+    } else {
       extra.push(s);
     }
   }
@@ -483,5 +505,5 @@ export function coverage(stocks: ProductStock[], targets: CatalogTarget[]): Cata
     covered.push({ target, stock: parts.length === 1 ? parts[0]! : mergeProductStock(parts) });
   }
 
-  return { covered, missing: targets.filter((t) => !hit.has(t.slug)), extra };
+  return { covered, missing: targets.filter((t) => !hit.has(t.slug)), extra, failed };
 }

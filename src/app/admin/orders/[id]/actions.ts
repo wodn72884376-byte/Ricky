@@ -24,11 +24,11 @@ export async function setOrderStatus(
   _prev: OrderActionState,
   formData: FormData,
 ): Promise<OrderActionState> {
-  if (!(await isAdmin())) return { status: 'error', message: '권한이 없어요.' };
+  if (!(await isAdmin())) return { status: 'error', message: '권한이 없습니다.' };
 
   const id = String(formData.get('id') ?? '');
   const next = String(formData.get('status') ?? '') as OrderStatus;
-  if (!id || !STATUSES.includes(next)) return { status: 'error', message: '알 수 없는 상태예요.' };
+  if (!id || !STATUSES.includes(next)) return { status: 'error', message: '알 수 없는 상태입니다.' };
 
   const supabase = await createClient();
 
@@ -43,11 +43,11 @@ export async function setOrderStatus(
   }
 
   const { error } = await supabase.from('orders').update(patch).eq('id', id);
-  if (error) return { status: 'error', message: '상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.' };
+  if (error) return { status: 'error', message: '상태를 바꾸지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
 
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath('/admin/orders');
-  return { status: 'ok', message: `${ORDER_STATUS_KO[next]}(으)로 바꿨어요.` };
+  return { status: 'ok', message: `${ORDER_STATUS_KO[next]}(으)로 바꿨습니다.` };
 }
 
 /**
@@ -63,13 +63,13 @@ export async function saveTracking(
   _prev: OrderActionState,
   formData: FormData,
 ): Promise<OrderActionState> {
-  if (!(await isAdmin())) return { status: 'error', message: '권한이 없어요.' };
+  if (!(await isAdmin())) return { status: 'error', message: '권한이 없습니다.' };
 
   const id = String(formData.get('id') ?? '');
   const carrier = String(formData.get('carrier') ?? '').trim();
   const trackingNo = String(formData.get('trackingNo') ?? '').trim();
-  if (!id) return { status: 'error', message: '주문을 찾을 수 없어요.' };
-  if (!carrier && !trackingNo) return { status: 'error', message: '배송사나 송장번호를 적어 주세요.' };
+  if (!id) return { status: 'error', message: '주문을 찾을 수 없습니다.' };
+  if (!carrier && !trackingNo) return { status: 'error', message: '배송사나 송장번호를 적어 주십시오.' };
 
   const supabase = await createClient();
 
@@ -85,8 +85,8 @@ export async function saveTracking(
     ? await supabase.from('shipments').update(row).eq('id', existing[0].id)
     : await supabase.from('shipments').insert({ order_id: id, ...row });
 
-  if (error) return { status: 'error', message: '송장을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.' };
+  if (error) return { status: 'error', message: '송장을 저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
 
   revalidatePath(`/admin/orders/${id}`);
-  return { status: 'ok', message: '송장을 저장했어요.' };
+  return { status: 'ok', message: '송장을 저장했습니다.' };
 }

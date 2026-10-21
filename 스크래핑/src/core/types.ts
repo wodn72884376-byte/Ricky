@@ -34,6 +34,11 @@ export type Variant = {
   listPriceMinor: number | null;
   availability: Availability;
   imageUrl: string | null;
+  /**
+   * 사이트가 색상 이름 옆에 붙여 준 색상 코드. `Nrth Star Wh 9433` 의 9433.
+   * 이름은 줄여 쓰기도 하지만(Nrth Star Wh) 코드는 안 바뀐다 — 대조의 열쇠다.
+   */
+  colourCode?: string | null;
 };
 
 /** 한 사이트(CA 또는 KR)에서 수집한 상품 1건 */

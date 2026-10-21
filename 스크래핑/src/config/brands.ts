@@ -322,7 +322,14 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
         'https://www.canadagoose.com/ca/en/sitemap.xml',
       ],
       // 스타일 코드는 숫자 4자리 + 성별/디스크 접미 1~2자다 — 2080M(Classic) · 2080MB(Black) · 2052MT(Tonal)
-      isProductUrl: (u) => /\/ca\/en\/.+-\d{4}[A-Z]{0,2}\.html/.test(u) || u.includes('/ca/en/p/'),
+      /*
+       * 2026-10 Shopify 이전 뒤 새 주소는 `/en-ca/products/langford-parka-2052m` 꼴이다.
+       * 옛 주소(`/ca/en/pr/…-2052M.html`)는 새 주소로 넘겨 주므로 둘 다 받는다.
+       */
+      isProductUrl: (u) =>
+        /\/ca\/en\/.+-\d{4}[A-Z]{0,2}\.html/.test(u) ||
+        u.includes('/ca/en/p/') ||
+        /\/products\/[a-z0-9-]+-\d{4}[a-z]{0,2}(?:[?#]|$)/i.test(u),
       followSitemap: (u) => u.includes('/ca/en') || u.includes('ca_en'),
       searchUrl: (q) => `https://www.canadagoose.com/ca/en/search?q=${encodeURIComponent(q)}`,
       pdpWaitSelector: 'script[type="application/ld+json"]',
@@ -332,7 +339,9 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
        * (MacMillan Parka: 2080M Classic · 2080MB Black, Langford: 2052MT Tonal).
        * 한 글자만 잡으면 2080MB 를 2080M 으로 읽어 다른 상품의 재고를 가져온다.
        */
-      productCodeFromUrl: (u) => u.match(/-(\d{4}[A-Z]{0,2})(?=\.html|$)/i)?.[1] ?? null,
+      // 새 주소는 소문자다(`…-2052mt`) — 카탈로그·리포트가 쓰는 대문자로 맞춘다
+      productCodeFromUrl: (u) =>
+        (u.split(/[?#]/)[0] ?? u).match(/-(\d{4}[A-Z]{0,2})(?=\.html|$)/i)?.[1]?.toUpperCase() ?? null,
     },
     kr: {
       // canadagoose.kr 은 응답이 없다. 국내 공식몰은 canadagoose.co.kr 이다.
@@ -368,7 +377,7 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
     notes:
       '2026-08-26 실측: Kasada 차단으로 CA 수집 불가(브라우저 포함). KR 은 SPA 라 사이트맵이 없다. ' +
       'Made in Canada 비중이 높아 CKFTA 관세 0% 후보지만, 부가세 10% 는 부과되며 ' +
-      '원산지는 반드시 실물 라벨로 확인한다 — 브랜드 국적 추정 금지 (CLAUDE.md 규칙 5).',
+      '원산지는 실물 라벨 또는 그 상품의 공식몰 표기로 확인한다 — 브랜드 국적 추정 금지 (CLAUDE.md 규칙 5).',
   },
 
   // -------------------------------------------------------------------------
@@ -431,6 +440,16 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
       transport: 'browser',
       // PerimeterX 가 PDP 를 막는다. 사이트맵은 열리지만 상세를 못 읽는다.
       automation: 'bookmarklet',
+      /*
+       * omitsSoldOut 을 **켜지 않는다.** 2026-10 에 켜 보려다 멈췄다.
+       *
+       * JSON-LD 에서 빠진 칸이 회차마다 들락날락한다(실측 10-06~09, 9회차: 650001 의
+       * Polo Black M, 100040971 의 Hunter Navy 사이즈들). 재고처럼 보이지만,
+       * 같은 650001 에서 JSON-LD 에 S·M 만 있던 Garden Trail Heather 가 **화면에는
+       * XS~XXL 이 다 있고 일부만 품절**이었던 실측이 있다(stock-import 시험).
+       * 즉 빠진 칸은 모르는 것이다 — 켜면 살 수 있는 사이즈를 품절로 막는다.
+       * 답은 화면 사이즈 읽기를 고치는 것이다(지금 랄프로렌에서 0개를 읽는다).
+       */
       sitemapUrls: ['https://www.ralphlauren.ca/index'],
       // 실측 URL: /men-clothing-sweaters/cable-knit-cotton-sweater/515061.html
       // 슬러그와 코드 사이가 대시가 아니라 슬래시인 경우가 있다.

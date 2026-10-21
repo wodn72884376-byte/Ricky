@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { diffCaptures, snapshot, watchCaptures, type Snapshot } from '../stock/watch.ts';
+import { alreadyProcessed, diffCaptures, snapshot, watchCaptures, type Snapshot } from '../stock/watch.ts';
 import { LOGON_SCRIPT_NAME, logonScript, startupDir, unitFile } from '../stock/autostart.ts';
 
 const snap = (o: Record<string, number>): Snapshot => new Map(Object.entries(o));
@@ -135,7 +135,7 @@ describe('autostart 유닛 파일', () => {
    */
   it('로그온 스크립트는 WSL 만 띄운다 — 감시를 직접 부르면 로그온 세션과 함께 죽는다', () => {
     const vbs = logonScript('Ubuntu-24.04');
-    expect(vbs).toContain('wsl.exe -d Ubuntu-24.04 -- true');
+    expect(vbs).toContain('wsl.exe -d Ubuntu-24.04 --exec sleep infinity');
     expect(vbs).not.toContain('stock:watch');
   });
 
@@ -189,5 +189,39 @@ describe('고시 항목은 수집과 같은 자리에서 뽑는다', () => {
     const j = cli.indexOf('writeDisclosure(dir)');
     expect(i).toBeGreaterThan(0);
     expect(j).toBeGreaterThan(i);
+  });
+});
+
+describe('감시가 꺼져 있던 동안 들어온 파일 — 실측 2026-10-06~09', () => {
+  /*
+   * WSL 이 꺼져 있는 동안 확장이 3시간마다 수집 파일을 떨어뜨렸고, 감시가 다시 켜지면서
+   * 그걸 전부 "이미 본 것"으로 넘겼다. 서비스는 멀쩡히 돌았는데 사흘 동안
+   * 파이프라인이 한 번도 안 돌았다 — 리포트도 DB 도 10월 6일에 멈춰 있었다.
+   */
+  it('마지막 회차 뒤에 생긴 파일은 처리 안 한 것이다', () => {
+    const done = alreadyProcessed(['ricky-stock-1000.json', 'ricky-stock-3000.json'], 2000);
+    expect([...done]).toEqual(['ricky-stock-1000.json']);
+  });
+
+  it('한 번도 안 돌았으면 전부 새것이다', () => {
+    expect(alreadyProcessed(['ricky-stock-1000.json'], null).size).toBe(0);
+  });
+
+  it('켜자마자 밀린 파일로 한 번 돈다', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'ricky-watch-backlog-'));
+    await writeFile(join(dir, 'ricky-stock-1000.json'), '{}');
+    await writeFile(join(dir, 'ricky-stock-5000.json'), '{}');
+    const onSettled = vi.fn(async () => {});
+    await watchCaptures({ dir, everyMs: 0, onSettled, maxTicks: 2, sleep: async () => {}, lastRunAt: 2000 });
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    expect(onSettled).toHaveBeenCalledWith(['ricky-stock-5000.json']);
+  });
+
+  it('마지막 회차 이전 파일만 있으면 헛돌지 않는다 — 재시작마다 리포트가 쌓이지 않게', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'ricky-watch-old-'));
+    await writeFile(join(dir, 'ricky-stock-1000.json'), '{}');
+    const onSettled = vi.fn(async () => {});
+    await watchCaptures({ dir, everyMs: 0, onSettled, maxTicks: 2, sleep: async () => {}, lastRunAt: 2000 });
+    expect(onSettled).not.toHaveBeenCalled();
   });
 });

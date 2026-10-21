@@ -129,8 +129,9 @@ export function ProductCard({
             priority={priority && i === 0}
             loading={priority && i === 0 ? undefined : 'lazy'}
             className={cn(
-              // 크로스페이드는 천천히. 250ms는 사진이 깜빡이는 것처럼 읽혔다 (2026-08-28)
-              'object-cover transition-opacity duration-[var(--motion-card-cut)] ease-out',
+              // 크로스페이드는 천천히. 호버 시 스케일(줌인) 효과를 동시 적용해 깊이감을 줌.
+              'object-cover transition-all duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
+              'group-hover:scale-[1.04]',
               i === index ? 'opacity-100' : 'opacity-0',
             )}
           />

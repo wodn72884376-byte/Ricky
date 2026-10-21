@@ -101,7 +101,7 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
             </li>
           ))}
           {(items ?? []).length === 0 && (
-            <li className="border-b border-outline py-4 text-body text-muted-text">품목이 없어요.</li>
+            <li className="border-b border-outline py-4 text-body text-muted-text">품목이 없습니다.</li>
           )}
         </ul>
       </section>
@@ -146,8 +146,8 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
           </dl>
           <p className="mt-4 text-meta text-muted-text">
             {order.duty_free_expected === true
-              ? '목록통관 면세 예상 건이에요.'
-              : '관세·부가세는 통관 시 수취인이 납부해요(DDU).'}
+              ? '목록통관 면세 예상 건입니다.'
+              : '관세·부가세는 통관 시 수취인이 납부합니다(DDU).'}
           </p>
         </section>
       </div>

@@ -32,7 +32,7 @@ export default async function AdminInquiriesPage({ searchParams }: PageProps<'/a
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-headline font-bold text-ink">문의</h1>
-        <p className="mt-1 text-body text-muted-text">답을 기다리는 것부터 보여드려요.</p>
+        <p className="mt-1 text-body text-muted-text">답을 기다리는 것부터 보여드립니다.</p>
       </div>
     </div>
   );
@@ -42,7 +42,7 @@ export default async function AdminInquiriesPage({ searchParams }: PageProps<'/a
       <>
         {header}
         <p role="status" className="mt-6 border border-outline p-4 text-body text-muted-text">
-          데이터베이스에 연결되지 않았어요. <code>.env.local</code>의 Supabase 키를 채우면 접수된 문의가 나와요.
+          데이터베이스에 연결되지 않았습니다. <code>.env.local</code>의 Supabase 키를 채우면 접수된 문의가 나옵니다.
         </p>
       </>
     );
@@ -82,19 +82,19 @@ export default async function AdminInquiriesPage({ searchParams }: PageProps<'/a
 
       {error && (
         <p role="alert" className="mt-6 border border-outline p-4 text-body text-error">
-          문의를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
+          문의를 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.
         </p>
       )}
 
       {!error && rows.length === 0 && (
         <div className="mt-8">
           {filtering ? (
-            <EmptyResult message="조건에 맞는 문의가 없어요" />
+            <EmptyResult message="조건에 맞는 문의가 없습니다" />
           ) : (
             <div className="border border-outline">
               <EmptyState
                 className="items-center px-6 py-12 text-center"
-                message="아직 접수된 문의가 없어요."
+                message="아직 접수된 문의가 없습니다."
                 action={<ButtonLink href="/support#inquiry" chevron>고객 화면 보기</ButtonLink>}
               />
             </div>

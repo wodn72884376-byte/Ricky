@@ -54,12 +54,18 @@ export function logonScript(distro: string): string {
    *
    * WSL 만 띄운다. 감시 명령을 여기서 직접 부르면 그 프로세스가 로그온 세션에 묶여
    * 죽을 때 같이 죽는다. WSL 이 뜨면 systemd 가 이어서 서비스를 올린다.
+   *
+   * **`true` 가 아니라 `sleep infinity` 다.** WSL 은 붙어 있는 wsl.exe 가 하나도 없으면
+   * 잠시 뒤 배포판을 내린다 — systemd 서비스가 돌고 있어도. `-- true` 는 띄우자마자
+   * 끝나서, 터미널을 닫으면 감시가 같이 꺼졌다(실측 watch.log: 감시가 수십 번 새로 켜졌고,
+   * 꺼진 동안 떨어진 수집 파일이 밀렸다). 창 없는 wsl.exe 하나를 붙여 둬 WSL 을 깨워 둔다.
    */
   return [
     "' RICKY - WSL only. Starts the WSL VM at logon so the stock watcher (systemd) comes up.",
     "' Window style 0 = hidden. No console window appears.",
     "' To remove: delete this file.",
-    `CreateObject("WScript.Shell").Run "wsl.exe -d ${distro} -- true", 0, False`,
+    "' Keeps one hidden wsl.exe attached (sleep infinity) so WSL does not shut the distro down.",
+    `CreateObject("WScript.Shell").Run "wsl.exe -d ${distro} --exec sleep infinity", 0, False`,
   ].join('\r\n');
 }
 

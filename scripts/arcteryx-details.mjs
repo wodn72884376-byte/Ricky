@@ -31,6 +31,21 @@ const COUNTRY = {
   'UNITED STATES': 'US', TAIWAN: 'TW', KOREA: 'KR', JAPAN: 'JP',
 };
 
+/** 같은 나라의 다른 표기. 공식몰마다 적는 법이 다르다 (확장이 걷어 온 원산지도 여기를 지난다). */
+const COUNTRY_ALIAS = {
+  'VIET NAM': 'VIETNAM', USA: 'UNITED STATES', 'U.S.A.': 'UNITED STATES', 'SOUTH KOREA': 'KOREA',
+};
+
+/**
+ * 공식몰이 적은 나라 이름 → ISO 코드. 모르는 이름이면 null — 추정해서 채우지 않는다.
+ * `Made in` 같은 머리말은 부르는 쪽이 떼고 넘긴다.
+ */
+export function countryCode(name) {
+  const key = name?.trim().toUpperCase();
+  if (!key) return null;
+  return COUNTRY[COUNTRY_ALIAS[key] ?? key] ?? null;
+}
+
 /** Features & Specs 그룹 라벨 → 한국어. 없으면 원문을 그대로 쓰고 경고한다. */
 const GROUP_KO = {
   'Technical features': '주요 특성',
@@ -98,7 +113,7 @@ export async function loadArcteryxDetails(warn = () => {}) {
 
   for (const [slug, d] of Object.entries(products)) {
     const rawCountry = d.originOfManufacture?.trim().toUpperCase() ?? null;
-    const originCountry = rawCountry ? (COUNTRY[rawCountry] ?? null) : null;
+    const originCountry = countryCode(rawCountry);
     if (rawCountry && !originCountry) warn(`아크테릭스 ${slug}: 국가 코드 미등록 "${rawCountry}"`);
 
     const groups = (d.groups ?? [])

@@ -43,15 +43,15 @@ const GENDER_OPTIONS = [
 ];
 
 const STOCK_OPTIONS = [
-  { value: 'on_demand', label: '주문매입 — 주문 후 현지에서 매입해요' },
-  { value: 'preheld', label: '선매입 — 이미 캘거리에 재고가 있어요' },
+  { value: 'on_demand', label: '주문매입 — 주문 후 현지에서 매입합니다' },
+  { value: 'preheld', label: '선매입 — 이미 캘거리에 재고가 있습니다' },
 ];
 
 const STATUS_OPTIONS = [
-  { value: 'active', label: '판매 중 — 스토어에 보여요' },
-  { value: 'draft', label: '임시저장 — 비공개예요' },
-  { value: 'paused', label: '일시중지 — 잠깐 내려요' },
-  { value: 'archived', label: '보관 — 목록에서 접어 둬요' },
+  { value: 'active', label: '판매 중 — 스토어에 보입니다' },
+  { value: 'draft', label: '임시저장 — 비공개입니다' },
+  { value: 'paused', label: '일시중지 — 잠깐 내립니다' },
+  { value: 'archived', label: '보관 — 목록에서 접어 둡니다' },
 ];
 
 /** 0.28 × 100 = 28.000000000000004. 비율을 화면에 쓸 때는 반드시 통과시킨다. */
@@ -74,6 +74,7 @@ export type FormDefaults = {
   krRetailKrw: string;
   shippingKrw: string;
   smartstoreUrl: string;
+  officialUrl: string;
   weightG: string;
   lengthMm: string;
   widthMm: string;
@@ -105,6 +106,7 @@ export const EMPTY_DEFAULTS: FormDefaults = {
   krRetailKrw: '',
   shippingKrw: '',
   smartstoreUrl: '',
+  officialUrl: '',
   weightG: '',
   lengthMm: '',
   widthMm: '',
@@ -225,7 +227,7 @@ export function ProductForm({
     const c = state.saved;
     return (
       <div className="max-w-[var(--measure-prose)]">
-        <h1 className="text-headline font-bold text-ink">{editing ? '저장했어요' : '등록했어요'}</h1>
+        <h1 className="text-headline font-bold text-ink">{editing ? '저장했습니다' : '등록했습니다'}</h1>
         <dl className="mt-8 border-t border-outline">
           <Line label="상품명" value={c.name} />
           <Line label="옵션" value={`${c.variants}개`} />
@@ -233,7 +235,7 @@ export function ProductForm({
         </dl>
         {c.status !== 'active' && (
           <p className="mt-5 text-body text-muted-text">
-            지금은 스토어에 보이지 않아요. 고시 항목과 스마트스토어 주소를 채우고 판매 중으로 바꾸면 올라가요.
+            지금은 스토어에 보이지 않습니다. 고시 항목과 스마트스토어 주소를 채우고 판매 중으로 바꾸면 올라갑니다.
           </p>
         )}
         <div className="mt-8 flex flex-wrap gap-3">
@@ -260,8 +262,8 @@ export function ProductForm({
           <h1 className="text-headline font-bold text-ink">{editing ? '상품 수정' : '상품 등록'}</h1>
           <p className="mt-1 text-body text-muted-text">
             {editing
-              ? '고친 값은 저장하는 즉시 스토어에 반영돼요.'
-              : '원가를 넣으면 판매가와 마진을 바로 계산해 드려요.'}
+              ? '고친 값은 저장하는 즉시 스토어에 반영됩니다.'
+              : '원가를 넣으면 판매가와 마진을 바로 계산해 드립니다.'}
           </p>
         </div>
 
@@ -316,8 +318,8 @@ export function ProductForm({
               placeholder="beta-lt-jacket"
               hint={
                 editing
-                  ? '바꾸면 예전 주소가 끊겨요. 이미 공유된 링크가 있다면 그대로 두는 편이 좋아요.'
-                  : '영소문자·숫자·하이픈만 써요. 등록 후에는 바꾸지 않는 편이 좋아요.'
+                  ? '바꾸면 예전 주소가 끊깁니다. 이미 공유된 링크가 있다면 그대로 두는 편이 좋습니다.'
+                  : '영소문자·숫자·하이픈만 씁니다. 등록 후에는 바꾸지 않는 편이 좋습니다.'
               }
               defaultValue={defaults.slug}
               error={err('slug')}
@@ -336,7 +338,7 @@ export function ProductForm({
               name="stockType"
               options={STOCK_OPTIONS}
               defaultValue={defaults.stockType}
-              hint="주문매입은 공급처 재고가 최근에 확인됐을 때만 결제가 열려요."
+              hint="주문매입은 공급처 재고가 최근에 확인됐을 때만 결제가 열립니다."
               error={err('stockType')}
             />
             <Field
@@ -345,7 +347,7 @@ export function ProductForm({
               type="number"
               min={0}
               placeholder="1"
-              hint="비워 두면 BEST에 넣지 않아요. 숫자가 작을수록 앞에 나와요."
+              hint="비워 두면 BEST에 넣지 않습니다. 숫자가 작을수록 앞에 나옵니다."
               defaultValue={defaults.featuredRank}
               error={err('featuredRank')}
             />
@@ -353,7 +355,7 @@ export function ProductForm({
           <TextAreaField
             label="상품 설명"
             name="description"
-            placeholder="어떤 상품이고 누구에게 맞는지 한두 문단으로 적어 주세요."
+            placeholder="어떤 상품이고 누구에게 맞는지 한두 문단으로 적어 주십시오."
             defaultValue={defaults.description}
             error={err('description')}
           />
@@ -363,8 +365,8 @@ export function ProductForm({
           title="옵션"
           note={
             editing
-              ? '목록에서 지운 조합은 판매를 멈추고 숨겨요. 이미 주문에 쓰인 기록이 있어 삭제하지는 않아요.'
-              : '사이즈와 색상을 콤마로 구분해 적으면 조합만큼 옵션이 만들어져요.'
+              ? '목록에서 지운 조합은 판매를 멈추고 숨깁니다. 이미 주문에 쓰인 기록이 있어 삭제하지는 않습니다.'
+              : '사이즈와 색상을 콤마로 구분해 적으면 조합만큼 옵션이 만들어집니다.'
           }
         >
           <Row>
@@ -393,14 +395,14 @@ export function ProductForm({
           title="원가와 가격"
           note={
             editing
-              ? '환율과 마진율은 저장하지 않아서 되돌려 놓을 수가 없어요. 비워 두면 지금 판매가를 그대로 둬요.'
-              : '이 값들은 관리자 전용이에요. 고객 화면에는 판매가 하나만 나가요.'
+              ? '환율과 마진율은 저장하지 않아서 되돌려 놓을 수가 없습니다. 비워 두면 지금 판매가를 그대로 둡니다.'
+              : '이 값들은 관리자 전용입니다. 고객 화면에는 판매가 하나만 나갑니다.'
           }
         >
           {editing && current && (
             <p className="text-body text-muted-text">
               지금 판매가는 <span data-numeric className="font-bold text-ink">{formatKrw(current.priceKrw)}</span>
-              이에요. 아래 셋을 모두 채우면 다시 계산해서 옵션 {current.variantCount}개에 같이 적용해요.
+              입니다. 아래 셋을 모두 채우면 다시 계산해서 옵션 {current.variantCount}개에 같이 적용합니다.
             </p>
           )}
           <Row>
@@ -411,7 +413,7 @@ export function ProductForm({
               step="0.01"
               required={!editing}
               placeholder="450.00"
-              hint={`알버타는 PST가 없어 GST ${pct(DEFAULT_PRICING_CONFIG.gstRate)}%만 붙어요.`}
+              hint={`알버타는 PST가 없어 GST ${pct(DEFAULT_PRICING_CONFIG.gstRate)}%만 붙습니다.`}
               value={calc.unitCostCad}
               onChange={set('unitCostCad')}
               error={err('unitCostCad')}
@@ -422,7 +424,7 @@ export function ProductForm({
               type="number"
               step="0.1"
               required={!editing}
-              hint={`환율 버퍼 ${pct(DEFAULT_PRICING_CONFIG.fxBufferRate)}%가 자동으로 더해져요.`}
+              hint={`환율 버퍼 ${pct(DEFAULT_PRICING_CONFIG.fxBufferRate)}%가 자동으로 더해집니다.`}
               value={calc.cadKrwRate}
               onChange={set('cadKrwRate')}
               error={err('cadKrwRate')}
@@ -435,7 +437,7 @@ export function ProductForm({
               type="number"
               step="1"
               required={!editing}
-              hint={`최소 ${pct(DEFAULT_PRICING_CONFIG.minMarginRate)}% 아래로 내려가면 경보가 떠요.`}
+              hint={`최소 ${pct(DEFAULT_PRICING_CONFIG.minMarginRate)}% 아래로 내려가면 경보가 뜹니다.`}
               value={calc.marginPercent}
               onChange={set('marginPercent')}
               error={err('marginPercent')}
@@ -445,7 +447,7 @@ export function ProductForm({
               name="krRetailKrw"
               type="number"
               step="1000"
-              hint="확인된 경우에만 넣어요. 추정치를 넣지 않아요."
+              hint="확인된 경우에만 넣습니다. 추정치를 넣지 않습니다."
               value={calc.krRetailKrw}
               onChange={set('krRetailKrw')}
               error={err('krRetailKrw')}
@@ -453,7 +455,7 @@ export function ProductForm({
           </Row>
         </Section>
 
-        <Section title="무게와 치수" note="무게와 치수는 실제 포장 기준으로 넣어요. 통관 신고와 마진 계산에 쓰여요.">
+        <Section title="무게와 치수" note="무게와 치수는 실제 포장 기준으로 넣습니다. 통관 신고와 마진 계산에 쓰입니다.">
           <Row>
             <Field
               label="실무게 (g)"
@@ -475,7 +477,7 @@ export function ProductForm({
 
         <Section
           title="배송비"
-          note="이 상품 한 점을 보낼 때 고객에게 청구할 금액이에요. 상품 상세에 그대로 표시돼요."
+          note="이 상품 한 점을 보낼 때 고객에게 청구할 금액입니다. 상품 상세에 그대로 표시됩니다."
         >
           <Row>
             <Field
@@ -485,8 +487,8 @@ export function ProductForm({
               placeholder={String(autoShip.shippingKrw)}
               hint={
                 shippingOverridden
-                  ? `무게 기준 계산값은 ${formatKrw(autoShip.shippingKrw)}예요.`
-                  : `비워 두면 무게 기준 계산값 ${formatKrw(autoShip.shippingKrw)}을 써요. 0을 넣으면 무료배송이에요.`
+                  ? `무게 기준 계산값은 ${formatKrw(autoShip.shippingKrw)}입니다.`
+                  : `비워 두면 무게 기준 계산값 ${formatKrw(autoShip.shippingKrw)}을 씁니다. 0을 넣으면 무료배송입니다.`
               }
               value={calc.shippingKrw}
               onChange={set('shippingKrw')}
@@ -498,7 +500,7 @@ export function ProductForm({
 
         <Section
           title="구매 경로"
-          note="결제는 스마트스토어에서 일어나요. 이 주소가 없으면 살 수 있는 경로가 없어서 게시되지 않아요."
+          note="결제는 스마트스토어에서 일어납니다. 이 주소가 없으면 살 수 있는 경로가 없어서 게시되지 않습니다."
         >
           <Row>
             <Field
@@ -506,25 +508,34 @@ export function ProductForm({
               name="smartstoreUrl"
               type="url"
               placeholder="https://smartstore.naver.com/ricky/products/1234567890"
-              hint="상품 상세 페이지 주소예요. 스토어 첫 화면이 아니라 이 상품 페이지여야 해요."
+              hint="상품 상세 페이지 주소입니다. 스토어 첫 화면이 아니라 이 상품 페이지여야 합니다."
               value={calc.smartstoreUrl}
               onChange={set('smartstoreUrl')}
               error={err('smartstoreUrl')}
             />
-            <div />
+            <Field
+              label="캐나다 공식몰 상품 주소"
+              name="officialUrl"
+              type="url"
+              placeholder="https://arcteryx.com/ca/en/shop/mens/beta-jacket-0510"
+              hint="넣어 두면 다음 수집 회차부터 색상·사이즈별 재고와 가격을 자동으로 따라갑니다. 색상 이름은 공식몰 표기 그대로 적어 주세요."
+              value={calc.officialUrl}
+              onChange={set('officialUrl')}
+              error={err('officialUrl')}
+            />
           </Row>
         </Section>
 
         <Section
           title="상품 정보 제공 고시"
-          note="전자상거래법상 필수 항목이에요. 비어 있으면 임시저장만 되고 게시되지 않아요."
+          note="전자상거래법상 필수 항목입니다. 비어 있으면 임시저장만 되고 게시되지 않습니다."
         >
           <Row>
             <Field
               label="원산지 (2자리 국가코드)"
               name="originCountry"
               placeholder="VN"
-              hint="실물 라벨 기준이에요. 브랜드 국적으로 추정하지 않아요."
+              hint="실물 라벨이나 공식몰 상품 페이지 표기로 넣습니다. 브랜드 국적으로 추정하지 않습니다."
               value={calc.originCountry}
               onChange={set('originCountry')}
               error={err('originCountry')}
@@ -536,7 +547,7 @@ export function ProductForm({
               label="소재"
               name="material"
               placeholder="겉감 나일론 100% / 안감 폴리에스터 100%"
-              hint="케어 라벨의 혼용률을 그대로 옮겨요."
+              hint="케어 라벨의 혼용률을 그대로 옮깁니다."
               defaultValue={defaults.material}
               error={err('material')}
             />
@@ -567,7 +578,7 @@ export function ProductForm({
         </Section>
 
         {editing ? (
-          <Section title="상태" note="보관은 삭제가 아니에요. 주문 기록이 걸려 있어 상품을 지우지는 않아요.">
+          <Section title="상태" note="보관은 삭제가 아닙니다. 주문 기록이 걸려 있어 상품을 지우지는 않습니다.">
             <Row>
               <SelectField
                 label="판매 상태"
@@ -616,7 +627,7 @@ export function ProductForm({
           <h2 className="text-label font-bold text-ink">산출 결과</h2>
 
           {priceKrw <= 0 ? (
-            <p className="mt-4 text-body text-muted-text">매입가와 환율을 넣으면 계산해 드려요.</p>
+            <p className="mt-4 text-body text-muted-text">매입가와 환율을 넣으면 계산해 드립니다.</p>
           ) : (
             <>
               <dl className="mt-4">
@@ -669,8 +680,8 @@ export function ProductForm({
               )}
 
               <p className="mt-6 text-meta leading-relaxed text-muted-text">
-                옵션 {variantCount || 0}개가 만들어져요. 세액은 관세청 고시환율{' '}
-                <span data-numeric>{CUSTOMS_USD_KRW.toLocaleString('ko-KR')}</span>원 기준 예상치예요.
+                옵션 {variantCount || 0}개가 만들어집니다. 세액은 관세청 고시환율{' '}
+                <span data-numeric>{CUSTOMS_USD_KRW.toLocaleString('ko-KR')}</span>원 기준 예상치입니다.
               </p>
             </>
           )}

@@ -42,6 +42,7 @@ const SECTIONS: { heading?: string; items: { href: string; label: string; Icon: 
     heading: '운영',
     items: [
       { href: '/admin/monitoring', label: '공급처 모니터링', Icon: Radar },
+      { href: '/admin/monitoring/report', label: '재고 리포트', Icon: Layers },
       { href: '/admin/reports', label: '매출·마진', Icon: Chart },
       { href: '/admin/settings', label: '설정', Icon: Gear },
     ],
@@ -51,6 +52,9 @@ const SECTIONS: { heading?: string; items: { href: string; label: string; Icon: 
 export function AdminSidebar() {
   const pathname = usePathname();
   const open = useSyncExternalStore(subscribe, isOpen, isOpenOnServer);
+  const activeHref = SECTIONS.flatMap((sec) => sec.items.map((i) => i.href))
+    .filter((h) => pathname === h || pathname.startsWith(`${h}/`))
+    .sort((a, b) => b.length - a.length)[0];
 
   return (
     <nav
@@ -79,8 +83,9 @@ export function AdminSidebar() {
             )}
             <ul>
               {section.items.map(({ href, label, Icon }) => {
-                // `/admin`은 정확히 일치할 때만 활성 — 하위 경로마다 켜지면 안 된다
-                const active = href === '/admin' ? pathname === href : pathname.startsWith(href);
+                // 가장 길게 맞는 메뉴 하나만 활성 — `/admin` 이나 `/admin/monitoring` 이
+                // 하위 메뉴(`/admin/monitoring/report`)와 함께 켜지면 안 된다
+                const active = activeHref === href;
                 return (
                   <li key={href}>
                     <Link

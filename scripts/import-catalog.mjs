@@ -17,7 +17,7 @@ import sharp from 'sharp';
 import { colourKey, parseAll } from './parse-arcteryx.mjs';
 import { parseNewBrands, parseWarnings } from './parse-brands.mjs';
 import { coachSpecs } from './coach-specs.mjs';
-import { loadArcteryxDetails } from './arcteryx-details.mjs';
+import { countryCode, loadArcteryxDetails } from './arcteryx-details.mjs';
 
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -61,6 +61,22 @@ async function loadOfficialUrls(warn) {
  *
  * 손으로 넣은 `official-urls.json` 이 언제나 이긴다. 이건 그게 없을 때의 바닥이다.
  */
+async function loadCollectedDisclosure(warn) {
+  let raw;
+  try {
+    raw = await readFile(join(ROOT, 'scripts/product-disclosure.json'), 'utf8');
+  } catch {
+    return {}; // 아직 수집 전이다
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return Object.fromEntries(Object.entries(parsed).filter(([k]) => !k.startsWith('_')));
+  } catch (e) {
+    warn(`scripts/product-disclosure.json 이 올바른 JSON 이 아니다 (${e.message}) — 수집한 고시를 쓰지 않는다`);
+    return {};
+  }
+}
+
 async function loadIntakeUrls(warn) {
   const byDir = {};
   let raw;
@@ -250,6 +266,8 @@ const FABRIC_KO = [
   [/wash with like colors/gi, '같은 색끼리 세탁'], [/wash separately/gi, '단독 세탁'],
   [/\bgentle\b/gi, '약하게'], [/\bimported\b/gi, ''],
   [/exclusive of decoration/gi, '장식 제외'],
+  [/wipe clean with (?:a )?damp cloth/gi, '젖은 천으로 닦기'],
+  [/polymethyl methacrylate/gi, '폴리메틸메타크릴레이트(PMMA)'], [/\ball:/gi, '전체:'],
 
   // 소재
   [/\bcotton\b/gi, '면'], [/\bwool\b/gi, '울'], [/\bcashmere\b/gi, '캐시미어'],
@@ -291,16 +309,29 @@ function coachMaterial(text) {
   return m ? m[1].trim().split('\n').map((l) => l.trim()).filter(Boolean).join(', ') : null;
 }
 
-/** 폴로: `100% cotton.` 같은 혼용률 줄 */
-function poloMaterial(text) {
-  const m = text?.match(/^\s*((?:\d{1,3}%\s*[A-Za-z][^.\n]*?)(?:,\s*\d{1,3}%[^.\n]*?)*)\.\s*$/m);
-  return m ? m[1].trim() : null;
+/**
+ * 폴로 문장들. 한 줄에 여러 문장이 붙어 온다 — `100% cotton. Machine washable. Imported.`
+ * 줄 단위로만 보면 이 줄이 통째로 빠진다(실측: 11개 중 4개가 소재·취급 둘 다 비었다).
+ * 소수점(`26.75"`)은 마침표 뒤에 공백이 없으므로 끊지 않는다.
+ */
+function poloSentences(text) {
+  return (text ?? '')
+    .split('\n')
+    .flatMap((l) => l.split(/(?<=\.)\s+/))
+    .map((x) => x.trim())
+    .filter(Boolean);
 }
 
-/** 폴로: 세탁 안내 줄 */
+/** 폴로: 혼용률 문장. `Body: 80% wool, 20% cashmere.` 처럼 부위가 앞에 올 수 있다 */
+function poloMaterial(text) {
+  const hit = poloSentences(text).find((x) => /^(?:[A-Z][A-Za-z ]{0,20}:\s*)?\d{1,3}%\s*[A-Za-z]/.test(x));
+  return hit ? hit.replace(/\.\s*$/, '').trim() : null;
+}
+
+/** 폴로: 세탁 안내 문장 */
 function poloCare(text) {
-  const m = text?.match(/^\s*((?:Hand wash|Machine wash|Dry clean)[^\n]*)$/im);
-  return m ? m[1].replace(/\s*Imported\.?/i, '').trim() : null;
+  const hit = poloSentences(text).find((x) => /^(?:Hand wash|Machine wash|Dry clean)/i.test(x));
+  return hit ? hit.trim() : null;
 }
 
 /** 룰루레몬: `Materials` ~ `Care` ~ 끝 */
@@ -367,6 +398,19 @@ await mkdir(OUT_IMG, { recursive: true });
 const catalog = [];
 // 파서가 규칙에서 벗어난 원본 폴더를 건너뛴 기록. 조용히 사라지면 아무도 모른다.
 const warnings = [...parseWarnings];
+
+/*
+  확장·북마클릿이 공식몰 상품 페이지에서 걷어 온 고시 항목(스크래핑 쪽이 쓴다).
+
+  **바닥값으로만 쓴다.** details.txt 가 사람이 고른 값이라 언제나 이긴다.
+  원산지도 쓴다 — 규칙 5 는 실물 라벨 **또는 그 상품의 공식몰 페이지 표기**를 인정한다
+  (2026-10-08 개정). 수집기는 상품 상세 구획에서 아는 나라 이름만 원산지로 잡고,
+  메뉴의 "Made in Canada" 컬렉션 링크 같은 것은 거른다. 브랜드 국적 추정은 여전히 금지.
+
+  예전엔 이 파일을 아무도 읽지 않았다. 수집기는 "반영하려면 catalog:import" 라고
+  안내했지만 여기서 열어 보지 않아서, 걷어 온 고시가 카탈로그에 한 번도 닿지 않았다.
+*/
+const collectedDisclosure = await loadCollectedDisclosure((w) => warnings.push(w));
 
 /*
   스크래핑 프로젝트가 모아 둔 공식몰 상품 상세. 없으면 빈 객체이고 임포트는 그대로 돈다 —
@@ -519,13 +563,13 @@ for (const p of arcteryx) {
     gender: p.gender,
     category,
     /*
-      공식몰 `Materials & Care` 에서 읽은 값이다. 못 읽었으면 null로 둔다 —
-      원산지는 관세(CKFTA)를 가르므로 추정해서 채우지 않는다 (CLAUDE.md 규칙 5).
+      공식몰 `Materials & Care` 에서 읽은 값이다(규칙 5 가 인정하는 출처). 못 읽었으면
+      null로 둔다 — 원산지는 관세(CKFTA)를 가르므로 추정해서 채우지 않는다.
       실측: 아크테릭스는 베트남·방글라데시·중국·인도네시아 생산이라 **캐나다산이 아니다.**
     */
-    originCountry: detail?.originCountry ?? null,
-    material: detail?.materials.join(' / ') || null,
-    care: detail?.care.join(', ') || null,
+    originCountry: detail?.originCountry ?? countryCode(collectedDisclosure[productSlug]?.origin) ?? null,
+    material: detail?.materials.join(' / ') || ko(collectedDisclosure[productSlug]?.material) || null,
+    care: detail?.care.join(', ') || ko(collectedDisclosure[productSlug]?.care) || null,
     manufacturer: MANUFACTURER.arcteryx,
     /** 공식몰 표기 무게. 없으면 카테고리 추정값으로 배송비를 잡는다 */
     weightG: detail?.weightG ?? null,
@@ -623,6 +667,8 @@ for (const p of others) {
     p.brandSlug === 'polo' ? ko(poloCare(p.detailsText))
     : p.brandSlug === 'lululemon' ? ko(lululemonMaterialCare(p.detailsText).care)
     : null;
+  // 원본 폴더에 없으면 공식몰에서 걷어 온 값으로 채운다
+  const collected = collectedDisclosure[productSlug] ?? {};
 
   catalog.push({
     slug: productSlug,
@@ -632,14 +678,14 @@ for (const p of others) {
     gender: p.gender,
     category: p.category,
     /*
-      실물 라벨을 봐야 안다. 브랜드 국적으로 추정하지 않는다 (PROJECT.md §3.3).
-      파서가 details.txt의 `ORIGIN / Made in …` 문장을 읽어 준 경우에만 채운다 —
-      캐나다구스는 문서에 적혀 있고, 나머지 브랜드는 아직 null이다.
+      실물 라벨 또는 그 상품의 공식몰 표기 (규칙 5). 브랜드 국적으로 추정하지 않는다 (PROJECT.md §3.3).
+      details.txt 의 `ORIGIN / Made in …` 문장이 먼저이고, 없으면 확장이 그 상품 페이지에서
+      걷어 온 원산지다. 둘 다 없으면 null — 게시가 막힌다.
       CA면 CKFTA로 관세가 0%가 되지만 **부가세 10%는 그대로 부과된다.**
     */
-    originCountry: p.originCountry ?? null,
-    material,
-    care,
+    originCountry: p.originCountry ?? countryCode(collected.origin) ?? null,
+    material: material ?? ko(collected.material) ?? null,
+    care: care ?? ko(collected.care) ?? null,
     manufacturer: MANUFACTURER[p.brandSlug] ?? null,
     cadCents: lead.cadCents,
     costKrw: lead.costKrw,
@@ -668,7 +714,7 @@ const header = `/**
  * 생성: ${new Date().toISOString().slice(0, 10)}
  *
  * 아직 채워야 하는 값:
- *   - originCountry: 전부 null이다. **실물 라벨을 보고** 채운다. 브랜드 국적으로 추정 금지.
+ *   - originCountry: 실물 라벨 또는 그 상품의 공식몰 표기(규칙 5). 없으면 null. 브랜드 국적으로 추정 금지.
  *     캐나다산이 아니면 CKFTA 관세 면제를 받을 수 없다 (PROJECT.md §3.3).
  *   - weightG: 배송비 산정에 필요하다. 실측하거나 공식몰 스펙에서 가져온다.
  *   - krRetailKrw: 아크테릭스만 있다. 나머지는 한국 정발가 확인 후 채운다.

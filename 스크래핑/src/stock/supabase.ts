@@ -20,10 +20,10 @@
  * 값이 굳어 버리고, 받는 쪽이 그 굳은 값을 믿는다. 신선도 게이트(기본 6h, PROJECT.md §6)는
  * **요청 시점에** 계산해야 하는 것이다.
  */
-import { CATALOG } from '@app/lib/catalog.generated.ts';
 import type { BrandKey } from '../core/types.ts';
 import { linkStock, type CatalogLike, type LinkedVariant } from './link.ts';
 import type { StockRow } from './types.ts';
+import { catalogProducts } from './products.ts';
 
 export type VariantSize = {
   label: string;
@@ -166,7 +166,7 @@ export function toSupabasePayload(
   rows: StockRow[],
   meta: { snapshot: string; generatedAt?: string; catalog?: PricedCatalog },
 ): SupabasePayload {
-  const catalog = meta.catalog ?? (CATALOG as PricedCatalog);
+  const catalog = meta.catalog ?? (catalogProducts() as PricedCatalog);
   const { linked, unlinked, orphanRows } = linkStock(rows, catalog as CatalogLike);
   const cad = catalogCad(catalog);
 

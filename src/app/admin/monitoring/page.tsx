@@ -1,0 +1,191 @@
+import Link from 'next/link';
+import { AdminHeader, AdminTable, LoadError, NoDatabase, Td, Th } from '@/components/admin/admin-ui';
+import { StatCard } from '@/components/admin/stat-card';
+import { EmptyState, InvertedChip } from '@/components/ui/states';
+import { requireAdminPage } from '@/lib/admin/guard';
+import { AVAILABILITY_KO, FRESHNESS_KO, one } from '@/lib/admin/labels';
+import { listingFreshness, pipelineStalled, summarizeByBrand, type Freshness } from '@/lib/admin/ops';
+import { loadOpsSettings } from '@/lib/admin/settings';
+import { formatElapsed } from '@/lib/date';
+import { hasSupabaseEnv } from '@/lib/env';
+import { createClient } from '@/lib/supabase/server';
+import { cn } from '@/lib/utils/cn';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: '공급처 모니터링' };
+
+/**
+ * 공급처(캐나다 공식몰) 재고 수집 현황.
+ *
+ * 이 화면이 지키는 것은 규칙 6이다 — 재고 확인이 임계(기본 6h)보다 오래됐거나 연속으로
+ * 실패하면 그 상품은 결제가 막혀야 한다. 그래서 **문제가 있는 것만** 표로 올린다.
+ * 정상 리스팅 수백 개를 늘어놓으면 문제 하나가 묻힌다.
+ *
+ * 경보 표현은 §14 그대로: 실패는 `#e8005d` 텍스트 + 마지막 성공 시각을 `#5d5d5d` 로 병기.
+ */
+
+type ListingRow = {
+  id: string;
+  product_url: string;
+  availability: string;
+  last_checked_at: string | null;
+  last_success_at: string | null;
+  fail_count: number;
+  tier: string;
+  brands: { name: string } | { name: string }[] | null;
+  product_variants: { sku: string; products: { name: string } | { name: string }[] | null } | { sku: string; products: { name: string } | { name: string }[] | null }[] | null;
+};
+
+const PROBLEM_ORDER: Freshness[] = ['failing', 'never', 'stale'];
+
+export default async function AdminMonitoringPage() {
+  const header = <AdminHeader title="공급처 모니터링" lead="재고 확인이 끊긴 상품은 결제가 막힙니다. 문제 있는 것만 보여드립니다." />;
+  if (!hasSupabaseEnv()) return <>{header}<NoDatabase what="수집 현황" /></>;
+  await requireAdminPage('/admin/monitoring');
+
+  const supabase = await createClient();
+  const settings = await loadOpsSettings(supabase);
+  const opts = { hours: settings.freshnessHours, maxFail: settings.maxFail };
+
+  const [{ data, error }, { count: reviewCount }, { data: lastCheck }] = await Promise.all([
+    supabase
+      .from('supplier_listings')
+      .select('id, product_url, availability, last_checked_at, last_success_at, fail_count, tier, brands(name), product_variants(sku, products(name))')
+      .eq('active', true)
+      .limit(5000),
+    supabase.from('listing_events').select('*', { count: 'exact', head: true }).eq('needs_review', true).is('resolved_at', null),
+    supabase.from('stock_checks').select('checked_at, status').order('checked_at', { ascending: false }).limit(1),
+  ]);
+
+  const rows = (data ?? []) as unknown as ListingRow[];
+  const flat = rows.map((r) => {
+    const variant = one(r.product_variants);
+    return {
+      ...r,
+      brand: one(r.brands)?.name ?? '브랜드 없음',
+      sku: variant?.sku ?? '',
+      product: one(variant?.products)?.name ?? '',
+      freshness: listingFreshness(r, opts),
+    };
+  });
+
+  const summary = summarizeByBrand(flat, opts);
+  const problems = flat
+    .filter((r) => r.freshness !== 'fresh')
+    .sort((a, b) => PROBLEM_ORDER.indexOf(a.freshness) - PROBLEM_ORDER.indexOf(b.freshness) || b.fail_count - a.fail_count)
+    .slice(0, 200);
+  const freshCount = flat.filter((r) => r.freshness === 'fresh').length;
+  const latest = lastCheck?.[0];
+  // 리스팅이 아니라 수집 자체가 멈췄는지 — 원인이 하나일 때 하나로 보이게
+  const stalled = pipelineStalled(latest?.checked_at, { hours: settings.freshnessHours });
+
+  return (
+    <>
+      {header}
+      {error && <LoadError what="수집 현황" />}
+
+      {!error && rows.length === 0 ? (
+        <div className="mt-8 border border-outline">
+          <EmptyState
+            className="items-center px-6 py-16 text-center"
+            message="모니터링 중인 공식몰 상품이 없습니다. 스크래핑 도구로 리스팅을 등록하면 여기에 쌓입니다."
+          />
+        </div>
+      ) : (
+        <>
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <StatCard label="모니터링 대상" value={flat.length.toLocaleString('ko-KR')} unit="개" />
+            <StatCard
+              label={`${settings.freshnessHours}시간 안에 확인됨`}
+              value={flat.length ? `${Math.round((freshCount / flat.length) * 100)}` : '0'}
+              unit="%"
+              note={`${freshCount.toLocaleString('ko-KR')}개`}
+              alert={flat.length > 0 && freshCount < flat.length}
+            />
+            <StatCard
+              label="확인 대기 변동"
+              value={String(reviewCount ?? 0)}
+              unit="건"
+              alert={(reviewCount ?? 0) > 0}
+              href="/admin/monitoring/events?review=1"
+            />
+            <StatCard
+              label="마지막 수집"
+              value={latest ? formatElapsed(latest.checked_at) : '없음'}
+              note={
+                stalled
+                  ? `${settings.freshnessHours}시간 넘게 적재가 없습니다. 스크래핑 터미널에서 npm run stock:all 을 확인해 주십시오`
+                  : latest
+                    ? `결과 ${latest.status}`
+                    : undefined
+              }
+              alert={stalled}
+            />
+          </div>
+
+          <section className="mt-12">
+            <h2 className="text-editorial font-bold text-ink">브랜드별</h2>
+            <AdminTable head={<><Th>브랜드</Th><Th numeric>대상</Th><Th numeric>확인됨</Th><Th numeric>확인 만료</Th><Th numeric>확인 전</Th><Th numeric>연속 실패</Th><Th>마지막 성공</Th></>}>
+              {summary.map((s) => (
+                <tr key={s.brand} className="border-b border-outline">
+                  <Td className="font-bold">{s.brand}</Td>
+                  <Td numeric>{s.total}</Td>
+                  <Td numeric>{s.fresh}</Td>
+                  <Td numeric className={cn(s.stale > 0 && 'font-bold text-sale')}>{s.stale}</Td>
+                  <Td numeric className="text-muted-text">{s.never}</Td>
+                  <Td numeric className={cn(s.failing > 0 && 'font-bold text-sale')}>{s.failing}</Td>
+                  <Td className="text-muted-text">{s.lastSuccessAt ? formatElapsed(s.lastSuccessAt) : '없음'}</Td>
+                </tr>
+              ))}
+            </AdminTable>
+          </section>
+
+          <section className="mt-12">
+            <div className="flex items-center gap-3">
+              <h2 className="text-editorial font-bold text-ink">손봐야 할 리스팅</h2>
+              <InvertedChip>{problems.length}</InvertedChip>
+            </div>
+            <p className="mt-1 text-meta text-muted-text">
+              연속 {settings.maxFail}회 이상 실패 → 한 번도 성공 못 함 → {settings.freshnessHours}시간 넘게 확인 안 됨 순. 최대 200개.
+            </p>
+            {problems.length === 0 ? (
+              <p className="mt-6 text-body text-ink">모든 리스팅이 {settings.freshnessHours}시간 안에 확인됐습니다.</p>
+            ) : (
+              <AdminTable head={<><Th>상태</Th><Th>브랜드</Th><Th>상품 · SKU</Th><Th>공식몰 재고</Th><Th numeric>연속 실패</Th><Th>마지막 성공</Th><Th>공식몰</Th></>}>
+                {problems.map((r) => (
+                  <tr key={r.id} className="border-b border-outline">
+                    <Td className={cn('whitespace-nowrap font-bold', r.freshness === 'never' ? 'text-muted-text' : 'text-sale')}>
+                      {FRESHNESS_KO[r.freshness]}
+                    </Td>
+                    <Td className="whitespace-nowrap">{r.brand}</Td>
+                    <Td>
+                      <div>{r.product}</div>
+                      <div className="text-meta text-muted-text">{r.sku}</div>
+                    </Td>
+                    <Td className="whitespace-nowrap text-muted-text">{AVAILABILITY_KO[r.availability] ?? r.availability}</Td>
+                    <Td numeric>{r.fail_count}</Td>
+                    <Td className="whitespace-nowrap text-muted-text">{r.last_success_at ? formatElapsed(r.last_success_at) : '없음'}</Td>
+                    <Td>
+                      <a href={r.product_url} target="_blank" rel="noopener noreferrer" className="text-meta text-ink underline underline-offset-4">
+                        열기
+                      </a>
+                    </Td>
+                  </tr>
+                ))}
+              </AdminTable>
+            )}
+          </section>
+
+          <p className="mt-10 flex flex-wrap gap-6">
+            <Link href="/admin/monitoring/report" className="text-util font-bold text-ink underline underline-offset-4">
+              재고 리포트 보기
+            </Link>
+            <Link href="/admin/monitoring/events" className="text-util font-bold text-ink underline underline-offset-4">
+              변동 이벤트 전체 보기
+            </Link>
+          </p>
+        </>
+      )}
+    </>
+  );
+}

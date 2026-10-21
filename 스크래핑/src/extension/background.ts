@@ -24,8 +24,17 @@ const DEFAULT_HOURS = 6;
 const GAP_MS = 4000;
 /** 페이지가 그려질 때까지 기다리는 시간(ms). */
 const RENDER_MS = 7000;
-/** 한 상품에 쓸 수 있는 최대 시간. 색상 순회 상한(45초)보다 넉넉히 크게 둔다. */
-const READ_TIMEOUT_MS = 70000;
+/**
+ * 한 상품에 쓸 수 있는 최대 시간.
+ * 색상 순회(최대 45초) + 색상 전용 페이지 읽기(최대 80초, collector.js) 보다 크게 둔다.
+ * 여기 걸리면 상품이 통째로 '시간 초과'가 되는데, 하필 사이즈를 그 길로만 알 수 있는
+ * 상품에서 그렇게 된다. 보통 상품은 이 시간을 쓰지 않는다 — 상한일 뿐이다.
+ */
+const READ_TIMEOUT_MS = 140000;
+/** 탭이 다시 '불러오는 중'이 된 뒤 수집기가 살아 있는지 보기까지 기다리는 시간(ms). */
+const NAV_SETTLE_MS = 1500;
+/** 그 확인 자체에 쓰는 시간 상한(ms). 넘어가는 중인 페이지는 응답을 안 할 수 있다. */
+const PROBE_TIMEOUT_MS = 3000;
 /** 한 회차에 여는 상품 수 상한. 사고가 나도 피해가 제한되도록. */
 const MAX_PER_RUN = 80;
 
@@ -134,7 +143,75 @@ async function robotsAllows(url) {
   return best ? best.allow : true;
 }
 
+// ── 로그인 벽 기억 ──────────────────────────────────────────────
+/**
+ * 로그인으로 넘어간 주소는 **하루 동안 다시 열지 않는다.**
+ *
+ * 한 번 걸린 주소는 다음 회차에도 대개 걸린다. 그대로 두면 3시간마다 로그인 화면을
+ * 열게 된다 (CLAUDE.md 8번: 로그인 영역에 접근하지 않는다). 영원히 막지는 않는다 —
+ * 실측(캐나다구스 2026-10-05~06)처럼 사이트가 이전하는 동안만 걸리는 경우가 있어서,
+ * 막아 두면 고쳐진 뒤에도 그 브랜드가 조용히 빠진다. 하루 뒤 한 번 다시 본다.
+ */
+const AUTH_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const WALL_KEY = 'authWalled';
+
+async function loadWalls() {
+  try {
+    const got = await chrome.storage.local.get(WALL_KEY);
+    return (got && got[WALL_KEY]) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+async function saveWalls(walls) {
+  try { await chrome.storage.local.set({ [WALL_KEY]: walls }); } catch (e) {}
+}
+
 // ── 한 상품 읽기 ────────────────────────────────────────────────
+/**
+ * 수집기를 넣은 **뒤에** 탭이 다른 문서로 넘어가는지 지켜본다.
+ *
+ * 실측 2026-10-06: 캐나다구스 19건 중 18건이 70초 시간 초과, 1건이
+ * "Frame with ID 0 was removed". 넣을 때는 상품 페이지였는데 수집하는 사이에
+ * Shopify 로그인으로 넘어간 것이다. 문서가 바뀌면 넣어 둔 수집기도 함께 사라져서
+ * 결과가 영영 오지 않는다 — 기다려 봐야 시간 초과뿐이고, 그동안 로그인 화면에 머문다.
+ *
+ * 같은 문서 안에서 주소만 바뀌는 사이트(SPA)도 있어서, '불러오는 중'만 보고
+ * 끊지 않는다. 수집기가 아직 살아 있는지 물어보고, 사라졌을 때만 끝낸다.
+ */
+function watchNavigation(tabId) {
+  let listener = null;
+  const promise = new Promise((resolve) => {
+    listener = (id, info) => {
+      if (id !== tabId || info.status !== 'loading') return;
+      setTimeout(async () => {
+        const alive = await Promise.race([
+          chrome.scripting.executeScript({
+            target: { tabId },
+            world: 'MAIN',
+            func: () => typeof window.__rickyCollect,
+          }).then((r) => !!(r && r[0] && r[0].result === 'function')).catch(() => false),
+          sleep(PROBE_TIMEOUT_MS).then(() => false),
+        ]);
+        if (!alive) resolve({ navigated: true });
+      }, NAV_SETTLE_MS);
+    };
+    chrome.tabs.onUpdated.addListener(listener);
+  });
+  return { promise, stop: () => { try { chrome.tabs.onUpdated.removeListener(listener); } catch (e) {} } };
+}
+
+/** 탭이 지금 어디에 있나. 못 읽으면 빈 문자열이다. */
+async function tabUrl(tabId) {
+  try {
+    const t = await chrome.tabs.get(tabId);
+    return (t && (t.url || t.pendingUrl)) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
 /**
  * 한 상품을 읽는다. **반드시 끝난다.**
  *
@@ -144,10 +221,29 @@ async function robotsAllows(url) {
  */
 async function readOne(target) {
   const tab = await chrome.tabs.create({ url: target.url, active: false });
-  const deadline = new Promise((resolve) =>
-    setTimeout(() => resolve({ timedOut: true }), READ_TIMEOUT_MS));
+  let timer = null;
+  const deadline = new Promise((resolve) => {
+    timer = setTimeout(() => resolve({ timedOut: true }), READ_TIMEOUT_MS);
+  });
+  let watch = null;
   try {
     await sleep(RENDER_MS);
+
+    /*
+     * **읽기 전에 어디에 와 있는지 본다.**
+     *
+     * 실측 2026-10-05: 캐나다구스 상품 19건이 전부 Shopify 로그인 화면으로 넘어갔다.
+     * 그런데 주입한 수집기는 그 화면에서 상품이 나타나기를 기다렸고, 19건이 전부
+     * 70초 시간 초과로 끝났다 — 22분이다. 그 22분 동안 **우리는 로그인 화면 위에
+     * 있었다.** 느린 것보다 그게 문제다 (CLAUDE.md 8번: 로그인·결제 영역 접근 금지).
+     *
+     * 아무것도 주입하지 않고 물러난다. 로그인은 하지 않는다.
+     */
+    const landed = await tabUrl(tab.id);
+    if (wentElsewhere(target.url, landed)) {
+      return { url: target.url, slug: target.slug, jsonld: [],
+        error: isAuthUrl(landed) ? AUTH_WALL_REASON : '다른 주소로 넘어갔다 — 읽지 않는다' };
+    }
 
     /*
      * 두 번에 나눠 주입한다.
@@ -163,6 +259,7 @@ async function readOne(target) {
       world: 'MAIN',
       files: ['collector.js'],
     });
+    watch = watchNavigation(tab.id);
     const raced = await Promise.race([
       chrome.scripting.executeScript({
         target: { tabId: tab.id },
@@ -171,7 +268,13 @@ async function readOne(target) {
         args: [target.needsDetails === true, target.needsImages === true],
       }),
       deadline,
+      watch.promise,
     ]);
+    if (raced && raced.navigated) {
+      const now = await tabUrl(tab.id);
+      return { url: target.url, slug: target.slug, jsonld: [],
+        error: isAuthUrl(now) ? AUTH_WALL_REASON : '수집하는 사이에 페이지가 넘어갔다 — 읽지 않는다' };
+    }
     if (raced && raced.timedOut) {
       return { url: target.url, slug: target.slug, jsonld: [], error: '시간 초과 (탭이 닫혔거나 응답 없음)' };
     }
@@ -179,10 +282,21 @@ async function readOne(target) {
     const res = raced[0];
     const r = res && res.result;
     if (!r) return { url: target.url, slug: target.slug, jsonld: [], error: '읽기 실패' };
-    return { url: target.url, slug: target.slug, title: r.title, jsonld: r.jsonld, dom: r.dom, sections: r.sections, gallery: r.gallery, colourUrls: r.colourUrls };
+    return { url: target.url, slug: target.slug, title: r.title, jsonld: r.jsonld, dom: r.dom, sections: r.sections, gallery: r.gallery, colourUrls: r.colourUrls, colourJsonld: r.colourJsonld, sizeProbe: r.sizeProbe };
   } catch (e) {
+    /*
+     * 넣는 순간 문서가 바뀌면 크롬이 "Frame with ID 0 was removed" 로 끊는다.
+     * 크롬 문장을 그대로 보여 주면 무슨 일인지 모른다 — 어디로 갔는지 보고 말해 준다.
+     */
+    const now = await tabUrl(tab.id);
+    if (now && wentElsewhere(target.url, now)) {
+      return { url: target.url, slug: target.slug, jsonld: [],
+        error: isAuthUrl(now) ? AUTH_WALL_REASON : '다른 주소로 넘어갔다 — 읽지 않는다' };
+    }
     return { url: target.url, slug: target.slug, jsonld: [], error: String(e).slice(0, 120) };
   } finally {
+    clearTimeout(timer);
+    if (watch) watch.stop();
     try { await chrome.tabs.remove(tab.id); } catch (e) {}
   }
 }
@@ -196,12 +310,42 @@ let running = false;
  */
 let cancelled = false;
 
+/*
+ * 대상 목록은 회차마다 **targets.json 을 다시 읽는다.**
+ *
+ * 압축해제로 설치한 확장은 파일을 디스크에서 바로 읽는다. 감시 서비스가 관리자 화면에서
+ * 새로 등록된 상품을 이 파일에 적어 두면, 확장을 다시 불러오지 않아도 다음 회차에 연다.
+ * 못 읽으면 빌드할 때 심어 둔 목록(TARGETS)으로 돈다 — 목록이 없어서 멈추는 일은 없게.
+ */
+async function loadTargets() {
+  try {
+    const res = await fetch(chrome.runtime.getURL('targets.json'), { cache: 'no-store' });
+    if (res.ok) {
+      const j = await res.json();
+      if (j && Array.isArray(j.targets)) return { list: j.targets, fp: j.fp || TARGETS_FP };
+    }
+  } catch (e) { log('targets.json 을 못 읽었다 — 심어 둔 목록으로 돈다', e); }
+  return { list: TARGETS, fp: TARGETS_FP };
+}
+
+/*
+ * 권한이 없는 사이트는 열지 않는다. 새 브랜드(새 사이트)가 목록에 들어오면 확장을
+ * 한 번 다시 불러와야 권한이 생긴다 — 그 전까지는 건너뛰고 몇 건인지 남긴다.
+ */
+async function permitted(url) {
+  try {
+    if (!chrome.permissions || !chrome.permissions.contains) return true;
+    return await chrome.permissions.contains({ origins: [new URL(url).origin + '/*'] });
+  } catch (e) { return false; }
+}
+
 async function runOnce(reason) {
   if (running) { log('이미 도는 중'); return; }
   running = true;
   cancelled = false;
   const startedAt = new Date().toISOString();
-  await setState({ running: true, startedAt, reason, done: 0, total: TARGETS.length });
+  const { list: targets, fp: targetsFp } = await loadTargets();
+  await setState({ running: true, startedAt, reason, done: 0, total: targets.length });
 
   const out = [];
   const skipped = { robots: 0, unknown: 0 };
@@ -214,13 +358,27 @@ async function runOnce(reason) {
   let done = 0;
 
   try {
-    for (const t of TARGETS.slice(0, MAX_PER_RUN)) {
+    const walls = await loadWalls();
+    for (const t of targets.slice(0, MAX_PER_RUN)) {
       if (cancelled) { log('정지 요청 — 여기까지'); break; }
+      if (!(await permitted(t.url))) { skipped.noPermission = (skipped.noPermission || 0) + 1; continue; }
       const allowed = await robotsAllows(t.url);
       if (allowed === null) { skipped.unknown += 1; continue; }
       if (allowed === false) { skipped.robots += 1; continue; }
 
+      const until = walls[t.url] || 0;
+      if (until > Date.now()) {
+        // 열지 않고 사유만 남긴다 — 리포트의 '수집 실패' 표에 그대로 실린다
+        out.push({ url: t.url, slug: t.slug, jsonld: [],
+          error: AUTH_WALL_REASON + ' (하루 쉬는 중 — ' + new Date(until).toLocaleString() + ' 이후 다시 본다)' });
+        skipped.walled = (skipped.walled || 0) + 1;
+        continue;
+      }
+
       const got = await readOne(t);
+      if (got.error === AUTH_WALL_REASON) walls[t.url] = Date.now() + AUTH_COOLDOWN_MS;
+      else if (!got.error) delete walls[t.url];
+      await saveWalls(walls);
       out.push(got);
       if (t.needsImages === true) {
         images.want += 1;
@@ -244,7 +402,9 @@ async function runOnce(reason) {
          * CLI 는 전 브랜드로 계산하는데 확장은 막힌 브랜드만 담아 **영영 안 맞는다** —
          * 실측: 확장이 수집할 때마다 "북마클릿이 낡았다" 가 떴다. 확장의 검사는 targetsFp 다.
          */
-        targetsFp: TARGETS_FP,
+        targetsFp,
+        // 확장 코드의 지문. 크롬에 옛 확장이 남아 있으면 가져오기가 알려 준다.
+        codeFp: CODE_FP,
         source: 'extension',
         url: 'chrome-extension://ricky',
         title: 'RICKY 확장 수집',
@@ -261,6 +421,7 @@ async function runOnce(reason) {
       collected: out.length,
       skippedRobots: skipped.robots,
       skippedUnknown: skipped.unknown,
+      skippedNoPermission: skipped.noPermission || 0,
       imagesWanted: images.want,
       imagesGot: images.got,
       stopped: cancelled,

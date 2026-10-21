@@ -12,7 +12,7 @@
  */
 import { BRANDS, toBrandKey } from '../config/brands.ts';
 import { catalogTargets } from './catalog.ts';
-import { CATALOG } from '@app/lib/catalog.generated.ts';
+import { catalogProducts } from './products.ts';
 
 export type ConsoleVariant = { color: string; colorKo: string; url: string | null };
 
@@ -64,7 +64,7 @@ export function buildConsoleData(opts: {
   const targets = new Map(catalogTargets().map((t) => [t.slug, t]));
 
   const products: ConsoleProduct[] = [];
-  for (const p of CATALOG) {
+  for (const p of catalogProducts()) {
     const key = toBrandKey(p.brandSlug);
     if (!key) continue;
     const t = targets.get(p.slug);

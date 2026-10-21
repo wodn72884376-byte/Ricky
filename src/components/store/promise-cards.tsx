@@ -45,7 +45,7 @@ export function PromiseCards({ promises }: { promises: Promise[] }) {
     */
     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-4">
       {promises.map((promise) => (
-        <article key={promise.title} className="group flex flex-col">
+        <article key={promise.title} className="group flex flex-col rounded-2xl p-6 transition-all duration-500 ease-out hover:bg-black/[0.02] hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.1)] hover:-translate-y-1.5">
           <Link href={promise.href} className="flex h-full flex-col">
             {promise.fit === 'contain' ? (
               /*
@@ -69,7 +69,7 @@ export function PromiseCards({ promises }: { promises: Promise[] }) {
                   width={900}
                   height={900}
                   sizes="(max-width: 768px) 60vw, (max-width: 1440px) 30vw, 15vw"
-                  className="h-28 w-auto max-w-[70%] object-contain md:h-48"
+                  className="h-24 w-auto max-w-[70%] object-contain md:h-32"
                 />
               </div>
             ) : (
@@ -92,9 +92,11 @@ export function PromiseCards({ promises }: { promises: Promise[] }) {
                 `mt-auto` — 본문 길이가 카드마다 다르므로 CTA를 바닥에 붙여 한 줄 안에서
                 높이를 맞춘다. 4열에서는 이게 없으면 화살표가 들쭉날쭉해진다.
               */}
-              <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-cta font-bold text-ink group-hover:underline">
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-cta font-bold text-ink transition-colors duration-300 group-hover:text-ink/70">
                 {promise.cta}
-                <ChevronRight />
+                <span className="transition-transform duration-300 ease-out group-hover:translate-x-1.5">
+                  <ChevronRight />
+                </span>
               </span>
             </div>
           </Link>

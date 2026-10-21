@@ -171,10 +171,41 @@ const { data: saved, error: sErr } = await db.from('products').select('id, slug'
 if (sErr) dbUnreachable('products 재조회', sErr);
 const productId = new Map(saved.map((p) => [p.slug, p.id]));
 
-const variantPayload = variants.map(({ product_slug, ...rest }) => ({
-  ...rest,
-  product_id: productId.get(product_slug),
-}));
+/*
+ * 공식몰 가격으로 이미 맞춰진 판매가는 **되돌리지 않는다.**
+ *
+ * 적재(load-stock)가 공식몰 가격을 보고 원가·판매가를 옮겨 둔다(price-sync). 카탈로그는
+ * 처음 등록할 때의 가격이라 그보다 낡았다 — 시드가 덮으면 다음 수집 회차까지 옛 가격으로
+ * 팔린다(실측: Alpha SL 아울렛 CA$448 → 본몰 CA$640). 공식몰 관측이 붙은 옵션만 DB 값을 지킨다.
+ */
+const synced = new Map();
+for (let from = 0; ; from += 1000) {
+  const { data, error } = await db
+    .from('product_variants')
+    .select('product_id, size, color, cost_cad_cents, price_krw, supplier_listings(current_price_cad_cents)')
+    .range(from, from + 999);
+  if (error) dbUnreachable('옵션 가격 조회', error);
+  for (const v of data) {
+    const observedPrice = (v.supplier_listings ?? []).some((l) => l.current_price_cad_cents != null);
+    if (observedPrice && v.cost_cad_cents != null && v.price_krw != null) {
+      synced.set(`${v.product_id}|${v.size}|${v.color}`, v);
+    }
+  }
+  if (data.length < 1000) break;
+}
+
+let kept = 0;
+const variantPayload = variants.map(({ product_slug, ...rest }) => {
+  const product_id = productId.get(product_slug);
+  const live = synced.get(`${product_id}|${rest.size}|${rest.color}`);
+  if (live && (live.cost_cad_cents !== rest.cost_cad_cents || live.price_krw !== rest.price_krw)) kept += 1;
+  return {
+    ...rest,
+    product_id,
+    ...(live ? { cost_cad_cents: live.cost_cad_cents, price_krw: live.price_krw } : {}),
+  };
+});
+if (kept > 0) console.log(`공식몰 가격에 맞춰진 판매가 ${kept}개 옵션은 그대로 둔다`);
 
 /*
  * 한 번에 다 보내면 요청이 커져 타임아웃이 난다. 200 개씩 끊는다.

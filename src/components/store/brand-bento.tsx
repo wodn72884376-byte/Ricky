@@ -31,11 +31,7 @@ export type BentoTile = {
 
 export function BrandBento({ tiles }: { tiles: BentoTile[] }) {
   return (
-    /*
-      데스크톱 3열 × 2행. 첫 타일이 2×2를 차지하고 나머지가 오른쪽에 쌓인다.
-      auto-fit을 쓰지 않는다 — 사진 비율이 고정이라 열 수가 흔들리면 리듬이 깨진다 (§5).
-    */
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2">
+    <div className="grid grid-cols-1 gap-12 md:grid-cols-3 lg:gap-10">
       {tiles.map((tile, i) => (
         <BentoCard key={tile.href} tile={tile} priority={i === 0} />
       ))}
@@ -45,47 +41,34 @@ export function BrandBento({ tiles }: { tiles: BentoTile[] }) {
 
 function BentoCard({ tile, priority }: { tile: BentoTile; priority: boolean }) {
   return (
-    <article
-      className={cn(
-        // relative — CTA 링크의 의사요소가 이 박스를 덮는다
-        'group relative overflow-hidden bg-skeleton',
-        tile.feature ? 'min-h-[420px] lg:col-span-2 lg:row-span-2' : 'min-h-[280px]',
-      )}
-    >
-      <Image
-        src={tile.imageUrl}
-        alt={tile.imageAlt}
-        fill
-        sizes={tile.feature ? '(max-width: 1024px) 100vw, 66vw' : '(max-width: 1024px) 100vw, 33vw'}
-        priority={priority}
-        className="object-cover transition-transform duration-[var(--motion-standard)] ease-out group-hover:scale-[var(--scale-image-hover)]"
-      />
+    <article className="group relative flex flex-col h-full">
+      <div className="relative w-full overflow-hidden bg-skeleton aspect-[4/5]">
+        <Image
+          src={tile.imageUrl}
+          alt={tile.imageAlt}
+          fill
+          sizes="(max-width: 768px) 100vw, 33vw"
+          priority={priority}
+          className="object-cover transition-transform duration-[var(--motion-standard)] ease-out group-hover:scale-[var(--scale-image-hover)]"
+        />
+      </div>
 
-      {/*
-        스크림. 하단 85% → 위로 투명. 텍스트는 70% 이상 구간 안에만 놓는다.
-        최악의 경우(순백 사진) 70% 스크림 위 흰 글자가 8.7:1로 AA를 통과한다
-        — `npm run design:contrast`가 이 경우를 검사한다.
-      */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/85 via-black/70 to-transparent" />
-
-      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-6 lg:p-8">
-        <div className="flex items-baseline gap-3">
-          <h3 className={cn('font-bold text-paper', tile.feature ? 'text-headline' : 'text-subhead')}>
-            {tile.label}
-          </h3>
-          {tile.count && (
-            <span data-numeric className="text-meta text-paper/70">
-              {tile.count}
-            </span>
-          )}
-        </div>
-        {/* 타일 전체를 덮는 유일한 링크. after 의사요소가 히트 영역을 확장한다. */}
+      <div className="flex flex-col flex-1 gap-2 mt-5 md:mt-6">
+        <h3 className="font-bold text-ink text-[22px] lg:text-[26px] leading-tight">
+          {tile.label}
+        </h3>
+        {tile.count && (
+          <span className="text-[15px] text-muted-text">
+            {tile.count}
+          </span>
+        )}
+        {/* 타일 전체를 덮는 링크 처리. after 의사요소로 타일 전역 터치 확보 */}
         <ButtonLink
           href={tile.href}
-          variant="on-image"
+          variant="ghost"
           size="md"
           chevron
-          className="mt-3 self-start after:absolute after:inset-0 after:content-['']"
+          className="mt-auto self-start after:absolute after:inset-0 after:content-['']"
         >
           {tile.cta}
         </ButtonLink>

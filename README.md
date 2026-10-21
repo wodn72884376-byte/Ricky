@@ -103,7 +103,7 @@ PGlite(WASM Postgres)에서 실제로 돌린다. **적재 변환은 실제 로�
 생성물은 `src/lib/catalog.generated.ts`와 `public/images/products/`이며 직접 수정하지 않는다.
 
 > **임포트 후 반드시 채울 것**
-> - `originCountry` — **실물 라벨 기준.** 브랜드 국적으로 추정 금지. 캐나다산이 아니면
+> - `originCountry` — **실물 라벨 또는 그 상품의 공식몰 표기.** 브랜드 국적으로 추정 금지. 캐나다산이 아니면
 >   CKFTA 관세 면제를 받을 수 없다 (PROJECT.md §3.3)
 > - 무게 — 배송비 산정에 필요하다. 지금은 카테고리별 추정치를 쓴다
 

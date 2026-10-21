@@ -20,25 +20,15 @@ export const COLLECTOR_TAIL = String.raw`
  * @param wantImages 상품 이미지 **주소**도 걷을지. 아직 등록되지 않은 상품
  *   (신규상품.txt)만 true 다 — 이미지도 한 번 받으면 되는 값이다.
  */
+/** 색상 전용 페이지 읽기의 시간 상한·간격. background 의 READ_TIMEOUT_MS 안에 들어가야 한다. */
+var COLOUR_BUDGET_MS = 80000;
+var COLOUR_GAP_MS = 800;
+
 window.__rickyCollect = function (want, wantImages) {
   var r = readDoc(document, window);
 
-  // JSON-LD 에 색상×사이즈가 이미 있으면 순회하지 않는다.
-  var needsCycle = true;
-  for (var q = 0; q < r.jsonld.length && needsCycle; q++) {
-    try {
-      var o = JSON.parse(r.jsonld[q]);
-      var ns = (o && o['@graph']) ? o['@graph'] : [o];
-      for (var z = 0; z < ns.length; z++) {
-        var hv = ns[z] && ns[z].hasVariant;
-        if (hv && hv.length) {
-          var withSize = 0;
-          for (var w = 0; w < hv.length; w++) if (hv[w].size && hv[w].color) withSize++;
-          if (withSize > 0) needsCycle = false;
-        }
-      }
-    } catch (err) {}
-  }
+  // JSON-LD 에 색상×사이즈가 이미 있으면 순회하지 않는다. 판정은 북마클릿과 한 벌이다.
+  var needsCycle = typeof ldHasSizes === 'function' ? !ldHasSizes(r.jsonld) : true;
 
   /*
    * 고시 항목(소재·취급주의·원산지)도 같은 방문에서 걷는다. 추가 요청이 없다 —
@@ -49,6 +39,7 @@ window.__rickyCollect = function (want, wantImages) {
     jsonld: r.jsonld,
     dom: r.dom,
     probe: r.probe,
+    sizeProbe: r.sizeProbe,
   };
 
   /*
@@ -126,7 +117,27 @@ window.__rickyCollect = function (want, wantImages) {
         if (shots.length) base.gallery = shots;
         else if (baseShots.length) base.gallery = baseShots;
       }
-      resolve(base);
+
+      /*
+       * 색상을 눌러도 사이즈를 하나도 못 읽었으면, 사이트가 JSON-LD 로 알려 준
+       * **색상별 전용 주소**를 읽는다. 목록수집 북마클릿과 같은 함수다.
+       *
+       * 처음엔 북마클릿에만 넣었다. 그런데 3시간마다 실제로 도는 건 확장이라,
+       * 고친 뒤에도 랄프로렌 세 스웨터가 그대로 사이즈 없이 들어왔다(실측 2026-10-06).
+       */
+      var got = 0;
+      for (var b = 0; byColour && b < byColour.length; b++) {
+        if (byColour[b].sizes && byColour[b].sizes.length) got++;
+      }
+      if (got || (base.dom.sizes && base.dom.sizes.length) || typeof readColourPages !== 'function') {
+        resolve(base);
+        return;
+      }
+      var here = (typeof location !== 'undefined' && location.href) || '';
+      readColourPages(base.jsonld, here, COLOUR_BUDGET_MS, COLOUR_GAP_MS, null, function (acc) {
+        if (acc) base.colourJsonld = acc;
+        resolve(base);
+      });
     };
     // 색상당 약 1.4초. 넉넉히 잡지 않으면 멀쩡한 수집이 잘린다.
     setTimeout(function () { finish(null); }, 45000);

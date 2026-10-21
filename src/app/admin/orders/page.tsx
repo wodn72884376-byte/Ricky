@@ -45,7 +45,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/admi
   const header = (
     <div>
       <h1 className="text-headline font-bold text-ink">주문</h1>
-      <p className="mt-1 text-body text-muted-text">오래 머문 건부터 확인해요.</p>
+      <p className="mt-1 text-body text-muted-text">오래 머문 건부터 확인합니다.</p>
     </div>
   );
 
@@ -54,7 +54,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/admi
       <>
         {header}
         <p role="status" className="mt-6 border border-outline p-4 text-body text-muted-text">
-          데이터베이스에 연결되지 않았어요. <code>.env.local</code>의 Supabase 키를 채우면 주문이 나와요.
+          데이터베이스에 연결되지 않았습니다. <code>.env.local</code>의 Supabase 키를 채우면 주문이 나옵니다.
         </p>
       </>
     );
@@ -111,19 +111,19 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/admi
 
       {error && (
         <p role="alert" className="mt-6 border border-outline p-4 text-body text-error">
-          주문을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
+          주문을 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.
         </p>
       )}
 
       {!error && rows.length === 0 && (
         <div className="mt-8">
           {filtering ? (
-            <EmptyResult message="조건에 맞는 주문이 없어요" />
+            <EmptyResult message="조건에 맞는 주문이 없습니다" />
           ) : (
             <div className="border border-outline">
               <EmptyState
                 className="items-center px-6 py-12 text-center"
-                message="아직 여기로 들어온 주문이 없어요."
+                message="아직 여기로 들어온 주문이 없습니다."
                 action={<ButtonLink href="/admin/products" chevron>상품 목록</ButtonLink>}
               />
               {/*
@@ -131,8 +131,8 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/admi
                 이 표에 오지 않는다 — 모르면 "주문이 하나도 없다"로 읽는다 (§12-8).
               */}
               <p className="border-t border-outline px-6 py-4 text-meta leading-relaxed text-muted-text">
-                지금 결제는 네이버 스마트스토어에서 일어나요. 그쪽 주문은 스마트스토어센터에서
-                확인하시고, 이 표는 자체 결제를 다시 열 때 채워져요.
+                지금 결제는 네이버 스마트스토어에서 일어납니다. 그쪽 주문은 스마트스토어센터에서
+                확인하시고, 이 표는 자체 결제를 다시 열 때 채워집니다.
               </p>
             </div>
           )}

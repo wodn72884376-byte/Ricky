@@ -153,6 +153,7 @@ function readVariants(node: Json, expected: 'CAD' | 'KRW'): Variant[] {
   const raw = node.hasVariant;
   const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
   const out: Variant[] = [];
+  const groupName = str(node.name);
 
   for (const v of list) {
     if (!v || typeof v !== 'object') continue;
@@ -160,18 +161,81 @@ function readVariants(node: Json, expected: 'CAD' | 'KRW'): Variant[] {
     const offer = readOffer(vn.offers);
     if (offer.currency && offer.currency !== expected) continue; // 통화 불일치분은 버린다
 
+    let color = str(vn.color);
+    let size = str(vn.size);
+    let colourCode: string | null = null;
+    /*
+     * 색상·사이즈 칸이 비어 있으면 **이름에서** 읽는다.
+     *
+     * 캐나다구스가 2026-10 Shopify 로 옮기면서 variant 가 이렇게 바뀌었다 —
+     *   { name: "Freestyle Crew Vest Black Disc - Nrth Star Wh 9433 / XS",
+     *     offers: { availability: "OutOfStock" } }
+     * color·size 칸이 없다. 이걸 못 읽어서 **사이트가 품절이라고 적은 111칸**이
+     * 색상도 사이즈도 없는 행으로 흩어졌고, 화면이 그 자리를 "재고 있음"으로 채웠다.
+     */
+    if (!color && !size) {
+      const opts = optionsFromName(str(vn.name), groupName);
+      if (opts) ({ color, size, colourCode } = opts);
+    }
+
     out.push({
       sku: str(vn.sku) ?? str(vn.mpn),
       gtin: str(vn.gtin14) ?? str(vn.gtin13) ?? str(vn.gtin) ?? null,
-      color: str(vn.color),
-      size: str(vn.size),
+      color,
+      size,
       priceMinor: expected === 'CAD' ? offer.priceMinorCad : offer.priceKrw,
       listPriceMinor: null,
       availability: offer.availability,
       imageUrl: firstImage(vn.image),
+      ...(colourCode ? { colourCode } : {}),
     });
   }
   return out;
+}
+
+/** 옵션 값 가운데 사이즈로 보이는 것. 의류·신발·허리 치수와 단일 사이즈 표기. */
+const SIZE_PART =
+  /^(?:XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL|[2-4]XS|\d{1,2}(?:\.5)?|\d{2}[RSLT]|O\/S|OS|ONE ?SIZE)$/i;
+
+/**
+ * Shopify 식 variant 이름 `"<상품명> - <옵션1> / <옵션2>"` 을 색상·사이즈로 가른다.
+ *
+ * 어느 칸이 사이즈인지는 **모양으로** 정한다. 옵션 순서는 상점마다 다르다.
+ * 사이즈처럼 생긴 칸이 없으면 색상만 돌려준다 — 짐작으로 사이즈를 만들지 않는다.
+ *
+ * 색상 끝의 숫자는 색상 코드다(`Nrth Star Wh 9433`, `Black 61`). 떼어 둔다 —
+ * 화면은 `Nrth Star Wh` 라고만 쓰므로, 붙여 두면 화면 값과 한 줄로 합쳐지지 않는다.
+ */
+export function optionsFromName(
+  name: string | null,
+  groupName: string | null,
+): { color: string | null; size: string | null; colourCode: string | null } | null {
+  if (!name) return null;
+  let rest: string | null = null;
+  if (groupName && name.startsWith(`${groupName} - `)) rest = name.slice(groupName.length + 3);
+  else if (name.includes(' - ')) rest = name.slice(name.lastIndexOf(' - ') + 3);
+  if (!rest) return null;
+
+  const parts = rest.split(' / ').map((p) => p.trim()).filter(Boolean);
+  if (parts.length === 0) return null;
+
+  /*
+   * **사이즈 칸이 있어야만** 이름을 믿는다. 없으면 `"Beta Jacket - Men's"` 같은
+   * 상품명 꼬리를 색상으로 만들어 낸다 — 없던 색상 줄이 생기는 쪽이다.
+   * Shopify 단일 variant 의 `Default Title` 도 같은 이유로 색상이 아니다.
+   */
+  const sizeAt = parts.map((p) => SIZE_PART.test(p)).lastIndexOf(true);
+  if (sizeAt < 0) return null;
+  const size = parts[sizeAt]!;
+  const other = parts.find((_, i) => i !== sizeAt) ?? null;
+  const colourRaw = other && !/^default title$/i.test(other) ? other : null;
+
+  const m = colourRaw ? /^(.*\S)\s+(\d{2,5})$/.exec(colourRaw) : null;
+  return {
+    color: m ? m[1]! : colourRaw,
+    size,
+    colourCode: m ? m[2]! : null,
+  };
 }
 
 /**

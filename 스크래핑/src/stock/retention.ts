@@ -13,8 +13,8 @@
 import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import type { StockCapture } from './bookmarklet.ts';
-import { canonicalUrl } from './import.ts';
+import type { DomState, StockCapture } from './bookmarklet.ts';
+import { colourKey } from './colours.ts';
 
 /**
  * 회차 산출물의 이름. `재고-20260904033048.html` 처럼 접두어와 시각으로 이루어진다.
@@ -53,17 +53,23 @@ export function pruneRunArtefacts(names: string[], keep: number): Prune {
 }
 
 /**
- * 수집 파일은 **더 새 파일이 같은 주소를 전부 덮을 때만** 지운다.
+ * 수집 파일은 **더 새 파일이 그 파일의 기여를 전부 덮을 때만** 지운다.
  *
  * 처음에는 "최근 3건만 남긴다"로 만들었다가 사고를 냈다 — 실측 2026-09-04:
  * 캐나다구스 20건·룰루레몬 4건이 든 캡처가, 랄프로렌만 든 새 캡처 3건에 밀려
  * 지워졌다. **개수로 세면 브랜드가 통째로 사라진다.**
  *
- * 캡처는 같은 것을 다시 찍은 스냅샷이 아니다. 브랜드마다·목록마다 담긴 주소가 다르다.
- * 그러니 셀 것은 파일 수가 아니라 **주소의 덮임**이다. 새 파일이 그 주소를 이미
- * 갖고 있으면 옛 파일은 할 일이 끝난 것이고, 하나라도 그 파일에만 있으면 남긴다.
+ * 그다음엔 "주소"로 셌는데 그것도 모자랐다. 주소에서 쿼리를 떼고 세면 캐나다구스
+ * `?Color=9061` 과 `?Color=9063` 이 한 주소가 되어 다른 색상 캡처가 지워진다.
+ * 주소가 같아도 사람이 색상을 바꿔 가며 찍은 단건 캡처는 **서로 다른 색**을 담는다.
+ * 고시 항목(sections)은 필요할 때만 걷으므로, 새 캡처에는 없을 수 있다 — 그 파일이
+ * 유일한 출처라면 지우는 순간 다음 회차의 product-disclosure.json 에서 빠진다.
  *
- * 읽지 못한 파일은 남긴다. 무엇이 들었는지 모르는 것을 지우는 게 이 사고의 원인이었다.
+ * 그래서 셀 것은 **기여**다 — (색상까지 살린 주소, 무엇을 담았나).
+ * 새 파일들이 옛 파일의 기여를 전부 갖고 있으면 옛 파일은 할 일이 끝났다.
+ *
+ * 읽지 못한 파일은 남긴다. 무엇이 들었는지 모르는 것을 지우는 게 사고의 원인이었다.
+ * 가장 새 파일은 무엇이 들었든 남긴다 — 다음 회차가 읽을 것이 있어야 한다.
  */
 export function pruneCaptures(files: CaptureFile[]): Prune {
   const mine = files
@@ -74,38 +80,63 @@ export function pruneCaptures(files: CaptureFile[]): Prune {
   const keep: string[] = [];
   const drop: string[] = [];
 
-  for (const f of mine) {
-    // 새것부터 본다. 이 파일에만 있는 주소가 하나라도 있으면 남긴다.
-    const urls = f.urls ?? null;
-    if (!urls || urls.length === 0 || urls.some((u) => !covered.has(u))) {
+  mine.forEach((f, i) => {
+    const keys = f.keys;
+    const newest = i === 0;
+    // 새것부터 본다. 이 파일만 가진 기여가 하나라도 있으면 남긴다.
+    if (newest || keys === null || keys.some((k) => !covered.has(k))) {
       keep.push(f.name);
-      for (const u of urls ?? []) covered.add(u);
+      for (const k of keys ?? []) covered.add(k);
     } else {
       drop.push(f.name);
     }
-  }
+  });
   return { keep, drop };
 }
 
-/** 수집 파일 하나와 그 안에 든 상품 주소들. 읽지 못했으면 `urls` 가 없다. */
-export type CaptureFile = { name: string; urls: string[] | null };
+/**
+ * 수집 파일 하나와 그 파일이 기여하는 것들. 읽지 못했으면 `keys` 가 null 이다.
+ * 기여가 하나도 없는 파일(전부 실패)은 빈 배열이다 — 새 파일이 있으면 지워도 된다.
+ */
+export type CaptureFile = { name: string; keys: string[] | null };
 
-/** 수집 파일에서 상품 주소를 뽑는다. 목록수집은 파일 하나에 여러 건이 들어 있다. */
+/** 캡처의 상품 하나가 기여하는 것. 실패한 항목은 아무것도 기여하지 않는다. */
+export function contributionsOf(item: {
+  url?: string;
+  error?: string;
+  jsonld?: string[];
+  dom?: DomState;
+  colourJsonld?: Array<{ colour: string }>;
+  sections?: unknown[];
+  gallery?: unknown[];
+}): string[] {
+  if (!item.url || item.error) return [];
+  const at = colourKey(item.url);
+  const colour = (c: string | null | undefined) => (c ?? '').trim().toUpperCase();
+  const out: string[] = [];
+  if (item.jsonld?.length) out.push(`${at}|jsonld`);
+  if (item.dom?.sizes?.length) out.push(`${at}|dom|${colour(item.dom.selectedColour)}`);
+  for (const c of item.dom?.byColour ?? []) {
+    if (c.sizes?.length) out.push(`${at}|dom|${colour(c.colour)}`);
+  }
+  for (const c of item.colourJsonld ?? []) out.push(`${at}|colour|${colour(c.colour)}`);
+  if (item.sections?.length) out.push(`${at}|sections`);
+  if (item.gallery?.length) out.push(`${at}|gallery`);
+  return out;
+}
+
+/** 수집 파일에서 기여를 뽑는다. 목록수집은 파일 하나에 여러 건이 들어 있다. */
 export async function readCaptureFiles(dir: string, names: string[]): Promise<CaptureFile[]> {
   const out: CaptureFile[] = [];
   for (const name of names) {
     if (!CAPTURE.test(name)) continue;
     try {
       const raw = JSON.parse(await readFile(join(dir, name), 'utf8')) as StockCapture;
-      const urls = raw.batch?.length
-        ? raw.batch.map((b) => b.url).filter(Boolean)
-        : raw.url
-          ? [raw.url]
-          : [];
-      out.push({ name, urls: urls.map(canonicalUrl) });
+      const items = raw.batch?.length ? raw.batch : [raw];
+      out.push({ name, keys: items.flatMap(contributionsOf) });
     } catch {
       // 무엇이 들었는지 모르는 파일은 지우지 않는다
-      out.push({ name, urls: null });
+      out.push({ name, keys: null });
     }
   }
   return out;

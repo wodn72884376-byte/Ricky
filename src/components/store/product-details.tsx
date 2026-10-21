@@ -26,7 +26,7 @@ export function ProductDetails({ product }: { product: CatalogProduct }) {
 
       <div className="max-w-[var(--measure-prose)]">
         {d.description && (
-          <div className="text-body leading-relaxed text-ink">
+          <div className="text-label leading-relaxed text-ink">
             {d.description.split('\n\n').map((para) => (
               <p key={para.slice(0, 40)} className="mt-4 first:mt-0">
                 {para}
@@ -44,8 +44,8 @@ export function ProductDetails({ product }: { product: CatalogProduct }) {
 
         {d.fit && (
           <div className="mt-8 border-t border-outline pt-6">
-            <p className="text-product font-bold text-ink">핏 · {d.fit.label}</p>
-            {d.fit.text && <p className="mt-2 text-body leading-relaxed text-ink">{d.fit.text}</p>}
+            <p className="text-label font-bold text-ink">핏 · {d.fit.label}</p>
+            {d.fit.text && <p className="mt-2 text-label leading-relaxed text-ink">{d.fit.text}</p>}
           </div>
         )}
 
@@ -54,7 +54,7 @@ export function ProductDetails({ product }: { product: CatalogProduct }) {
             {d.groups.map((g) => (
               <div key={g.label} className="grid grid-cols-[104px_minmax(0,1fr)] gap-4 border-b border-outline py-4">
                 <dt className="text-meta text-muted-text">{g.label}</dt>
-                <dd className="text-body leading-relaxed text-ink">
+                <dd className="text-label leading-relaxed text-ink">
                   {g.values.length === 1 ? (
                     g.values[0]
                   ) : (

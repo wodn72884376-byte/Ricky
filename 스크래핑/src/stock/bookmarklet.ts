@@ -14,6 +14,8 @@
  * 해석은 `--import` 가 기존 추출기로 한다. 로직을 두 벌 두지 않기 위해서다.
  */
 
+import { AUTH_WALL_SOURCE } from '../extract/authwall.ts';
+
 export const CAPTURE_VERSION = 2;
 
 /**
@@ -37,9 +39,12 @@ export function catalogFingerprint(
   for (const host of Object.keys(slugsByHost).sort()) {
     parts.push(`${host}~${[...slugsByHost[host]!].sort().join(',')}`);
   }
-  // 짧고 안정적이면 된다 — 보안 용도가 아니라 "달라졌나"만 본다 (FNV-1a)
+  return fingerprint(parts.join('|'));
+}
+
+/** 짧고 안정적이면 된다 — 보안 용도가 아니라 "달라졌나"만 본다 (FNV-1a) */
+export function fingerprint(text: string): string {
   let h = 0x811c9dc5;
-  const text = parts.join('|');
   for (let i = 0; i < text.length; i += 1) {
     h ^= text.charCodeAt(i);
     h = Math.imul(h, 0x01000193) >>> 0;
@@ -105,6 +110,8 @@ export type BatchItem = {
   colourUrls?: ColourLink[];
   /** 색상 전용 페이지에서 받아 온 JSON-LD. 대표 페이지에 사이즈가 없을 때만 찬다. */
   colourJsonld?: ColourJsonld[];
+  /** 화면에서 사이즈를 하나도 못 읽었을 때, 사이즈 영역 마크업 일부. 셀렉터를 고칠 재료다. */
+  sizeProbe?: string[];
   /** 상위 프로젝트 카탈로그의 상품 slug. 아직 등록 전이면 없다. */
   slug?: string;
   /** 렌더에 실패한 경우 사유 */
@@ -124,6 +131,12 @@ export type StockCapture = {
    * 수집에서 조용히 빠진다. 목록수집에만 있다(단건 수집은 카탈로그를 안 쓴다).
    */
   catalogFp?: string;
+  /**
+   * 이 캡처를 만든 **코드**의 지문 — 확장·목록수집·단건 각각. 상품 목록이 그대로여도
+   * 추출 규칙은 바뀐다. 실측(2026-10): 고친 코드가 확장에 안 들어간 채 사흘을 돌았는데
+   * 아무 표시가 없었다. 지금 코드와 다르면 가져오기가 "다시 설치하라"고 말한다.
+   */
+  codeFp?: string;
   url: string;
   title: string;
   capturedAt: string;
@@ -219,12 +232,66 @@ function readSections(doc){
     if(!h||!t||t.length<3)return;
     var k=h+'|'+t.slice(0,40);
     if(seen[k])return; seen[k]=1;
-    if(out.length<40)out.push({h:h,t:t});
+    if(out.length<60)out.push({h:h,t:t});
+  }
+  /*
+   * 메뉴·머리말·바닥글·후기·추천 목록은 상품 정보가 아니다.
+   * 실측(랄프로렌 2026-10): 지역 선택 메뉴(Africa·Asia·Europe…)와 카테고리 메뉴가
+   * 상한 40칸을 **먼저 다 채워서**, 정작 상품 상세는 한 줄도 못 담았다.
+   */
+  var CHROME='header,nav,footer,[role=navigation],[role=banner],[role=contentinfo],[class*=review],[id*=review],[class*=Review],[data-testid*=review],[class*=recommend],[class*=Recommend],[class*=cookie],[id*=cookie],[id*=onetrust]';
+  function siteChrome(e){
+    for(var p=e,d=0;p&&p!==doc.body&&d<25;p=p.parentElement,d++){
+      try{ if(p.matches&&p.matches(CHROME))return true; }catch(err){}
+    }
+    return false;
+  }
+
+  /*
+   * 혼용률·관리 문장을 **직접** 찾는다. 제목 구조를 몰라도 된다.
+   * 사이트마다 상세를 담는 틀이 달라서(탭·서랍·아코디언) 제목으로 찾으면 빠진다 —
+   * 실측: 랄프로렌은 "100% cotton. Machine washable. Imported." 가 제목 없는 문단이다.
+   * 맨 앞에서 담는다. 상한에 밀리지 않게.
+   */
+  var PCT=/\\d{1,3}\\s?%\\s*[A-Za-z]|[가-힣]+\\s?\\d{1,3}\\s?%/;
+  var CARE=/(machine wash|hand wash|dry clean|do not (bleach|iron|tumble|wash)|tumble dry|lay flat|line dry|wipe clean|spot clean|세탁|드라이클리닝)/i;
+  function hit(t){ return PCT.test(t)||CARE.test(t); }
+  /*
+   * **가장 안쪽** 문장을 집는다. 바깥 상자를 집으면 상품명·핏 설명이 소재 앞에 붙는다 —
+   * 실측(크롬에서 돌려 봄): "Cable-Knit Cotton Cardigan Regular Fit. … 100% cotton." 이 소재가 됐다.
+   * 다만 한 부모 아래 여러 줄로 나뉘어 있으면(룰루레몬: 부위마다 span) 부모를 집는다 —
+   * 줄 하나만 집으면 나머지 부위의 혼용률이 빠진다.
+   */
+  var cands=doc.querySelectorAll('li,p,dd,span,div,td');
+  var leaves=[];
+  for(var a=0;a<cands.length&&leaves.length<40;a++){
+    var e=cands[a];
+    var tt=txt(e);
+    if(tt.length<6||tt.length>500||!hit(tt))continue;
+    var inner=false;
+    for(var c=0;e.children&&c<e.children.length;c++){ if(hit(txt(e.children[c]))){ inner=true; break; } }
+    if(inner)continue;
+    if(siteChrome(e))continue;
+    leaves.push(e);
+  }
+  var byParent=[],sniffed=0;
+  for(var b=0;b<leaves.length;b++){
+    var par=leaves[b].parentElement,g=null;
+    for(var q=0;q<byParent.length;q++)if(byParent[q].p===par){ g=byParent[q]; break; }
+    if(g)g.n++; else byParent.push({p:par,n:1,first:leaves[b]});
+  }
+  for(var r=0;r<byParent.length&&sniffed<8;r++){
+    var grp=byParent[r];
+    var pick=grp.n>=2&&grp.p&&txt(grp.p).length<=900?grp.p:grp.first;
+    var before=out.length;
+    push('(혼용률·관리)',txt(pick));
+    if(out.length>before)sniffed++;
   }
 
   // 정의 목록: <dt>소재</dt><dd>…</dd>
   var dts=doc.querySelectorAll('dt');
   for(var i=0;i<dts.length;i++){
+    if(siteChrome(dts[i]))continue;
     var dd=dts[i].nextElementSibling;
     if(dd&&dd.tagName==='DD')push(txt(dts[i]),txt(dd));
   }
@@ -232,6 +299,7 @@ function readSections(doc){
   // 접이식: <details><summary>취급 방법</summary>…</details>
   var ds=doc.querySelectorAll('details');
   for(var j=0;j<ds.length;j++){
+    if(siteChrome(ds[j]))continue;
     var sm=ds[j].querySelector('summary');
     if(!sm)continue;
     var body=txt(ds[j]).slice(txt(sm).length);
@@ -247,6 +315,7 @@ function readSections(doc){
   for(var k=0;k<hs.length;k++){
     var head=txt(hs[k]);
     if(!head||head.length>80)continue;
+    if(siteChrome(hs[k]))continue;
     var sib=hs[k].nextElementSibling,body='';
     for(var n=0;n<3&&sib;n++){
       /*
@@ -399,6 +468,8 @@ function readColourLinks(doc,win){
     var a=as[i],href=(a.href||'').split('#')[0];
     if(!href||href.indexOf(win.location.origin)!==0)continue;
     if(href===here)continue;
+    // 로그인·결제 영역은 색상이 아니다. 담아 두면 다음 회차에 거기를 연다.
+    if(typeof isAuthUrl==='function'&&isAuthUrl(href))continue;
 
     /*
      * 색상 링크의 표지는 두 가지다. 하나만 보면 브랜드 하나만 걸린다.
@@ -454,7 +525,7 @@ function expandSections(doc){
 `;
 
 export const collectorSource = () =>
-  `${READ_DOC}\n${READ_COLOURS}\n${READ_SECTIONS}\n${READ_GALLERY}\n${READ_COLOUR_LINKS}\n${READ_EXPAND}`;
+  `${READ_DOC}\n${READ_COLOURS}\n${READ_SECTIONS}\n${READ_GALLERY}\n${READ_COLOUR_LINKS}\n${READ_EXPAND}\n${READ_LD_COLOURS}\n${READ_LD_FRAME}`;
 
 const READ_DOC = `
 function readDoc(doc,win){
@@ -587,10 +658,25 @@ function readDoc(doc,win){
     var m=/(?:colou?r|색상)\\s*[::]\\s*([A-Za-z가-힣][A-Za-z가-힣 '\\/-]{1,28})/i.exec(body);
     if(m)col=m[1].trim().replace(/\\s+(size|사이즈).*$/i,'');
   }
+  /*
+   * 사이즈를 **하나도** 못 읽었으면 사이즈 영역의 마크업 일부를 담는다.
+   * 실측(랄프로렌 2026-10): 11개 페이지 전부 0개였는데, 봇 방어 때문에 서버에서
+   * 페이지를 볼 수 없어 셀렉터를 고칠 재료가 없었다. 다음 수집 한 번이면 생긴다.
+   * 0개일 때만, 세 조각·조각당 600자까지 — 캡처가 커지지 않게.
+   */
+  var sizeProbe=[];
+  if(!sizes.length){
+    var marks=doc.querySelectorAll('[class*=size],[class*=Size],[id*=size],[data-testid*=size],[aria-label*=ize],[data-attr*=size]');
+    for(var z=0;z<marks.length&&sizeProbe.length<3;z++){
+      var mk=marks[z],tx=txt(mk);
+      if(!tx||tx.length>400)continue;
+      sizeProbe.push((mk.outerHTML||'').slice(0,600));
+    }
+  }
   var n=doc.querySelectorAll('script[type="application/ld+json"]');
   return {jsonld:[].map.call(n,function(s){return s.textContent}),
           dom:{selectedColour:col,sizes:sizes},
-          probe:probe};
+          probe:probe,sizeProbe:sizeProbe.length?sizeProbe:undefined};
 }`;
 
 /**
@@ -682,8 +768,31 @@ function ldNodes(list){
   }
   return out;
 }
-function ldColourUrls(list){
+/*
+ * JSON-LD 가 이미 색상×사이즈를 알려 주는가. 알려 주면 색상을 눌러 볼 필요가 없다.
+ *
+ * color·size 칸뿐 아니라 Shopify 식 이름('… - Nrth Star Wh 9433 / XS')도 사이즈로 센다.
+ * 안 세면 캐나다구스(2026-10 Shopify 이전)에서 매번 색상을 눌러 돌았다 — 얻는 것은 없고,
+ * 누를 때마다 페이지가 넘어갈 수 있는 동작이다.
+ */
+function ldHasSizes(list){
+  var ns=ldNodes(list);
+  var SHOPIFY=/ - .+ \\/ (XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL|\\d{1,2}(\\.5)?)$/i;
+  for(var i=0;i<ns.length;i++){
+    var hv=ns[i].hasVariant;
+    if(!hv||!hv.length)continue;
+    for(var j=0;j<hv.length;j++){
+      var v=hv[j];
+      if(!v||typeof v!=='object')continue;
+      if(v.size&&v.color)return true;
+      if(typeof v.name==='string'&&SHOPIFY.test(v.name))return true;
+    }
+  }
+  return false;
+}
+function ldColourUrls(list,self){
   var ns=ldNodes(list),out=[],seen={},sized=false;
+  var me=String(self||(typeof location!=='undefined'?location.href:'')).split('#')[0];
   for(var i=0;i<ns.length;i++){
     var hv=ns[i].hasVariant;
     if(!hv||!hv.length)continue;
@@ -693,7 +802,8 @@ function ldColourUrls(list){
       if(v.size){sized=true;continue}
       if(!v.color||!v.url)continue;
       var k=String(v.url).split('#')[0];
-      if(k===location.href.split('#')[0]||seen[k])continue;
+      if(k===me||seen[k])continue;
+      if(typeof isAuthUrl==='function'&&isAuthUrl(k))continue;
       seen[k]=1;out.push({colour:String(v.color),url:k});
     }
   }
@@ -733,6 +843,11 @@ function ldFromFrame(url,cb){
   function look(){
     if(done)return;
     var got=null;
+    // 색상 페이지가 로그인으로 넘어갔으면 거기서 아무것도 읽지 않는다 (CLAUDE.md 8번).
+    try{
+      var at=f.contentWindow.location.href;
+      if(typeof wentElsewhere==='function'&&at&&at!=='about:blank'&&wentElsewhere(url,at)){ fin(null); return; }
+    }catch(e){ fin(null); return; }
     try{
       var d=f.contentDocument;
       if(d){
@@ -751,6 +866,29 @@ function ldFromFrame(url,cb){
   document.body.appendChild(f);
   // 8초 넘게 안 나오면 이 색상은 포기한다. 한 색상 때문에 상품 전체가 잘리면 안 된다.
   setTimeout(function(){ fin(null) },8600);
+}
+/*
+ * 색상 전용 페이지를 차례로 읽는다. 목록수집 북마클릿과 확장이 **같은 순회**를 쓴다 —
+ * 처음엔 북마클릿에만 넣어서, 실제로 3시간마다 도는 확장은 이 길을 몰랐다
+ * (실측 2026-10-06: 고친 뒤에도 세 스웨터가 그대로 사이즈 없이 들어왔다).
+ *
+ * 시간 상한을 넘으면 **읽은 데까지 담고 끝낸다.** 바깥 시간 초과에 걸리면 상품이
+ * 통째로 수집 실패가 된다 — 색상 절반이라도 아는 편이 아무것도 모르는 것보다 낫다.
+ */
+function readColourPages(jsonld,self,budget,gap,onStep,done){
+  var cu=ldColourUrls(jsonld,self).slice(0,24);
+  if(!cu.length){ done(undefined); return; }
+  var acc=[],ci=0,until=Date.now()+budget;
+  (function next(){
+    if(ci>=cu.length||Date.now()>until){ done(acc.length?acc:undefined); return; }
+    var c=cu[ci++];
+    if(onStep)onStep(ci,cu.length);
+    ldFromFrame(c.url,function(ld){
+      if(ld&&ld.length)acc.push({colour:c.colour,url:c.url,jsonld:ld});
+      // 잇달아 때리지 않는다. 사이트 부담도 부담이고, 봇 방어도 이걸 본다.
+      setTimeout(next,gap);
+    });
+  })();
 }`;
 
 /**
@@ -799,7 +937,8 @@ function isProduct(u){
   if(h.indexOf('ralphlauren')>=0) return /[-\\/]\\d{3,12}\\.html/.test(u);
   if(h.indexOf('lululemon')>=0) return u.indexOf('/p/')>=0;
   if(h.indexOf('arcteryx')>=0) return u.indexOf('/shop/')>=0 && /-\\d{4}(\\?|#|$)/.test(u);
-  if(h.indexOf('canadagoose')>=0) return /-\\d{4}[A-Z]?\\.html/.test(u);
+  // 디스크 코드는 두 글자일 수 있다(2052MT·2080MB). 새 Shopify 주소는 /products/…-2052mt
+  if(h.indexOf('canadagoose')>=0) return /-\\d{4}[A-Z]{0,2}\\.html/.test(u)||/\\/products\\/[a-z0-9-]+-\\d{4}[a-z]{0,2}$/i.test(u);
   if(h.indexOf('tumi')>=0) return u.indexOf('/p/')>=0 || /-\\d{9,}\\.html/.test(u);
   return /\\/(products?|p)\\//.test(u) || /-\\d{3,12}\\.html/.test(u);
 }`;
@@ -822,6 +961,8 @@ function codeInUrl(u,code){
    * 안 그러면 Classic 코드가 Black 페이지에도 걸린다.
    */
   if(/^[0-9]{4}[A-Z]{0,2}$/.test(C)&&U.indexOf('-'+C+'.HTML')>=0)return true;
+  // 새 Shopify 주소는 경로 끝이 코드다 — /products/langford-parka-2052m (끝까지 맞춰 2052M 이 2052MB 에 안 걸리게)
+  if(/^[0-9]{4}[A-Z]{0,2}$/.test(C)&&U.slice(-C.length-1)==='-'+C)return true;
   return false;
 }
 function slugInUrl(u,slug){
@@ -860,8 +1001,9 @@ const minify = (s: string) =>
  * 그래서 고시 항목(sections)과 이미지(gallery)까지 여기서도 담는다 —
  * `intake --from-captures` 는 어느 쪽이 만든 파일인지 구분하지 않는다.
  */
-export function bookmarkletSource(): string {
-  const body = `
+function singleBody(codeFp: string): string {
+  return `
+    ${AUTH_WALL_SOURCE}
     ${READ_DOC}
     ${READ_SECTIONS}
     ${READ_GALLERY}
@@ -884,7 +1026,7 @@ export function bookmarkletSource(): string {
     var cl=readColourLinks(document,window);
     expandSections(document).then(function(){
       var sec=readSections(document);
-      download({v:${CAPTURE_VERSION},url:location.href,title:document.title,
+      download({v:${CAPTURE_VERSION},codeFp:${JSON.stringify(codeFp)},url:location.href,title:document.title,
         capturedAt:new Date().toISOString(),jsonld:r.jsonld,dom:r.dom,probe:r.probe,
         sections:sec,
         gallery:g.length?[{colour:r.dom.selectedColour||null,images:g}]:undefined,
@@ -892,7 +1034,18 @@ export function bookmarkletSource(): string {
       toast('저장했습니다 — 이미지 '+g.length+'장 · 다른 색상 '+cl.length+'개 · 설명 '+sec.length+'항목');
     });
   `;
-  return `javascript:(function(){${minify(body)}})()`;
+}
+
+/**
+ * 단건 북마클릿 코드의 지문. 지문 칸을 비운 코드로 계산한다 — 지문이 자기 자신을
+ * 담으면 값이 정해지지 않는다. 가져오기가 이 값으로 "낡은 북마클릿"을 알아본다.
+ */
+export function bookmarkletCodeFp(): string {
+  return fingerprint(singleBody(''));
+}
+
+export function bookmarkletSource(): string {
+  return `javascript:(function(){${minify(singleBody(bookmarkletCodeFp()))}})()`;
 }
 
 /**
@@ -968,12 +1121,14 @@ export function nameSlug(name: string): string {
     .replace(/^-|-$/g, '');
 }
 
-export function batchBookmarkletSource(
-  codesByHost: CodesByHost = {},
-  namesByHost: NamesByHost = {},
-  slugsByHost: SlugsByHost = {},
+function batchBody(
+  codesByHost: CodesByHost,
+  namesByHost: NamesByHost,
+  slugsByHost: SlugsByHost,
+  codeFp: string,
 ): string {
-  const body = `
+  return `
+    ${AUTH_WALL_SOURCE}
     ${READ_DOC}
     ${READ_COLOURS}
     ${READ_LD_COLOURS}
@@ -1003,6 +1158,8 @@ export function batchBookmarkletSource(
       var u=(cands[i]||'').split('#')[0].split('?')[0];
       if(u.indexOf(location.origin)!==0)continue;
       if(!sameLang(u))continue;
+      // 장바구니·계정 링크가 상품 모양을 할 때가 있다. 애초에 줄에 세우지 않는다.
+      if(isAuthUrl(u))continue;
       if(!isProduct(u))continue;
       if(urls.indexOf(u)<0)urls.push(u);
     }
@@ -1086,6 +1243,27 @@ export function batchBookmarkletSource(
       f.onload=function(){
         setTimeout(function(){
           try{
+            /*
+             * **읽기 전에 어디에 와 있는지 본다.**
+             *
+             * 실측 2026-10-05: 캐나다구스 상품이 Shopify 로그인 화면으로 넘어갔다.
+             * 거기서 읽은 값은 이 상품 것이 아니고, 애초에 들어가면 안 되는 곳이다
+             * (CLAUDE.md 8번). 어디인지 못 읽으면 이미 다른 출처로 넘어간 것이다.
+             */
+            /*
+             * 어디인지 **못 읽는** 것과 다른 곳에 **와 있는** 것은 다르다.
+             * 못 읽는 건 다른 출처라는 뜻인데, 그건 로그인으로 넘어갔을 수도 있고
+             * 사이트가 iframe 을 거부했을 수도 있다(X-Frame-Options). 후자는 아래 fetch 로
+             * JSON-LD 를 건지는 길이 원래 있었다 — 둘을 한데 묶어 그 길까지 막지 않는다.
+             * 대신 fetch 쪽에서 도착한 주소를 다시 본다.
+             */
+            var at=null;
+            try{ at=f.contentWindow.location.href }catch(e2){ at=null }
+            if(at&&at!=='about:blank'&&wentElsewhere(url,at)){
+              finish({url:url,title:'',jsonld:[],
+                error:isAuthUrl(at)?AUTH_WALL_REASON:'다른 주소로 넘어갔다 — 읽지 않는다'});
+              return;
+            }
             var d=f.contentDocument;
             if(!d)throw new Error('문서 접근 불가');
             var r=readDoc(d,f.contentWindow);
@@ -1095,21 +1273,7 @@ export function batchBookmarkletSource(
              * 없을 때만 색상을 눌러 가며 읽는다 — 색상 수만큼 시간이 늘어나므로
              * 필요할 때만 한다. (랄프로렌은 색상 6개 이상이면 사이즈를 빼 버린다)
              */
-            var needsCycle=true;
-            for(var q=0;q<r.jsonld.length&&needsCycle;q++){
-              try{
-                var o=JSON.parse(r.jsonld[q]);
-                var ns=(o&&o['@graph'])?o['@graph']:[o];
-                for(var z=0;z<ns.length;z++){
-                  var hv=ns[z]&&ns[z].hasVariant;
-                  if(hv&&hv.length){
-                    var withSize=0;
-                    for(var w=0;w<hv.length;w++)if(hv[w].size&&hv[w].color)withSize++;
-                    if(withSize>0)needsCycle=false;
-                  }
-                }
-              }catch(err){}
-            }
+            var needsCycle=!ldHasSizes(r.jsonld);
 
             if(!needsCycle){
               finish({url:url,title:d.title||'',jsonld:r.jsonld,dom:r.dom});
@@ -1134,33 +1298,21 @@ export function batchBookmarkletSource(
                  * JSON-LD 로 알려 준 **색상별 전용 주소**를 직접 읽는다. 사이트 자신이
                  * 적어 준 값이라 화면을 읽어 맞히는 것보다 확실하다.
                  */
-                var cu=ldColourUrls(r.jsonld).slice(0,14);
-                if(!cu.length){ finish({url:url,title:d.title||'',jsonld:r.jsonld,dom:r.dom}); return; }
-                var acc=[],ci=0,until=Date.now()+COLOUR_BUDGET;
-                (function nextColour(){
-                  /*
-                   * 시간이 다 되면 **읽은 데까지 담고 끝낸다.**
-                   * 바깥 시간 초과에 걸리면 상품이 통째로 '수집 실패'가 된다 —
-                   * 색상 절반이라도 아는 편이 아무것도 모르는 것보다 낫다.
-                   */
-                  if(ci>=cu.length||Date.now()>until){
-                    finish({url:url,title:d.title||'',jsonld:r.jsonld,dom:r.dom,
-                      colourJsonld:acc.length?acc:undefined});
-                    return;
-                  }
-                  var c=cu[ci++];
-                  box.textContent='수집 중 '+(idx+1)+' / '+urls.length+' — 색상 '+ci+'/'+cu.length;
-                  ldFromFrame(c.url,function(ld){
-                    if(ld&&ld.length)acc.push({colour:c.colour,url:c.url,jsonld:ld});
-                    // 잇달아 때리지 않는다. 사이트 부담도 부담이고, 봇 방어도 이걸 본다.
-                    setTimeout(nextColour,COLOUR_GAP);
+                readColourPages(r.jsonld,url,COLOUR_BUDGET,COLOUR_GAP,
+                  function(i,n){ box.textContent='수집 중 '+(idx+1)+' / '+urls.length+' — 색상 '+i+'/'+n; },
+                  function(acc){
+                    finish({url:url,title:d.title||'',jsonld:r.jsonld,dom:r.dom,colourJsonld:acc});
                   });
-                })();
               });
             return;
           }catch(e){
             // iframe 이 막혔다 — JSON-LD 만이라도 건진다
-            fetch(url,{credentials:'include'}).then(function(res){return res.text()}).then(function(h){
+            fetch(url,{credentials:'include'}).then(function(res){
+              // 따라간 끝이 로그인이면 본문을 읽지 않는다.
+              if(res.url&&wentElsewhere(url,res.url))
+                throw new Error(isAuthUrl(res.url)?AUTH_WALL_REASON:'다른 주소로 넘어갔다 — 읽지 않는다');
+              return res.text();
+            }).then(function(h){
               var m=h.match(/<script[^>]*application\\/ld\\+json[^>]*>[\\s\\S]*?<\\/script>/gi)||[];
               finish({url:url,title:'',jsonld:m.map(function(b){
                 return b.replace(/^<script[^>]*>/i,'').replace(/<\\/script>$/i,'')})});
@@ -1193,7 +1345,7 @@ export function batchBookmarkletSource(
               '\\n\\n다른 카테고리에 있거나 판매 종료된 상품입니다.');
           },1500);
         }
-        download({v:${CAPTURE_VERSION},catalogFp:CATALOG_FP,
+        download({v:${CAPTURE_VERSION},catalogFp:CATALOG_FP,codeFp:${JSON.stringify(codeFp)},
           url:location.href,title:document.title,
           capturedAt:new Date().toISOString(),jsonld:[],batch:out});
         setTimeout(function(){box.remove()},3000);
@@ -1207,6 +1359,19 @@ export function batchBookmarkletSource(
     }
     step();
   `;
+}
+
+/** 목록수집 북마클릿 코드의 지문. 카탈로그를 비우고 계산한다 — 상품 목록은 따로 본다(catalogFp). */
+export function batchCodeFp(): string {
+  return fingerprint(batchBody({}, {}, {}, ''));
+}
+
+export function batchBookmarkletSource(
+  codesByHost: CodesByHost = {},
+  namesByHost: NamesByHost = {},
+  slugsByHost: SlugsByHost = {},
+): string {
+  const body = batchBody(codesByHost, namesByHost, slugsByHost, batchCodeFp());
   return `javascript:(function(){${minify(body)}})()`;
 }
 

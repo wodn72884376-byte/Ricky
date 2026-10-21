@@ -55,7 +55,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
       <div className="max-w-[var(--measure-prose)]">
         <h1 className="text-headline font-bold text-ink">상품 수정</h1>
         <p className="mt-4 text-body text-muted-text">
-          데이터베이스에 연결되지 않았어요. <code>.env.local</code>의 Supabase 키를 채우면 상품을 불러와요.
+          데이터베이스에 연결되지 않았습니다. <code>.env.local</code>의 Supabase 키를 채우면 상품을 불러옵니다.
         </p>
         <div className="mt-8">
           <ButtonLink href="/admin/products" size="md" chevron>
@@ -73,7 +73,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
       .from('products')
       // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 문자열 리터럴을 잃고
       // 결과가 통째로 `GenericStringError`가 된다.
-      .select('id, slug, name, name_en, category, gender, featured_rank, hs_code, origin_country, description, material, care, manufacturer, as_contact, kr_retail_krw, shipping_krw, smartstore_url, status, brands(slug)')
+      .select('id, slug, name, name_en, category, gender, featured_rank, hs_code, origin_country, description, material, care, manufacturer, as_contact, kr_retail_krw, shipping_krw, smartstore_url, official_url, status, brands(slug)')
       .eq('id', id)
       .single(),
     supabase
@@ -116,6 +116,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
     krRetailKrw: str(product.kr_retail_krw),
     shippingKrw: str(product.shipping_krw),
     smartstoreUrl: product.smartstore_url ?? '',
+    officialUrl: product.official_url ?? '',
     weightG: str(first?.weight_g),
     lengthMm: str(first?.length_mm),
     widthMm: str(first?.width_mm),

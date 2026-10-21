@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderStockReport, toStockCsv } from '../stock/report.ts';
+import { brandDrops, renderStockReport, toStockCsv } from '../stock/report.ts';
 import { renderStockHtml } from '../stock/html.ts';
 import type { ProductStock, StockRow } from '../stock/types.ts';
 
@@ -238,5 +238,32 @@ describe('품절이 한 건도 없는 브랜드', () => {
     const mixed = [...rows('arcteryx', 100)];
     mixed[0]!.availability = 'low_stock';
     expect(allInStockBrands(mixed)).toEqual([]);
+  });
+});
+
+describe('brandDrops — 브랜드가 통째로 줄면 알린다', () => {
+  /*
+   * 실측 2026-10: 캐나다구스가 회차마다 20 → 9 → 1 → 0건으로 줄었는데 아무 경고가 없었다.
+   */
+  const row = (brand: string, code: string) =>
+    ({ brand, productCode: code, productUrl: `https://x/${code}`, size: { label: 'M' } }) as unknown as StockRow;
+  const many = (brand: string, n: number) => Array.from({ length: n }, (_, i) => row(brand, `${brand}-${i}`));
+
+  it('절반 아래로 줄면 잡는다 — 0건으로 사라진 것도', () => {
+    const d = brandDrops([...many('canadagoose', 20), ...many('polo', 11)], many('polo', 11));
+    expect(d).toEqual([{ brand: 'canadagoose', before: 20, after: 0 }]);
+  });
+
+  it('조금 준 것은 잡지 않는다', () => {
+    expect(brandDrops(many('polo', 11), many('polo', 8))).toEqual([]);
+  });
+
+  it('작은 브랜드의 1~2건 증감은 잡지 않는다', () => {
+    expect(brandDrops(many('tumi', 2), [])).toEqual([]);
+  });
+
+  it('같은 상품의 여러 행은 한 건이다', () => {
+    const rows = [row('nobis', 'A'), row('nobis', 'A'), row('nobis', 'B'), row('nobis', 'C')];
+    expect(brandDrops(rows, [row('nobis', 'A')])).toEqual([{ brand: 'nobis', before: 3, after: 1 }]);
   });
 });

@@ -30,21 +30,21 @@ const STATUSES: InquiryStatus[] = ['open', 'answered', 'closed'];
  * TODO(notify): 답변을 남길 때 `contact_email` 로 알림 메일을 보낸다.
  */
 export async function addReply(_prev: ReplyState, formData: FormData): Promise<ReplyState> {
-  if (!(await requireAdmin())) return { status: 'error', message: '권한이 없어요.' };
+  if (!(await requireAdmin())) return { status: 'error', message: '권한이 없습니다.' };
 
   const id = String(formData.get('id') ?? '');
   const body = String(formData.get('body') ?? '').trim();
 
-  if (!id) return { status: 'error', message: '문의를 찾을 수 없어요.' };
-  if (body.length < 2) return { status: 'error', message: '답변 내용을 적어 주세요.' };
-  if (body.length > 5000) return { status: 'error', message: '답변이 너무 길어요. 5,000자 안으로 줄여 주세요.' };
+  if (!id) return { status: 'error', message: '문의를 찾을 수 없습니다.' };
+  if (body.length < 2) return { status: 'error', message: '답변 내용을 적어 주십시오.' };
+  if (body.length > 5000) return { status: 'error', message: '답변이 너무 깁니다. 5,000자 안으로 줄여 주십시오.' };
 
   const supabase = await createClient();
 
   const { error } = await supabase
     .from('inquiry_replies')
     .insert({ inquiry_id: id, author: 'operator', body });
-  if (error) return { status: 'error', message: '답변을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.' };
+  if (error) return { status: 'error', message: '답변을 저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
 
   /*
     상태는 `open` 일 때만 옮긴다. 이미 `closed` 인 건에 메모를 덧붙였다고 해서

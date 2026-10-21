@@ -6,7 +6,7 @@
  *   npm run catalog -- --brand=아크테릭스 캐나다 카탈로그만
  *   npm run scan    -- --limit=40      전체 파이프라인 → 리포트
  */
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { isAbsolute, join } from 'node:path';
@@ -29,7 +29,7 @@ import { renderReport } from './report/markdown.ts';
 import { collectBrandSignals } from './signals/collect.ts';
 import { runStockCheck } from './stock/check.ts';
 import { diffStock } from './stock/diff.ts';
-import { allInStockBrands, renderStockReport, toStockCsv } from './stock/report.ts';
+import { allInStockBrands, brandDrops, renderStockReport, toStockCsv } from './stock/report.ts';
 import { sweep } from './stock/retention.ts';
 import { renderStockHtml } from './stock/html.ts';
 import { toSupabaseCsv, toSupabasePayload } from './stock/supabase.ts';
@@ -41,7 +41,7 @@ import {
   type CatalogTarget,
 } from './stock/catalog.ts';
 import { collectReports, renderDashboard } from './stock/dashboard.ts';
-import { buildExtension } from './extension/build.ts';
+import { buildExtension, refreshExtensionTargets } from './extension/build.ts';
 import { watchCaptures } from './stock/watch.ts';
 import { writeDisclosure } from './details/collect.ts';
 import { intakeFromCaptures, intakeProduct } from './details/intake.ts';
@@ -504,7 +504,10 @@ async function stock(args: Args): Promise<void> {
     }
     // 수집 실패는 남긴다 — 왜 못 받았는지 리포트에 보여야 한다.
     results.length = 0;
-    results.push(...kept);
+    results.push(...kept, ...cov.failed);
+    if (cov.failed.length > 0) {
+      log.warn(`  카탈로그 상품 수집 실패 ${cov.failed.length}건 — 리포트 '수집 실패' 표에 사유가 있다`);
+    }
   }
 
   const rows: StockRow[] = results.flatMap((r) => r.rows);
@@ -514,6 +517,17 @@ async function stock(args: Args): Promise<void> {
   const previous = await loadLatestSnapshot();
   const events = previous ? diffStock(previous.rows, rows) : [];
   if (previous) log.info(`이전 스냅샷 ${previous.label} 대비 변화 ${events.length}건`);
+
+  /*
+   * 브랜드가 통째로 줄면 크게 말한다. 실측(2026-10): 캐나다구스가 20 → 9 → 1 → 0건으로
+   * 줄었는데 아무 경고가 없었다. 리포트 맨 위에도 같은 문장을 빨갛게 띄운다.
+   */
+  const alerts = (previous ? brandDrops(previous.rows, rows) : []).map(
+    (d) =>
+      `${BRANDS[d.brand as BrandKey]?.labelKo ?? d.brand}: 상품 ${d.before}건 → ${d.after}건 — ` +
+      `직전 회차의 절반 아래로 줄었다. 수집이 막혔을 수 있다 (리포트 '수집 실패' 표 확인)`,
+  );
+  for (const a of alerts) log.warn(`⚠️  ${a}`);
 
   const tag = stamp();
   const missingOut = missing.map((m) => ({
@@ -540,6 +554,7 @@ async function stock(args: Args): Promise<void> {
       durationMs: Date.now() - t0,
       comparedWith: previous?.label ?? null,
       missing: missingOut,
+      alerts,
     }),
     'utf8',
   );
@@ -547,8 +562,9 @@ async function stock(args: Args): Promise<void> {
   await writeFile(csvPath, toStockCsv(rows), 'utf8');
   await writeFile(
     jsonPath,
-    // 못 받은 상품도 스냅샷에 남긴다 — HTML 에만 있으면 재처리·추적을 못 한다.
-    JSON.stringify({ meta: { startedAt, tag, missing: missingOut }, results, events, rows }, null, 2),
+    // 못 받은 상품·경고도 스냅샷에 남긴다 — HTML 에만 있으면 재처리·추적을 못 하고,
+    // 관리자 화면(stock_reports.summary)이 경고를 다시 띄우지 못한다.
+    JSON.stringify({ meta: { startedAt, tag, missing: missingOut, alerts }, results, events, rows }, null, 2),
     'utf8',
   );
 
@@ -628,6 +644,17 @@ async function stock(args: Args): Promise<void> {
 }
 
 /** data/ 에서 가장 최근 재고 스냅샷을 읽는다. 다음 실행의 대조 기준이 된다. */
+/** 마지막으로 파이프라인이 리포트를 쓴 시각(epoch ms). 한 번도 안 돌았으면 null. */
+async function lastPipelineRunAt(): Promise<number | null> {
+  try {
+    const files = (await readdir(DATA_DIR)).filter((f) => f.startsWith('재고-') && f.endsWith('.json')).sort();
+    const latest = files.at(-1);
+    return latest ? (await stat(join(DATA_DIR, latest))).mtimeMs : null;
+  } catch {
+    return null;
+  }
+}
+
 async function loadLatestSnapshot(): Promise<{ label: string; rows: StockRow[] } | null> {
   try {
     const files = (await readdir(DATA_DIR))
@@ -655,14 +682,65 @@ async function loadLatestSnapshot(): Promise<{ label: string; rows: StockRow[] }
 async function watch(args: Args): Promise<void> {
   const dir = args.importDir ?? defaultDownloadsDir();
 
+  /*
+   * 관리자 화면에서 등록한 상품을 수집 대상에 넣는다 — 켤 때, 한 시간마다, 회차 직전에.
+   * 확장은 targets.json 을 회차마다 다시 읽으므로 크롬에서 다시 불러올 필요가 없다.
+   */
+  if (!args.noLoad) {
+    await syncCatalog();
+    setInterval(() => void syncCatalog(), CATALOG_SYNC_MS).unref();
+  }
+
   await watchCaptures({
     dir,
     everyMs: args.everySec * 1000,
+    // 마지막 회차 뒤에 들어온 수집 파일은 켜자마자 돌린다 — 꺼져 있던 동안의 것을 버리지 않는다
+    lastRunAt: await lastPipelineRunAt(),
     onSettled: async () => {
+      if (!args.noLoad) await syncCatalog();
       await stock({ ...args, all: true, command: 'stock' });
       if (!args.noLoad) await loadToSupabase();
     },
   });
+}
+
+/** 관리자 화면 상품을 다시 읽는 간격. 등록하고 길어야 이만큼 뒤에 확장 목록에 들어간다. */
+const CATALOG_SYNC_MS = 60 * 60 * 1000;
+let catalogSyncing = false;
+let lastNewHosts = '';
+
+/**
+ * DB 상품 목록을 받아(`db:export-catalog`, 읽기만 한다) 확장 대상 목록을 새로 쓴다.
+ * 실패해도 감시는 계속한다 — 지난번 목록으로 돌면 된다.
+ */
+async function syncCatalog(): Promise<void> {
+  if (catalogSyncing) return;
+  catalogSyncing = true;
+  try {
+    const app = fileURLToPath(runtime.paths.app);
+    const code = await new Promise<number | null>((resolve) => {
+      const child = spawn('npm', ['run', '--silent', 'db:export-catalog'], { cwd: app, stdio: 'inherit' });
+      child.on('error', () => resolve(-1));
+      child.on('close', resolve);
+    });
+    if (code !== 0) log.warn('관리자 화면 상품을 읽지 못했다 — 지난번 목록으로 돈다');
+
+    const r = await refreshExtensionTargets();
+    if (!r) return;
+    log.info(`확장 대상 ${r.count}페이지로 갱신 (targets.json)`);
+    const hosts = r.newHosts.join(', ');
+    if (hosts && hosts !== lastNewHosts) {
+      log.warn(
+        `확장에 권한이 없는 새 사이트: ${hosts}\n` +
+          '  새 브랜드라 한 번은 사람이 해야 한다: npm run extension → chrome://extensions 에서 ⟳',
+      );
+    }
+    lastNewHosts = hosts;
+  } catch (e) {
+    log.warn(`수집 대상 갱신 실패: ${(e as Error).message}`);
+  } finally {
+    catalogSyncing = false;
+  }
 }
 
 /**

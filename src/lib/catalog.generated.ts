@@ -2,10 +2,10 @@
  * ⚠️ 생성 파일 — 직접 수정하지 말 것. `npm run catalog:import`로 재생성한다.
  *
  * 원본: 아크테릭스/(+가격표 비교.xlsx) · 코치/ · 폴로/ · 룰루레몬/
- * 생성: 2026-09-03
+ * 생성: 2026-10-09
  *
  * 아직 채워야 하는 값:
- *   - originCountry: 전부 null이다. **실물 라벨을 보고** 채운다. 브랜드 국적으로 추정 금지.
+ *   - originCountry: 실물 라벨 또는 그 상품의 공식몰 표기(규칙 5). 없으면 null. 브랜드 국적으로 추정 금지.
  *     캐나다산이 아니면 CKFTA 관세 면제를 받을 수 없다 (PROJECT.md §3.3).
  *   - weightG: 배송비 산정에 필요하다. 실측하거나 공식몰 스펙에서 가져온다.
  *   - krRetailKrw: 아크테릭스만 있다. 나머지는 한국 정발가 확인 후 채운다.
@@ -323,7 +323,7 @@ export const CATALOG: CatalogProduct[] = [
     "krRetailKrw": null,
     "shippingKrw": null,
     "smartstoreUrl": null,
-    "officialUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/alpha-sl-jacket-0287",
+    "officialUrl": "https://arcteryx.com/ca/en/shop/mens/alpha-sl-jacket-0287",
     "sizes": [
       "XS",
       "S",
@@ -510,7 +510,7 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "men",
     "category": "outerwear",
     "originCountry": "CN",
-    "material": "겉감: 100d 3L GORE-TEX® PRO ePE, 리사이클 평직, 135 gsm, FC0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
+    "material": "겉감: 100d 3L GORE-TEX® PRO ePE, 리사이클 평직, 136 gsm, FC0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
     "care": "세탁기 중간 온도, 건조기 일반·중간 온도, 표백 금지, 드라이클리닝 금지, 다림질 금지, 단독 세탁, 섬유유연제 사용 금지, 세탁 전 여밈 모두 잠그기, 두 번 헹구기, 젖은 채로 방치 금지, 건조 후 즉시 꺼내기",
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 492,
@@ -913,7 +913,7 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "men",
     "category": "outerwear",
     "originCountry": "VN",
-    "material": "겉감: 100d 3L GORE-TEX® PRO ePE, 리사이클 평직, 135 gsm, FC0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
+    "material": "겉감: 100d 3L GORE-TEX® PRO ePE, 리사이클 평직, 136 gsm, FC0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
     "care": "세탁기 중간 온도, 건조기 일반·중간 온도, 표백 금지, 드라이클리닝 금지, 다림질 금지, 단독 세탁, 섬유유연제 사용 금지, 세탁 전 여밈 모두 잠그기, 두 번 헹구기, 젖은 채로 방치 금지, 건조 후 즉시 꺼내기",
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 460,
@@ -999,10 +999,8 @@ export const CATALOG: CatalogProduct[] = [
           "label": "지속가능성",
           "values": [
             "bluesign® 기준을 충족하는 공정으로 만든 소재가 들어갔어요",
-            "원액 염색 이면",
-            "리사이클 소재",
             "PFAS(과불화화합물) 규제 준수",
-            "원액 염색"
+            "겉감 — 리사이클 소재, FC0 DWR 발수, bluepass 소재, 원액 염색"
           ]
         },
         {
@@ -1318,7 +1316,7 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "men",
     "category": "outerwear",
     "originCountry": "ID",
-    "material": "배색: 3L 80d GORE-TEX® ePE, FC0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 겉감: 80d 3L GORE-TEX® ePE · C-KNIT™ 이면, 평직 리사이클 나일론, FC0 DWR - 나일론 100% + ePE·PU 멤브레인 / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
+    "material": "배색: 3L 80d GORE-TEX® ePE, FC0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 겉감: 80d 3L GORE-TEX® ePE · C-KNIT™ 이면, FC0 DWR, 126 gsm - 나일론 100% + ePE·PU 멤브레인 / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
     "care": "세탁기 중간 온도, 건조기 일반·중간 온도, 표백 금지, 드라이클리닝 금지, 다림질 금지, 단독 세탁, 섬유유연제 사용 금지, 세탁 전 여밈 모두 잠그기, 두 번 헹구기, 젖은 채로 방치 금지, 건조 후 즉시 꺼내기",
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 375,
@@ -2358,7 +2356,7 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "men",
     "category": "top",
     "originCountry": "VN",
-    "material": "배색: Fortius™ 2.0 - 합성 신축 소프트셸, FC0 DWR, 138 gsm - 나일론 86%, 엘라스테인 14% / 겉감: Fortius DW 2.0 - 이중직 우븐, 186gsm - 나일론 88%, 엘라스테인 12% / 원단 원산지: 대만, 중국 / 염색 원산지: 대만, 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
+    "material": "배색: Fortius™ 2.0 - 합성 신축 소프트셸, FC0 DWR, 138 gsm - 나일론 86%, 엘라스테인 14% / 겉감: Fortius™ 2.0, 186gsm - 나일론 88%, 엘라스테인 12% / 원단 원산지: 대만, 중국 / 염색 원산지: 대만, 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
     "care": "세탁기 낮은 온도, 건조기 일반·낮은 온도, 표백 금지, 진한 색은 따로 세탁, 드라이클리닝 금지, 낮은 온도로 다림질, 섬유유연제 사용 금지, 두 번 헹구기",
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 430,
@@ -2730,7 +2728,7 @@ export const CATALOG: CatalogProduct[] = [
     "krRetailKrw": null,
     "shippingKrw": null,
     "smartstoreUrl": null,
-    "officialUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/therme-down-parka-9914",
+    "officialUrl": "https://arcteryx.com/ca/en/shop/mens/therme-down-parka-9914",
     "sizes": [
       "XS",
       "S",
@@ -2765,7 +2763,7 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "women",
     "category": "outerwear",
     "originCountry": "CN",
-    "material": "겉감: 3L GORE-TEX® ePE 제트 염색 200d 리사이클 나일론, 213gsm, FC0 DWR - 나일론 100% + ePE·PU 멤브레인 / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
+    "material": "겉감: 200d 3L GORE-TEX® ePE, 213gsm, FC0 DWR - 나일론 100% + ePE·PU 멤브레인 / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
     "care": "세탁기 중간 온도, 건조기 일반·중간 온도, 표백 금지, 드라이클리닝 금지, 다림질 금지, 단독 세탁, 섬유유연제 사용 금지, 세탁 전 여밈 모두 잠그기, 두 번 헹구기, 젖은 채로 방치 금지, 건조 후 즉시 꺼내기",
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 470,
@@ -3205,7 +3203,7 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "women",
     "category": "outerwear",
     "originCountry": "VN",
-    "material": "배색: 3L GORE-TEX® PRO ePE 빔 염색 80d 평직 리사이클 나일론, 126 gsm, C0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 겉감: 100d 3L GORE-TEX® PRO ePE, 리사이클 평직, 135 gsm, FC0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
+    "material": "배색: 3L GORE-TEX® PRO ePE 빔 염색 80d 평직 리사이클 나일론, 126 gsm, C0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 겉감: 100d 3L GORE-TEX® PRO ePE, 리사이클 평직, 136 gsm, FC0 DWR - 나일론 100% + ePE·PU 멤브레인, 이면 나일론 100% / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
     "care": "세탁기 중간 온도, 건조기 일반·중간 온도, 표백 금지, 드라이클리닝 금지, 다림질 금지, 단독 세탁, 섬유유연제 사용 금지, 세탁 전 여밈 모두 잠그기, 두 번 헹구기, 젖은 채로 방치 금지, 건조 후 즉시 꺼내기",
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 395,
@@ -3885,7 +3883,7 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "women",
     "category": "top",
     "originCountry": "VN",
-    "material": "안감: 리사이클 폴리에스터 기모 포켓 메시, 158gsm - 리사이클 폴리에스터 100% / 겉감: Fortius™ 2.0 - 60D 합성 신축 소프트셸 · 폴리 플리스 이면, 233gsm, FC0 DWR - 나일론 84%, 엘라스테인 16%, 이면 폴리에스터 100% / 원단 원산지: 대만, 중국 / 염색 원산지: 대만, 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
+    "material": "안감: 리사이클 폴리에스터 기모 포켓 메시, 158gsm - 리사이클 폴리에스터 100% / 겉감: 60d Fortius™ 2.0 with 플리스 Backer, 233gsm, FC0 DWR - 나일론 84%, 엘라스테인 16%, 이면 폴리에스터 100% / 원단 원산지: 대만, 중국 / 염색 원산지: 대만, 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
     "care": "세탁기 약한 코스·낮은 온도, 건조기 퍼머넌트 프레스·낮은 온도, 표백 금지, 진한 색은 따로 세탁, 드라이클리닝 금지, 낮은 온도로 다림질, 섬유유연제 사용 금지, 두 번 헹구기",
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 510,
@@ -6321,8 +6319,8 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "men",
     "category": "top",
     "originCountry": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 22800,
     "costKrw": 250308,
@@ -6404,8 +6402,8 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "men",
     "category": "top",
     "originCountry": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 22800,
     "costKrw": 250308,
@@ -7098,8 +7096,8 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "women",
     "category": "top",
     "originCountry": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면",
+    "care": "기계 세탁 가능 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 32800,
     "costKrw": 357408,
@@ -7163,8 +7161,8 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "women",
     "category": "top",
     "originCountry": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 80% 울, 20% 캐시미어",
+    "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 39800,
     "costKrw": 432378,
@@ -7328,8 +7326,8 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "women",
     "category": "accessory",
     "originCountry": null,
-    "material": null,
-    "care": null,
+    "material": "전체: 70% 리사이클 폴리메틸메타크릴레이트(PMMA), 30% 폴리메틸메타크릴레이트(PMMA)",
+    "care": "젖은 천으로 닦기",
     "manufacturer": "lululemon athletica",
     "cadCents": 2800,
     "costKrw": 36108,
@@ -7442,8 +7440,8 @@ export const CATALOG: CatalogProduct[] = [
     "gender": "women",
     "category": "accessory",
     "originCountry": null,
-    "material": null,
-    "care": null,
+    "material": "전체: 70% 리사이클 폴리메틸메타크릴레이트(PMMA), 30% 폴리메틸메타크릴레이트(PMMA)",
+    "care": "젖은 천으로 닦기",
     "manufacturer": "lululemon athletica",
     "cadCents": 3000,
     "costKrw": 38250,
@@ -9558,7 +9556,7 @@ export const CATALOG: CatalogProduct[] = [
     "krRetailKrw": null,
     "shippingKrw": null,
     "smartstoreUrl": null,
-    "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-black-disc-2836LB.html",
+    "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-2836L.html",
     "sizes": [
       "XS",
       "S",
@@ -9672,7 +9670,7 @@ export const CATALOG: CatalogProduct[] = [
     "krRetailKrw": null,
     "shippingKrw": null,
     "smartstoreUrl": null,
-    "officialUrl": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-black-disc-3802WB.html",
+    "officialUrl": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-tonal-disc-3802WT.html",
     "sizes": [
       "XS",
       "S",
@@ -9732,7 +9730,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "material": null,
-    "care": null,
+    "care": "기계 세탁 가능",
     "manufacturer": "Nobis",
     "cadCents": 69700,
     "costKrw": 752607,
@@ -9982,7 +9980,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "material": null,
-    "care": null,
+    "care": "기계 세탁 가능",
     "manufacturer": "Nobis",
     "cadCents": 89700,
     "costKrw": 966807,

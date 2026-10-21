@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { pruneCaptures, pruneRunArtefacts } from '../stock/retention.ts';
+import { contributionsOf, pruneCaptures, pruneRunArtefacts, readCaptureFiles } from '../stock/retention.ts';
 
 /*
  * 실측 2026-09-04: `data/` 가 266건 100MB, 다운로드 폴더에 캡처 31건 12MB 였다.
@@ -47,68 +50,114 @@ describe('회차 산출물 정리', () => {
   });
 });
 
-describe('수집 파일 정리 — 개수가 아니라 주소의 덮임으로 자른다', () => {
+describe('수집 파일 정리 — 기여가 덮였을 때만 지운다', () => {
   /*
-   * 실측 사고 2026-09-04. "최근 3건만 남긴다"로 만들었더니, 캐나다구스 20건·룰루레몬
-   * 4건이 든 캡처가 랄프로렌만 든 새 캡처 3건에 밀려 지워졌다. 다음 회차에서 두 브랜드가
-   * 통째로 사라진다. 캡처는 같은 것을 다시 찍은 스냅샷이 아니다 — 파일마다 담긴 주소가 다르다.
+   * 두 번 틀렸다.
+   *   1) "최근 3건만" — 캐나다구스 20건·룰루레몬 4건이 든 캡처가 랄프로렌 캡처 3건에
+   *      밀려 지워졌다(실측 2026-09-04). 개수로 세면 브랜드가 통째로 사라진다.
+   *   2) "주소로" — 쿼리를 떼고 세서 캐나다구스 `?Color=9061` 과 `?Color=9063` 이
+   *      한 주소가 됐다. 그런데 **그 시험은 정규화를 건너뛰고** 함수에 주소를 바로 넣어서
+   *      통과했다. 그래서 여기서는 실제 파일을 써서 실제 경로로 읽는다.
    */
-  const cap = (stamp: number, urls: string[] | null) => ({
-    name: `ricky-stock-${stamp}.json`,
-    urls,
+  let dir: string;
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'ricky-retention-'));
   });
-  const CG = 'https://www.canadagoose.com/ca/en/a-2080M.html';
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  const write = async (stamp: number, batch: object[]) =>
+    writeFile(
+      join(dir, `ricky-stock-${stamp}.json`),
+      JSON.stringify({ v: 2, url: 'x', title: '', capturedAt: '', jsonld: [], batch }),
+    );
+  const item = (url: string, extra: object = {}) => ({ url, title: '', jsonld: ['{}'], ...extra });
+  const prune = async () => pruneCaptures(await readCaptureFiles(dir, await readdir(dir)));
+
+  const CG = 'https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html';
   const LULU = 'https://shop.lululemon.com/en-ca/p/x/_/prod1';
   const RL = 'https://www.ralphlauren.ca/x/625239.html';
 
-  it('새 파일에 없는 주소를 가진 옛 파일은 남는다', () => {
-    // 바로 이 사고였다. 랄프로렌 캡처 3건이 새로 생겨도 캐나다구스·룰루레몬은 남아야 한다.
-    const { keep, drop } = pruneCaptures([
-      cap(100, [CG, LULU]),
-      cap(200, [RL]),
-      cap(300, [RL]),
-    ]);
+  it('새 파일에 없는 브랜드를 가진 옛 파일은 남는다 — 실측 사고 1', async () => {
+    await write(100, [item(CG), item(LULU)]);
+    await write(200, [item(RL)]);
+    await write(300, [item(RL)]);
+    const { keep, drop } = await prune();
     expect(keep).toContain('ricky-stock-100.json');
-    // 200 은 300 이 같은 주소를 덮었으니 할 일이 끝났다.
+    // 200 은 300 이 같은 것을 다시 담았으니 할 일이 끝났다.
     expect(drop).toEqual(['ricky-stock-200.json']);
   });
 
-  it('주소가 전부 새 파일에 덮이면 지운다', () => {
-    const { keep, drop } = pruneCaptures([cap(100, [RL]), cap(200, [RL])]);
+  it('쿼리로 갈린 색상 주소는 다른 기여다 — 실측 사고 2', async () => {
+    await write(100, [item(`${CG}?Color=9061`)]);
+    await write(200, [item(`${CG}?Color=9063`)]);
+    expect((await prune()).drop).toEqual([]);
+  });
+
+  it('주소가 같아도 화면 색상이 다르면 다른 기여다 — 색상을 바꿔 가며 찍은 단건 캡처', async () => {
+    const dom = (colour: string) => ({
+      dom: { selectedColour: colour, sizes: [{ label: 'S', available: true, selected: true }] },
+    });
+    await write(100, [item(RL, dom('Polo Black'))]);
+    await write(200, [item(RL, dom('Hunter Navy'))]);
+    expect((await prune()).drop).toEqual([]);
+  });
+
+  it('고시 항목을 가진 옛 파일은 새 파일이 고시 항목을 다시 담기 전까지 남는다', async () => {
+    // 고시 항목은 필요할 때만 걷는다. 이 파일이 유일한 출처면 지우는 순간 disclosure 에서 빠진다.
+    await write(100, [item(CG, { sections: [{ h: 'Material', t: 'Polyester' }] })]);
+    await write(200, [item(CG)]);
+    expect((await prune()).drop).toEqual([]);
+  });
+
+  it('같은 것을 다시 담은 새 파일이 오면 옛 파일을 지운다', async () => {
+    await write(100, [item(CG), item(RL)]);
+    await write(200, [item(RL), item(CG)]);
+    const { keep, drop } = await prune();
     expect(keep).toEqual(['ricky-stock-200.json']);
     expect(drop).toEqual(['ricky-stock-100.json']);
   });
 
-  it('일부만 덮였으면 남긴다 — 나머지 한 주소가 사라지면 안 된다', () => {
-    const { drop } = pruneCaptures([cap(100, [RL, CG]), cap(200, [RL])]);
-    expect(drop).toEqual([]);
+  it('전부 실패한 옛 파일은 기여가 없다 — 새 파일이 있으면 지운다', async () => {
+    await write(100, [{ url: CG, title: '', jsonld: [], error: '시간 초과' }]);
+    await write(200, [item(RL)]);
+    expect((await prune()).drop).toEqual(['ricky-stock-100.json']);
   });
 
-  it('쿼리로 색상이 갈린 주소도 각각 센다', () => {
-    // 캐나다구스는 색상이 곧 주소다. 쿼리를 떼고 세면 색상 하나만 남기고 지운다.
-    const { drop } = pruneCaptures([
-      cap(100, [`${CG}?Color=9061`]),
-      cap(200, [`${CG}?Color=1234`]),
-    ]);
-    expect(drop).toEqual([]);
+  it('가장 새 파일은 전부 실패여도 남긴다', async () => {
+    await write(100, [item(RL)]);
+    await write(200, [{ url: CG, title: '', jsonld: [], error: '시간 초과' }]);
+    expect((await prune()).keep).toContain('ricky-stock-200.json');
   });
 
-  it('읽지 못한 파일은 지우지 않는다 — 무엇이 들었는지 모른다', () => {
-    const { drop } = pruneCaptures([cap(100, null), cap(200, [RL])]);
-    expect(drop).toEqual([]);
+  it('읽지 못한 파일은 지우지 않는다 — 무엇이 들었는지 모른다', async () => {
+    await writeFile(join(dir, 'ricky-stock-100.json'), '{깨진');
+    await write(200, [item(RL)]);
+    expect((await prune()).drop).toEqual([]);
   });
 
-  it('다운로드 폴더의 남의 파일은 건드리지 않는다', () => {
-    const { keep, drop } = pruneCaptures([
-      { name: '보고서.xlsx', urls: null },
-      { name: 'ricky-북마클릿-설치.html', urls: null },
-      cap(1, [RL]),
-    ]);
+  it('다운로드 폴더의 남의 파일은 건드리지 않는다', async () => {
+    await writeFile(join(dir, '보고서.xlsx'), 'x');
+    await writeFile(join(dir, 'ricky-북마클릿-설치.html'), 'x');
+    await write(1, [item(RL)]);
+    const { keep, drop } = await prune();
     expect(drop).toEqual([]);
     expect(keep).toEqual(['ricky-stock-1.json']);
   });
+});
 
-  it('하나뿐이면 지우지 않는다', () => {
-    expect(pruneCaptures([cap(1, [RL])]).drop).toEqual([]);
+describe('contributionsOf', () => {
+  it('실패한 항목은 아무것도 기여하지 않는다', () => {
+    expect(contributionsOf({ url: 'https://a.com/x', error: '시간 초과', jsonld: [] })).toEqual([]);
+  });
+
+  it('색상 전용 페이지에서 받아 온 것도 색상별 기여다', () => {
+    const k = contributionsOf({
+      url: 'https://www.ralphlauren.ca/x/625239.html',
+      jsonld: ['{}'],
+      colourJsonld: [{ colour: 'Polo Black' }, { colour: 'Hunter Navy' }],
+    });
+    expect(k.filter((x) => x.includes('|colour|'))).toHaveLength(2);
   });
 });

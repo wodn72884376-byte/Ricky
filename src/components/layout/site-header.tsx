@@ -123,14 +123,14 @@ export function SiteHeader({ menus }: {
   // 22px 고정은 브랜드 7개 + Sizing/Customs 가 1280px 노트북에서 끝까지 차서
   // 가로 스크롤로 밀렸다 — 폭이 좁을수록 항목이 많이 보여야 하는 행이다.
   const brandRow = (
-    <div className="flex min-w-0 items-center gap-6 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="flex min-w-0 items-center gap-6 overflow-x-auto whitespace-nowrap pr-2 scrollbar-hide">
       {BRAND_COLUMNS.map((brand) => (
         <Link
           key={brand.slug}
           href={brandHref(brand.slug)}
           className={cn(
             'flex shrink-0 items-center',
-            condensed ? 'h-9 text-util' : 'h-11 text-util xl:text-nav',
+            condensed ? 'h-9 text-body' : 'h-10 text-body',
             pathname.startsWith(`/brands/${brand.slug}`)
               ? 'font-extrabold text-ink'
               : 'font-semibold text-ink',
@@ -142,10 +142,10 @@ export function SiteHeader({ menus }: {
         </Link>
       ))}
       <span aria-hidden="true" className="h-3 w-px shrink-0 bg-outline" />
-      <Link href="/guide/sizing" className={cn('flex shrink-0 items-center font-semibold text-ink', condensed ? 'h-9 text-util' : 'h-11 text-util xl:text-nav', 'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',)}>
+      <Link href="/guide/sizing" className={cn('flex shrink-0 items-center font-semibold text-ink', condensed ? 'h-9 text-body' : 'h-10 text-body', 'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',)}>
         Sizing
       </Link>
-      <Link href="/guide/customs" className={cn('flex shrink-0 items-center font-semibold text-ink', condensed ? 'h-9 text-util' : 'h-11 text-util xl:text-nav', 'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',)}>
+      <Link href="/guide/customs" className={cn('flex shrink-0 items-center font-semibold text-ink', condensed ? 'h-9 text-body' : 'h-10 text-body', 'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',)}>
         Customs
       </Link>
     </div>

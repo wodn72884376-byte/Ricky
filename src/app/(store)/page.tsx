@@ -4,6 +4,10 @@ import { ProductRail } from '@/components/store/product-rail';
 import { ProductSection } from '@/components/store/product-section';
 import { PromiseCards, type Promise as PromiseCard } from '@/components/store/promise-cards';
 import { VideoHero } from '@/components/store/video-hero';
+import { BrandMarquee } from '@/components/store/brand-marquee';
+import { ScrollReveal } from '@/components/ui/scroll-reveal';
+import { BrandBento } from '@/components/store/brand-bento';
+import { HOME_BRAND_TILES } from '@/lib/home-bento';
 import { allProducts, bestSellers, categoryTabs, toCardProps } from '@/lib/catalog';
 
 /**
@@ -88,47 +92,70 @@ export default function Home() {
   return (
     <>
       <VideoHero />
+      <BrandMarquee />
 
-      <Container as="section" className="py-14 lg:py-24">
-        <ProductRail products={best} />
-      </Container>
+      <ScrollReveal>
+        <Container as="section" className="py-14 lg:py-24">
+          <ProductRail products={best} />
+        </Container>
+      </ScrollReveal>
 
-      <Container as="section" className="py-14 lg:py-24">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-editorial font-bold lg:text-headline">전체 상품</h2>
-            <p className="mt-1 text-body text-muted-text">캘거리 현지에서 직접 고른 상품입니다.</p>
+      <ScrollReveal>
+        <Container as="section" className="py-14 lg:py-24">
+          <div className="mb-10 flex flex-col items-center text-center">
+            <h2 className="text-editorial font-extrabold tracking-tight lg:text-headline text-ink">
+              Editor&rsquo;s Picks
+            </h2>
+            <p className="mt-2 text-body text-muted-text">
+              스마일리키가 직접 엄선한 이번 시즌 하이라이트 아이템
+            </p>
           </div>
-        </div>
+          <BrandBento tiles={HOME_BRAND_TILES} />
+        </Container>
+      </ScrollReveal>
 
-        <ProductSection products={products} tabs={tabs} previewRows={3} />
+      <ScrollReveal>
+        <Container as="section" className="py-14 lg:py-24">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-editorial font-extrabold tracking-tight lg:text-headline text-ink">전체 상품</h2>
+              <p className="mt-1 text-body text-muted-text">캘거리 현지에서 직접 고른 상품입니다.</p>
+            </div>
+          </div>
 
-        <div className="mt-12 flex justify-center">
-          <ButtonLink href="/shop" chevron>
-            상품 더 보기
+          <ProductSection products={products} tabs={tabs} previewRows={3} />
+
+          <div className="mt-12 flex justify-center">
+            <ButtonLink href="/shop" chevron>
+              상품 더 보기
+            </ButtonLink>
+          </div>
+        </Container>
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <Container as="section" className="py-14 lg:py-24">
+          <h2 className="text-editorial font-extrabold tracking-tight lg:text-headline text-ink">믿고 구매하실 수 있는 이유</h2>
+          <p className="mt-1 mb-8 text-body text-muted-text">
+            말뿐인 약속이 아닌, 투명한 절차와 확실한 증빙으로 보여드립니다.
+          </p>
+          <PromiseCards promises={PROMISES} />
+        </Container>
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <Container as="section" className="py-14 pb-24 lg:py-24">
+          <h2 className="text-editorial font-extrabold tracking-tight lg:text-headline text-ink">관세 안내</h2>
+          <p className="mt-4 max-w-[640px] text-body text-ink">
+            미화 150달러 이하는 관세와 부가세가 면제됩니다. 이를 넘으면 상품가와 국제 운임을 합한
+            금액 전체에 관세와 부가세 10%가 부과되며, 통관 시 수취인이 납부합니다. 상품마다 예상
+            세액을 미리 계산해 보여드립니다.
+          </p>
+          <ButtonLink href="/guide/customs" chevron className="mt-8">
+            자세히 보기
           </ButtonLink>
-        </div>
-      </Container>
-
-      <Container as="section" className="py-14 lg:py-24">
-        <h2 className="text-editorial font-bold lg:text-headline">믿고 구매하실 수 있는 이유</h2>
-        <p className="mt-1 mb-8 text-body text-muted-text">
-          말뿐인 약속이 아닌, 투명한 절차와 확실한 증빙으로 보여드립니다.
-        </p>
-        <PromiseCards promises={PROMISES} />
-      </Container>
-
-      <Container as="section" className="py-14 pb-24 lg:py-24">
-        <h2 className="text-editorial font-bold lg:text-headline">관세 안내</h2>
-        <p className="mt-4 max-w-[640px] text-body text-ink">
-          미화 150달러 이하는 관세와 부가세가 면제됩니다. 이를 넘으면 상품가와 국제 운임을 합한
-          금액 전체에 관세와 부가세 10%가 부과되며, 통관 시 수취인이 납부합니다. 상품마다 예상
-          세액을 미리 계산해 보여드립니다.
-        </p>
-        <ButtonLink href="/guide/customs" chevron className="mt-8">
-          자세히 보기
-        </ButtonLink>
-      </Container>
+        </Container>
+      </ScrollReveal>
     </>
   );
 }

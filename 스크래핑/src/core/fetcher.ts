@@ -4,6 +4,7 @@
  * PROJECT.md §6.3 1번 원칙: 사이트가 스스로 쓰는 JSON 엔드포인트를 우선 사용하고,
  * HTML 파싱은 대안으로 둔다. 이 모듈은 그 두 경우 모두를 담당한다.
  */
+import { AuthWallError, isAuthUrl } from '../extract/authwall.ts';
 import { runtime } from '../config/runtime.ts';
 import { readCache, writeCache } from './cache.ts';
 import { HttpStatusError, isAllowed, withBackoff, withPoliteness } from './politeness.ts';
@@ -70,6 +71,13 @@ export async function fetchText(url: string, opts: FetchOptions = {}): Promise<T
           redirect: 'follow',
           signal: AbortSignal.timeout(opts.timeoutMs ?? runtime.requestTimeoutMs),
         });
+
+        /*
+         * **따라간 끝이 어디인지 본다.** 리다이렉트는 follow 라 본문만 보면
+         * 로그인 화면을 상품 페이지로 착각한다 — 실측 2026-10-05: 캐나다구스
+         * 상품 주소가 Shopify 로그인으로 넘어갔다. 들어가지 않는다.
+         */
+        if (res.url && isAuthUrl(res.url)) throw new AuthWallError(res.url);
 
         if (!res.ok) {
           const ra = res.headers.get('retry-after');

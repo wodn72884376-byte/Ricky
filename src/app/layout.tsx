@@ -14,7 +14,7 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: 'RICKY — 캘거리에서 직접 사서 보냅니다',
+    default: 'RICKY — 캘거리 셀렉샵',
     template: '%s — RICKY',
   },
   description:
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'RICKY',
     locale: 'ko_KR',
-    title: 'RICKY — 캘거리에서 직접 사서 보냅니다',
+    title: 'RICKY — 캘거리 셀렉샵',
     description: '한국에 없는 것을, 캘거리에서 직접 사서 보냅니다.',
     url: '/',
   },

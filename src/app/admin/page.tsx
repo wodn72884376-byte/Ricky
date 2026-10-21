@@ -53,7 +53,7 @@ export default async function AdminHome() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-headline font-bold">대시보드</h1>
-          <p className="mt-1 text-body text-muted-text">지금 손대야 하는 것부터 보여드려요.</p>
+          <p className="mt-1 text-body text-muted-text">지금 손대야 하는 것부터 보여드립니다.</p>
         </div>
         <ButtonLink href="/admin/products/new" variant="inverted" size="md">
           상품 등록
@@ -62,7 +62,7 @@ export default async function AdminHome() {
 
       {!reachable && (
         <p role="status" className="mt-6 border border-outline p-4 text-body text-muted-text">
-          데이터베이스에 연결되지 않았어요. `.env.local`의 Supabase 키를 채우면 실제 수치가 나와요.
+          데이터베이스에 연결되지 않았습니다. `.env.local`의 Supabase 키를 채우면 실제 수치가 나옵니다.
         </p>
       )}
 
@@ -77,7 +77,7 @@ export default async function AdminHome() {
         <div className="mt-4 border border-outline">
           <EmptyState
             className="items-center px-6 py-12 text-center"
-            message="지금 처리할 일이 없어요."
+            message="지금 처리할 일이 없습니다."
             action={
               <ButtonLink href="/admin/products/new" chevron>
                 상품 등록하기
@@ -93,7 +93,7 @@ export default async function AdminHome() {
         <div className="mt-4 flex flex-col gap-2 border border-outline p-5">
           {counts.listings === 0 ? (
             <p className="text-body text-muted-text">
-              모니터링 중인 상품이 아직 없어요. 상품을 등록하면 공식몰 재고를 추적해요.
+              모니터링 중인 상품이 아직 없습니다. 상품을 등록하면 공식몰 재고를 추적합니다.
             </p>
           ) : (
             <AlertLine message={`모니터링 ${counts.listings}건`} detail="최근 수집 이상 없음" />
@@ -113,7 +113,7 @@ export default async function AdminHome() {
           <StatCard label="미답변 문의" value={String(counts.inquiries)} unit="건" href="/admin/inquiries" />
         </div>
         <p className="mt-4 text-meta text-muted-text">
-          매출·마진은 주문이 쌓이면 <Link href="/admin/reports" className="text-ink underline underline-offset-4">리포트</Link>에서 볼 수 있어요.
+          매출·마진은 주문이 쌓이면 <Link href="/admin/reports" className="text-ink underline underline-offset-4">리포트</Link>에서 볼 수 있습니다.
         </p>
       </section>
     </>

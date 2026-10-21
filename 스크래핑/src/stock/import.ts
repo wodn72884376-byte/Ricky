@@ -20,7 +20,10 @@ import {
   normalizeSize,
   productDisplayName,
 } from './normalize.ts';
+import { extensionCodeFp } from '../extension/fingerprint.ts';
 import {
+  batchCodeFp,
+  bookmarkletCodeFp,
   CAPTURE_FILE_PREFIX,
   type BatchItem,
   type ColourJsonld,
@@ -112,8 +115,17 @@ export function captureToStock(capture: StockCapture): ProductStock {
    * 따로 계산하면 갈라진다 — 실제로 행에는 URL 폴백을 걸고 헤더에는 안 걸어서
    * 헤더만 '-' 로 나왔고, 그 사이 변화 감지 키까지 흔들려 가짜 이벤트가 났다.
    */
+  const urlCode = BRANDS[brand].ca.productCodeFromUrl?.(capture.url) ?? null;
+  /*
+   * 플랫폼이 매긴 번호는 상품코드가 아니다. 캐나다구스가 Shopify 로 옮기면서
+   * `productGroupID` 가 `9899093229792` 가 됐다 — 카탈로그·리포트가 쓰는 스타일 코드
+   * (`4159MB`)가 아니고, 바뀌는 순간 변화 감지 키가 통째로 흔들린다.
+   * 주소가 스타일 코드를 알려 주면 그걸 쓴다.
+   */
   const productCode =
-    product.productCode ?? BRANDS[brand].ca.productCodeFromUrl?.(capture.url) ?? null;
+    urlCode && isPlatformId(product.productCode)
+      ? urlCode
+      : (product.productCode ?? urlCode ?? null);
 
   /*
    * 상품명은 JSON-LD 가 먼저지만 **잘린 값은 쓰지 않는다** — 실측(캐나다구스):
@@ -131,7 +143,7 @@ export function captureToStock(capture: StockCapture): ProductStock {
     gtin: v.gtin,
     styleCode: extractStyleCode(brand, v.sku),
     colour: normalizeColour(v.color),
-    colourCode: extractColourCode(brand, v.sku),
+    colourCode: v.colourCode ?? extractColourCode(brand, v.sku),
     size: normalizeSize(brand, v.size, v.sku),
     availability: v.availability,
     priceCents: v.priceMinor,
@@ -210,11 +222,22 @@ export function colourSizePasses(
     const product = extractProductFromNodes(nodes, 'CAD');
     if (!product) continue;
 
-    const want = normalizeColour(entry.colour);
+    /*
+     * 색상 페이지가 **한 색상만** 담고 있으면 이름을 따지지 않는다 — 그 주소가 곧 그 색이다.
+     * 이름을 따지면 잘린 이름에서 빠진다: 랄프로렌 대표 페이지는 색상을 25자에서 자른다
+     * (`Light Coronet Purple Heat`), 색상 페이지가 온전한 이름을 쓰면 서로 안 맞는다.
+     *
+     * 여러 색상이 섞여 있으면 그때만 이름으로 고르되, 한쪽이 다른 쪽의 앞부분이면
+     * 같은 색으로 본다. 옆 색상의 사이즈를 이 색 재고로 적으면 없는 재고가 생긴다.
+     */
+    const want = normalizeColour(entry.colour) ?? '';
     const named = product.variants.filter((v) => v.color);
-    const mine = named.length
-      ? named.filter((v) => normalizeColour(v.color) === want)
-      : product.variants;
+    const colours = new Set(named.map((v) => normalizeColour(v.color)));
+    const sameColour = (c: string | null) => {
+      const got = normalizeColour(c) ?? '';
+      return !!got && !!want && (got === want || got.startsWith(want) || want.startsWith(got));
+    };
+    const mine = colours.size <= 1 ? product.variants : named.filter((v) => sameColour(v.color));
 
     const sizes: DomOption[] = [];
     const seen = new Set<string>();
@@ -223,7 +246,9 @@ export function colourSizePasses(
       const label = v.size.trim();
       if (seen.has(label)) continue;
       seen.add(label);
-      sizes.push({ label, available: v.availability === 'in_stock', selected: false });
+      // 품절 임박(LimitedAvailability)은 살 수 있다. 품절로 적으면 팔 수 있는 걸 못 판다.
+      const available = v.availability === 'in_stock' || v.availability === 'low_stock';
+      sizes.push({ label, available, selected: false });
     }
     if (sizes.length) out.push({ colour: entry.colour, sizes });
   }
@@ -241,7 +266,8 @@ export function colourSizePasses(
  *             → JSON-LD 에만 있는 품절 사이즈를 화면 기준으로 지우면 안 된다
  *
  * 그래서 덮어쓰기가 아니라 합집합이다.
- *   - 화면에 있는 사이즈  → 화면의 재고 상태가 이긴다 (실제로 보이는 것이므로)
+ *   - 화면에 있는 사이즈  → 화면이 품절이면 품절. 화면이 '있음'이어도 사이트가 적은
+ *                           품절은 되살리지 않는다 (`mergedAvailability`)
  *   - JSON-LD 에만 있는 사이즈 → 그대로 둔다 (화면에 없다고 없는 게 아니다)
  *
  * 선택되지 않은 색상은 건드리지 않는다 — 화면에 안 떠 있으니 알 수 없다.
@@ -320,6 +346,11 @@ export function fillOmittedSoldOut(rows: StockRow[]): StockRow[] {
   for (const colour of colours) {
     const template = rows.find((r) => r.colour === colour);
     if (!template) continue;
+    /*
+     * 사이즈를 하나도 모르는 색은 채우지 않는다. 그건 빠진 게 아니라 **못 읽은** 것이다 —
+     * 랄프로렌 색상 페이지 읽기가 실패한 색이 그렇다. 품절로 몰면 모르는 걸 품절이라 적는 셈이다.
+     */
+    if (!rows.some((r) => r.colour === colour && r.size.label !== '-')) continue;
     for (const label of axis) {
       if (have.has(`${colour}|${label}`)) continue;
       out.push({
@@ -341,6 +372,34 @@ type MergeContext = {
   productName: string;
   url: string;
 };
+
+/** Shopify 같은 플랫폼의 내부 번호(12자리 이상 숫자). 브랜드 상품코드가 아니다. */
+function isPlatformId(code: string | null): boolean {
+  return !!code && /^\d{12,}$/.test(code);
+}
+
+/**
+ * 화면 값과 사이트 값이 다를 때 어느 쪽을 쓰나.
+ *
+ * **화면은 품절을 더할 수만 있고, 사이트가 적은 품절을 되살리지는 못한다.**
+ *
+ *   랄프로렌  JSON-LD 가 전부 InStock 이라 거짓말을 한다 → 화면의 품절이 이겨야 한다
+ *   캐나다구스 JSON-LD 가 품절을 정확히 적는데, 화면 읽기가 Shopify 의 품절 표시를
+ *             못 알아본다(실측 2026-10: XS 품절을 '고를 수 있음'으로 읽었다)
+ *             → 화면의 '있음'이 이기면 **없는 재고를 판다**
+ *
+ * 둘이 엇갈리면 품절 쪽을 믿는다. 틀려도 한 벌 덜 파는 것이지, 없는 걸 파는 게 아니다.
+ */
+function mergedAvailability(
+  fromScreen: boolean,
+  fromSite: StockRow['availability'] | undefined,
+): StockRow['availability'] {
+  if (!fromScreen) return 'out_of_stock';
+  if (fromSite === 'out_of_stock' || fromSite === 'discontinued' || fromSite === 'low_stock') {
+    return fromSite;
+  }
+  return 'in_stock';
+}
 
 /** 색상 하나의 화면 사이즈를 기존 행에 합친다. */
 function mergeColourSizes(
@@ -375,8 +434,7 @@ function mergeColourSizes(
       colour,
       colourCode: existing?.colourCode ?? null,
       size,
-      // 화면에 보이는 상태가 이긴다
-      availability: opt.available ? 'in_stock' : 'out_of_stock',
+      availability: mergedAvailability(opt.available, existing?.availability),
       priceCents: existing?.priceCents ?? template?.priceCents ?? null,
       listPriceCents: existing?.listPriceCents ?? template?.listPriceCents ?? null,
       onSale: existing?.onSale ?? template?.onSale ?? false,
@@ -453,6 +511,8 @@ export async function importCaptures(
   const seenFps = new Set<string>();
   /** 확장 캡처에 실린 '열기로 되어 있던 페이지' 지문들. */
   const seenTargetFps = new Set<string>();
+  /** 종류별(확장·목록수집·단건) 가장 새 캡처의 코드 지문. 낡은 코드를 알아보는 데 쓴다. */
+  const newestCode = new Map<CaptureKind, { at: string; fp: string | null }>();
 
   for (const f of files.sort()) {
     try {
@@ -461,6 +521,12 @@ export async function importCaptures(
         skipped += 1;
         continue;
       }
+      const kind = captureKind(capture);
+      const prev = newestCode.get(kind);
+      if (!prev || capture.capturedAt > prev.at) {
+        newestCode.set(kind, { at: capture.capturedAt, fp: capture.codeFp ?? null });
+      }
+
       if (capture.batch?.length) {
         batchFiles += 1;
         if (capture.source === 'extension') {
@@ -509,6 +575,8 @@ export async function importCaptures(
     );
   }
 
+  for (const line of staleCodeWarnings(newestCode)) log.warn(line);
+
   const multi = [...byProduct.values()].filter((v) => v.length > 1).length;
   log.info(
     `수집 파일 ${files.length}건${batchFiles ? ` (목록수집 ${batchFiles}건)` : ''} → 상품 ${byProduct.size}건` +
@@ -519,6 +587,42 @@ export async function importCaptures(
   return [...byProduct.values()].map((parts) =>
     parts.length === 1 ? parts[0]! : mergeProductStock(parts),
   );
+}
+
+export type CaptureKind = 'extension' | 'batch' | 'single';
+
+export function captureKind(c: StockCapture): CaptureKind {
+  if (c.source === 'extension') return 'extension';
+  return c.batch?.length ? 'batch' : 'single';
+}
+
+/**
+ * 가장 새 캡처를 만든 코드가 지금 코드와 다르면 알려 준다.
+ *
+ * 옛 캡처가 옛 코드인 건 당연하다 — **가장 새 것**만 본다. 그게 낡았으면 지금도
+ * 옛 코드가 돌고 있다는 뜻이다. 지문이 아예 없으면 지문 기능보다 오래된 코드다.
+ */
+export function staleCodeWarnings(
+  newest: Map<CaptureKind, { at: string; fp: string | null }>,
+  expected: Record<CaptureKind, string> = {
+    extension: extensionCodeFp(),
+    batch: batchCodeFp(),
+    single: bookmarkletCodeFp(),
+  },
+): string[] {
+  const how: Record<CaptureKind, string> = {
+    extension: '크롬 확장 코드가 낡았다 — 고친 수집 규칙이 적용되지 않은 채 돌고 있다.\n' +
+      '  npm run extension 으로 다시 만들고 chrome://extensions 에서 새로고침(⟳) 해라.',
+    batch: '목록수집 북마클릿이 낡았다 — 고친 수집 규칙이 적용되지 않았다.\n' +
+      '  npm run bookmarklet 으로 설치 페이지를 다시 만들고 버튼을 북마크바로 다시 끌어다 놓아라.',
+    single: '재고수집(단건) 북마클릿이 낡았다 — 고친 수집 규칙이 적용되지 않았다.\n' +
+      '  npm run bookmarklet 으로 설치 페이지를 다시 만들고 버튼을 북마크바로 다시 끌어다 놓아라.',
+  };
+  const out: string[] = [];
+  for (const [kind, seen] of newest) {
+    if (seen.fp !== expected[kind]) out.push(how[kind]);
+  }
+  return out;
 }
 
 /** 지문 기능 이전에 만들어진 캡처. 지문이 없다는 것 자체가 낡았다는 뜻이다. */

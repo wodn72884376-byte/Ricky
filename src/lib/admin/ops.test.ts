@@ -1,0 +1,187 @@
+import { describe, expect, it } from 'vitest';
+import {
+  applySettingInput,
+  centsToCadInput,
+  flattenSetting,
+  isShipmentLate,
+  kstMonth,
+  listingFreshness,
+  pipelineStalled,
+  marginRate,
+  monthlyPurchaseSpend,
+  monthlyReport,
+  parseCadToCents,
+  purchaseGstCents,
+  purchaseTotalCents,
+  supplierSellability,
+  summarizeByBrand,
+} from '@/lib/admin/ops';
+
+describe('CAD 입력 → cent', () => {
+  it('부동소수 오차 없이 읽는다', () => {
+    expect(parseCadToCents('19.99')).toBe(1999); // 19.99 * 100 = 1998.999…
+    expect(parseCadToCents('459.99')).toBe(45999);
+    expect(parseCadToCents('12.5')).toBe(1250);
+    expect(parseCadToCents('1,299')).toBe(129900);
+    expect(parseCadToCents('$80')).toBe(8000);
+    expect(parseCadToCents('CA$0.05')).toBe(5);
+  });
+  it('형식이 틀리면 null', () => {
+    for (const bad of ['', 'abc', '1.234', '-5', '1.2.3', '12,', '1,2']) expect(parseCadToCents(bad)).toBeNull();
+  });
+  it('되돌리기', () => {
+    expect(centsToCadInput(45999)).toBe('459.99');
+    expect(centsToCadInput(5)).toBe('0.05');
+    expect(centsToCadInput(8000)).toBe('80.00');
+  });
+});
+
+describe('매입 금액', () => {
+  it('GST 5%는 단가×수량에 매기고 반올림한다', () => {
+    expect(purchaseGstCents(45999, 1, 0.05)).toBe(2300); // 2299.95
+    expect(purchaseGstCents(10000, 3, 0.05)).toBe(1500);
+  });
+  it('총액 = 단가×수량 + GST + 수수료', () => {
+    expect(
+      purchaseTotalCents({ unit_cost_cad_cents: 10000, qty: 3, gst_cad_cents: 1500, handling_fee_cad_cents: 600 }),
+    ).toBe(32100);
+  });
+});
+
+describe('공급처 신선도 (6h 게이트)', () => {
+  const now = new Date('2026-10-06T12:00:00Z');
+  const opts = { hours: 6, maxFail: 3, now };
+  it('6시간에서 1초 모자라면 fresh, 정확히 6시간이면 stale — store_variants 뷰와 같은 경계', () => {
+    expect(listingFreshness({ last_success_at: '2026-10-06T06:00:01Z', fail_count: 0 }, opts)).toBe('fresh');
+    expect(listingFreshness({ last_success_at: '2026-10-06T06:00:00Z', fail_count: 0 }, opts)).toBe('stale');
+  });
+  it('성공 기록이 없으면 never', () => {
+    expect(listingFreshness({ last_success_at: null, fail_count: 0 }, opts)).toBe('never');
+  });
+  it('연속 실패가 기준 이상이면 신선해도 failing — 마지막 성공값으로 팔지 않는다', () => {
+    expect(listingFreshness({ last_success_at: '2026-10-06T11:59:00Z', fail_count: 3 }, opts)).toBe('failing');
+    expect(listingFreshness({ last_success_at: '2026-10-06T11:59:00Z', fail_count: 2 }, opts)).toBe('fresh');
+  });
+  it('브랜드별로 모으고 문제가 많은 브랜드가 위', () => {
+    const rows = [
+      { brand: 'Coach', last_success_at: '2026-10-06T11:00:00Z', fail_count: 0 },
+      { brand: "Arc'teryx", last_success_at: null, fail_count: 0 },
+      { brand: "Arc'teryx", last_success_at: '2026-10-06T10:00:00Z', fail_count: 5 },
+      { brand: "Arc'teryx", last_success_at: '2026-10-06T11:30:00Z', fail_count: 0 },
+    ];
+    const [first, second] = summarizeByBrand(rows, opts);
+    expect(first).toMatchObject({ brand: "Arc'teryx", total: 3, fresh: 1, never: 1, failing: 1 });
+    expect(first.lastSuccessAt).toBe('2026-10-06T11:30:00Z');
+    expect(second).toMatchObject({ brand: 'Coach', total: 1, fresh: 1 });
+  });
+});
+
+describe('월별 매출·마진', () => {
+  it('KST 기준으로 달을 자른다', () => {
+    expect(kstMonth('2026-09-30T15:30:00Z')).toBe('2026-10'); // KST 10/1 00:30
+    expect(kstMonth('2026-09-30T14:59:00Z')).toBe('2026-09');
+  });
+
+  const base = { shipping_krw: 9500, fx_cad_krw: 1000 };
+  it('결제 전·취소·환불은 매출에서 뺀다', () => {
+    const r = monthlyReport([
+      { ...base, placed_at: '2026-09-10T00:00:00Z', status: 'paid', total_krw: 109500, items: [{ qty: 1, unit_price_krw: 100000, cost_snapshot_cad_cents: 6000 }] },
+      { ...base, placed_at: '2026-09-11T00:00:00Z', status: 'cancelled', total_krw: 50000, items: [] },
+      { ...base, placed_at: '2026-09-12T00:00:00Z', status: 'pending_payment', total_krw: 50000, items: [] },
+    ]);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ month: '2026-09', orders: 1, revenueKrw: 109500, goodsKrw: 100000, costKrw: 60000 });
+    expect(marginRate(r[0])).toBeCloseTo(0.4);
+  });
+  it('환율 스냅샷이나 원가가 없으면 마진에서만 뺀다', () => {
+    const [m] = monthlyReport([
+      { ...base, fx_cad_krw: null, placed_at: '2026-09-10T00:00:00Z', status: 'delivered', total_krw: 100000, items: [{ qty: 2, unit_price_krw: 50000, cost_snapshot_cad_cents: 3000 }] },
+      { ...base, placed_at: '2026-09-11T00:00:00Z', status: 'shipped', total_krw: 80000, items: [{ qty: 1, unit_price_krw: 80000, cost_snapshot_cad_cents: null }] },
+    ]);
+    expect(m).toMatchObject({ revenueKrw: 180000, goodsKrw: 180000, costKrw: 0, costedGoodsKrw: 0, uncostedItems: 2 });
+    expect(marginRate(m)).toBeNull();
+  });
+  it('수량을 먼저 곱하고 한 번만 환산한다', () => {
+    const [m] = monthlyReport([
+      { ...base, fx_cad_krw: 1001.5, placed_at: '2026-09-10T00:00:00Z', status: 'paid', total_krw: 0, items: [{ qty: 3, unit_price_krw: 1, cost_snapshot_cad_cents: 333 }] },
+    ]);
+    expect(m.costKrw).toBe(Math.round(9.99 * 1001.5));
+  });
+  it('매입 지출을 달별로 모은다', () => {
+    const r = monthlyPurchaseSpend([
+      { purchased_at: '2026-09-01T00:00:00Z', unit_cost_cad_cents: 10000, qty: 2, gst_cad_cents: 1000, handling_fee_cad_cents: 600 },
+      { purchased_at: '2026-09-20T00:00:00Z', unit_cost_cad_cents: 5000, qty: 1, gst_cad_cents: 250, handling_fee_cad_cents: 0 },
+      { purchased_at: '2026-10-02T00:00:00Z', unit_cost_cad_cents: 100, qty: 1, gst_cad_cents: 5, handling_fee_cad_cents: 0 },
+    ]);
+    expect(r).toEqual([
+      { month: '2026-10', count: 1, totalCents: 105 },
+      { month: '2026-09', count: 2, totalCents: 26850 },
+    ]);
+  });
+});
+
+describe('설정 폼', () => {
+  const pricing = { default_margin_rate: 0.28, round_to_krw: 100, lead: { min: 7, max: 14 }, note: 'x' };
+  it('잎을 경로로 편다', () => {
+    expect(flattenSetting(pricing).map((f) => f.path)).toEqual(['default_margin_rate', 'round_to_krw', 'lead.min', 'lead.max', 'note']);
+  });
+  it('숫자 칸은 숫자로 되돌리고 원본은 건드리지 않는다', () => {
+    const r = applySettingInput(pricing, { default_margin_rate: '0.3', 'lead.max': '15', note: ' y ' });
+    expect(r).toEqual({ ok: true, value: { default_margin_rate: 0.3, round_to_krw: 100, lead: { min: 7, max: 15 }, note: 'y' } });
+    expect(pricing.default_margin_rate).toBe(0.28);
+  });
+  it('숫자 칸에 숫자가 아니면 그 경로를 알려 거절한다', () => {
+    expect(applySettingInput(pricing, { 'lead.min': '칠' })).toEqual({ ok: false, path: 'lead.min' });
+    expect(applySettingInput(pricing, { round_to_krw: '' })).toEqual({ ok: false, path: 'round_to_krw' });
+  });
+  it('원본에 없는 키는 심을 수 없다', () => {
+    const r = applySettingInput(pricing, { injected: '1' });
+    expect(r.ok && (r.value as Record<string, unknown>).injected).toBeFalsy();
+  });
+});
+
+describe('배송 지연', () => {
+  const now = new Date('2026-10-20T00:00:00Z');
+  it('출고 후 기준일을 넘기고 도착 전이면 지연', () => {
+    expect(isShipmentLate({ shipped_at: '2026-10-01T00:00:00Z', delivered_at: null }, 18, now)).toBe(true);
+    expect(isShipmentLate({ shipped_at: '2026-10-02T00:00:00Z', delivered_at: null }, 18, now)).toBe(false);
+  });
+  it('출고 전이거나 도착했으면 지연이 아니다', () => {
+    expect(isShipmentLate({ shipped_at: null, delivered_at: null }, 18, now)).toBe(false);
+    expect(isShipmentLate({ shipped_at: '2026-09-01T00:00:00Z', delivered_at: '2026-09-30T00:00:00Z' }, 18, now)).toBe(false);
+  });
+});
+
+describe('pipelineStalled — 수집이 통째로 멈췄나', () => {
+  const now = new Date('2026-10-09T12:00:00Z');
+  it('임계보다 오래되면 멈춘 것이다 — 실측: 사흘 동안 적재가 없었다', () => {
+    expect(pipelineStalled('2026-10-06T04:18:35Z', { hours: 6, now })).toBe(true);
+  });
+  it('정확히 임계 시각이면 아직 아니다 — listingFreshness 와 같은 경계', () => {
+    expect(pipelineStalled('2026-10-09T06:00:00Z', { hours: 6, now })).toBe(false);
+  });
+  it('기록이 없거나 읽을 수 없으면 멈춘 것으로 본다', () => {
+    expect(pipelineStalled(null, { hours: 6, now })).toBe(true);
+    expect(pipelineStalled('어제', { hours: 6, now })).toBe(true);
+  });
+});
+
+describe('주문매입 판매 가능 판정 (store_variants 와 같은 기준)', () => {
+  const now = new Date('2026-10-06T12:00:00Z');
+  const opts = { hours: 6, now };
+  const recent = '2026-10-06T11:00:00Z';
+  it('신선하고 재고 있음·적음이면 판매 가능', () => {
+    expect(supplierSellability({ availability: 'in_stock', last_success_at: recent }, opts)).toBe('sellable');
+    expect(supplierSellability({ availability: 'low_stock', last_success_at: recent }, opts)).toBe('sellable');
+  });
+  it('신선해도 품절·단종이면 sold_out, 모름이면 unknown', () => {
+    expect(supplierSellability({ availability: 'out_of_stock', last_success_at: recent }, opts)).toBe('sold_out');
+    expect(supplierSellability({ availability: 'discontinued', last_success_at: recent }, opts)).toBe('sold_out');
+    expect(supplierSellability({ availability: 'unknown', last_success_at: recent }, opts)).toBe('unknown');
+  });
+  it('확인이 오래됐으면 재고 있음이어도 팔지 않는다', () => {
+    expect(supplierSellability({ availability: 'in_stock', last_success_at: '2026-10-06T05:00:00Z' }, opts)).toBe('stale');
+    expect(supplierSellability({ availability: 'in_stock', last_success_at: null }, opts)).toBe('never');
+    expect(supplierSellability(null, opts)).toBe('unlisted');
+  });
+});

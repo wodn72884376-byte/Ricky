@@ -24,13 +24,13 @@ export function ReplyForm({ inquiryId }: { inquiryId: string }) {
         label="답변"
         name="body"
         required
-        placeholder="고객이 이 글을 그대로 읽어요. 존댓말과 `~해요` 종결로 써 주세요."
+        placeholder="고객이 이 글을 그대로 읽습니다. 존댓말과 `~합니다` 종결로 써 주십시오."
         error={state.status === 'error' ? state.message : undefined}
       />
       <div className="flex items-center gap-3">
         <SubmitButton />
         {state.status === 'ok' && (
-          <span role="status" className="text-meta text-muted-text">고객 화면에 올렸어요.</span>
+          <span role="status" className="text-meta text-muted-text">고객 화면에 올렸습니다.</span>
         )}
       </div>
     </form>

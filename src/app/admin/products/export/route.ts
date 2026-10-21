@@ -35,10 +35,10 @@ export async function GET(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.redirect(new URL('/login?next=/admin/products', request.url));
   // 관리자가 아니면 존재를 알리지 않는다 — 403 은 "여기 뭔가 있다"는 정보다.
-  if (!user.isAdmin) return new NextResponse('찾을 수 없어요', { status: 404 });
+  if (!user.isAdmin) return new NextResponse('찾을 수 없습니다', { status: 404 });
 
   if (!hasSupabaseEnv()) {
-    return new NextResponse('데이터베이스에 연결되지 않았어요.', { status: 503 });
+    return new NextResponse('데이터베이스에 연결되지 않았습니다.', { status: 503 });
   }
 
   const sp = request.nextUrl.searchParams;
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
   if (brandId) query = query.eq('brand_id', brandId);
 
   const { data, error } = await query;
-  if (error) return new NextResponse('상품을 불러오지 못했어요.', { status: 502 });
+  if (error) return new NextResponse('상품을 불러오지 못했습니다.', { status: 502 });
 
   return csvResponse(productsCsv((data ?? []) as unknown as AdminProductRow[]), exportFileName('상품'));
 }
@@ -95,7 +95,7 @@ async function variantExport(
   if (filters.brandId) query = query.eq('products.brand_id', filters.brandId);
 
   const { data, error } = await query;
-  if (error) return new NextResponse('옵션을 불러오지 못했어요.', { status: 502 });
+  if (error) return new NextResponse('옵션을 불러오지 못했습니다.', { status: 502 });
 
   return csvResponse(variantsCsv((data ?? []) as unknown as AdminVariantRow[]), exportFileName('옵션'));
 }

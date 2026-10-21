@@ -6,6 +6,7 @@ import { ProductCard } from '@/components/store/product-card';
 import { LinkedFilterBar } from '@/components/store/linked-filter-bar';
 import { EmptyResult, EmptyState } from '@/components/ui/states';
 import { ButtonLink } from '@/components/ui/button';
+import { brandLogo } from '@/lib/brand-logos';
 import { BRAND_COLUMNS, GENDER_LABEL, parseGender } from '@/lib/nav';
 import { byBrand, categoryTabs, filterGender, toCardProps } from '@/lib/catalog';
 import type { SortKey } from '@/components/store/product-filter-bar';
@@ -19,36 +20,6 @@ import type { SortKey } from '@/components/store/product-filter-bar';
  * TODO(data): DB 연결 후 `store_variants` 뷰 조회로 교체한다 —
  *             `product_variants` 직접 조회는 원가 노출이다 (PROJECT.md §3.1).
  */
-
-/**
- * 관문 사진. **사진이 없는 브랜드는 여기 넣지 않는다** —
- * 자리를 채우려고 아무 사진이나 쓰면 이 지면의 전제(§12-1 이미지가 곧 헤드라인)가 무너진다.
- */
-const HERO: Record<string, { image: string; alt: string }> = {
-  arcteryx: {
-    image: '/images/gateways/arcteryx.webp',
-    alt: '큰 배낭을 멘 사람이 아침 안개가 걸린 능선에 서서 골짜기를 내려다보고 있다',
-  },
-  lululemon: {
-    image: '/images/gateways/lululemon.webp',
-    alt: '해질 무렵 산을 배경으로 한 사람이 자전거를 타고 도로를 지나간다',
-  },
-  coach: {
-    image: '/images/gateways/coach.webp',
-    alt: '흰 니트를 입고 어깨가방을 멘 사람이 승강장에 서 있고 뒤로 열차가 흐릿하게 지나간다',
-  },
-};
-
-/** 브랜드 한 줄 소개. 사진과 달리 모든 브랜드가 가진다. */
-const BLURB: Record<string, string> = {
-  arcteryx: '캐나다에서 시작한 고기능 아웃도어입니다. 국내에 안 들어온 라인을 캘거리에서 직접 고릅니다.',
-  lululemon: '한국에 안 들어온 사이즈와 컬러웨이를 찾습니다.',
-  coach: '가방과 지갑, 그리고 액세서리입니다.',
-  polo: '북미 매장의 폴로 라인입니다. 한국에 없는 사이즈와 컬러웨이를 봅니다.',
-  tommy: '북미 매장 기준의 기본 라인입니다. 사이즈 표기가 한국과 달라 실측을 함께 적습니다.',
-  'canada-goose': '캐나다 브랜드의 겨울 아우터입니다. 원산지는 상품마다 실물 라벨을 확인해 적습니다.',
-  nobis: '토론토에서 시작한 아우터 브랜드입니다.',
-};
 
 export function generateStaticParams() {
   return BRAND_COLUMNS.map((b) => ({ slug: b.slug }));
@@ -90,8 +61,7 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
   // 메가 메뉴가 `?gender=`를 달고 들어온다. unisex는 양쪽에 모두 나온다.
   const gender = parseGender(sp.gender);
 
-  const hero = HERO[slug];
-  const blurb = BLURB[slug];
+  const logo = brandLogo(slug);
   const brandProducts = filterGender(byBrand(slug), gender);
   const inBrand = brandProducts.map(toCardProps);
   const filtered = category ? inBrand.filter((p) => p.category === category) : inBrand;
@@ -99,25 +69,38 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
 
   return (
     <>
-      {/* 관문 사진은 목록에서도 유지한다 — 브랜드가 무엇인지 먼저 보여준다 */}
-      {hero && (
-        <Container as="section" className="pt-8">
-          <div className="relative h-[38vh] min-h-[260px] w-full overflow-hidden bg-skeleton">
-            <Image src={hero.image} alt={hero.alt} fill sizes="100vw" priority className="object-cover" />
-          </div>
+      {/*
+        히어로는 사진이 아니라 브랜드 로고다 (운영자 요청 2026-10-06).
+        사진은 세 브랜드에만 있어서 나머지 다섯은 히어로 없이 시작했다 — 로고는 여덟 곳 모두 있다.
+        로고 크기는 마퀴와 같은 시각 높이(`h`)에 배수를 곱한다. 로고끼리의 균형을 다시 맞추지 않아도 된다.
+        로고가 곧 브랜드명이므로 h1 이 로고를 감싸고, alt 가 제목 텍스트가 된다.
+      */}
+      {logo && (
+        <Container as="section">
+          <h1 className="flex h-[28vh] min-h-[200px] w-full items-center justify-center lg:h-[34vh] lg:min-h-[260px]">
+            <Image
+              src={logo.src}
+              alt={brand.label}
+              width={logo.width}
+              height={logo.height}
+              unoptimized
+              priority
+              style={{ '--logo-h': `${logo.h}px` } as React.CSSProperties}
+              className="h-[calc(var(--logo-h)*2.2)] w-auto max-w-[80%] object-contain lg:max-w-[56%] lg:h-[calc(var(--logo-h)*3.4)]"
+            />
+          </h1>
         </Container>
       )}
 
       <Container as="section" className="py-10 lg:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-headline font-bold">{brand.label}</h1>
+            {!logo && <h1 className="text-headline font-bold">{brand.label}</h1>}
             {gender && (
-              <p className="mt-1 text-meta text-muted-text">
+              <p className="text-meta text-muted-text">
                 {GENDER_LABEL[gender]}
               </p>
             )}
-            {blurb && <p className="mt-2 max-w-[var(--measure-prose)] text-body text-ink">{blurb}</p>}
           </div>
           {brandProducts.length > 0 && (
             <p data-numeric className="text-body text-muted-text">

@@ -114,7 +114,7 @@ export default async function AdminInquiryPage({ params }: PageProps<'/admin/inq
         <h2 className="text-editorial font-bold text-ink">주고받은 기록</h2>
 
         {(replies ?? []).length === 0 ? (
-          <p className="mt-4 text-body text-muted-text">아직 기록된 답변이 없어요.</p>
+          <p className="mt-4 text-body text-muted-text">아직 기록된 답변이 없습니다.</p>
         ) : (
           <ul className="mt-5 border-t border-outline">
             {(replies ?? []).map((r) => (
@@ -133,9 +133,9 @@ export default async function AdminInquiryPage({ params }: PageProps<'/admin/inq
         <ReplyForm inquiryId={inquiry.id} />
 
         <p className="mt-3 max-w-[var(--measure-prose)] text-meta leading-relaxed text-muted-text">
-          여기 적은 답변은 고객의 문의 화면에 바로 보여요. 다만 <span className="text-ink">알림 메일은
-          아직 자동으로 나가지 않아요</span> — 고객이 그 화면에 다시 들어와야 읽으니, 급한 건은 위
-          <span className="text-ink"> 메일로 답장</span>으로도 함께 보내 주세요.
+          여기 적은 답변은 고객의 문의 화면에 바로 보입니다. 다만 <span className="text-ink">알림 메일은
+          아직 자동으로 나가지 않습니다</span> — 고객이 그 화면에 다시 들어와야 읽으니, 급한 건은 위
+          <span className="text-ink"> 메일로 답장</span>으로도 함께 보내 주십시오.
         </p>
       </section>
 

@@ -271,6 +271,39 @@ function trim(s: string, n: number): string {
 }
 
 
+export type BrandDrop = { brand: string; before: number; after: number };
+
+/**
+ * 직전 회차보다 **상품 수가 절반 아래로 준 브랜드**.
+ *
+ * 실측 2026-10: 캐나다구스가 회차마다 20 → 9 → 1 → 0건으로 줄었는데 아무 경고가 없었다.
+ * 수집 실패분이 리포트에서 사라지고 있었고, 남은 숫자만 보면 "그런가 보다"였다 —
+ * 사장님이 로그인 화면을 직접 보고서야 알았다. 브랜드 하나가 통째로 빠지는 건
+ * 상품이 줄어서가 아니라 수집이 막혀서인 경우가 거의 전부다.
+ *
+ * 상품은 (상품코드 또는 주소)로 센다. 작은 브랜드의 1~2건 증감은 흔하므로
+ * 직전에 3건 이상 있었을 때만 본다.
+ */
+export function brandDrops(before: StockRow[], after: StockRow[]): BrandDrop[] {
+  const count = (rows: StockRow[]) => {
+    const m = new Map<string, Set<string>>();
+    for (const r of rows) {
+      const set = m.get(r.brand) ?? new Set<string>();
+      set.add(r.productCode ?? r.productUrl.split(/[?#]/)[0]!);
+      m.set(r.brand, set);
+    }
+    return new Map([...m].map(([b, s]) => [b, s.size]));
+  };
+  const was = count(before);
+  const now = count(after);
+  const out: BrandDrop[] = [];
+  for (const [brand, n] of was) {
+    const m = now.get(brand) ?? 0;
+    if (n >= 3 && m * 2 < n) out.push({ brand, before: n, after: m });
+  }
+  return out.sort((a, b) => a.after / a.before - b.after / b.before);
+}
+
 /**
  * **품절이 한 건도 없는 브랜드**를 짚는다.
  *

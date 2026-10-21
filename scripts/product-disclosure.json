@@ -2,7 +2,149 @@
   "_주석": [
     "확장·북마클릿이 상품 페이지에서 걷어 온 고시 항목. npm run disclose 로 다시 만든다.",
     "scripts/official-urls.json 과 달리 이 파일은 자동 생성이다 — 손으로 고치면 다음 실행에 덮인다.",
-    "원산지(origin)는 브랜드 페이지가 말한 값이지 실물 라벨이 아니다. CKFTA 판정에 쓰기 전에",
-    "실물 라벨을 확인하고, 확인한 값은 원본 폴더의 details.txt 에 적어라 (CLAUDE.md 규칙 5)."
-  ]
+    "원산지(origin)는 그 상품 페이지가 말한 값이다 — 규칙 5 가 인정하는 출처라 카탈로그에 들어간다.",
+    "실물 라벨이 다르면 라벨이 우선이다. 원본 폴더의 details.txt 에 적으면 이 값을 덮는다 (CLAUDE.md 규칙 5)."
+  ],
+  "polo-cable-knit-cotton-cardigan-men": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-full-zip-sweater-men": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-polo-sweater-men": {
+    "material": "Regular Fit: wider at the chest while still maintaining a modern silhouette.Size medium has a 26.75\" body length (front and back), a 16\" shoulder, and a 40\" chest.Rib-knit Polo collar. Two-button placket. Buttons custom-developed with an “RL Ralph Lauren” logo.Short sleeves with rib-knit armbands.Rib-knit hem.Signature embroidered Pony at the left chest.100% cotton.",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-wool-cashmere-cardigan-men": {
+    "material": "Regular Fit: wider at the chest while still maintaining a modern silhouette.Size medium has a 27\" body length (front and back), a 17.5\" shoulder, a 42.5\" chest, and a 25.5\" sleeve length.V-neck. Buttoned placket. Long sleeves with rib-knit cuffs.Two front waist welt pockets.Rib-knit hem.Signature embroidered Pony at the left chest.90% wool, 10% cashmere.",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-wool-cashmere-sweater-men": {
+    "material": "Regular Fit: wider at the chest while still maintaining a modern silhouette.Size medium has a 26.5\" body length (front and back), a 16.75\" shoulder, a 41.5\" chest, and a 25.75\" sleeve length.Rib-knit Polo collar. Two-button placket.Long sleeves with rib-knit cuffs.Rib-knit hem.Signature embroidered Pony at the left chest.90% wool, 10% cashmere.",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-wool-cashmere-sweater2-men": {
+    "material": "Regular Fit: wider at the chest while still maintaining a modern silhouette.Size medium has a 26.75\" body length (front and back), an 18\" shoulder, a 41.5\" chest, and a 25.25\" sleeve length.Crewneck.Long sleeves with rib-knit cuffs.Rib-knit hem.Signature embroidered Pony at the left chest.90% wool, 10% cashmere.",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-crewneck-cardigan-women": {
+    "care": "Machine washable or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-crewneck-sweater-women": {
+    "material": "Slim fit.Size medium has a 22.75\" body length and a 24.75\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the shoulder and changes 0.5\" between sizes.Crewneck.Long sleeves with rib-knit cuffs. Rib-knit hem.Signature embroidered Pony at the left chest.100% cotton.",
+    "care": "Machine washable or dry clean.Imported.Model is 5'10\" (178 cm) and wears a size small.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-quarter-zip-sweater-women": {
+    "material": "100% cotton.",
+    "care": "Machine washable or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-wool-cashmere-polo-sweater-women": {
+    "material": "Body: 80% wool, 20% cashmere.",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-wool-cashmere-sweater-women": {
+    "material": "Slim fit. Intended to hit at the hip.Size medium has a 23.5\" body length and a 23\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the shoulder seam and changes 0.5\" between sizes.Crewneck. Long sleeves with rib-knit cuffs. Rib-knit hem.Signature embroidered Pony at the left chest.80% wool, 20% cashmere (exclusive of decoration).",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "lululemon-extra-large-claw-hair-clip-women": {
+    "material": "All: 70% Recycled Polymethyl Methacrylate, 30% Polymethyl Methacrylate",
+    "care": "Wipe Clean With Damp Cloth",
+    "source": "collected"
+  },
+  "lululemon-jumbo-claw-clip-women": {
+    "material": "All: 70% Recycled Polymethyl Methacrylate, 30% Polymethyl Methacrylate",
+    "care": "Wipe Clean With Damp Cloth",
+    "source": "collected"
+  },
+  "lululemon-fast-and-free-trail-running-vest-men": {
+    "material": "Hem Band: 78% Polyamide, 22% Elastane",
+    "care": "Machine Wash Cold Gentle",
+    "source": "collected"
+  },
+  "lululemon-fast-and-free-trail-running-vest-women": {
+    "material": "Body: 100% Nylon",
+    "care": "Machine Wash Cold Gentle",
+    "source": "collected"
+  },
+  "canada-goose-crofton-enduraluxe-vest-men": {
+    "material": "90% Duck Down, 10% Feathers",
+    "care": "Machine wash cold (30°C) gentle cycle. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "source": "collected"
+  },
+  "canada-goose-freestyle-crew-vest-men": {
+    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "care": "Do Not Wash. Do Not Bleach. Do Not Tumble Dry. Do Not Iron. Dry Clean Only",
+    "source": "collected"
+  },
+  "canada-goose-garson-vest-men": {
+    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "care": "Dry clean only.",
+    "source": "collected"
+  },
+  "canada-goose-langford-parka-men": {
+    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "care": "Dry clean only.",
+    "source": "collected"
+  },
+  "canada-goose-lodge-hoodie-men": {
+    "material": "Lightweight, Water-Repellent, Wind-Resistant & Durable Selected for its feather-like weight without compromising on performance, Feather-Light Ripstop Matte is crafted from 100% Nylon. This multi-functional fabric with a matte finish is built to last and withstand unpredictable weather conditions involving light rain, snow and wind. Water-repellent Wind-resistant Durable Downproof",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "source": "collected"
+  },
+  "canada-goose-macmillan-parka-men": {
+    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "care": "Dry clean only.",
+    "source": "collected"
+  },
+  "canada-goose-murray-parka-men": {
+    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "care": "Dry clean only.",
+    "source": "collected"
+  },
+  "canada-goose-wyndham-parka-men": {
+    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "care": "Dry clean only.",
+    "source": "collected"
+  },
+  "canada-goose-freestyle-vest-women": {
+    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "care": "Dry clean only.",
+    "source": "collected"
+  },
+  "canada-goose-mystique-parka-women": {
+    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "care": "Dry clean only.",
+    "source": "collected"
+  },
+  "canada-goose-shelburne-parka-women": {
+    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "care": "Dry clean only.",
+    "source": "collected"
+  },
+  "nobis-alta-performance-shell-jacket-men": {
+    "care": "Machine washable",
+    "source": "collected"
+  },
+  "nobis-heritage-furless-parka-men": {
+    "material": "100% Polyester Crosshatch shell",
+    "care": "Machine washable",
+    "source": "collected"
+  },
+  "nobis-ronin-performance-utility-jacket-men": {
+    "care": "machine washable",
+    "source": "collected"
+  }
 }

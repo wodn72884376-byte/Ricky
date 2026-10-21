@@ -174,7 +174,7 @@ describe('확장이 낡았는지 — 대상 목록 지문', () => {
   });
 
   it('확장이 지문을 캡처에 싣는다', () => {
-    expect(BACKGROUND_SOURCE).toContain('targetsFp: TARGETS_FP');
+    expect(BACKGROUND_SOURCE).toContain('targetsFp,');
     expect(BACKGROUND_SOURCE).toContain("source: 'extension'");
   });
 });
@@ -216,7 +216,7 @@ describe('확장 캡처는 북마클릿 경고를 울리지 않는다', () => {
   });
 
   it('확장이 보는 값은 대상 목록 지문이다', () => {
-    expect(BACKGROUND_SOURCE).toContain('targetsFp: TARGETS_FP');
+    expect(BACKGROUND_SOURCE).toContain('targetsFp,');
   });
 });
 
@@ -783,5 +783,83 @@ describe('품절 판정', () => {
   it('3XL 처럼 표기가 다른 사이즈도 같은 규칙이다', () => {
     const out = readDoc([size('3XL', 'false')]);
     expect(out.dom.sizes[0]).toMatchObject({ label: 'XXXL', available: false });
+  });
+});
+
+describe('확장 — 화면에서 사이즈를 못 읽으면 색상 전용 페이지를 읽는다', () => {
+  /*
+   * 실측 2026-10-06. 랄프로렌 대표 페이지는 색상이 많으면 JSON-LD 에서 사이즈를 빼고,
+   * 화면 읽기도 랄프로렌에서 사이즈 0개다. 남은 출처가 색상 전용 주소인데, 처음엔
+   * 이 길을 목록수집 북마클릿에만 넣었다. 3시간마다 실제로 도는 건 확장이라
+   * 고친 뒤에도 세 스웨터가 그대로 사이즈 없이 들어왔다.
+   */
+  const SELF = 'https://www.ralphlauren.ca/x/625239.html';
+  const parent = JSON.stringify({
+    '@type': 'ProductGroup',
+    name: 'Cable-Knit Wool-Cashmere Sweater',
+    hasVariant: [
+      { color: 'Polo Black', url: 'https://www.ralphlauren.ca/x/0045952611.html' },
+      { color: 'Hunter Navy', url: 'https://www.ralphlauren.ca/x/0045952678.html' },
+    ],
+  });
+  const doc = {
+    title: 'Cable-Knit Wool-Cashmere Sweater',
+    querySelectorAll: (sel: string) => (sel.indexOf('ld+json') >= 0 ? [{ textContent: parent }] : []),
+    querySelector: () => null,
+    body: { textContent: '' },
+  };
+  const win = { location: { href: SELF, pathname: '/x/625239.html' } };
+
+  it('색상 페이지의 JSON-LD 를 결과에 싣는다', async () => {
+    const opened: string[] = [];
+    const collect = new Function(
+      'window',
+      'document',
+      '__opened',
+      `${collectorSource()}\n${COLLECTOR_TAIL}
+       ldFromFrame = function (url, cb) { __opened.push(url); cb(['{"@type":"Product"}']); };
+       COLOUR_GAP_MS = 0;
+       return window.__rickyCollect;`,
+    )(win, doc, opened) as (w: boolean, i: boolean) => Promise<{ colourJsonld?: Array<{ colour: string }> }>;
+
+    const out = await collect(false, false);
+    expect(opened).toEqual([
+      'https://www.ralphlauren.ca/x/0045952611.html',
+      'https://www.ralphlauren.ca/x/0045952678.html',
+    ]);
+    expect(out.colourJsonld?.map((c) => c.colour)).toEqual(['Polo Black', 'Hunter Navy']);
+  });
+
+  it('background 가 결과를 버리지 않고 넘긴다', () => {
+    // 수집기가 담아도 여기서 빠뜨리면 캡처 파일에 안 실린다. 실제로 probe 가 그렇게 빠져 있다.
+    expect(BACKGROUND_SOURCE).toContain('colourJsonld: r.colourJsonld');
+  });
+});
+
+describe('ldHasSizes — 색상을 눌러 볼 필요가 있나', () => {
+  /*
+   * 템플릿 문자열 안의 정규식은 `\d` 가 `d` 로 먹혀도 **문법은 멀쩡하다.** 실제로 이번에
+   * `\/` 와 `\d` 가 먹혔고, 문법 오류로 드러났기에 망정이지 뜻만 틀어졌으면 조용히 지나갔다.
+   * 그래서 문법이 아니라 판정을 시험한다.
+   */
+  const ldHasSizes = new Function(`${collectorSource()}; return ldHasSizes;`)() as (l: string[]) => boolean;
+  const group = (variants: object[]) => [JSON.stringify({ '@type': 'ProductGroup', name: 'X', hasVariant: variants })];
+
+  it('캐나다구스 Shopify 이름에 사이즈가 있으면 참 — 색상을 누르지 않는다', () => {
+    expect(ldHasSizes(group([{ name: 'Langford Parka - Atlantic Nvy 63 / XS', offers: {} }]))).toBe(true);
+    expect(ldHasSizes(group([{ name: 'Freestyle Crew Vest - Graphite 66 / 3XL', offers: {} }]))).toBe(true);
+    expect(ldHasSizes(group([{ name: 'Lodge Hoody - Black 61 / 10', offers: {} }]))).toBe(true);
+  });
+
+  it('랄프로렌처럼 색상만 오면 거짓 — 그때는 눌러 봐야 한다', () => {
+    expect(ldHasSizes(group([{ color: 'Polo Black', url: 'u' }, { color: 'Hunter Navy', url: 'v' }]))).toBe(false);
+  });
+
+  it('color·size 칸이 있으면 참', () => {
+    expect(ldHasSizes(group([{ color: 'Black', size: 'M' }]))).toBe(true);
+  });
+
+  it('이름에 슬래시가 있어도 끝이 사이즈가 아니면 거짓', () => {
+    expect(ldHasSizes(group([{ name: 'Tote - Brass / Black', offers: {} }]))).toBe(false);
   });
 });

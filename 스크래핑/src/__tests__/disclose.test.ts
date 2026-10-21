@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readDisclosure } from '../details/disclose.ts';
+import { mergeRounds, sectionsFromHtml } from '../details/collect.ts';
 
 const S = (h: string, t: string) => ({ h, t });
 
@@ -48,8 +49,8 @@ describe('readDisclosure', () => {
   });
 
   it('첫 번째 값이 이긴다 — 페이지 아래쪽 추천 상품의 소재를 덮어쓰지 않는다', () => {
-    const d = readDisclosure([S('Material', '진짜 소재'), S('Material', '추천 상품 소재')]);
-    expect(d.material).toBe('진짜 소재');
+    const d = readDisclosure([S('Material', '100% nylon'), S('Material', '100% polyester')]);
+    expect(d.material).toBe('100% nylon');
   });
 });
 
@@ -190,5 +191,123 @@ describe('제목을 본문으로 오인한 값', () => {
   it('제목 하나만 겹치는 것은 본문으로 본다 — 지나치게 버리지 않는다', async () => {
     const { isHeadingList } = await import('../details/disclose.ts');
     expect(isHeadingList('Ballistic Nylon', [{ h: 'Ballistic Nylon', t: '' }])).toBe(false);
+  });
+});
+
+describe('readDisclosure — 광고 문구와 붙은 본문 (실측 2026-10)', () => {
+  /*
+   * 룰루레몬 베스트: "Fabric" 제목 아래 광고 문구가 먼저 나오고, 진짜 혼용률은 아래
+   * "Materials & Care" 에 소재와 관리가 **한 덩어리로** 붙어 있었다. 예전 규칙은
+   * 광고 문구를 소재로 저장했다 — 법정 고시 칸에 광고가 들어갈 뻔했다.
+   */
+  const VEST = [
+    S('Fabric', 'Strategic fabric placement for mobility and thermal comfort'),
+    S(
+      'Materials & Care',
+      'Hem Band: 78% Polyamide, 22% ElastaneBody: 100% NylonLining: 52% Polyester (recycled), 48% ElastomultiesterPocket: 86% Polyester (recycled), 14% Lycra Elastane Machine Wash Cold GentleDo Not BleachLay Flat To DryDo Not IronWash Separately',
+    ),
+  ];
+
+  it('광고 문구는 소재가 아니다 — 혼용률이 있는 구획이 이긴다', () => {
+    expect(readDisclosure(VEST).material).not.toContain('Strategic');
+  });
+
+  it('붙어 온 소재와 관리를 가르고, 부위마다 끊는다', () => {
+    const d = readDisclosure(VEST);
+    expect(d.material).toBe(
+      'Hem Band: 78% Polyamide, 22% Elastane / Body: 100% Nylon / Lining: 52% Polyester (recycled), 48% Elastomultiester / Pocket: 86% Polyester (recycled), 14% Lycra Elastane',
+    );
+    expect(d.care).toBe('Machine Wash Cold Gentle, Do Not Bleach, Lay Flat To Dry, Do Not Iron, Wash Separately');
+  });
+
+  it('관리 문구 뒤 홍보 문장은 자른다 — 헤어클립', () => {
+    const d = readDisclosure([
+      S(
+        'Materials & Care',
+        'All: 70% Recycled Polymethyl Methacrylate, 30% Polymethyl Methacrylate Wipe Clean With Damp Cloth This product contains recycled polymethyl methacrylate (PMMA) made from repurposed plastic waste',
+      ),
+    ]);
+    expect(d.material).toBe('All: 70% Recycled Polymethyl Methacrylate, 30% Polymethyl Methacrylate');
+    expect(d.care).toBe('Wipe Clean With Damp Cloth');
+  });
+
+  it('관리 동사가 없으면 취급주의가 아니다', () => {
+    expect(readDisclosure([S('Care', 'We care about our planet')]).care).toBeNull();
+  });
+
+  it('메뉴의 "Made in Canada" 는 원산지가 아니다 — 컬렉션 링크다', () => {
+    // 실측(캐나다구스 Shopify): Featured ▸ Fall/Winter Collection Made in Canada Bestsellers
+    const d = readDisclosure([S('Featured', 'Fall/Winter Collection Made in Canada Bestsellers Polar Bear International')]);
+    expect(d.origin).toBeNull();
+  });
+
+  it('나라 이름이 아니면 원산지가 아니다', () => {
+    expect(readDisclosure([S('Details', 'Made in our own workshop')]).origin).toBeNull();
+  });
+});
+
+describe('readDisclosure — 실제 캡처로 돌려 보고 나온 것 (2026-10)', () => {
+  it('CSS 의 width: 100% 는 혼용률이 아니다', () => {
+    // 랄프로렌 옛 캡처: 메뉴 구획에 섞인 스타일시트가 소재로 저장됐다
+    const d = readDisclosure([
+      S('Our Brands', 'Our Brands @media screen and (min-width: 768px) { .rlc-flyout { width: 100%; background-image: url(x) } }'),
+    ]);
+    expect(d.material).toBeNull();
+  });
+
+  it('섬유 이름이 여럿 붙은 뒤의 부위 경계를 맞춘다', () => {
+    const d = readDisclosure([
+      S('Materials & Care', 'Front Mesh Panel: 82% Polyester, 18% Xtra Life Lycra ElastaneBack Panel: 100% Nylon (recycled)'),
+    ]);
+    expect(d.material).toBe('Front Mesh Panel: 82% Polyester, 18% Xtra Life Lycra Elastane / Back Panel: 100% Nylon (recycled)');
+  });
+
+  it('"Do Not Dry Clean" 은 한 문구다', () => {
+    const d = readDisclosure([S('Care', 'Machine Wash ColdDo Not IronDo Not Dry CleanWash Separately')]);
+    expect(d.care).toBe('Machine Wash Cold, Do Not Iron, Do Not Dry Clean, Wash Separately');
+  });
+});
+
+describe('서버가 받은 페이지 — 노비스(Shopify)', () => {
+  it('머리말·메뉴를 걷고 혼용률·관리 문장만 구획으로 만든다', () => {
+    const html = `<header><nav><li>Shop 100% Cotton Tees</li></nav></header>
+      <details><summary>DESIGN OVERVIEW</summary><ul>
+        <li>100% Polyester Crosshatch shell</li><li>Seam seal construction</li><li>Machine washable</li>
+        <li>Designed in Canada, imported</li></ul></details>
+      <footer><p>Machine wash our gift cards? No.</p></footer>`;
+    const sections = sectionsFromHtml(html);
+    expect(sections.map((x) => x.t)).toEqual(['100% Polyester Crosshatch shell', 'Machine washable']);
+    const d = readDisclosure(sections);
+    expect(d.material).toBe('100% Polyester Crosshatch shell');
+    expect(d.care).toBe('Machine washable');
+    // "Designed in Canada, imported" 는 원산지가 아니다 — 나라를 말하지 않는다
+    expect(d.origin).toBeNull();
+  });
+
+  it('소개 문단 속 관리 문구만 꺼낸다 — 문단 전체가 취급주의가 되지 않게', () => {
+    // 실측(노비스 Ronin): 문단 전체가 취급주의로 저장됐다
+    const d = readDisclosure([
+      S('(혼용률·관리)', 'Built with utility in mind, The Ronin features magnetic pockets. Additionally, this parka is machine washable for easy care.'),
+    ]);
+    expect(d.care).toBe('machine washable');
+  });
+});
+
+describe('mergeRounds — 여러 회차의 판독 합치기', () => {
+  const R = (material: string | null, care: string | null) => ({ material, care, origin: null, originText: null });
+
+  it('나중 회차가 빈손이어도 앞에서 읽은 값을 지우지 않는다', () => {
+    // 확장은 고시가 찬 상품의 구획을 다시 걷지 않는다 — 나중 캡처일수록 빈손이 많다
+    expect(mergeRounds([R('100% nylon', 'Dry clean'), R(null, null)])).toMatchObject({
+      material: '100% nylon',
+      care: 'Dry clean',
+    });
+  });
+
+  it('항목마다 가장 나중 값이 이긴다', () => {
+    expect(mergeRounds([R('100% nylon', 'Dry clean'), R('90% wool, 10% cashmere', null)])).toMatchObject({
+      material: '90% wool, 10% cashmere',
+      care: 'Dry clean',
+    });
   });
 });

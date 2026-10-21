@@ -198,7 +198,7 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
                 </td>
                 <td className="px-4 py-4">
                   {missing.length === 0 ? (
-                    <span className="text-meta text-muted-text">갖춰졌어요</span>
+                    <span className="text-meta text-muted-text">갖춰졌습니다</span>
                   ) : (
                     <span className="text-meta font-bold text-sale">{missing.join(' · ')} 없음</span>
                   )}

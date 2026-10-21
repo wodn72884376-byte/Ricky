@@ -46,6 +46,13 @@ export function parseCoachSku(sku: string | null): {
 /** 사이즈가 없는 상품(가방·지갑)의 표시값 */
 const NO_SIZE = '-';
 
+/** `3XL` → `XXXL`. 북마클릿의 `normSize` 와 같은 규칙이다. */
+function expandNumericXl(label: string): string {
+  // 캐나다구스 Shopify 는 2XS 도 쓴다 — 카탈로그·DB 는 XXS 다
+  const m = /^([2-4])X([LS])$/.exec(label);
+  return m ? `${'X'.repeat(Number(m[1]))}${m[2]}` : label;
+}
+
 /**
  * 사이즈를 정규화한다.
  * @param declared JSON-LD 의 size 필드
@@ -91,7 +98,14 @@ export function normalizeSize(
   if (!clean || clean.toUpperCase() === 'NA' || clean.toUpperCase() === 'N/A') {
     return { declared: clean, code: null, width: null, label: NO_SIZE };
   }
-  return { declared: clean, code: clean.toUpperCase(), width: null, label: clean.toUpperCase() };
+  /*
+   * `2XL`·`3XL` 은 `XXL`·`XXXL` 이다. 북마클릿이 화면 값을 이미 이렇게 맞추므로
+   * 여기서도 맞춰야 한 사이즈가 한 줄이 된다 — 실측 2026-10: 캐나다구스 Shopify
+   * JSON-LD 가 `3XL` 을 품절로, 화면이 `XXXL` 을 '있음'으로 읽어 두 줄이 생겼고,
+   * 카탈로그(XXXL)에는 '있음' 쪽이 붙었다.
+   */
+  const label = expandNumericXl(clean.toUpperCase());
+  return { declared: clean, code: label, width: null, label };
 }
 
 /** SKU 앞자리 스타일코드. Coach 처럼 한 페이지에 여러 스타일이 섞일 때 갈라 주는 축이다. */

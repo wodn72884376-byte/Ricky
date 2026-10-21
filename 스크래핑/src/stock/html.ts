@@ -186,6 +186,8 @@ export function renderStockHtml(
     comparedWith: string | null;
     /** 카탈로그에 있는데 이번에 못 받은 상품. 다음에 무엇을 할지 알려 준다. */
     missing?: MissingProduct[];
+    /** 맨 위에 빨갛게 띄울 경고. 숫자가 멀쩡해 보여도 수집이 막힌 경우를 알린다. */
+    alerts?: string[];
   },
 ): string {
   const ok = results.filter((r) => !r.error);
@@ -396,9 +398,12 @@ td.m.low{color:var(--low)} td.m.none{color:var(--line)} td.m.unk{color:var(--dim
 .empty{color:var(--dim);padding:40px 0;text-align:center}
 footer{margin:48px 0 0;padding-top:20px;border-top:1px solid var(--line);
   font-size:12px;color:var(--dim)}
+.alerts{background:#fdecea;border:1px solid #f5c2c0;color:#8a1f17;border-radius:8px;padding:10px 14px;margin:12px 0}
+.alerts p{margin:4px 0;font-weight:600}
 </style></head><body><div class="wrap">
 
 <h1>캐나다 공식몰 재고 조회</h1>
+${(meta.alerts ?? []).length ? `<div class="alerts">${(meta.alerts ?? []).map((a) => `<p>⚠️ ${esc(a)}</p>`).join('')}</div>` : ''}
 <p class="sub">${esc(date)} UTC · 소요 ${(meta.durationMs / 1000).toFixed(0)}초</p>
 
 <div class="stats">

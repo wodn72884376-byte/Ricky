@@ -30,7 +30,7 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
   if (!parsed.success) {
     return {
       status: 'error',
-      message: '입력을 확인해 주세요.',
+      message: '입력을 확인해 주십시오.',
       fieldErrors: collectFieldErrors(parsed.error.issues),
     };
   }
@@ -45,7 +45,7 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
     if (Object.keys(missing).length > 0) {
       return {
         status: 'error',
-        message: '게시에 필요한 항목이 비어 있어요. 임시저장은 지금도 할 수 있어요.',
+        message: '게시에 필요한 항목이 비어 있습니다. 임시저장은 지금도 할 수 있습니다.',
         fieldErrors: missing,
       };
     }
@@ -54,20 +54,21 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
   if (!hasSupabaseEnv()) {
     return {
       status: 'error',
-      message: '데이터베이스에 연결되지 않았어요. `.env.local`의 Supabase 키를 채워 주세요.',
+      message: '데이터베이스에 연결되지 않았습니다. `.env.local`의 Supabase 키를 채워 주십시오.',
     };
   }
 
   // 라우트 레벨(admin/layout)에서 이미 막지만 액션은 직접 호출될 수 있다.
   const user = await getSessionUser();
-  if (!user?.isAdmin) return { status: 'error', message: '권한이 없어요.' };
+  if (!user?.isAdmin) return { status: 'error', message: '권한이 없습니다.' };
 
   const sizes = splitList(input.sizes);
   const colors = splitList(input.colors);
 
   // 판매가는 여기서 산출한다. 화면이 보낸 값을 쓰지 않는다.
-  const { priceKrw, landedCostCadCents } = computeSalePrice({
-    unitCostCadCents: Math.round(input.unitCostCad * 100),
+  const unitCostCadCents = Math.round(input.unitCostCad * 100);
+  const { priceKrw } = computeSalePrice({
+    unitCostCadCents,
     cadKrwRate: input.cadKrwRate,
     marginRate: input.marginPercent / 100,
   });
@@ -83,8 +84,8 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
   if (brandError || !brand) {
     return {
       status: 'error',
-      message: '브랜드를 찾지 못했어요.',
-      fieldErrors: { brandSlug: '등록되지 않은 브랜드예요.' },
+      message: '브랜드를 찾지 못했습니다.',
+      fieldErrors: { brandSlug: '등록되지 않은 브랜드입니다.' },
     };
   }
 
@@ -113,6 +114,7 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
         ? null
         : Number(input.shippingKrw),
       smartstore_url: input.smartstoreUrl || null,
+      official_url: input.officialUrl || null,
       status: publish ? 'active' : 'draft',
     })
     .select('id, slug, name')
@@ -122,8 +124,8 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
     const duplicate = productError?.code === '23505';
     return {
       status: 'error',
-      message: duplicate ? '같은 URL 주소가 이미 있어요.' : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
-      fieldErrors: duplicate ? { slug: '이미 쓰이고 있는 주소예요.' } : undefined,
+      message: duplicate ? '같은 URL 주소가 이미 있습니다.' : '저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.',
+      fieldErrors: duplicate ? { slug: '이미 쓰이고 있는 주소입니다.' } : undefined,
     };
   }
 
@@ -133,7 +135,12 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
       sku: `${skuPart(input.brandSlug)}-${skuPart(input.slug)}-${skuPart(size)}-${skuPart(color)}`,
       size,
       color,
-      cost_cad_cents: landedCostCadCents,
+      /*
+       * 공식몰가 그대로(세전·핸들링 전). 카탈로그 시드와 같은 뜻이어야 한다 — 수집기가 보는
+       * 공식몰가와 이 값을 비교해 판매가를 옮기므로(price-sync), GST·핸들링을 더해 두면
+       * 첫 회차에 가격이 "내렸다"고 오판한다.
+       */
+      cost_cad_cents: unitCostCadCents,
       price_krw: priceKrw,
       weight_g: input.weightG,
       length_mm: input.lengthMm || null,
@@ -150,7 +157,7 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
     await supabase.from('products').delete().eq('id', product.id);
     return {
       status: 'error',
-      message: '옵션을 저장하지 못해 등록을 취소했어요. 사이즈·색상에 중복이 없는지 확인해 주세요.',
+      message: '옵션을 저장하지 못해 등록을 취소했습니다. 사이즈·색상에 중복이 없는지 확인해 주십시오.',
     };
   }
 

@@ -56,7 +56,7 @@ export type ProductRow = {
   /** BEST 큐레이션 순서. null이면 BEST가 아니다 */
   featured_rank: number | null;
   hs_code: string | null;
-  /** 실물 라벨 기준 원산지. 브랜드 국적으로 추정 금지. */
+  /** 원산지 — 실물 라벨 또는 그 상품의 공식몰 표기. 브랜드 국적으로 추정 금지. */
   origin_country: string | null;
   /** origin_country = 'CA' 일 때만 true (DB generated column). 관세 0%, 부가세는 별도 부과. */
   ckfta_eligible: boolean | null;
@@ -73,6 +73,8 @@ export type ProductRow = {
   shipping_krw: number | null;
   /** 네이버 스마트스토어 상품 URL. active 상태에는 반드시 있어야 한다 (DB check) */
   smartstore_url: string | null;
+  /** 캐나다 공식몰 상품 페이지 (20260830000009). 재고·가격 수집기가 이 주소를 연다 */
+  official_url: string | null;
   status: ProductStatus;
   created_at: string;
   updated_at: string;
@@ -96,6 +98,8 @@ export type ProductVariantRow = {
   active: boolean;
   /** 이 색상만의 스마트스토어 상품 URL. null이면 products.smartstore_url로 떨어진다 */
   smartstore_url: string | null;
+  /** 이 색상만의 공식몰 페이지 (20260830000010). null이면 products.official_url */
+  official_url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -156,6 +160,15 @@ export type StockCheckRow = {
   on_sale: boolean | null;
   raw: Json | null;
   duration_ms: number | null;
+}
+
+/** 20261008000018 — 스크래퍼 재고 리포트. 원가(CAD)가 들어 있어 관리자 전용 */
+export type StockReportRow = {
+  tag: string;
+  generated_at: string;
+  summary: Json;
+  html: string;
+  created_at: string;
 }
 
 export type ListingEventRow = {
@@ -390,6 +403,7 @@ export type Database = {
       shipments: TableDef<ShipmentRow>;
       stock_checks: TableDef<StockCheckRow>;
       supplier_listings: TableDef<SupplierListingRow>;
+      stock_reports: TableDef<StockReportRow>;
       inquiries: TableDef<InquiryRow>;
       inquiry_replies: TableDef<InquiryReplyRow>;
       wishlists: TableDef<WishlistRow>;

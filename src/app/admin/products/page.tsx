@@ -41,7 +41,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-headline font-bold text-ink">상품</h1>
-        <p className="mt-1 text-body text-muted-text">등록한 상품을 여기서 고치고 상태를 바꿔요.</p>
+        <p className="mt-1 text-body text-muted-text">등록한 상품을 여기서 고치고 상태를 바꿉니다.</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         {/* 반전 블랙은 화면당 하나다 (DESIGN.md §4) — 그 자리는 `상품 등록`이 갖는다 */}
@@ -69,7 +69,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
       <>
         {header}
         <p role="status" className="mt-6 border border-outline p-4 text-body text-muted-text">
-          데이터베이스에 연결되지 않았어요. <code>.env.local</code>의 Supabase 키를 채우면 등록한 상품이 나와요.
+          데이터베이스에 연결되지 않았습니다. <code>.env.local</code>의 Supabase 키를 채우면 등록한 상품이 나옵니다.
         </p>
       </>
     );
@@ -109,19 +109,19 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
 
       {error && (
         <p role="alert" className="mt-6 border border-outline p-4 text-body text-error">
-          상품을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
+          상품을 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.
         </p>
       )}
 
       {!error && rows.length === 0 && (
         <div className="mt-8">
           {filtering ? (
-            <EmptyResult message="조건에 맞는 상품이 없어요" />
+            <EmptyResult message="조건에 맞는 상품이 없습니다" />
           ) : (
             <div className="border border-outline">
               <EmptyState
                 className="items-center px-6 py-16 text-center"
-                message="아직 등록한 상품이 없어요."
+                message="아직 등록한 상품이 없습니다."
                 action={
                   <ButtonLink href="/admin/products/new" chevron>
                     첫 상품 등록하기
@@ -137,7 +137,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
         <>
           <p className="mt-8 text-meta text-muted-text">
             <span data-numeric>{rows.length}</span>개
-            {rows.length === 200 && ' (최근 200개까지 보여줘요)'}
+            {rows.length === 200 && ' (최근 200개까지 보여줍니다)'}
           </p>
           <div className="mt-3">
             <ProductTable rows={rows} />

@@ -29,8 +29,8 @@ export function ProductDisclosureTable({ product }: { product: CatalogProduct })
     { label: '색상', value: product.variants.map((v) => v.colorKo).join(' / ') },
     { label: '크기', value: product.sizes.join(', ') },
     { label: '제조자', value: product.manufacturer },
-    // 원산지는 실물 라벨 기준이다. 브랜드 국적으로 추정하지 않는다 (PROJECT.md §3.3)
-    { label: '제조국', value: countryLabel(product.originCountry), note: '실물 라벨 확인 후 표기' },
+    // 원산지는 실물 라벨 또는 그 상품의 공식몰 표기다. 브랜드 국적으로 추정하지 않는다 (PROJECT.md §3.3)
+    { label: '제조국', value: countryLabel(product.originCountry), note: '라벨·공식몰 확인 후 표기' },
     { label: '취급 시 주의사항', value: product.care },
     { label: '품질보증기준', value: '관련 법 및 소비자분쟁해결기준에 따름' },
     { label: '판매자', value: 'RICKY — 캐나다 알버타 소재 독립 사업자' },
@@ -39,28 +39,30 @@ export function ProductDisclosureTable({ product }: { product: CatalogProduct })
   ];
 
   return (
-    <section className="mt-16">
+    <section className="mt-20 grid gap-8 border-t border-outline pt-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
       <h2 className="text-editorial font-bold">상품 정보 및 제공 고시</h2>
-      <dl className="mt-5 border-t border-outline">
-        {rows.map((row) => (
-          <div key={row.label} className="flex gap-4 border-b border-outline py-3 text-util">
-            <dt className="w-32 shrink-0 text-muted-text md:w-44">{row.label}</dt>
-            {/* A/S 안내는 여러 줄이다. 줄바꿈을 살리지 않으면 네 문장이 한 덩어리가 된다. */}
-            <dd className={cn('whitespace-pre-line leading-relaxed', row.value ? 'text-ink' : 'text-muted-text')}>
-              {row.value ?? (
-                <>
-                  {/* 지어내지 않는다. 비어 있다는 사실을 그대로 쓴다. */}
-                  상품 등록 시 입력
-                  {row.note && <span className="ml-2 text-meta">({row.note})</span>}
-                </>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-4 text-meta text-muted-text">
-        전자상거래 등에서의 상품 정보 제공에 관한 고시에 따른 표기입니다.
-      </p>
+      <div>
+        <dl className="border-t border-outline">
+          {rows.map((row) => (
+            <div key={row.label} className="flex gap-4 border-b border-outline py-3 text-label">
+              <dt className="w-32 shrink-0 text-muted-text md:w-44">{row.label}</dt>
+              {/* A/S 안내는 여러 줄이다. 줄바꿈을 살리지 않으면 네 문장이 한 덩어리가 된다. */}
+              <dd className={cn('whitespace-pre-line leading-relaxed', row.value ? 'text-ink' : 'text-muted-text')}>
+                {row.value ?? (
+                  <>
+                    {/* 지어내지 않는다. 비어 있다는 사실을 그대로 쓴다. */}
+                    상품 등록 시 입력
+                    {row.note && <span className="ml-2 text-meta">({row.note})</span>}
+                  </>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-meta text-muted-text">
+          전자상거래 등에서의 상품 정보 제공에 관한 고시에 따른 표기입니다.
+        </p>
+      </div>
     </section>
   );
 }

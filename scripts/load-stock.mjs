@@ -26,6 +26,9 @@ import { fileURLToPath } from 'node:url';
 
 import { mergePayloads, toLoadInput } from '../src/lib/db/stock-load.ts';
 import { canonicalSize, listingRows } from '../src/lib/db/seed-rows.ts';
+import { latestReportTag, reportsToPrune, summarizeReport } from '../src/lib/db/stock-report.ts';
+import { latestObserved, planPriceSync } from '../src/lib/db/price-sync.ts';
+import { DEFAULT_PRICING_CONFIG } from '../src/lib/pricing/index.ts';
 
 // 프로젝트 경로에 한글이 포함되므로 URL.pathname 대신 fileURLToPath를 쓴다
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -143,6 +146,50 @@ if (brandErr) dbUnreachable('브랜드를 읽지 못했다', brandErr);
 const brandId = new Map(brands.map((b) => [b.slug, b.id]));
 
 /*
+ * 재고 리포트도 올린다 — 관리자 화면(/admin/monitoring/report)이 읽는다.
+ * 리포트 파일은 이 PC 에만 있고 배포된 관리자 화면은 그 디스크를 못 읽는다.
+ *
+ * 실패해도 재고 적재는 계속한다. 리포트는 보기용이고, 재고는 판매 게이트다 —
+ * 보기용 때문에 판매 게이트가 낡으면 안 된다.
+ */
+await uploadReport();
+
+async function uploadReport() {
+  const tag = latestReportTag(await readdir(DATA));
+  if (!tag) {
+    console.log('올릴 재고 리포트가 없다 (재고-*.json + .html 한 쌍)');
+    return;
+  }
+  const snap = JSON.parse(await readFile(join(DATA, `재고-${tag}.json`), 'utf8'));
+  const html = await readFile(join(DATA, `재고-${tag}.html`), 'utf8');
+  const summary = summarizeReport(snap);
+  console.log(
+    `재고 리포트 ${tag}: 상품 ${summary.products} · 실패 ${summary.failed} · 칸 ${summary.cells} · 변화 ${summary.events}` +
+      (summary.alerts.length ? ` · 경고 ${summary.alerts.length}` : ''),
+  );
+  if (!COMMIT) return;
+
+  const { error } = await db.from('stock_reports').upsert(
+    { tag, generated_at: snap.meta.startedAt, summary, html },
+    { onConflict: 'tag' },
+  );
+  if (error) {
+    console.error(`  재고 리포트를 올리지 못했다: ${error.message}`);
+    if (/stock_reports/.test(error.message)) {
+      console.error('  마이그레이션 20261008000018_stock_reports.sql 을 아직 적용하지 않았을 수 있다.');
+    }
+    return;
+  }
+  const { data: all } = await db.from('stock_reports').select('tag');
+  const old = reportsToPrune((all ?? []).map((r) => r.tag));
+  if (old.length > 0) {
+    const { error: delErr } = await db.from('stock_reports').delete().in('tag', old);
+    if (delErr) console.error(`  지난 리포트 정리 실패: ${delErr.message}`);
+  }
+  console.log(`  관리자 화면에 올림${old.length ? ` (지난 회차 ${old.length}개 정리)` : ''}`);
+}
+
+/*
  * PostgREST 는 한 응답을 1000행에서 자른다 — 조용히. variant 가 1058개가 되자
  * 58개가 목록에 없어 그 재고가 "DB 에 없는 옵션"으로 버려졌다(실측).
  * 끝까지 읽는다.
@@ -152,7 +199,7 @@ let varErr = null;
 for (let from = 0; ; from += 1000) {
   const { data, error } = await db
     .from('product_variants')
-    .select('id, sku, size, color, products!inner(slug)')
+    .select('id, sku, size, color, stock_type, cost_cad_cents, price_krw, products!inner(slug, brand_id)')
     .range(from, from + 999);
   if (error) { varErr = error; break; }
   dbVariants.push(...data);
@@ -163,6 +210,7 @@ console.log(`DB variant ${dbVariants.length}개 읽음`);
 const variantId = new Map(
   dbVariants.map((v) => [`${v.products.slug}|${v.color}|${canonicalSize(v.size)}`, v.id]),
 );
+const dbVariantById = new Map(dbVariants.map((v) => [v.id, v]));
 
 // ── 적재 ─────────────────────────────────────────────────────────
 const listings = [];
@@ -175,7 +223,12 @@ for (const r of rows) {
     missing.push(`${r.product_slug} | ${r.color} | ${r.size}`);
     continue;
   }
-  const bid = brandId.get(r.brand_slug);
+  /*
+   * 브랜드는 그 옵션이 속한 **DB 상품의 브랜드**를 쓴다. 수집기의 브랜드 키는 DB slug 와
+   * 다를 수 있다 — 실측(2026-10-09): 수집기 `canadagoose` ↔ DB `canada-goose` 라서
+   * 캐나다구스 재고 360행이 "브랜드 없음"으로 통째로 버려지고 있었다.
+   */
+  const bid = dbVariantById.get(id)?.products?.brand_id ?? brandId.get(r.brand_slug);
   if (!bid) {
     missing.push(`${r.product_slug} | 브랜드 ${r.brand_slug} 없음`);
     continue;
@@ -196,6 +249,45 @@ for (const r of rows) {
 console.log(`variant 대조: 붙음 ${listings.length}행 · 못 붙음 ${missing.length}행`);
 for (const m of missing.slice(0, 8)) console.log(`    못 붙음: ${m}`);
 if (missing.length > 8) console.log(`    … 외 ${missing.length - 8}행`);
+
+/*
+ * 공식몰 가격이 바뀌면 판매가도 따라 바꾼다 (src/lib/db/price-sync.ts).
+ * 지금 판매가의 원가 대비 배수를 지킨 채 원가만 옮긴다 — 엑셀로 정한 마진이 조용히 바뀌지 않게.
+ * 2026-10-09 사장님 결정: "재고수집은 가격과 색상별 재고를 업데이트하는 것" — PROJECT.md §6.6.
+ */
+const { data: pricingRow } = await db.from('settings').select('value').eq('key', 'pricing').maybeSingle();
+const pv = pricingRow?.value ?? {};
+const pricing = {
+  ...DEFAULT_PRICING_CONFIG,
+  ...(typeof pv.gst_rate === 'number' ? { gstRate: pv.gst_rate } : {}),
+  ...(typeof pv.handling_fee_cad_cents === 'number' ? { handlingFeeCadCents: pv.handling_fee_cad_cents } : {}),
+  ...(typeof pv.round_to_krw === 'number' ? { roundToKrw: pv.round_to_krw } : {}),
+};
+const observed = latestObserved(listings);
+const { changes: priceChanges, skipped: priceSkipped } = planPriceSync(
+  [...observed.values()].map((l) => {
+    const v = dbVariantById.get(l.variant_id);
+    return {
+      variantId: l.variant_id,
+      listingId: l.product_url, // 적재 뒤 실제 listing id 로 바꾼다
+      stockType: v?.stock_type ?? 'on_demand',
+      costCadCents: v?.cost_cad_cents ?? null,
+      priceKrw: v?.price_krw ?? null,
+      observedCadCents: l.current_price_cad_cents,
+    };
+  }),
+  pricing,
+);
+console.log(`판매가 연동: 바뀔 옵션 ${priceChanges.length}개${priceSkipped.length ? ` · 기준 없음 ${priceSkipped.length}개` : ''}`);
+for (const c of priceChanges.slice(0, 10)) {
+  const v = dbVariantById.get(c.variantId);
+  console.log(
+    `    ${v?.products?.slug ?? c.variantId} ${v?.color ?? ''} ${v?.size ?? ''}: ` +
+      `CA$${c.before.cost_cad_cents / 100} → CA$${c.after.cost_cad_cents / 100} · ` +
+      `₩${c.before.price_krw.toLocaleString('ko-KR')} → ₩${c.after.price_krw.toLocaleString('ko-KR')}`,
+  );
+}
+if (priceChanges.length > 10) console.log(`    … 외 ${priceChanges.length - 10}개`);
 
 if (!COMMIT) {
   console.log('\n미리보기다. 실제로 쓰려면 --commit 을 붙여라.');
@@ -270,4 +362,51 @@ if (checks.length > 0) {
   }
 }
 console.log(`stock_checks ${checks.length}행 기록 (중복 ${written.length - checks.length}행 건너뜀)`);
+
+// ── 판매가 연동 ──────────────────────────────────────────────────
+/*
+ * 같은 (원가, 판매가) 로 가는 옵션은 한 번에 고친다 — 한 상품의 사이즈들이 대개 그렇다.
+ * 결제는 스마트스토어에서 하므로 거기 가격은 따로 바꿔야 한다. 그래서 변동마다
+ * 확인 대기(needs_review) 이벤트를 남긴다 — /admin/monitoring/events?review=1 에 쌓인다.
+ */
+if (priceChanges.length > 0) {
+  const listingIdOf = new Map(written.map((w) => [`${w.variant_id}|${w.product_url}`, w.id]));
+  const groups = new Map();
+  for (const c of priceChanges) {
+    const k = `${c.after.cost_cad_cents}|${c.after.price_krw}`;
+    groups.set(k, [...(groups.get(k) ?? []), c]);
+  }
+  let updated = 0;
+  let failed = 0;
+  const events = [];
+  for (const cs of groups.values()) {
+    const { error } = await db
+      .from('product_variants')
+      .update({ cost_cad_cents: cs[0].after.cost_cad_cents, price_krw: cs[0].after.price_krw })
+      .in('id', cs.map((c) => c.variantId));
+    if (error) {
+      failed += cs.length;
+      console.error(`  판매가 갱신 실패: ${error.message}`);
+      continue;
+    }
+    updated += cs.length;
+    for (const c of cs) {
+      const listingId = listingIdOf.get(`${c.variantId}|${c.listingId}`);
+      if (!listingId) continue;
+      events.push({
+        listing_id: listingId,
+        type: c.type,
+        before: c.before,
+        after: c.after,
+        action_taken: '판매가 자동 조정 — 스마트스토어 가격도 바꿔야 한다',
+        needs_review: true,
+      });
+    }
+  }
+  if (events.length > 0) {
+    const { error } = await db.from('listing_events').insert(events);
+    if (error) console.error(`  가격 변동 기록 실패: ${error.message}`);
+  }
+  console.log(`판매가 ${updated}개 옵션 갱신${failed ? ` · 실패 ${failed}` : ''} — 스마트스토어 가격 확인 대기 ${events.length}건`);
+}
 console.log('\n완료. 스토어 노출 여부는 store_variants 뷰가 요청 시점에 판정한다.');

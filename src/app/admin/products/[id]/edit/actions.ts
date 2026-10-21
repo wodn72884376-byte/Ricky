@@ -40,7 +40,7 @@ export async function updateProduct(
   if (!parsed.success) {
     return {
       status: 'error',
-      message: '입력을 확인해 주세요.',
+      message: '입력을 확인해 주십시오.',
       fieldErrors: collectFieldErrors(parsed.error.issues),
     };
   }
@@ -53,7 +53,7 @@ export async function updateProduct(
     if (Object.keys(missing).length > 0) {
       return {
         status: 'error',
-        message: '판매 중으로 두려면 아래 항목이 필요해요. 임시저장은 지금도 할 수 있어요.',
+        message: '판매 중으로 두려면 아래 항목이 필요합니다. 임시저장은 지금도 할 수 있습니다.',
         fieldErrors: missing,
       };
     }
@@ -69,11 +69,11 @@ export async function updateProduct(
     return {
       status: 'error',
       message:
-        '가격을 다시 계산하려면 매입가·환율·마진율을 모두 채워 주세요. 셋 다 비우면 지금 가격을 그대로 둬요.',
+        '가격을 다시 계산하려면 매입가·환율·마진율을 모두 채워 주십시오. 셋 다 비우면 지금 가격을 그대로 둡니다.',
       fieldErrors: {
-        ...(blank(input.unitCostCad) ? { unitCostCad: '매입가가 비어 있어요.' } : {}),
-        ...(blank(input.cadKrwRate) ? { cadKrwRate: '환율이 비어 있어요.' } : {}),
-        ...(blank(input.marginPercent) ? { marginPercent: '마진율이 비어 있어요.' } : {}),
+        ...(blank(input.unitCostCad) ? { unitCostCad: '매입가가 비어 있습니다.' } : {}),
+        ...(blank(input.cadKrwRate) ? { cadKrwRate: '환율이 비어 있습니다.' } : {}),
+        ...(blank(input.marginPercent) ? { marginPercent: '마진율이 비어 있습니다.' } : {}),
       },
     };
   }
@@ -81,12 +81,12 @@ export async function updateProduct(
   if (!hasSupabaseEnv()) {
     return {
       status: 'error',
-      message: '데이터베이스에 연결되지 않았어요. `.env.local`의 Supabase 키를 채워 주세요.',
+      message: '데이터베이스에 연결되지 않았습니다. `.env.local`의 Supabase 키를 채워 주십시오.',
     };
   }
 
   const user = await getSessionUser();
-  if (!user?.isAdmin) return { status: 'error', message: '권한이 없어요.' };
+  if (!user?.isAdmin) return { status: 'error', message: '권한이 없습니다.' };
 
   const supabase = await createClient();
 
@@ -99,8 +99,8 @@ export async function updateProduct(
   if (brandError || !brand) {
     return {
       status: 'error',
-      message: '브랜드를 찾지 못했어요.',
-      fieldErrors: { brandSlug: '등록되지 않은 브랜드예요.' },
+      message: '브랜드를 찾지 못했습니다.',
+      fieldErrors: { brandSlug: '등록되지 않은 브랜드입니다.' },
     };
   }
 
@@ -111,7 +111,7 @@ export async function updateProduct(
     .order('created_at', { ascending: true });
 
   if (existingError || !existing || existing.length === 0) {
-    return { status: 'error', message: '이 상품의 옵션을 읽지 못했어요.' };
+    return { status: 'error', message: '이 상품의 옵션을 읽지 못했습니다.' };
   }
 
   const priced = repricing
@@ -124,7 +124,9 @@ export async function updateProduct(
 
   // 새로 생기는 조합이 물려받을 값. 다시 계산하지 않는다면 기존 옵션의 값을 따른다.
   const basePriceKrw = priced?.priceKrw ?? existing[0].price_krw;
-  const baseCostCadCents = priced?.landedCostCadCents ?? existing[0].cost_cad_cents;
+  // 공식몰가 그대로 둔다(세전) — 등록 액션과 같은 뜻 (price-sync 가 이 값과 공식몰가를 비교한다)
+  const unitCostCadCents = priced ? Math.round(Number(input.unitCostCad) * 100) : null;
+  const baseCostCadCents = unitCostCadCents ?? existing[0].cost_cad_cents;
 
   const { error: productError } = await supabase
     .from('products')
@@ -153,6 +155,7 @@ export async function updateProduct(
           ? null
           : Number(input.shippingKrw),
       smartstore_url: input.smartstoreUrl || null,
+      official_url: input.officialUrl || null,
       status,
     })
     .eq('id', id);
@@ -162,9 +165,9 @@ export async function updateProduct(
     return {
       status: 'error',
       message: duplicate
-        ? '같은 URL 주소가 이미 있어요.'
-        : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
-      fieldErrors: duplicate ? { slug: '이미 쓰이고 있는 주소예요.' } : undefined,
+        ? '같은 URL 주소가 이미 있습니다.'
+        : '저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.',
+      fieldErrors: duplicate ? { slug: '이미 쓰이고 있는 주소입니다.' } : undefined,
     };
   }
 
@@ -186,7 +189,7 @@ export async function updateProduct(
     height_mm: input.heightMm || null,
     stock_type: input.stockType as StockType,
     active: true,
-    ...(priced ? { price_krw: priced.priceKrw, cost_cad_cents: priced.landedCostCadCents } : {}),
+    ...(priced ? { price_krw: priced.priceKrw, cost_cad_cents: unitCostCadCents } : {}),
   };
 
   const keptIds = desired
@@ -195,7 +198,7 @@ export async function updateProduct(
 
   if (keptIds.length > 0) {
     const { error } = await supabase.from('product_variants').update(shared).in('id', keptIds);
-    if (error) return { status: 'error', message: '옵션을 저장하지 못했어요.' };
+    if (error) return { status: 'error', message: '옵션을 저장하지 못했습니다.' };
   }
 
   const added = desired.filter((d) => !existingByKey.has(key(d.size, d.color)));
@@ -214,7 +217,7 @@ export async function updateProduct(
     if (error) {
       return {
         status: 'error',
-        message: '새 옵션을 추가하지 못했어요. 사이즈·색상에 중복이 없는지 확인해 주세요.',
+        message: '새 옵션을 추가하지 못했습니다. 사이즈·색상에 중복이 없는지 확인해 주십시오.',
       };
     }
   }
@@ -229,7 +232,7 @@ export async function updateProduct(
       .from('product_variants')
       .update({ active: false })
       .in('id', removedIds);
-    if (error) return { status: 'error', message: '빠진 옵션을 정리하지 못했어요.' };
+    if (error) return { status: 'error', message: '빠진 옵션을 정리하지 못했습니다.' };
   }
 
   revalidatePath('/admin/products');

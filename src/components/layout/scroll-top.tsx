@@ -20,7 +20,19 @@ import { cn } from '@/lib/utils/cn';
  * `floating-controls.tsx` 가 한 곳에서 잡는다 — 둘이 각자 좌표를 들면 하나를 옮길 때
  * 다른 하나가 따라오지 않는다.
  */
+import { useEffect, useState } from 'react';
+
 export function ScrollTop() {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShow(window.scrollY > 300);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
     <button
       type="button"
@@ -37,7 +49,10 @@ export function ScrollTop() {
         'flex size-11 items-center justify-center',
         'rounded-inverted bg-ink text-paper',
         'hover:bg-[#0a0a0a]',
+        'transition-all duration-300',
+        show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'
       )}
+      aria-hidden={!show}
     >
       <span className="sr-only">맨 위로</span>
       <svg
