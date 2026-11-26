@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RICKY - 네이버 스마트스토어 상세페이지 자동화 스튜디오</title>
+  <link rel="stylesheet" href="css/studio.css?v=3">
+  <link rel="stylesheet" href="css/detail-canvas.css?v=3">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+  <header class="top">
+    <div class="logo">RICKY STUDIO<small>상세페이지 v2</small></div>
+    <select id="product-select" aria-label="상품 선택"></select>
+    <div class="spacer"></div>
+    <button id="btn-new" class="btn ghost">새 상품 직접 등록</button>
+    <button id="btn-export-full" class="btn">통이미지 1장</button>
+    <button id="btn-export-split" class="btn primary">섹션별 나눠 받기</button>
+  </header>
+
+  <div class="work">
+    <!-- 상품 목록 -->
+    <aside class="panel left">
+      <div class="brand-tabs" id="brand-tabs"></div>
+      <input id="search" class="search" type="text" placeholder="상품명 검색 (예: Beta, Brooklyn)">
+      <div class="plist" id="plist"></div>
+      <div class="plist-foot"><span id="plist-count"></span><span id="data-date"></span></div>
+    </aside>
+
+    <!-- 캔버스 -->
+    <main class="stage" id="stage">
+      <div class="stage-inner" id="stage-inner">
+        <div class="page" id="page"></div>
+      </div>
+    </main>
+
+    <!-- 점검 패널 -->
+    <aside class="panel right">
+      <div class="box">
+        <h3>내보내기 <small id="export-meta"></small></h3>
+        <div class="field">
+          <span>플랫폼</span>
+          <select id="platform">
+            <option value="smartstore">스마트스토어 · 폭 860px</option>
+            <option value="coupang">쿠팡 · 폭 780px</option>
+          </select>
+        </div>
+        <div class="field">
+          <span>한 장 최대 높이(px)</span>
+          <input id="max-h" type="number" value="1500" min="600" max="4000" step="100">
+        </div>
+        <p class="desc" style="margin-top:8px">섹션 경계에서 자릅니다. 빈 사진 칸과 파란 안내 문구는 이미지에서 빠집니다.</p>
+      </div>
+
+      <div class="box">
+        <h3>첫 화면 훅 <small>3초 안에 멈추게</small></h3>
+        <p class="desc">상품 정보로 만든 후보입니다. 가장 구체적인 것이 기본으로 골라집니다.</p>
+        <div id="hook-opts"></div>
+      </div>
+
+      <div class="box">
+        <h3>자동 검수 <small id="audit-sum"></small></h3>
+        <div class="checks-list" id="audit"></div>
+      </div>
+
+      <div class="box">
+        <h3>채우면 좋아지는 것 <small>고객 화면에 안 나옴</small></h3>
+        <div class="open-list" id="open-items"></div>
+      </div>
+
+      <div class="box">
+        <h3>섹션 <small id="sec-count"></small></h3>
+        <p class="desc">근거 데이터가 없는 섹션은 자동으로 빠집니다. 체크를 풀면 직접 뺄 수 있습니다.</p>
+        <div class="sec-toggles" id="sec-toggles"></div>
+      </div>
+
+      <div class="box">
+        <h3>제목만 이어 읽기 <small>흐름 점검</small></h3>
+        <ol class="flow" id="flow"></ol>
+      </div>
+    </aside>
+  </div>
+
+  <div class="zoom">
+    <button id="zoom-out" title="축소">−</button>
+    <span id="zoom-text">100%</span>
+    <button id="zoom-in" title="확대">+</button>
+    <em>480px 기준</em>
+  </div>
+
+  <!-- 새 상품 직접 등록 -->
+  <div class="modal" id="new-modal">
+    <div class="modal-box">
+      <h2>새 상품 직접 등록 <button id="new-close" aria-label="닫기">×</button></h2>
+      <div class="field"><span>브랜드 (영문 표기)</span><input id="new-brand" type="text" placeholder="예: Arc'teryx"></div>
+      <div class="field"><span>상품명 (공식 표기)</span><input id="new-name" type="text" placeholder="예: Beta Jacket"></div>
+      <div class="field"><span>분류</span>
+        <select id="new-cat"><option value="outerwear">아우터</option><option value="top">상의</option><option value="bag">가방</option><option value="accessory">액세서리</option></select>
+      </div>
+      <div class="field"><span>사이즈 (쉼표로 구분)</span><input id="new-sizes" type="text" placeholder="예: S, M, L 또는 ONE SIZE"></div>
+      <div class="field"><span>소재 (라벨·공식몰 표기만)</span><input id="new-material" type="text" placeholder="모르면 비워 두십시오"></div>
+      <div class="drop" id="new-drop">사진을 끌어다 놓거나 눌러서 고르십시오 (첫 장이 대표 컷)</div>
+      <input id="new-files" type="file" accept="image/*" multiple hidden>
+      <p class="desc" id="new-count" style="margin-top:6px">선택한 사진 0장</p>
+      <button id="new-submit" class="btn primary" style="width:100%;justify-content:center;margin-top:12px">상세페이지 만들기</button>
+    </div>
+  </div>
+
+  <!-- 내보내기 진행 -->
+  <div class="modal" id="export-modal">
+    <div class="modal-box">
+      <h2 id="export-title">이미지 만드는 중</h2>
+      <p class="desc" id="export-status">준비 중</p>
+      <div class="bar"><i id="export-bar"></i></div>
+    </div>
+  </div>
+
+  <input id="replace-input" type="file" accept="image/*" hidden>
+  <div class="toast" id="toast"></div>
+
+  <script src="js/catalog-data.js?v=5"></script>
+  <script src="js/formal-tone.js"></script>
+  <script src="js/page-builder.js?v=4"></script>
+  <script src="js/studio.js?v=4"></script>
+</body>
+</html>

@@ -36,8 +36,10 @@ export function ProductGallery({
     return <div className="aspect-[4/5] w-full bg-skeleton" />;
   }
 
-  const hidden = images.length - VISIBLE;
-  const shown = expanded ? images : images.slice(0, VISIBLE);
+  // 같은 컷이 두 번 오면 한 번만 보여준다 — 카탈로그가 같은 뷰를 두 파일로 받은 적이 있다
+  const unique = [...new Set(images)];
+  const hidden = unique.length - VISIBLE;
+  const shown = expanded ? unique : unique.slice(0, VISIBLE);
 
   return (
     <div>

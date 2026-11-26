@@ -3,9 +3,11 @@ import type { CatalogProduct } from '@/lib/catalog.generated';
 /**
  * 공식몰 상품 상세 (설명 · 주요 특성 · 구조 · 포켓 …).
  *
- * 아크테릭스만 있다 — 공식몰 PDP의 `Product details`를 그대로 옮긴 것이다.
+ * 공식몰 PDP의 상세 문구를 옮긴 것이다. 아크테릭스 · 폴로 · 캐나다구스 · 노비스 · 투미 · 룰루레몬.
+ * 코치는 없다 — 색상별 `ProductSpecs` 가 같은 역할을 한다.
  *
- * **한국어로 옮겨서 보여준다.** 번역은 `scripts/arcteryx-ko.mjs` 의 문장 사전이 하고,
+ * **한국어로 옮겨서 보여준다.** 번역은 `scripts/arcteryx-ko.mjs`(아크테릭스)와
+ * `scripts/brand-details.mjs`(나머지)의 문장 사전이 하고,
  * 사전에 없는 문장은 원문을 그대로 내보내며 임포트가 경고한다 — 지어내지 않는다.
  * 원단 이름과 규격(GORE-TEX®·Coreloft™·데니어·gsm)은 옮기지 않는다. 옮기면 대조가 안 된다.
  * 어느 쪽이든 출처를 밝혀 고객이 원문을 확인할 수 있게 한다.

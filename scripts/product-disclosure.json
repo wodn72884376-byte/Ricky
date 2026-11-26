@@ -16,22 +16,22 @@
     "source": "collected"
   },
   "polo-cable-knit-cotton-polo-sweater-men": {
-    "material": "Regular Fit: wider at the chest while still maintaining a modern silhouette.Size medium has a 26.75\" body length (front and back), a 16\" shoulder, and a 40\" chest.Rib-knit Polo collar. Two-button placket. Buttons custom-developed with an “RL Ralph Lauren” logo.Short sleeves with rib-knit armbands.Rib-knit hem.Signature embroidered Pony at the left chest.100% cotton.",
+    "material": "100% cotton",
     "care": "Hand wash or dry clean.",
     "source": "collected"
   },
   "polo-cable-knit-wool-cashmere-cardigan-men": {
-    "material": "Regular Fit: wider at the chest while still maintaining a modern silhouette.Size medium has a 27\" body length (front and back), a 17.5\" shoulder, a 42.5\" chest, and a 25.5\" sleeve length.V-neck. Buttoned placket. Long sleeves with rib-knit cuffs.Two front waist welt pockets.Rib-knit hem.Signature embroidered Pony at the left chest.90% wool, 10% cashmere.",
+    "material": "90% wool, 10% cashmere",
     "care": "Hand wash or dry clean.",
     "source": "collected"
   },
   "polo-cable-knit-wool-cashmere-sweater-men": {
-    "material": "Regular Fit: wider at the chest while still maintaining a modern silhouette.Size medium has a 26.5\" body length (front and back), a 16.75\" shoulder, a 41.5\" chest, and a 25.75\" sleeve length.Rib-knit Polo collar. Two-button placket.Long sleeves with rib-knit cuffs.Rib-knit hem.Signature embroidered Pony at the left chest.90% wool, 10% cashmere.",
+    "material": "90% wool, 10% cashmere",
     "care": "Hand wash or dry clean.",
     "source": "collected"
   },
   "polo-cable-knit-wool-cashmere-sweater2-men": {
-    "material": "Regular Fit: wider at the chest while still maintaining a modern silhouette.Size medium has a 26.75\" body length (front and back), an 18\" shoulder, a 41.5\" chest, and a 25.25\" sleeve length.Crewneck.Long sleeves with rib-knit cuffs.Rib-knit hem.Signature embroidered Pony at the left chest.90% wool, 10% cashmere.",
+    "material": "90% wool, 10% cashmere",
     "care": "Hand wash or dry clean.",
     "source": "collected"
   },
@@ -40,8 +40,8 @@
     "source": "collected"
   },
   "polo-cable-knit-cotton-crewneck-sweater-women": {
-    "material": "Slim fit.Size medium has a 22.75\" body length and a 24.75\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the shoulder and changes 0.5\" between sizes.Crewneck.Long sleeves with rib-knit cuffs. Rib-knit hem.Signature embroidered Pony at the left chest.100% cotton.",
-    "care": "Machine washable or dry clean.Imported.Model is 5'10\" (178 cm) and wears a size small.",
+    "material": "100% cotton",
+    "care": "Machine washable or dry clean.",
     "source": "collected"
   },
   "polo-cable-knit-cotton-quarter-zip-sweater-women": {
@@ -55,7 +55,7 @@
     "source": "collected"
   },
   "polo-cable-knit-wool-cashmere-sweater-women": {
-    "material": "Slim fit. Intended to hit at the hip.Size medium has a 23.5\" body length and a 23\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the shoulder seam and changes 0.5\" between sizes.Crewneck. Long sleeves with rib-knit cuffs. Rib-knit hem.Signature embroidered Pony at the left chest.80% wool, 20% cashmere (exclusive of decoration).",
+    "material": "80% wool, 20% cashmere (exclusive of decoration)",
     "care": "Hand wash or dry clean.",
     "source": "collected"
   },
@@ -70,68 +70,547 @@
     "source": "collected"
   },
   "lululemon-fast-and-free-trail-running-vest-men": {
-    "material": "Hem Band: 78% Polyamide, 22% Elastane",
-    "care": "Machine Wash Cold Gentle",
-    "source": "collected"
-  },
-  "lululemon-fast-and-free-trail-running-vest-women": {
     "material": "Body: 100% Nylon",
     "care": "Machine Wash Cold Gentle",
     "source": "collected"
   },
+  "lululemon-fast-and-free-trail-running-vest-women": {
+    "material": "Back Panel: 100% Nylon (recycled)",
+    "care": "Machine Wash Cold Gentle",
+    "source": "collected"
+  },
   "canada-goose-crofton-enduraluxe-vest-men": {
-    "material": "90% Duck Down, 10% Feathers",
+    "material": "750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
     "care": "Machine wash cold (30°C) gentle cycle. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
     "source": "collected"
   },
   "canada-goose-freestyle-crew-vest-men": {
-    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "material": "83~85% Recycled Polyester, 15~17% Organic Cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
     "care": "Do Not Wash. Do Not Bleach. Do Not Tumble Dry. Do Not Iron. Dry Clean Only",
     "source": "collected"
   },
   "canada-goose-garson-vest-men": {
-    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
     "care": "Dry clean only.",
     "source": "collected"
   },
   "canada-goose-langford-parka-men": {
-    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
     "care": "Dry clean only.",
     "source": "collected"
   },
   "canada-goose-lodge-hoodie-men": {
-    "material": "Lightweight, Water-Repellent, Wind-Resistant & Durable Selected for its feather-like weight without compromising on performance, Feather-Light Ripstop Matte is crafted from 100% Nylon. This multi-functional fabric with a matte finish is built to last and withstand unpredictable weather conditions involving light rain, snow and wind. Water-repellent Wind-resistant Durable Downproof",
+    "material": "100% Polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
     "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
     "source": "collected"
   },
   "canada-goose-macmillan-parka-men": {
-    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "material": "83% Recycled polyester, 17% Organic cotton / 충전재: 80% Duck Down, 20% Feathers",
     "care": "Dry clean only.",
     "source": "collected"
   },
   "canada-goose-murray-parka-men": {
-    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
     "care": "Dry clean only.",
     "source": "collected"
   },
   "canada-goose-wyndham-parka-men": {
-    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "material": "83% Recycled polyester, 17% Organic cotton / 충전재: 80% Duck Down, 20% Feathers",
     "care": "Dry clean only.",
     "source": "collected"
   },
   "canada-goose-freestyle-vest-women": {
-    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
-    "care": "Dry clean only.",
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Do not wash. Do not bleach. Do not tumble dry. Do not iron. Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
     "source": "collected"
   },
   "canada-goose-mystique-parka-women": {
-    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
     "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
     "source": "collected"
   },
   "canada-goose-shelburne-parka-women": {
-    "material": "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time. Dry to the touch, this durable fabric with a water-repellent finish will keep you protected wherever adventure takes you.",
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
     "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-crofton-hoodie-kids": {
+    "material": "100% Recycled polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C) gentle cycle. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-louise-parka-women": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-soren-fleece-vest-women": {
+    "material": "79% Recycled polyester, 21% Wool",
+    "care": "Machine wash cold (30°c) with like colors. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "region": "Europe",
+    "source": "collected"
+  },
+  "canada-goose-grandview-cropped-jacket-women": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-simcoe-zip-up-fleece-jacket-women": {
+    "material": "37% Recycled wool, 30% Tencel lyocell – MMCF, 26% Recycled polyester, 4% Recycled polyamide, 3% Other",
+    "care": "Dry clean only.",
+    "region": "Europe",
+    "source": "collected"
+  },
+  "canada-goose-expedition-parka-men": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-chilliwack-fleece-bomber-men": {
+    "material": "61% Recycled wool, 17% Tencel lyocell - MMCF, 12% Sorona - 37% Biobased polyester, 5% Recycled polyamide, 5% Other",
+    "care": "Cool iron if needed. Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-lodge-jacket-men": {
+    "material": "100% Polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-matawin-stripe-knit-crew-men": {
+    "material": "100% Extrafine baby merino wool",
+    "care": "Hand wash cold 30°C. Do not bleach. Do not tumble dry. Do not iron. dry clean",
+    "region": "Europe",
+    "source": "collected"
+  },
+  "canada-goose-youth-juniper-parka": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Machine Wash Cold (30°C) Gentle Cycle With Mild Detergent. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-kids-snowy-owl-parka": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Machine Wash Cold (30°C) Gentle Cycle With Mild Detergent. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-kids-vanier-vest": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Machine wash cold (30°C) gentle cycle. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-youth-expedition-parka": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Machine Wash Cold (30°C) Gentle Cycle With Mild Detergent. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-youth-vanier-vest": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Machine wash cold (30°C) gentle cycle. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-youth-logan-parka": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Machine Wash Cold (30°C) Gentle Cycle With Mild Detergent. Do not bleach. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "polo-cable-knit-quarter-zip-sweater-men": {
+    "material": "90% wool, 10% cashmere",
+    "care": "Hand wash.",
+    "source": "collected"
+  },
+  "polo-garment-dyed-twill-jacket-men": {
+    "material": "Shell: 70% cotton, 30% nylon. Ribbed trim: 99% nylon, 1% elastane. Lining: 100% polyester.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-quarter-zip-sweater-men": {
+    "material": "100% cotton",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-mesh-knit-cotton-quarter-zip-sweater-men": {
+    "material": "100% cotton",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-bi-swing-jacket-men": {
+    "material": "Shell and sleeve lining: 100% polyester / Body lining: 100% cotton",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-relaxed-fit-cable-knit-sweater-jacket-men": {
+    "material": "Shell: 90% wool, 10% cashmere. Lining: 60% cupro, 40% cotton. Fill: 100% polyester.",
+    "care": "Dry clean.",
+    "source": "collected"
+  },
+  "polo-aran-knit-wool-alpaca-full-zip-sweater-men": {
+    "material": "90% wool, 10% alpaca wool",
+    "care": "Hand wash.",
+    "source": "collected"
+  },
+  "polo-polo-ralph-lauren-yankees-velour-jacket-men": {
+    "material": "Shell: 80% cotton, 20% polyester. Lining: 51% cupro, 49% cotton. Fill: 100% polyester.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-the-beaton-quilted-jacket-men": {
+    "material": "Shell and fill: 100% polyester. Lining: 100% nylon. Collar and cuffs: 100% cotton.",
+    "source": "collected"
+  },
+  "polo-relaxed-fit-wool-cotton-sweater-men": {
+    "material": "55% wool, 45% cotton",
+    "care": "Hand wash.",
+    "source": "collected"
+  },
+  "polo-wool-quarter-zip-sweater-men": {
+    "material": "100% wool",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-rib-knit-cotton-polo-collar-sweater-men": {
+    "material": "100% cotton",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-relaxed-fit-knit-corduroy-polo-shirt-men": {
+    "material": "Shell: 60% cotton, 37% polyester, 3% elastane (exclusive of trim)",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-relaxed-fit-cable-knit-cotton-sweater-men": {
+    "material": "100% cotton",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-textured-cotton-polo-collar-sweater-men": {
+    "material": "100% cotton",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-wool-cashmere-v-neck-sweater-women": {
+    "material": "80% wool, 20% cashmere",
+    "care": "Hand wash.",
+    "source": "collected"
+  },
+  "polo-cable-knit-polo-shirt-women": {
+    "material": "100% cotton",
+    "care": "Machine washable or dry clean.",
+    "source": "collected"
+  },
+  "polo-mini-cable-short-sleeve-henley-sweater-women": {
+    "material": "Body: 100% cotton",
+    "care": "Machine washable or dry clean.",
+    "source": "collected"
+  },
+  "polo-cashmere-v-neck-cardigan-women": {
+    "material": "Body: 100% cashmere",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-wool-cashmere-snapped-jacket-women": {
+    "material": "Shell: 90% wool, 10% cashmere / Lining: 60% cupro, 40% cotton / Fill: 100% polyester",
+    "care": "Dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cashmere-crewneck-cardigan-women": {
+    "material": "100% cashmere",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-wool-cashmere-cardigan-women": {
+    "material": "Body: 80% wool, 20% cashmere",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-wool-cashmere-half-zip-sweater-women": {
+    "material": "80% wool, 20% cashmere.",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-striped-wool-blend-rugby-sweater-women": {
+    "material": "Body: 96% wool, 4% other fibers",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "polo-polo-bear-wool-cashmere-sweater-women": {
+    "material": "Body: 90% wool, 10% cashmere / Design: 60% wool, 19% camel hair, 8% nylon, 6% viscose, 6% cotton, 1% cashmere",
+    "care": "Hand wash or dry clean.",
+    "source": "collected"
+  },
+  "lululemon-flannel-jacket": {
+    "material": "Lining: 100% Polyester (recycled)",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-flannel-mid-rise-pant": {
+    "material": "Pocket Lining: 86% Polyester (recycled), 14% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone": {
+    "material": "Body: 80% Nylon, 20% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-define-jacket-nulu": {
+    "material": "Lining: 89% Polyester (recycled), 11% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-align-high-rise-pant-25": {
+    "material": "Body: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-scuba-evolve-classic-full-zip-hoodie": {
+    "material": "Lining: 95% Cotton, 5% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-scuba-evolve-oversized-jogger-regular": {
+    "material": "Body: 67% Cotton, 33% Polyester (recycled)",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-groove-high-rise-wide-leg-pant-regular": {
+    "material": "Pocket Lining: 90% Nylon, 10% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-align-high-rise-pant-28": {
+    "material": "Body: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-big-cozy-half-zip-women": {
+    "material": "Rib: 95% Cotton, 5% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-big-cozy-oversized-barrel-leg-sweatpant-women": {
+    "material": "Rib: 95% Cotton, 5% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-wunder-puff-oversized-jacket": {
+    "material": "Filling: 80% Grey Goose Down, 20% Grey Goose Feather",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-define-cropped-jacket-nulu": {
+    "material": "Lining: 89% Polyester (recycled), 11% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-scuba-cropped-funnel-neck-half-zip-waffle": {
+    "material": "Lining: 100% Cotton",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-define-cropped-hooded-jacket-nulu": {
+    "material": "Body: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-define-jacket-luon": {
+    "material": "Lining: 56% Polyester, 33% Coolmax Polyester, 11% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-hold-tight-hooded-half-zip": {
+    "material": "Body: 94% Lenzing Modal, 6% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-wunder-train-no-line-piped-high-rise-tight-25": {
+    "material": "Body: 77% Nylon, 23% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-align-no-line-high-rise-pant-25": {
+    "material": "Body: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-license-to-train-high-rise-tight-25-panelled": {
+    "material": "Contrast: 68% Polyamide, 32% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-align-no-line-high-rise-pant-28": {
+    "material": "Body: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-wunder-train-high-rise-tight-with-pockets-28": {
+    "material": "Body: 77% Nylon, 23% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-wunder-train-no-line-high-rise-tight-28": {
+    "material": "Body: 77% Nylon, 23% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-fast-and-free-6-pocket-high-rise-tight-28-updated-design": {
+    "material": "Body: 84% Nylon, 16% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-align-high-rise-pant-with-pockets-28": {
+    "material": "Body: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-groove-nulu-high-rise-flared-pant-regular": {
+    "material": "Body: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-silky-high-rise-wide-leg-yoga-pant": {
+    "material": "Body: 83% Nylon, 17% Elastane",
+    "care": "Machine Wash Cold Gentle",
+    "source": "collected"
+  },
+  "lululemon-cold-weather-running-thermal-tight-29": {
+    "material": "Waistband Lining: 90% Polyester (recycled), 10% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-flow-y-bra-nulu-light-support-a-c-cups": {
+    "material": "Bra Lining: 56% Polyester, 33% Coolmax Polyester, 11% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-flow-y-bra-light-support-c-d-cup-updated-design": {
+    "material": "Under Band: 90% Nylon, 10% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-flexyflex-strappy-yoga-bra-light-support-a-c-cups": {
+    "material": "Lining: 79% Polyamide, 21% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve": {
+    "material": "Bra: 77% Nylon (recycled), 23% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-flexyflex-strappy-longline-yoga-bra-light-support-a-c-cups": {
+    "material": "Body: 80% Polyamide, 20% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-energy-longline-bra-medium-support-b-d-cups-evolve": {
+    "material": "Bra: 77% Recycled Nylon, 23% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-focuser-scoop-neck-bra-nulu-light-support-c-d-cup": {
+    "material": "Bra: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-wundermost-ultra-soft-nulu-scoop-neck-bralette-a-c-cups": {
+    "material": "Body: 62% Polyamide, 38% Lycra Elastane",
+    "source": "collected"
+  },
+  "lululemon-polartec-200-series-fleece-half-zip": {
+    "material": "Pocket: 100% Polyester (recycled)",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-mist-over-windbreaker": {
+    "material": "Body: 80% Polyester (recycled), 20% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-cross-chill-performance-jacket-women": {
+    "material": "Body: / Face: 85% Nylon, 15% Elastane, Middle: 100% Polyurethane, Back: 95% Polyester, 5% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length": {
+    "material": "All: 54% Nylon, 40% Polyester (recycled), 3% Elastane, 3% X-Static Nylon",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-align-no-line-high-rise-short-6": {
+    "material": "Body: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-dance-studio-mid-rise-pant-regular": {
+    "material": "Waistband: 88% Nylon, 12% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-like-a-cloud-ribbed-longline-bra-light-support-b-c-cup": {
+    "material": "Bra: 84% Nylon, 16% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-like-a-cloud-longline-bra-light-support-b-c-cup": {
+    "material": "Bra: 75% Nylon, 25% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "polo-stretch-slim-fit-striped-oxford-shirt-women": {
+    "material": "98% cotton, 2% elastane.",
+    "source": "collected"
+  },
+  "lululemon-wunder-train-piped-sports-bra-medium-support-b-c-cup": {
+    "material": "Bra: 77% Nylon, 23% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-adapted-state-track-jacket": {
+    "material": "Body: 86% Polyester (recycled), 14% Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-lululemon-align-tank-top-light-support-a-b-cup": {
+    "material": "Body: 81% Nylon, 19% Lycra Elastane",
+    "care": "Machine Wash Cold",
+    "source": "collected"
+  },
+  "lululemon-wunder-puff-600-down-fill-long-jacket-women": {
+    "material": "Pocket Lining: 100% Polyester (recycled)",
+    "source": "collected"
+  },
+  "lululemon-softstreme-high-rise-pant-regular": {
+    "material": "Knuckle Side Pocket: 90% Polyester (recycled), 10% Lycra Elastane",
+    "care": "Machine washable.",
     "source": "collected"
   },
   "nobis-alta-performance-shell-jacket-men": {
@@ -144,7 +623,7 @@
     "source": "collected"
   },
   "nobis-ronin-performance-utility-jacket-men": {
-    "care": "machine washable",
+    "care": "Machine washable",
     "source": "collected"
   }
 }

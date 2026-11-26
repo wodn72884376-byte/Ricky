@@ -51,6 +51,8 @@ export type VariantStock = {
    * variant 최고가에서 추론하지 않는다 — 실측에서 그렇게 했다가 없는 43% 세일을 지어냈다.
    */
   onSale: boolean;
+  /** 공식몰 정가(CAD cent). 세일일 때 할인율을 보여 주려고 싣는다. 모르면 null */
+  listCadCents: number | null;
   sizes: VariantSize[];
   /** 이 variant 를 마지막으로 확인한 시각. 신선도 게이트가 요청 시점에 쓴다 */
   checkedAt: string;
@@ -184,6 +186,7 @@ export function toSupabasePayload(
       observedCadCents: observed,
       priceChanged: observed !== null && catalogue !== null && observed !== catalogue,
       onSale: v.sizes.some((s) => s.onSale),
+      listCadCents: v.sizes.reduce<number | null>((m, s) => (s.listPriceCents != null && (m === null || s.listPriceCents > m) ? s.listPriceCents : m), null),
       sizes: v.sizes.map((s) => ({
         label: s.label,
         availability: s.availability,

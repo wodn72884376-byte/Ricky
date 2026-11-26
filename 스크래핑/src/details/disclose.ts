@@ -19,6 +19,11 @@ export type Disclosure = {
   /** 그 상품 페이지가 말한 원산지(나라 이름). 실물 라벨이 다르면 라벨이 우선한다. */
   origin: string | null;
   originText: string | null;
+  /**
+   * 나라가 아니라 **지역**만 적힌 원산지(`MADE IN EUROPE`). 나라 코드로 바꿀 수 없어 origin 에는 안 넣는다 —
+   * 관세 판정이 읽는 값이 아니다. 고시 표에 공식몰 문구 그대로 보여 주는 데만 쓴다(2026-11-16).
+   */
+  region?: string | null;
 };
 
 /** 제목이 이 낱말을 담고 있으면 그 구획으로 본다. 한국·영문 표기를 함께 본다. */
@@ -36,6 +41,9 @@ const HEADS = {
 /** `Made in Vietnam` · `Imported from Canada` · `원산지: 베트남` */
 const ORIGIN_RE =
   /(?:made\s+in|manufactured\s+in|country\s+of\s+origin\s*:?|원산지\s*:?|제조국\s*:?)\s*([A-Za-z가-힣][A-Za-z가-힣 .'-]{1,28})/i;
+
+/** 나라가 아닌 지역 표기. 캐나다구스 니트·플리스가 `MADE IN EUROPE` 이다(실측 2026-11-16: 3개). */
+const REGION = /^(europe|european union|eu)$/i;
 
 /** 나라 이름 뒤에 붙어 오는 군더더기를 자른다. */
 const TIDY = /\s*(?:\.|,|;|\||and\b|with\b|using\b).*$/i;
@@ -94,7 +102,14 @@ const DETAIL_HEADS =
  * `textContent` 가 요소 경계를 지우며 붙여 놓은 것을 되살린다.
  * 실측(룰루레몬): `22% ElastaneBody: 100% NylonLining: …`, `Gentle Do Not BleachLay Flat`.
  */
-const unglue = (s: string) => s.replace(/([a-z)])([A-Z])/g, '$1 $2');
+const unglue = (s: string) =>
+  s
+    .replace(/([a-z)])([A-Z])/g, '$1 $2')
+    /*
+     * 마침표 뒤 공백도 지워진다 — 실측(폴로 여성 크루넥): `Machine washable or dry clean.Imported.Model is …`
+     * 가 한 문장으로 읽혀 모델 키까지 취급주의가 됐다. `U.S.A.` 처럼 대문자 뒤 마침표는 건드리지 않는다.
+     */
+    .replace(/([a-z0-9)%"”])\.([A-Z])/g, '$1. $2');
 
 /**
  * 부위 표기(`Hem Band:` `Body:` `Lining:`) 앞에 구분자를 넣는다. 한 덩어리면 읽을 수 없다.
@@ -159,6 +174,12 @@ function splitMaterialCare(body: string): { material: string; care: string | nul
 
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
 
+/** 혼용률로 시작하는 줄. 부위 이름 하나는 앞에 와도 된다 (`Body: 80% wool`) */
+const LEADING_PCT = /^(?:[A-Z][A-Za-z ]{0,24}:\s*)?\d{1,3}(?:\.\d)?\s?%/;
+
+/** 혼용률만 적힌 줄로 보는 길이. 홍보 문단은 이보다 길다 */
+const SHORT_LINE = 160;
+
 /** 수집기(`readSections`)가 제목 없이 혼용률·관리 문장만 찾아 담을 때 붙이는 제목. */
 export const SNIFFED = '(혼용률·관리)';
 
@@ -213,10 +234,19 @@ export function isHeadingList(body: string, sections: DocSection[]): boolean {
   return hit >= 2 && rest.replace(/[\s·|,.\-/&]/g, '').length === 0;
 }
 
-export function readDisclosure(sections: DocSection[]): Disclosure {
+/**
+ * 수집기가 상품 상세 문구(HIGHLIGHTS · DETAILS …)에 붙이는 제목 머리. `readSections` 와 같은 값.
+ * 이 구획은 화면의 "제품 상세" 용이라 고시 판독에서 뺀다 — 상세 목록 안의
+ * "100% cotton. Machine washable." 한 줄 때문에 목록 전체가 소재가 되면 안 된다.
+ */
+export const DETAIL_HEAD = '(상세) ';
+
+export function readDisclosure(all: DocSection[]): Disclosure {
+  const sections = all.filter((s) => !(s.h ?? '').startsWith(DETAIL_HEAD));
   let material: string | null = null;
   let care: string | null = null;
   let originText: string | null = null;
+  let region: string | null = null;
 
   /*
    * 혼용률이 있는 구획이 제목만 맞는 구획보다 먼저다. 제목이 "Fabric" 이라도
@@ -252,6 +282,59 @@ export function readDisclosure(sections: DocSection[]): Disclosure {
       const m = ORIGIN_RE.exec(`${head} ${body}`);
       const country = m?.[1] ? clean(m[1]).replace(TIDY, '') : '';
       if (m && COUNTRY.test(country)) originText = clean(m[0]);
+      else if (m && !region && REGION.test(country)) region = 'Europe';
+    }
+  }
+
+  /*
+   * 혼용률만 적힌 짧은 줄이 있으면 그것을 소재로 쓴다 — 홍보 문단 속 혼용률보다 정확하다.
+   * 실측(캐나다구스 새 사이트 2026-11-10): "Designed to protect you … Arctic Tech® … 84% polyester
+   * and 16% cotton. …" 문단이 소재가 됐는데, 같은 페이지의 EXTERIOR 줄은 `84% Recycled polyester,
+   * 16% Organic cotton`, FILL 줄은 `750 Fill Power … 90% Down, 10% Feathers` 였다. 홍보 문단의
+   * 숫자는 라벨과 다르기도 했다(Chilliwack: 문단 62% · 라벨 61%).
+   * 충전재 줄은 `충전재:` 를 붙여 겉감과 구분한다 — 다운 혼용률은 고시에서 따로 읽힌다.
+   */
+  /*
+   * 목록 속 한 줄도 후보다 — 실측(폴로 2026-11-15): 핏·실측·봉제·소재·관리가 한 목록에 섞여 있어
+   * 구획 전체가 소재가 됐다("Regular Fit: wider at the chest …"). 목록을 줄·문장으로 쪼개
+   * **혼용률로 시작하는 것**(`90% wool, 10% cashmere.` · `Body: 80% wool, 20% cashmere.`)만 쓴다.
+   * 상세 구획(`(상세) …`)도 여기서는 본다 — 줄바꿈이 살아 있는 쪽이 그것이다.
+   * 혼용률로 시작해야 하므로 홍보 문장 속 숫자("crafted from a blend of 84% polyester …")는 안 잡힌다.
+   */
+  const pieces = all.flatMap((s) =>
+    (s.t ?? '')
+      .split(/\n+/)
+      .flatMap((l) => clean(unglue(l)).split(/(?<=\.)\s+(?=[A-Z0-9])/))
+      .map((x) => x.replace(/\.$/, ''))
+      .filter((x) => LEADING_PCT.test(x)),
+  );
+  const lines = [...sections.map((s) => clean(unglue(s.t ?? ''))), ...pieces].filter(
+    (t) => t.length <= SHORT_LINE && COMPOSITION.test(t) && !CARE_WORDS.test(t),
+  );
+  const distinct = [...new Set(lines)].slice(0, 3);
+  if (distinct.length > 0 && (!material || material.length > SHORT_LINE)) {
+    const fill = (t: string) => /\bfill power\b|\b(down|feathers?)\b/i.test(t) && !/\b(nylon|polyester|polyamide|cotton|wool)\b/i.test(t);
+    material = [...distinct.filter((t) => !fill(t)), ...distinct.filter(fill).map((t) => `충전재: ${t}`)].join(' / ');
+  }
+
+  /*
+   * 상세 구획의 원산지 — 그 상품의 DETAILS 서랍 맨 아래 `MADE IN CANADA` 줄이다(캐나다구스).
+   * 수집기가 서랍을 `(상세) …` 로 담기 시작한 뒤로는 거기에만 있었다 — 실측(2026-11-15):
+   * 예전 형식 캡처가 정리되자 아동 7개의 원산지가 통째로 사라졌다.
+   * 상세 구획은 그 상품의 표기이므로 규칙 5 에 맞는다. 메뉴는 여기 들어오지 않는다.
+   */
+  if (!originText) {
+    for (const s of all.filter((x) => (x.h ?? '').startsWith(DETAIL_HEAD))) {
+      for (const line of (s.t ?? '').split(/\n+/)) {
+        const m = ORIGIN_RE.exec(clean(line));
+        const c = m?.[1] ? clean(m[1]).replace(TIDY, '') : '';
+        if (m && COUNTRY.test(c)) {
+          originText = clean(m[0]);
+          break;
+        }
+        if (m && !region && REGION.test(c)) region = 'Europe';
+      }
+      if (originText) break;
     }
   }
 
@@ -262,5 +345,7 @@ export function readDisclosure(sections: DocSection[]): Disclosure {
     care,
     origin: country && COUNTRY.test(country) ? country : null,
     originText,
+    // 나라를 읽었으면 지역은 버린다 — 나라가 더 구체적이다
+    region: country && COUNTRY.test(country) ? null : region,
   };
 }

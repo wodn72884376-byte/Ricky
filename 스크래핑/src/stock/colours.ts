@@ -30,6 +30,14 @@ export function colourKey(url: string): string {
   try {
     const u = new URL(url);
     u.hash = '';
+    /*
+     * 검색·추적 꼬리는 페이지를 바꾸지 않는다. 남겨 두면 같은 상품이 다른 주소로 보여
+     * 중복 등록된다 — 실측: 폴로 Quarter-Zip 이 검색 결과 주소(`…&q=…&start=1`)로 등록돼 있었다.
+     * 색상을 고르는 쿼리(`variant` · `Color` · `dwvar_…`)는 남긴다.
+     */
+    for (const k of [...u.searchParams.keys()]) {
+      if (/^(q|start|lang|rootlevelcat|br|srsltid|gclid|fbclid|ref|utm_.*)$/i.test(k)) u.searchParams.delete(k);
+    }
     u.searchParams.sort();
     return u.href.replace(/\/$/, '');
   } catch {

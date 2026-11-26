@@ -7,6 +7,9 @@ import { ProductGallery } from '@/components/store/product-gallery';
 import { ProductDisclosureTable } from '@/components/store/product-disclosure-table';
 import { ProductSpecs } from '@/components/store/product-specs';
 import { ProductDetails } from '@/components/store/product-details';
+import { ProductPackaging } from '@/components/store/product-packaging';
+import { ProductSizeChart } from '@/components/store/product-size-chart';
+import { sizeChartFor } from '@/lib/size-charts';
 import { Disclosure } from '@/components/store/disclosure';
 import { ProductOptions } from './product-options';
 import { loadWishedKeys } from './wished';
@@ -52,6 +55,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
   const { slug } = await params;
   const product = findProduct(slug);
   if (!product) notFound();
+  const sizeChart = sizeChartFor(product);
 
   const sp = await searchParams;
   const raw = Number(typeof sp.color === 'string' ? sp.color : 0);
@@ -144,7 +148,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
             배송비 <span data-numeric>{formatKrw(shippingKrw)}</span>
           </p>
 
-          <ProductOptions product={product} colorIndex={colorIndex} wishedKeys={wishedKeys} />
+          <ProductOptions product={product} colorIndex={colorIndex} wishedKeys={wishedKeys} hasSizeChart={sizeChart !== null} />
 
           <div className="mt-10">
             <Disclosure title="배송 정보">
@@ -182,6 +186,11 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
 
       {/* 공식몰 상품 상세 — 상품 단위 (아크테릭스) */}
       <ProductDetails product={product} />
+
+      {/* 포장 — 공식 패키지를 그대로 보내는 상품만 (캐나다구스). 없으면 섹션을 만들지 않는다 */}
+      <ProductPackaging product={product} />
+      {/* 사이즈표 — 공식 출처로 확인한 상품만. 없으면 섹션을 만들지 않는다 */}
+      {sizeChart && <ProductSizeChart chart={sizeChart} />}
 
       {/* 상품 사양 — 선택한 색상 기준 (코치). 법정 고시 표보다 위에 둔다 */}
       <ProductSpecs variant={variant} />

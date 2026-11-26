@@ -16,6 +16,7 @@
 import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { adoptStrayCaptures } from './adopt.ts';
 import { CAPTURE_FILE_PREFIX } from './bookmarklet.ts';
 import { log } from '../core/logger.ts';
 
@@ -96,6 +97,11 @@ export function alreadyProcessed(names: Iterable<string>, lastRunAt: number | nu
 export type WatchOptions = {
   dir: string;
   /**
+   * 크롬이 이름·위치를 무시하고 떨어뜨린 수집 파일을 찾을 곳(다운로드 폴더). 주면 회차마다
+   * 여기서 수집 파일을 내용으로 알아보고 `dir` 로 옮긴 뒤 훑는다 (stock/adopt.ts).
+   */
+  strayDir?: string;
+  /**
    * 마지막으로 파이프라인을 돌린 시각(epoch ms). 이보다 새 파일은 켜자마자 처리한다.
    * 없으면 예전처럼 켤 때 있던 파일을 전부 건너뛴다.
    */
@@ -117,6 +123,13 @@ export async function watchCaptures(opts: WatchOptions): Promise<void> {
    * 켤 때 이미 있던 파일 중 마지막 회차 **이전** 것만 처리한 것으로 친다.
    * 그 뒤에 생긴 파일(감시가 꺼져 있는 동안 들어온 것)은 첫 회차에 바로 돌린다.
    */
+  const adopt = async () => {
+    if (!opts.strayDir) return;
+    const moved = await adoptStrayCaptures(opts.strayDir, opts.dir).catch(() => []);
+    for (const m of moved) log.info(`  수집 파일 옮김: ${m.from} → ${m.to}`);
+  };
+
+  await adopt();
   const initial = await snapshot(opts.dir);
   const processed =
     opts.lastRunAt === undefined ? new Set<string>(initial.keys()) : alreadyProcessed(initial.keys(), opts.lastRunAt);
@@ -133,6 +146,7 @@ export async function watchCaptures(opts: WatchOptions): Promise<void> {
   for (let tick = 0; opts.maxTicks === undefined || tick < opts.maxTicks; tick += 1) {
     await sleep(everyMs);
 
+    await adopt();
     const cur = await snapshot(opts.dir);
     const { settled } = diffCaptures(prev, cur, processed);
     prev = cur;

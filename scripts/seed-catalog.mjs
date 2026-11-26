@@ -6,6 +6,12 @@
  * 사용:
  *   npm run db:seed              무엇이 바뀌는지만 보여준다 (기본)
  *   npm run db:seed -- --commit  실제로 쓴다
+ *   npm run db:seed -- --commit --new-only
+ *                                DB 에 **없는 상품만** 넣는다. 이미 있는 상품은 건드리지 않는다
+ *
+ * `--new-only` 는 공식몰 URL 등록(감시 서비스가 자동으로 부른다)을 위한 것이다. 전체 시드는
+ * 이미 있는 상품을 카탈로그 값으로 덮어 `/admin` 에서 고친 값을 되돌리므로, 사람이 보지 않는
+ * 자동 경로에서는 쓰면 안 된다.
  *
  * **기본이 미리보기다.** 운영 DB 에 쓰는 건 되돌리기 어렵다 (load-stock.mjs 와 같은 규칙).
  *
@@ -37,8 +43,10 @@ await loadEnv();
 
 const { CATALOG } = await import('../src/lib/catalog.generated.ts');
 const { productRow, variantRows, canonicalSize } = await import('../src/lib/db/seed-rows.ts');
+const { computeStorePrice } = await import('../src/lib/pricing/index.ts');
 
 const COMMIT = process.argv.includes('--commit');
+const NEW_ONLY = process.argv.includes('--new-only');
 
 /** 수집 결과에서 상품별로 실제 관측된 사이즈를 모은다. 없으면 빈 맵이다. */
 async function observedSizes() {
@@ -70,8 +78,8 @@ async function observedSizes() {
 
 // ── 올릴 것 계산 ─────────────────────────────────────────────────
 const observed = await observedSizes();
-const products = CATALOG.map(productRow);
-const variants = CATALOG.flatMap((p) => variantRows(p, observed.get(p.slug) ?? []));
+let products = CATALOG.map(productRow);
+let variants = CATALOG.flatMap((p) => variantRows(p, observed.get(p.slug) ?? []));
 
 const addedSizes = CATALOG.flatMap((p) => {
   const have = new Set(p.sizes.map(canonicalSize));
@@ -87,17 +95,30 @@ const usedBrands = [...new Set(products.map((p) => p.brand_slug))].sort();
 console.log(`카탈로그 상품 ${products.length}개 · 옵션 ${variants.length}개`);
 console.log(`브랜드: ${usedBrands.join(', ')}`);
 
-// SKU 는 DB 에서 전역 unique 다. 중복이 있으면 insert 가 통째로 실패하므로 먼저 잡는다.
-const skuSeen = new Map();
-for (const v of variants) skuSeen.set(v.sku, (skuSeen.get(v.sku) ?? 0) + 1);
-const dupes = [...skuSeen].filter(([, n]) => n > 1);
+/*
+ * SKU 는 DB 에서 전역 unique 다. 중복이 있으면 insert 가 통째로 실패한다.
+ *
+ * 예전엔 여기서 전체를 멈췄다. 실측(2026-11-09): Murray Parka 한 상품의 색상이 두 폴더에 생겨
+ * SKU 가 겹쳤고, 함께 등록하던 **18건이 전부** 올라가지 못했다. 이제 **겹친 상품만 빼고** 나머지는
+ * 올린다. 뺀 상품은 크게 알린다 — 고칠 때까지 그 상품만 DB 에 반영되지 않는다.
+ */
+const skuOwners = new Map();
+for (const v of variants) {
+  if (!skuOwners.has(v.sku)) skuOwners.set(v.sku, []);
+  skuOwners.get(v.sku).push(v.product_slug);
+}
+const dupes = [...skuOwners].filter(([, owners]) => owners.length > 1);
 if (dupes.length > 0) {
-  console.error(`\nSKU 중복 ${dupes.length}건 — 올리기 전에 고쳐야 한다:`);
-  for (const [sku, n] of dupes.slice(0, 10)) console.error(`  ${sku} × ${n}`);
-  process.exit(1);
+  const blocked = new Set(dupes.flatMap(([, owners]) => owners));
+  console.error(`\n⚠ SKU 중복 ${dupes.length}건 — 이 상품 ${blocked.size}개는 이번에 올리지 않는다 (나머지는 계속):`);
+  for (const [sku, owners] of dupes.slice(0, 10)) console.error(`  ${sku} — ${[...new Set(owners)].join(', ')} (${owners.length}행)`);
+  if (dupes.length > 10) console.error(`  … 외 ${dupes.length - 10}건`);
+  console.error('  같은 색상이 두 폴더에 있거나, 같은 상품이 두 번 등록된 것이다. 폴더를 정리한 뒤 catalog:import 를 다시 돌린다.\n');
+  products = products.filter((p) => !blocked.has(p.slug));
+  variants = variants.filter((v) => !blocked.has(v.product_slug));
 }
 
-const missing = products.filter((p) => !p.origin_country || !p.material || !p.care);
+const missing = products.filter((p) => !(p.origin_country || p.origin_note) || !p.material || !p.care);
 console.log(`고시 항목이 덜 찬 상품 ${missing.length}개 — 전부 draft 로 올라간다`);
 
 const db = adminClient();
@@ -124,6 +145,130 @@ const { data: existing, error: exErr } = await db.from('products').select('slug,
 if (exErr) dbUnreachable('products 조회', exErr);
 
 const known = new Set(existing.map((p) => p.slug));
+if (NEW_ONLY) {
+  /*
+   * 없는 것만 넣는다 — 새 상품, 그리고 **이미 있는 상품의 새 옵션**(색상·사이즈).
+   * 공식몰 URL 등록에 이미 있는 상품의 다른 색상 주소를 넣으면 폴더에 색상이 더해진다.
+   * 상품만 보면 그 색상이 DB 에 영영 안 들어간다. 있는 행은 하나도 고치지 않는다.
+   */
+  const have = new Set();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from('product_variants').select('size, color, products(slug)').range(from, from + 999);
+    if (error) dbUnreachable('옵션 조회', error);
+    for (const v of data) have.add(`${v.products?.slug}|${v.size}|${v.color}`);
+    if (data.length < 1000) break;
+  }
+  products = products.filter((p) => !known.has(p.slug));
+  const fresh = new Set(products.map((p) => p.slug));
+  variants = variants.filter(
+    (v) => fresh.has(v.product_slug) || (known.has(v.product_slug) && !have.has(`${v.product_slug}|${v.size}|${v.color}`)),
+  );
+  const extra = variants.filter((v) => known.has(v.product_slug));
+  console.log(`--new-only: 새 상품 ${products.length}개 · 기존 상품의 새 옵션 ${extra.length}개만 넣는다 (있는 행은 빈 칸만 채운다)`);
+  for (const v of extra.slice(0, 8)) console.log(`  + ${v.product_slug} ${v.color} ${v.size}`);
+  /*
+   * 비어 있는 칸은 채운다 — **DB 값이 null 일 때만.** 사람이 넣은 값은 덮지 않는다.
+   *   - official_url: 예전 임포터가 아크테릭스 intake 상품의 주소를 못 읽어 null 로 들어갔다
+   *     (2026-11-07: 7건). 주소가 없으면 재고 수집도, 등록 확인도 그 상품을 못 찾는다.
+   *   - origin_country · material · care: 공식몰 URL 로 등록한 상품이 상세 수집 전에 시드돼
+   *     고시가 빈 채로 들어갔다(2026-11-07: 아크테릭스 7건 — 관리자 화면 '원산지·소재·취급주의 없음').
+   *     값은 공식몰 상품 페이지 표기다(규칙 5). 칸마다 따로 본다 — 사람이 하나만 채웠어도 나머지는 채운다.
+   */
+  const FILLABLE = ['official_url', 'origin_country', 'origin_note', 'material', 'care'];
+  /*
+   * 수집값이 아니라 코드가 정하는 칸 — 브랜드와 상관없이 채운다.
+   * origin_note 는 disclosure.ts 의 브랜드 단위 나열 표기다(2026-11-16 운영자 결정).
+   */
+  const CODE_DERIVED = new Set(['official_url', 'origin_note']);
+  /*
+   * 고시 칸은 **아크테릭스만** 자동으로 채운다. 아크테릭스 값은 상세 수집기가 공식몰의
+   * Materials & Care 구획을 항목별로 읽어 온 것이다. 다른 브랜드는 페이지 문단을 통째로
+   * 걷어 와서, 캐나다구스 소재 칸에 'Designed to protect you…' 같은 홍보 문장이 들어 있다
+   * (2026-11-07 미리보기에서 10건). 그게 DB 에 들어가면 고시가 '채워진' 것으로 보여 게시
+   * 조건을 통과한다. 그 브랜드들은 고시-검토표.csv 를 사람이 확인한 뒤 넣는다.
+   */
+  const DISCLOSURE_AUTOFILL = new Set(['arcteryx']);
+  /*
+   * 한국 공식몰 고시를 사람이 옮겨 적은 상품은 브랜드와 상관없이 채운다
+   * (scripts/korean-disclosure.json — 원문 확인을 거친 값이라 검토표를 다시 거칠 이유가 없다).
+   */
+  const { readFile: readKr } = await import('node:fs/promises');
+  const { join: joinKr } = await import('node:path');
+  const koreanReviewed = new Set(
+    Object.keys(
+      JSON.parse(await readKr(joinKr(ROOT, 'scripts/korean-disclosure.json'), 'utf8').catch(() => '{}')),
+    ).filter((k) => !k.startsWith('_')),
+  );
+  const rowOf = new Map(CATALOG.map((c) => [c.slug, productRow(c)]));
+  const brandOf = new Map(CATALOG.map((c) => [c.slug, c.brandSlug]));
+  const { data: rows, error: bErr } = await db
+    .from('products')
+    .select(`id, slug, ${FILLABLE.join(', ')}`)
+    .or(FILLABLE.map((c) => `${c}.is.null`).join(','));
+  if (bErr) dbUnreachable('빈 칸 있는 상품 조회', bErr);
+  const fills = [];
+  for (const r of rows) {
+    const row = rowOf.get(r.slug);
+    if (!row) continue;
+    const patch = {};
+    for (const c of FILLABLE) {
+      if (!CODE_DERIVED.has(c) && !DISCLOSURE_AUTOFILL.has(brandOf.get(r.slug)) && !koreanReviewed.has(r.slug)) continue;
+      if (r[c] == null && row[c] != null) patch[c] = row[c];
+    }
+    if (Object.keys(patch).length) fills.push({ id: r.id, slug: r.slug, patch });
+  }
+  if (fills.length) {
+    console.log(`비어 있는 칸을 채울 상품 ${fills.length}개${COMMIT ? '' : ' (미리보기)'}`);
+    for (const f of fills) console.log(`  ~ ${f.slug}: ${Object.keys(f.patch).join(', ')}`);
+  }
+  if (COMMIT) {
+    let filled = 0;
+    for (const f of fills) {
+      let q = db.from('products').update(f.patch).eq('id', f.id);
+      for (const c of Object.keys(f.patch)) q = q.is(c, null); // 그사이 사람이 채웠으면 덮지 않는다
+      const { error } = await q;
+      if (!error) filled += 1;
+    }
+    if (filled) console.log(`비어 있던 칸 채움 — 상품 ${filled}개`);
+  }
+
+  /*
+   * 한국 공식몰 고시는 **있는 값도 바꾼다** (운영자 지시 2026-11-10: "코치 원산지·소재·취급주의는
+   * 한국 공식홈페이지에서 가져와서 적용해"). 캐나다 공식몰 영문을 옮긴 값보다 법정 고시 원문이 맞다.
+   * 바뀌는 칸마다 전후를 보여 준다.
+   */
+  if (koreanReviewed.size) {
+    const { data: krRows, error: krErr } = await db
+      .from('products')
+      .select('id, slug, origin_country, material, care')
+      .in('slug', [...koreanReviewed]);
+    if (krErr) dbUnreachable('한국 고시 상품 조회', krErr);
+    let changed = 0;
+    for (const r of krRows) {
+      const row = rowOf.get(r.slug);
+      if (!row) continue;
+      const patch = {};
+      for (const c of ['origin_country', 'material', 'care']) {
+        if (row[c] != null && r[c] !== row[c]) patch[c] = row[c];
+      }
+      if (!Object.keys(patch).length) continue;
+      console.log(`한국 공식몰 고시로 바꿈${COMMIT ? '' : ' (미리보기)'} — ${r.slug}`);
+      for (const c of Object.keys(patch)) {
+        console.log(`    ${c}: ${String(r[c] ?? '(빈 칸)').slice(0, 60)} → ${String(patch[c]).slice(0, 60)}`);
+      }
+      if (COMMIT) {
+        const { error } = await db.from('products').update(patch).eq('id', r.id);
+        if (error) console.error(`    실패: ${error.message}`);
+        else changed += 1;
+      }
+    }
+    if (COMMIT && changed) console.log(`한국 공식몰 고시 반영 — 상품 ${changed}개`);
+  }
+  if (products.length === 0 && variants.length === 0) {
+    console.log('새로 넣을 것이 없다.');
+    process.exit(0);
+  }
+}
 const added = products.filter((p) => !known.has(p.slug));
 const updated = products.filter((p) => known.has(p.slug));
 const published = existing.filter((p) => p.status === 'active').length;
@@ -162,8 +307,10 @@ const productPayload = products.map(({ brand_slug, status, ...rest }) => ({
   status: statusOf.get(rest.slug) ?? status,
 }));
 
-const { error: pErr } = await db.from('products').upsert(productPayload, { onConflict: 'slug' });
-if (pErr) dbUnreachable('products 적재', pErr);
+if (productPayload.length > 0) {
+  const { error: pErr } = await db.from('products').upsert(productPayload, { onConflict: 'slug' });
+  if (pErr) dbUnreachable('products 적재', pErr);
+}
 console.log(`상품 ${productPayload.length}개 적재`);
 
 // variant 는 product_id 가 필요하므로 방금 쓴 것을 다시 읽는다.
@@ -194,18 +341,27 @@ for (let from = 0; ; from += 1000) {
   if (data.length < 1000) break;
 }
 
+/*
+ * 공식몰에서 본 원가는 지키되 **판매가는 그 원가로 새 공식을 다시 계산한다** (2026-11-16).
+ * 예전엔 DB 판매가를 통째로 지켰는데, 그러면 판매가 공식을 바꿔도 공식몰 관측이 붙은
+ * 옵션(거의 전부)이 옛 판매가로 남는다. 재고 적재(price-sync)도 같은 공식을 쓴다.
+ */
+const categoryOf = new Map(products.map((p) => [p.slug, p.category]));
+const brandOf = new Map(CATALOG.map((p) => [p.slug, p.brandSlug]));
 let kept = 0;
 const variantPayload = variants.map(({ product_slug, ...rest }) => {
   const product_id = productId.get(product_slug);
   const live = synced.get(`${product_id}|${rest.size}|${rest.color}`);
-  if (live && (live.cost_cad_cents !== rest.cost_cad_cents || live.price_krw !== rest.price_krw)) kept += 1;
+  if (!live) return { ...rest, product_id };
+  if (live.cost_cad_cents !== rest.cost_cad_cents) kept += 1;
   return {
     ...rest,
     product_id,
-    ...(live ? { cost_cad_cents: live.cost_cad_cents, price_krw: live.price_krw } : {}),
+    cost_cad_cents: live.cost_cad_cents,
+    price_krw: computeStorePrice(live.cost_cad_cents, categoryOf.get(product_slug) ?? '', brandOf.get(product_slug) ?? '').priceKrw,
   };
 });
-if (kept > 0) console.log(`공식몰 가격에 맞춰진 판매가 ${kept}개 옵션은 그대로 둔다`);
+if (kept > 0) console.log(`공식몰에서 본 원가 ${kept}개 옵션은 그 원가로 판매가를 계산한다`);
 
 /*
  * 한 번에 다 보내면 요청이 커져 타임아웃이 난다. 200 개씩 끊는다.

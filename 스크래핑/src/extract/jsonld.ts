@@ -71,6 +71,14 @@ const str = (v: unknown): string | null => {
   return null;
 };
 
+/**
+ * variant 의 size. 문자열이 보통이지만 룰루레몬은 기장이 있는 상품에서 배열로 준다 —
+ *   size: ["8", { "@type": "SizeSpecification", hasMeasurement: { name: "inseam", value: "25" } }]
+ * 예전엔 str() 이 배열을 못 읽어 Align 팬츠 594칸이 전부 사이즈 미확인('-')이 됐다 (실측 2026-11-20).
+ * 배열이면 앞에서부터 처음 읽히는 값을 쓴다. 기장은 상품(25"/28")이 이미 갈라 놓았다.
+ */
+const sizeOf = (v: unknown): string | null => (Array.isArray(v) ? (v.map(str).find(Boolean) ?? null) : str(v));
+
 /** offers 는 Offer | AggregateOffer | Offer[] 중 무엇이든 올 수 있다. */
 type OfferInfo = {
   currency: string | null;
@@ -162,7 +170,7 @@ function readVariants(node: Json, expected: 'CAD' | 'KRW'): Variant[] {
     if (offer.currency && offer.currency !== expected) continue; // 통화 불일치분은 버린다
 
     let color = str(vn.color);
-    let size = str(vn.size);
+    let size = sizeOf(vn.size);
     let colourCode: string | null = null;
     /*
      * 색상·사이즈 칸이 비어 있으면 **이름에서** 읽는다.
@@ -394,7 +402,7 @@ export function extractProductFromNodes(
           sku: str(node.sku) ?? str(node.mpn),
           gtin: str(node.gtin14) ?? str(node.gtin13) ?? str(node.gtin) ?? null,
           color: str(node.color),
-          size: str(node.size),
+          size: sizeOf(node.size),
           priceMinor: expected === 'CAD' ? groupOffer.priceMinorCad : groupOffer.priceKrw,
           listPriceMinor: null,
           availability: groupOffer.availability,

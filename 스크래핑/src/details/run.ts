@@ -10,9 +10,9 @@
  * 한 건 때문에 전체를 다시 돌리지 않는다.
  *
  * 결과: `data/제품상세-<태그>.json`
- * 사용: npx tsx src/details/run.ts [--limit N]
+ * 사용: npx tsx src/details/run.ts [--limit N] [--missing]
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
@@ -52,6 +52,22 @@ async function targets(): Promise<Target[]> {
     .map((t) => ({ slug: t.slug, url: t.urls[0]! }));
 }
 
+/** 지난 회차 파일들에 이미 상세가 있는 상품을 뺀다. */
+async function withoutDetails(list: Target[]): Promise<Target[]> {
+  const have = new Set<string>();
+  const files = (await readdir(DATA_DIR).catch(() => [] as string[]))
+    .filter((f) => f.startsWith('제품상세-') && f.endsWith('.json'));
+  for (const f of files) {
+    try {
+      const parsed = JSON.parse(await readFile(join(DATA_DIR, f), 'utf8')) as { products?: Record<string, unknown> };
+      for (const slug of Object.keys(parsed.products ?? {})) have.add(slug);
+    } catch {
+      log.warn(`${f} 를 읽지 못했다 — 그 파일의 상품은 없는 것으로 본다`);
+    }
+  }
+  return list.filter((t) => !have.has(t.slug));
+}
+
 async function fetchOne(browser: Browser, t: Target): Promise<ArcteryxDetails | null> {
   for (let attempt = 0; attempt <= MAX_RETRY; attempt += 1) {
     // 컨텍스트를 매번 새로 연다. 챌린지 쿠키가 쌓여 페이지가 달라지는 것을 막는다.
@@ -78,8 +94,14 @@ async function fetchOne(browser: Browser, t: Target): Promise<ArcteryxDetails | 
 
 const limitArg = process.argv.indexOf('--limit');
 const limit = limitArg > -1 ? Number(process.argv[limitArg + 1]) : Infinity;
-
-const all = await targets();
+/*
+ * --missing: 이미 상세가 있는 상품은 다시 열지 않는다.
+ * 실측(2026-11-07): 공식몰 URL 로 등록한 아크테릭스 7개가 원산지·소재·취급주의 없이 올라왔다.
+ * 이 수집은 카탈로그 전체를 도는 수동 작업이라 10/8 이후 돌지 않았고, 등록 흐름은 이걸 부르지 않았다.
+ * 새 상품 몇 개 때문에 전체를 다시 두드리지 않도록 빠진 것만 고른다 (규칙 8).
+ */
+const missingOnly = process.argv.includes('--missing');
+const all = missingOnly ? await withoutDetails(await targets()) : await targets();
 
 /*
  * robots.txt 가 막은 경로는 열지 않는다 (CLAUDE.md 규칙 8).
@@ -97,6 +119,10 @@ if (disallowed > 0) log.warn(`robots.txt 가 막은 ${disallowed}건은 건너�
 const list = allowed.slice(0, limit);
 log.info(`아크테릭스 상품 ${list.length}개`);
 if (list.length === 0) {
+  if (missingOnly) {
+    log.info('상세가 빠진 상품이 없다.');
+    process.exit(0);
+  }
   log.warn('대상이 없다. 먼저 npm run stock 으로 공식몰 URL 을 해석해라.');
   process.exit(0);
 }

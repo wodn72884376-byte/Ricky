@@ -20,3 +20,32 @@ export const AS_CONTACT = [
 
 /** 구매 경로. 어디서 사 오는지를 밝힌다. */
 export const PURCHASE_ROUTE = '해외 직영점 및 공식 판매처';
+
+/**
+ * 제조국 나열 표기 — 브랜드 단위 (운영자 결정 2026-11-16, CLAUDE.md 규칙 5).
+ *
+ * 이 브랜드들은 캐나다 공식몰 상품 페이지에 제조국이 없고, 같은 상품도 생산 시기마다 공장이 달라
+ * 나라 하나로 특정할 수 없다. 상품의 제조국(origin_country)을 모를 때만 이 문구를 쓴다 —
+ * 실물 라벨이나 공식 표기로 확인되면 그 값이 이긴다.
+ *
+ * - **화면 표시용이다.** 관세 계산(CKFTA)은 origin_country 만 본다. 이 문구가 있어도 협정세율을 주지 않는다.
+ * - **캐나다를 넣지 않는다.** 넣으면 고객이 관세 면제를 기대한다.
+ * - 실제 제조국은 출고 전 검수에서 라벨로 확인한다 — 그래서 `실물 라벨 기준` 을 붙인다.
+ */
+export const ORIGIN_NOTE_BY_BRAND: Record<string, string> = {
+  polo: '중국·방글라데시 외 다수국 (생산 시기별 상이, 실물 라벨 기준)',
+  lululemon: '베트남·중국 등 (생산 시기별 상이, 실물 라벨 기준)',
+  /*
+   * 2026-11-16 추가 — 공식몰에서 제조국을 못 읽은 상품만 쓴다(아크테릭스 4개 · 코치 16개).
+   * 나라 목록은 같은 브랜드에서 **우리가 확인한 제조국** 순이다: 아크테릭스 카탈로그 베트남 15 ·
+   * 방글라데시 12 · 중국 5, 코치 캄보디아 · 필리핀(한국 공식몰 고시).
+   */
+  arcteryx: '베트남·방글라데시·중국 외 다수국 (생산 시기별 상이, 실물 라벨 기준)',
+  coach: '캄보디아·필리핀 외 다수국 (생산 시기별 상이, 실물 라벨 기준)',
+};
+
+/** 제조국을 모를 때 쓸 나열 문구. 제조국을 알거나 브랜드에 문구가 없으면 null. */
+export function originNoteFor(brandSlug: string | null | undefined, originCountry?: string | null): string | null {
+  if (originCountry) return null;
+  return ORIGIN_NOTE_BY_BRAND[brandSlug ?? ''] ?? null;
+}

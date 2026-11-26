@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BUSINESS } from '@/lib/business';
 import { BRAND_COLUMNS, brandShort } from '@/lib/nav';
 import { Container } from './container';
 
@@ -62,9 +63,18 @@ export function SiteFooter() {
         <div className="flex flex-col gap-12 lg:flex-row lg:gap-16">
           <div className="flex flex-col gap-3 lg:w-[38%] lg:shrink-0">
             <p className="text-nav font-extrabold tracking-tight text-ink">RICKY</p>
-            {/* TODO(business): 상호·알버타 사업자번호·소재지·대표·연락처 확정 후 교체 */}
-            <p className="text-meta text-muted-text">
-              캐나다 알버타주 캘거리 · [FILL IN: 상호 / 사업자번호 / 소재지 / 대표 / 연락처]
+            {/* 사업자 정보는 src/lib/business.ts 한 곳에서 고친다 */}
+            <p className="text-meta leading-relaxed text-muted-text">
+              상호 {BUSINESS.name}({BUSINESS.nameKo}) · 대표 {BUSINESS.owner}
+              <br />
+              소재지 {BUSINESS.address}
+              <br />
+              캐나다 사업자번호(CRA BN) {BUSINESS.businessNumber} · 알버타 등록번호 {BUSINESS.albertaRegistration} ·
+              캘거리 사업자 면허 {BUSINESS.cityLicence}
+              <br />
+              {BUSINESS.email || BUSINESS.phone
+                ? [BUSINESS.phone && `전화 ${BUSINESS.phone}`, BUSINESS.email && `이메일 ${BUSINESS.email}`].filter(Boolean).join(' · ')
+                : '문의 고객센터 1:1 문의 · 카카오톡 채널'}
             </p>
             <p className="text-meta leading-relaxed text-muted-text">
               RICKY는 캐나다 현지 공식 매장에서 상품을 직접 매입해 판매하는 독립 사업자입니다.

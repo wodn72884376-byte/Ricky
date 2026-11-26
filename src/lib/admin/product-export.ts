@@ -1,4 +1,4 @@
-import { publishBlockers, type AdminProductRow } from '@/components/admin/product-table';
+import { publishBlockers, type AdminProductRow } from '@/lib/admin/product-row';
 
 /**
  * 상품 목록 → 엑셀에서 열리는 CSV.

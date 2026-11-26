@@ -6,6 +6,7 @@
  */
 import { CATALOG, type CatalogProduct, type CatalogVariant } from './catalog.generated';
 import { swatchHex } from './color-swatch';
+import { addedAtOf, isNewProduct } from './new-products';
 import { BRAND_COLUMNS, type CategoryEntry, type Gender } from './nav';
 import { type CheckoutLine } from './checkout';
 import { quoteShipping } from './shipping';
@@ -84,7 +85,9 @@ export function toCardProps(p: CatalogProduct): ProductCardProps & {
     compareAtKrw: p.krRetailKrw && p.krRetailKrw > p.priceKrw ? p.krRetailKrw : undefined,
     colors: colorChips(p),
     category: p.category,
-    arrivedAt: '2026-08-27',
+    // 등록일을 아는 상품만 실제 날짜다. 모르는 상품은 첫 입고일로 둔다 — 신상품순에서 뒤로 간다
+    arrivedAt: addedAtOf(p.slug) ?? '2026-08-27',
+    isNew: isNewProduct(p.slug),
   };
 }
 
@@ -98,6 +101,25 @@ export function colorChips(p: CatalogProduct) {
 
 export function allProducts() {
   return CATALOG;
+}
+
+/**
+ * 브랜드를 번갈아 섞은 순서 — 홈 '전체 상품' 그리드 (운영자 요청 2026-11-16).
+ *
+ * 카탈로그 파일은 브랜드별로 이어 붙어 있어 아크테릭스가 앞 수십 칸을 다 차지했다. 첫 화면에
+ * 아크테릭스만 보이면 다른 브랜드를 취급한다는 사실이 안 보인다. 브랜드마다 한 개씩 돌아가며 놓고,
+ * 같은 브랜드 안의 순서는 카탈로그 순서를 지킨다. 무작위로 섞지 않는다 — 새로고침마다 바뀌면
+ * 서버·클라이언트 렌더가 어긋나고, 운영자가 "아까 본 상품" 을 다시 못 찾는다.
+ */
+export function mixedByBrand<T extends { brandSlug: string }>(items: readonly T[]): T[] {
+  const queues = new Map<string, T[]>();
+  for (const p of items) queues.set(p.brandSlug, [...(queues.get(p.brandSlug) ?? []), p]);
+  const out: T[] = [];
+  const lists = [...queues.values()];
+  for (let i = 0; out.length < items.length; i++) {
+    for (const q of lists) if (i < q.length) out.push(q[i]!);
+  }
+  return out;
 }
 
 export function byBrand(brandSlug: string) {

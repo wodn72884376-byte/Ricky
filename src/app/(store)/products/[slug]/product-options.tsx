@@ -28,9 +28,12 @@ export function ProductOptions({
   product,
   colorIndex,
   wishedKeys = [],
+  hasSizeChart = false,
 }: {
   product: CatalogProduct;
   colorIndex: number;
+  /** 상세 아래에 사이즈표(`#size-guide`)가 있으면 사이즈 옆에 바로가기를 단다 */
+  hasSizeChart?: boolean;
   /** 서버가 읽어 온 "이미 찜한" 색상·사이즈 조합. 비로그인이면 빈 배열이다 */
   wishedKeys?: string[];
 }) {
@@ -141,7 +144,14 @@ export function ProductOptions({
       )}
 
       <fieldset className="mt-8">
-        <legend className="text-util font-bold text-ink">사이즈</legend>
+        <legend className="flex w-full items-baseline justify-between text-util font-bold text-ink">
+          사이즈
+          {hasSizeChart && (
+            <a href="#size-guide" className="text-meta font-normal text-ink underline underline-offset-4">
+              사이즈표
+            </a>
+          )}
+        </legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {sizes.map((s) => (
             <button

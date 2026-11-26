@@ -1,0 +1,35 @@
+{
+ "v": 1,
+ "at": "2026-11-11T06:17:42.209Z",
+ "scope": "page",
+ "summary": {
+  "fails": 0,
+  "reflex": 0,
+  "warns": 0
+ },
+ "files": {
+  "src/app/(store)/page.tsx": {
+   "handlers": [],
+   "links": [
+    "/guide/customs",
+    "/shop"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  }
+ },
+ "wiring": {
+  "handlers": [],
+  "links": [
+   "/guide/customs",
+   "/shop"
+  ],
+  "fields": [],
+  "hooks": [],
+  "ids": []
+ },
+ "scripts": {},
+ "pages": {}
+}

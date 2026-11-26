@@ -1,4 +1,5 @@
 import { Clause, DocNote, DocShell, RelatedDocs } from '@/components/store/prose-page';
+import { BUSINESS } from '@/lib/business';
 
 export const metadata = { title: '이용약관' };
 
@@ -10,7 +11,8 @@ export const metadata = { title: '이용약관' };
  * PROJECT.md §3.6이 요구하는 조항이 제13조다 — 국제 배송 중 파손·분실의 1차 재무 책임을
  * 판매자가 진다는 선언. 이 조항은 CRA '소매상' 판정의 근거이기도 하므로 약화시키지 않는다.
  *
- * TODO(business): 상호·사업자번호·소재지·대표·연락처 확정 후 아래 [FILL IN]을 교체한다.
+ * 사업자 정보는 src/lib/business.ts 에서 읽는다 (2026-11-07 면허·등록 서류 기준).
+ * TODO(business): 공고·시행일자.
  * TODO(legal): 오픈 전 국내 전자상거래법·표준약관 대비 법률 검토를 받는다. 지금은 초안이다.
  */
 export default function TermsPage() {
@@ -232,11 +234,12 @@ export default function TermsPage() {
       </Clause>
 
       <div className="mt-12 border-t border-outline pt-8">
-        {/* TODO(business): 사업자 정보 확정 후 교체 */}
+        {/* TODO(business): 공고·시행일자는 오픈일이 정해지면 넣는다. 사업자 정보는 src/lib/business.ts */}
         <DocNote>
           공고일자 [FILL IN: YYYY년 M월 D일] · 시행일자 [FILL IN: YYYY년 M월 D일]
           <br />
-          상호 [FILL IN] · 대표 [FILL IN] · 소재지 [FILL IN: 캐나다 알버타주 캘거리 …] · 사업자번호 [FILL IN]
+          상호 {BUSINESS.name}({BUSINESS.nameKo}) · 대표 {BUSINESS.owner} · 소재지 {BUSINESS.address} ·
+          캐나다 사업자번호(CRA BN) {BUSINESS.businessNumber} · 캘거리 사업자 면허 {BUSINESS.cityLicence}
         </DocNote>
       </div>
 

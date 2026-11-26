@@ -28,6 +28,7 @@ import { allRows, toCsv } from './report/csv.ts';
 import { renderReport } from './report/markdown.ts';
 import { collectBrandSignals } from './signals/collect.ts';
 import { runStockCheck } from './stock/check.ts';
+import { catalogProducts } from './stock/products.ts';
 import { diffStock } from './stock/diff.ts';
 import { allInStockBrands, brandDrops, renderStockReport, toStockCsv } from './stock/report.ts';
 import { sweep } from './stock/retention.ts';
@@ -41,10 +42,13 @@ import {
   type CatalogTarget,
 } from './stock/catalog.ts';
 import { collectReports, renderDashboard } from './stock/dashboard.ts';
-import { buildExtension, refreshExtensionTargets } from './extension/build.ts';
+import { WISHLIST_FILE, buildExtension, refreshExtensionTargets } from './extension/build.ts';
 import { watchCaptures } from './stock/watch.ts';
+import { adoptStrayCaptures } from './stock/adopt.ts';
 import { writeDisclosure } from './details/collect.ts';
 import { intakeFromCaptures, intakeProduct } from './details/intake.ts';
+import { collectKrPrices } from './details/kr-prices.ts';
+import { processIntakeQueue, type IntakeRequest, type QueueDeps } from './details/queue.ts';
 import { writeIntakeUrls } from './details/urls.ts';
 import { unknownColourUrls } from './stock/colours.ts';
 import {
@@ -68,6 +72,7 @@ import {
   bookmarkletSource,
   catalogFingerprint,
   nameSlug,
+  CAPTURE_SUBDIR,
 } from './stock/bookmarklet.ts';
 import { canonicalUrl, importCaptures } from './stock/import.ts';
 import { naverMode, naverSearch, NaverNotConfiguredError } from './signals/naverClient.ts';
@@ -145,7 +150,7 @@ export function parseArgs(argv: string[]): Args {
     skipSignals: flags.get('no-signals') === 'true',
     skipKr: flags.get('no-kr') === 'true',
     watchFile: flags.get('watch') === 'true' ? 'watchlist.txt' : (flags.get('watch') ?? null),
-    importDir: flags.get('import') === 'true' ? defaultDownloadsDir() : (flags.get('import') ?? null),
+    importDir: flags.get('import') === 'true' ? defaultCaptureDir() : (flags.get('import') ?? null),
     all: flags.get('all') === 'true',
     catalog: flags.get('no-catalog') !== 'true' && flags.get('catalog') !== 'false',
     allBrands: flags.get('all-brands') === 'true',
@@ -429,7 +434,10 @@ async function stock(args: Args): Promise<void> {
   }
 
   if (args.all || args.importDir) {
-    const dir = args.importDir ?? defaultDownloadsDir();
+    const dir = args.importDir ?? defaultCaptureDir();
+    if (!args.importDir) {
+      for (const m of await adoptStrayCaptures(defaultDownloadsDir(), dir)) log.info(`수집 파일 옮김: ${m.from} → ${m.to}`);
+    }
     try {
       const embedded = bookmarkletCatalog();
       const fp = catalogFingerprint(embedded.byHost, embedded.slugsByHost);
@@ -535,6 +543,9 @@ async function stock(args: Args): Promise<void> {
     name: m.name,
     codes: m.codes,
     candidates: m.candidates,
+    // 북마클릿은 상품 페이지에서 눌러야 한다 — 그 페이지로 바로 가는 링크를 리포트에 싣는다
+    urls: [...new Set([...m.officialUrls, ...m.urls])],
+    searchUrl: officialSearchUrl(m.brand, m.name),
   }));
   const md = renderStockReport(results, events, {
     startedAt,
@@ -616,7 +627,7 @@ async function stock(args: Args): Promise<void> {
    */
   const swept = await sweep({
     dataDir: DATA_DIR,
-    captureDir: args.importDir ?? defaultDownloadsDir(),
+    captureDir: args.importDir ?? defaultCaptureDir(),
     keepRuns: runtime.keepRuns,
   });
   if (swept.runs + swept.captures > 0) {
@@ -680,7 +691,9 @@ async function loadLatestSnapshot(): Promise<{ label: string; rows: StockRow[] }
  * **파일을 신호로** 쓴다 — 북마클릿으로 손수 받은 파일도 똑같이 잡힌다.
  */
 async function watch(args: Args): Promise<void> {
-  const dir = args.importDir ?? defaultDownloadsDir();
+  const dir = args.importDir ?? defaultCaptureDir();
+  // 폴더를 직접 준 게 아니면 다운로드 폴더 바로 아래에 떨어진 수집 파일도 건져 온다
+  const strayDir = args.importDir ? undefined : defaultDownloadsDir();
 
   /*
    * 관리자 화면에서 등록한 상품을 수집 대상에 넣는다 — 켤 때, 한 시간마다, 회차 직전에.
@@ -689,10 +702,16 @@ async function watch(args: Args): Promise<void> {
   if (!args.noLoad) {
     await syncCatalog();
     setInterval(() => void syncCatalog(), CATALOG_SYNC_MS).unref();
+
+    // 관리자 화면 '공식몰 URL로 등록' 대기열 — 켤 때, 그리고 5분마다.
+    // 켤 때는 이미 받아 둔 캡처도 본다 — 재시작 전에 받아 온 건이 다음 수집(최대 3시간)을 기다리지 않게.
+    await runIntakeQueue(dir, true);
+    setInterval(() => void runIntakeQueue(dir, false), INTAKE_QUEUE_MS).unref();
   }
 
   await watchCaptures({
     dir,
+    strayDir,
     everyMs: args.everySec * 1000,
     // 마지막 회차 뒤에 들어온 수집 파일은 켜자마자 돌린다 — 꺼져 있던 동안의 것을 버리지 않는다
     lastRunAt: await lastPipelineRunAt(),
@@ -700,8 +719,132 @@ async function watch(args: Args): Promise<void> {
       if (!args.noLoad) await syncCatalog();
       await stock({ ...args, all: true, command: 'stock' });
       if (!args.noLoad) await loadToSupabase();
+      // 확장 수집이 막 끝났다 — 기다리던 등록 요청(캐나다구스·TUMI)을 캡처에서 찾는다
+      if (!args.noLoad) await runIntakeQueue(dir, true);
     },
   });
+}
+
+/** 공식몰 URL 등록 대기열을 보는 간격. 사람이 등록하고 기다리는 일이라 짧게 둔다 */
+const INTAKE_QUEUE_MS = 5 * 60 * 1000;
+let intakeRunning = false;
+
+/** 상위 프로젝트에서 명령을 돌린다. 출력은 그대로 watch.log 로 흘리고, 표준출력은 돌려준다 */
+function appCommand(
+  cmd: string,
+  argv: string[],
+  opts: { capture?: boolean; cwd?: string } = {},
+): Promise<{ code: number | null; out: string }> {
+  const app = opts.cwd ?? fileURLToPath(runtime.paths.app);
+  return new Promise((resolve) => {
+    const child = spawn(cmd, argv, { cwd: app, stdio: opts.capture ? ['ignore', 'pipe', 'inherit'] : 'inherit' });
+    let out = '';
+    child.stdout?.on('data', (d: Buffer) => (out += d.toString('utf8')));
+    child.on('error', (err) => {
+      log.error(`${cmd} ${argv.join(' ')} 을 시작하지 못했다: ${err.message}`);
+      resolve({ code: -1, out });
+    });
+    child.on('close', (code) => resolve({ code, out }));
+  });
+}
+
+const queueScript = (...argv: string[]) => appCommand('node', ['scripts/intake-queue.mjs', ...argv], { capture: true });
+
+/**
+ * 관리자 화면에서 넣은 공식몰 주소를 상품으로 만든다 (src/details/queue.ts).
+ * 겹쳐 돌지 않는다 — 카탈로그 생성이 5분 넘게 걸리고, 둘이 같은 폴더를 쓴다.
+ */
+async function runIntakeQueue(captureDir: string, afterCollection: boolean): Promise<void> {
+  if (intakeRunning) return;
+  intakeRunning = true;
+  try {
+    const deps: QueueDeps = {
+      list: async (status) => {
+        const r = await queueScript('list', status);
+        const last = r.out.trim().split(/\r?\n/).pop() ?? '[]';
+        try {
+          return r.code === 0 ? (JSON.parse(last) as IntakeRequest[]) : [];
+        } catch {
+          return [];
+        }
+      },
+      set: async (id, status, message) => void (await queueScript('set', id, status, message)),
+      done: async (id, url, slug) => void (await queueScript('done', id, url, ...(slug ? [slug] : []))),
+      intakeServer: (url, gender) => intakeProduct(url, gender ? { gender } : {}),
+      intakeCaptures: () => intakeFromCaptures({ dir: captureDir }),
+      addToWishlist: async (urls) => {
+        const path = join(fileURLToPath(runtime.paths.data), '..', WISHLIST_FILE);
+        const text = await readFile(path, 'utf8').catch(() => '');
+        const have = new Set(text.split(/\r?\n/).map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean));
+        const add = urls.filter((u) => !have.has(u));
+        if (add.length === 0) return;
+        await writeFile(path, `${text.replace(/\s*$/, '')}\n${add.join('\n')}\n`, 'utf8');
+        log.info(`신규상품.txt 에 ${add.length}건 추가 — 다음 확장 수집 때 이미지까지 걷는다`);
+        await refreshExtensionTargets().catch(() => null);
+      },
+      dropFromWishlist: async (urls) => {
+        const path = join(fileURLToPath(runtime.paths.data), '..', WISHLIST_FILE);
+        const text = await readFile(path, 'utf8').catch(() => null);
+        if (text === null) return;
+        // 주소 전체로 비교한다 — canonicalUrl 은 쿼리를 떼서, 캐나다구스 같은 상품의 다른 색상
+        // (`?variant=`) 줄까지 지운다. 이 목록의 줄은 addToWishlist 가 요청 주소 그대로 적은 것이다.
+        const gone = new Set(urls);
+        const lines = text.split(/\r?\n/);
+        // 주석·빈 줄은 그대로 둔다 — 사람이 적어 둔 메모일 수 있다
+        const kept = lines.filter((l) => {
+          const u = l.replace(/#.*$/, '').trim();
+          return !u.startsWith('http') || !gone.has(u);
+        });
+        if (kept.length === lines.length) return;
+        await writeFile(path, kept.join('\n'), 'utf8');
+        log.info(`신규상품.txt 에서 끝난 요청 ${lines.length - kept.length}건을 뺐다`);
+        await refreshExtensionTargets().catch(() => null);
+      },
+      recordUrls: async (results) => void (await writeIntakeUrls(results)),
+      rebuild: async () => {
+        // 이미지 변환에 5분 넘게 걸린다. 끊기면 안 된다 — 제한 시간을 두지 않는다
+        const importCatalog = async () => {
+          const imported = await appCommand('npm', ['run', '--silent', 'catalog:import']);
+          if (imported.code !== 0) log.error(`catalog:import 실패 (종료 ${imported.code})`);
+          return imported.code === 0;
+        };
+        if (!(await importCatalog())) return false;
+        /*
+         * 아크테릭스 고시(원산지·소재·취급주의)는 상세 수집(src/details/run.ts)이 공식몰 상품
+         * 페이지에서 읽는다. 등록 흐름이 이걸 부르지 않아 새 상품이 고시 없이 시드됐다
+         * (2026-11-07: 7건 — 관리자 화면 '원산지·소재·취급주의 없음'). 카탈로그에 막 들어온
+         * 상품만 열고(--missing), 받은 게 있으면 카탈로그를 한 번 더 만들어 시드 전에 싣는다.
+         * 실패해도 등록은 계속한다 — 고시가 빠지면 상품이 draft 로 남을 뿐이다.
+         */
+        const details = await appCommand('npx', ['tsx', 'src/details/run.ts', '--missing'], {
+          capture: true,
+          cwd: fileURLToPath(new URL('..', runtime.paths.data)),
+        });
+        process.stdout.write(details.out);
+        const got = Number(details.out.match(/성공 (\d+)/)?.[1] ?? 0);
+        if (details.code !== 0) log.warn(`상세 수집 실패 (종료 ${details.code}) — 고시 없이 등록한다`);
+        else if (got > 0 && !(await importCatalog())) return false;
+        const seeded = await appCommand('npm', ['run', '--silent', 'db:seed', '--', '--commit', '--new-only']);
+        if (seeded.code !== 0) {
+          log.error(`db:seed --new-only 실패 (종료 ${seeded.code})`);
+          return false;
+        }
+        await syncCatalog(); // 새 상품을 바로 재고 수집 대상에 넣는다
+        return true;
+      },
+      known: () => catalogProducts(),
+      alreadyRegistered: async (id, slug, name) => void (await queueScript('known', id, slug, name)),
+      log: (line) => log.ok(line),
+    };
+    const r = await processIntakeQueue(deps, { afterCollection });
+    if (r.done || r.failed || r.waiting) {
+      log.info(`공식몰 URL 등록 — 등록 ${r.done} · 실패 ${r.failed} · 수집 대기 ${r.waiting}`);
+    }
+  } catch (e) {
+    log.warn(`공식몰 URL 등록 처리 실패 — 다음 회차에 다시 본다: ${(e as Error).message}`);
+  } finally {
+    intakeRunning = false;
+  }
 }
 
 /** 관리자 화면 상품을 다시 읽는 간격. 등록하고 길어야 이만큼 뒤에 확장 목록에 들어간다. */
@@ -902,7 +1045,7 @@ async function intake(args: Args): Promise<void> {
    * 이미지 CDN 은 막혀 있지 않으므로 주소만 받아 오고 내려받는 일은 서버가 한다.
    */
   if (args.fromCaptures) {
-    const dir = args.importDir ?? defaultDownloadsDir();
+    const dir = args.importDir ?? defaultCaptureDir();
     log.step(`캡처에서 상품 폴더 받아 오기 (${dir})`);
     const results = await intakeFromCaptures({
       dir,
@@ -995,8 +1138,15 @@ async function intake(args: Args): Promise<void> {
 }
 
 async function disclose(args: Args): Promise<void> {
-  const dir = args.importDir ?? defaultDownloadsDir();
-  const { count } = await writeDisclosure(dir);
+  const dir = args.importDir ?? defaultCaptureDir();
+  /*
+   * 재고 반영 경로(위 importCaptures 뒤)와 같은 주소 → 상품 매핑을 쓴다. 없으면 slug 가
+   * 안 실린 캡처(색상 페이지 · 북마클릿)가 통째로 버려진다 — 실측(2026-11-15): 이 명령을
+   * 손으로 돌릴 때마다 캐나다구스 아동 7개의 원산지가 지워졌다. 네트워크는 쓰지 않는다.
+   */
+  const slugByUrl = new Map<string, string>();
+  for (const t of catalogTargets()) for (const u of t.officialUrls) slugByUrl.set(canonicalUrl(u), t.slug);
+  const { count } = await writeDisclosure(dir, (u) => slugByUrl.get(canonicalUrl(u)) ?? null);
   if (count === 0) {
     log.warn(
       '걷어 온 고시 항목이 없다.\n' +
@@ -1059,6 +1209,20 @@ async function scan(args: Args): Promise<void> {
  * WSL 에서는 브라우저가 Windows 쪽에서 돌기 때문에 리눅스 홈이 아니라
  * /mnt/c/Users/<사용자>/Downloads 에 저장된다.
  */
+/**
+ * 공식몰 검색 주소. 상품 페이지 주소를 모르는 '못 받은 상품'에 붙인다.
+ * 카탈로그 이름의 한글 꼬리표(`(아울렛)` 등)는 공식몰 검색어가 아니므로 뗀다.
+ */
+function officialSearchUrl(brand: BrandKey, name: string): string | null {
+  const query = name.replace(/\([^)]*\)/g, '').replace(/[가-힣]+/g, '').replace(/\s+/g, ' ').trim();
+  return query ? (BRANDS[brand]?.ca.searchUrl?.(query) ?? null) : null;
+}
+
+function defaultCaptureDir(): string {
+  return join(defaultDownloadsDir(), CAPTURE_SUBDIR);
+}
+
+/** 다운로드 폴더. 수집 파일은 그 아래 `재고수집` 에 모인다 (defaultCaptureDir). */
 function defaultDownloadsDir(): string {
   /*
    * 윈도우 사용자명은 리눅스 사용자명과 다를 수 있다(실제로 달랐다).
@@ -1165,7 +1329,7 @@ async function extension(args: Args): Promise<void> {
 
   if (needDetails > 0) {
     log.info(
-      `고시 항목(소재·취급·원산지)이 빈 상품 ${needDetails}건은 페이지 구획도 함께 걷는다.\n` +
+      `고시 항목(소재·취급·원산지)이나 제품 상세가 빈 상품 ${needDetails}건은 페이지 구획도 함께 걷는다.\n` +
         '  소재는 안 바뀌므로 채워지면 다음 빌드에서 저절로 꺼진다 — 매 회차 다시 걷지 않는다.',
     );
   }
@@ -1395,6 +1559,14 @@ async function main(): Promise<void> {
       case 'disclose':
         await disclose(args);
         break;
+      case 'kr-prices': {
+        // 한국 공식몰 정발가 — 코치·폴로 (src/details/kr-prices.ts)
+        const r = await collectKrPrices({ fresh: args.fresh });
+        log.info(`한국 정발가 ${r.found}건 → ${r.file}`);
+        for (const m of r.missed) log.info(`  - ${m}`);
+        log.info('카탈로그에 실으려면: npm run catalog:import → npm run db:seed -- --commit (상위 폴더)');
+        break;
+      }
       case 'manage':
         await manage();
         break;

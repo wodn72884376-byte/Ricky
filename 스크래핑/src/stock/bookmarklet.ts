@@ -74,6 +74,11 @@ export type DomState = {
    * 그때는 화면에서 색상을 하나씩 골라 보는 수밖에 없다.
    */
   byColour?: Array<{ colour: string | null; sizes: DomOption[] }>;
+  /**
+   * 화면이 보여 준 **정가**(취소선 가격, CAD cent). 사이트가 직접 세일이라고 말한 근거다.
+   * 상품명 근처 가격 블록에서만 읽는다. 없으면 null — 세일을 지어내지 않는다 (2026-11-16).
+   */
+  listPriceCents?: number | null;
 };
 
 /**
@@ -193,6 +198,13 @@ export type ColourJsonld = { colour: string; url: string; jsonld: string[] };
 
 export const CAPTURE_FILE_PREFIX = 'ricky-stock-';
 
+/**
+ * 수집 파일을 모으는 폴더 — 다운로드 폴더 아래 (`C:\Users\<사용자>\Downloads\재고수집`).
+ * 확장은 처음부터 여기에 저장한다. 크롬이 이름·위치를 무시하고 다운로드 폴더 바로 아래에
+ * `다운로드 (5).json` 처럼 떨어뜨려도 감시가 내용으로 알아보고 이리로 옮긴다 (stock/adopt.ts).
+ */
+export const CAPTURE_SUBDIR = '재고수집';
+
 // ---------------------------------------------------------------------------
 // 브라우저에서 도는 조각들
 // ---------------------------------------------------------------------------
@@ -227,8 +239,8 @@ const READ_SECTIONS = `
 function readSections(doc){
   function txt(e){return (e.textContent||'').replace(/\\s+/g,' ').trim()}
   var out=[],seen={};
-  function push(h,t){
-    h=(h||'').slice(0,80); t=(t||'').slice(0,900);
+  function push(h,t,max){
+    h=(h||'').slice(0,80); t=(t||'').slice(0,max||900);
     if(!h||!t||t.length<3)return;
     var k=h+'|'+t.slice(0,40);
     if(seen[k])return; seen[k]=1;
@@ -286,6 +298,76 @@ function readSections(doc){
     var before=out.length;
     push('(혼용률·관리)',txt(pick));
     if(out.length>before)sniffed++;
+  }
+
+  /*
+   * 상품 상세 문구 — HIGHLIGHTS · DETAILS · Features 구획. 화면의 "제품 상세" 에 쓴다.
+   *
+   * 아래 제목+본문 수집과 다른 점이 둘이다.
+   *  1. **줄을 살린다.** 목록 항목이 한 줄로 붙으면 다시 나눌 수 없다 — 실측(랄프로렌):
+   *     "…modern silhouette.Size medium has…" 처럼 마침표 뒤 공백까지 사라졌다.
+   *  2. **제목 태그를 가리지 않는다.** 캐나다구스 새 사이트는 HIGHLIGHTS · DETAILS 를
+   *     h 태그가 아닌 일반 요소로 쓴다 — 그래서 지금까지 한 번도 안 잡혔다.
+   * 제목 낱말이 정확히 일치하는 요소만 본다. 탭 줄([role=tab])은 형제가 다른 탭이라 건너뛴다.
+   */
+  function lines(e){
+    var acc=[],cur='';
+    var BLOCK=/^(P|DIV|LI|UL|OL|H[1-6]|BR|DD|DT|TR|SECTION|ARTICLE)$/;
+    function flush(){ var s=cur.replace(/\\s+/g,' ').trim(); if(s)acc.push(s); cur=''; }
+    (function walk(n){
+      for(var c=n.firstChild;c;c=c.nextSibling){
+        if(c.nodeType===3){ cur+=c.nodeValue; continue; }
+        if(c.nodeType!==1)continue;
+        var tg=String(c.tagName).toUpperCase();
+        if(tg==='SCRIPT'||tg==='STYLE'||tg==='SVG'||tg==='BUTTON')continue;
+        var blk=BLOCK.test(tg);
+        if(blk)flush();
+        if(tg!=='BR')walk(c);
+        if(blk)flush();
+      }
+    })(e);
+    flush();
+    return acc;
+  }
+  var DLABEL=/^(highlights|details|product details|features|product features|overview)$/i;
+  var dcands=doc.querySelectorAll('h1,h2,h3,h4,h5,h6,p,span,div,strong,dt,summary,button[aria-expanded]');
+  for(var di=0,dn=0;di<dcands.length&&dn<6;di++){
+    var de=dcands[di],dl=txt(de);
+    if(!DLABEL.test(dl))continue;
+    if(de.getAttribute('role')==='tab'||(de.closest&&de.closest('[role=tablist]')))continue;
+    if(siteChrome(de))continue;
+    // 제목이 껍데기에 싸여 있으면(껍데기 글자 = 제목) 껍데기의 형제를 본문으로 본다
+    var anchor=de;
+    while(!anchor.nextElementSibling&&anchor.parentElement&&txt(anchor.parentElement)===dl)anchor=anchor.parentElement;
+    var dbody=[],dsib=anchor.nextElementSibling;
+    for(var ds2=0;ds2<4&&dsib;ds2++){
+      if(DLABEL.test(txt(dsib)))break;
+      dbody=dbody.concat(lines(dsib));
+      dsib=dsib.nextElementSibling;
+    }
+    dbody=dbody.filter(function(l){ return !DLABEL.test(l); });
+    if(!dbody.length)continue;
+    var before3=out.length;
+    push('(상세) '+dl,dbody.join('\\n'),2400);
+    if(out.length>before3)dn++;
+  }
+
+  /*
+   * 원산지 한 줄. 캐나다구스 새 사이트(2026-11-10)는 DETAILS 탭 끝에 단풍잎과 함께
+   * "MADE IN CANADA" 만 따로 적는다 — 제목도 혼용률도 없어서 위 두 길로는 안 잡혔다.
+   * **짧은 단독 줄만** 담는다. 메뉴의 "Made in Canada" 컬렉션 링크는 siteChrome 이 거르고,
+   * 나라 이름인지는 서버(disclose.ts COUNTRY)가 다시 본다.
+   */
+  var MADE=/^(made|manufactured|crafted) in [A-Za-z][A-Za-z .'-]{1,28}$/i;
+  var mades=doc.querySelectorAll('li,p,span,div,dd,strong');
+  for(var mi=0,mn=0;mi<mades.length&&mn<2;mi++){
+    var me=mades[mi],mt=txt(me);
+    if(!MADE.test(mt))continue;
+    if(me.tagName==='A'||(me.closest&&me.closest('a')))continue;
+    if(siteChrome(me))continue;
+    var before2=out.length;
+    push('(원산지)',mt);
+    if(out.length>before2)mn++;
   }
 
   // 정의 목록: <dt>소재</dt><dd>…</dd>
@@ -365,13 +447,18 @@ function readGallery(doc,win){
   function best(e){
     var ss=e.getAttribute('srcset')||e.getAttribute('data-srcset')||'';
     var top=null,topW=-1;
-    var parts=ss.split(',');
-    for(var i=0;i<parts.length;i++){
-      var p=parts[i].trim(); if(!p)continue;
-      var bits=p.split(/\\s+/), u=bits[0];
-      var m=/^(\\d+)w$/.exec(bits[1]||'');
+    /*
+     * 쉼표로 자르면 안 된다 — 주소 안에도 쉼표가 있다. 실측(2026-11-15 룰루레몬):
+     * \`…?wid=1600&op_usm=0.8,1,10,0&fmt=webp …\` 가 쉼표에서 끊겨 \`0&op_sharpen=0&…\` 이
+     * 주소로 저장됐고, 등록 요청 30여 건이 "이미지를 하나도 받지 못했다" 로 실패했다.
+     * 브라우저처럼 읽는다: 주소는 공백 없는 덩어리, 그 뒤 설명자(\`320w\`)는 쉼표까지.
+     */
+    var re=/\\s*([^\\s]+)(?:\\s+([^,]*))?(?:,|$)/g, mm;
+    while((mm=re.exec(ss))&&mm[0]){
+      var u=mm[1].replace(/,+$/,''); if(!u)continue;
+      var m=/(\\d+)w/.exec(mm[2]||'');
       var w=m?parseInt(m[1],10):0;
-      if(u&&w>topW){ topW=w; top=u; }
+      if(w>topW){ topW=w; top=u; }
     }
     return abs(top||e.currentSrc||e.src||e.getAttribute('data-src')||'');
   }
@@ -384,14 +471,22 @@ function readGallery(doc,win){
    * 갤러리가 다시 그려지면서 7장이 \`.../image/upload/w_0\` 한 장으로 바뀌었다.
    * 폭 0 이미지는 어떤 경우에도 상품 컷이 아니다.
    */
-  var JUNK=/(sprite|logo|icon|favicon|placeholder|image-not-found|no-?image|coming-?soon|swatch|flag|badge|payment|visa|mastercard|paypal|klarna|afterpay|social|pixel|spacer|blank|[/_]w_0(?:[/,]|$))/i;
+  var JUNK=/(sprite|logo|icon|favicon|placeholder|image-not-found|no-?image|coming-?soon|swatch|flag|badge|payment|visa|mastercard|paypal|klarna|afterpay|social|pixel|spacer|blank|flyout|[/_]w_0(?:[/,]|$))/i;
   function ok(u){ return !!u && u.indexOf('data:')!==0 && !JUNK.test(u) }
+  /*
+   * 상단 메뉴 안의 사진은 상품 컷이 아니다. 실측(2026-11-15 폴로): 메가 메뉴 광고 컷 12~21장이
+   * 숨겨진 채로 원본 크기(naturalWidth)를 갖고 있어서 200px 거름을 통과했고,
+   * 늦게 불러오는 갤러리보다 먼저 잡혀 상품 폴더를 채웠다.
+   */
+  function inChrome(e){ return !!(e.closest&&e.closest('header,nav,[role=navigation],[class*=flyout],[class*=Flyout]')) }
 
   var all=doc.images||[], pick=[];
 
   var big=[];
   for(var i=0;i<all.length;i++){
-    var e=all[i], r=e.getBoundingClientRect?e.getBoundingClientRect():{width:0,height:0};
+    var e=all[i];
+    if(inChrome(e))continue;
+    var r=e.getBoundingClientRect?e.getBoundingClientRect():{width:0,height:0};
     var w=Math.max(r.width||0,e.naturalWidth||0), h=Math.max(r.height||0,e.naturalHeight||0);
     if(w<200||h<200)continue;
     var src=best(e);
@@ -419,7 +514,7 @@ function readGallery(doc,win){
 
   if(!pick.length){
     var cands=[];
-    for(var a=0;a<all.length;a++){ var s1=best(all[a]); if(ok(s1))cands.push(s1) }
+    for(var a=0;a<all.length;a++){ if(inChrome(all[a]))continue; var s1=best(all[a]); if(ok(s1))cands.push(s1) }
     var srcs=doc.querySelectorAll?doc.querySelectorAll('source[srcset]'):[];
     for(var b=0;b<srcs.length;b++){ var s2=best(srcs[b]); if(ok(s2))cands.push(s2) }
     function keyOf(u){ try{ var p=new URL(u); return p.host+p.pathname.split('/').slice(0,2).join('/') }catch(e){ return '' } }
@@ -562,7 +657,17 @@ function readDoc(doc,win){
     if(e.getAttribute('data-orderable')==='false')return true;
     var c=(e.className||'')+' '+(e.getAttribute('data-state')||'')+' '+(e.getAttribute('data-status')||'');
     if(typeof c!=='string')c=String(c);
-    return /disabled|unavailable|sold-?out|\\boos\\b|out-of-stock|notify-me/i.test(c);
+    /*
+     * 랄프로렌(Salesforce 상점)은 품절 사이즈의 <li> 에 클래스 \`out\` 을 단다 — 운영자가 크롬에서
+     * 복사한 실제 마크업(634135 Fawn Grey M, 2026-11-14):
+     *   품절  <li class="variations-attribute selectable out tooltip has-tooltip">
+     *   재고  <li class="variations-attribute selected selectable">
+     * 품절이어도 selectable 이 남아 있고, "Unavailable" 툴팁은 재고 사이즈에도 숨어 있다.
+     * 이걸 못 봐서 폴로 전 사이즈가 '재고 있음'으로 들어왔다. \`out\` 은 낱말 하나로만 본다
+     * (layout · checkout 같은 클래스에 걸리지 않게).
+     */
+    if(/(^|\\s)out(\\s|$)/.test(c))return true;
+    return /disabled|unavailable|unselectable|sold-?out|\\boos\\b|out-of-stock|notify-me/i.test(c);
   }
   function unavail(e){
     /*
@@ -610,6 +715,14 @@ function readDoc(doc,win){
    * 자신·부모의 표지를 함께 본다. 숫자는 껍데기에, 표지는 감싼 li 에 붙는다.
    */
   function paging(e){
+    /*
+     * 스스로 사이즈라고 밝힌 버튼은 페이지 번호가 아니다. 실측(랄프로렌 2026-11-10):
+     *   <a rel="nofollow" aria-label="Select Size: XS" class="swatchanchor size">XS</a>
+     * 아래 nofollow 규칙에 걸려 **랄프로렌 11개 상품의 화면 사이즈가 전부 버려졌다** —
+     * 색상이 많은 4개는 사이즈 출처가 이것뿐이라 9월부터 사이즈별 재고가 멈춰 있었다.
+     */
+    var own=(e.getAttribute&&((e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')))||'';
+    if(/\\bsize\\b|사이즈/i.test(own))return false;
     for(var n=e,d=0;n&&d<3;n=n.parentElement,d++){
       if(!n.getAttribute)continue;
       if(/go to page|page \d+/i.test(n.getAttribute('aria-label')||''))return true;
@@ -666,16 +779,88 @@ function readDoc(doc,win){
    */
   var sizeProbe=[];
   if(!sizes.length){
-    var marks=doc.querySelectorAll('[class*=size],[class*=Size],[id*=size],[data-testid*=size],[aria-label*=ize],[data-attr*=size]');
+    /*
+     * 메뉴·머리말·꼬리말 안은 보지 않는다. 실측(2026-11-10): 랄프로렌에서 세 조각이 전부
+     * 내비게이션의 "Petite (Sizes 0P–14P)" 메뉴였다 — 상품 사이즈 영역에 닿지 못했다.
+     */
+    var pageChrome=function(el){
+      for(var a=el;a&&a!==doc.body;a=a.parentElement){
+        var tg=a.tagName;
+        if(tg==='HEADER'||tg==='NAV'||tg==='FOOTER')return true;
+        if(a.getAttribute&&a.getAttribute('role')==='navigation')return true;
+        if(/(^|[\\s_-])(nav|menu|flyout|header|footer|breadcrumb)/i.test(String(a.className||'')))return true;
+      }
+      return false;
+    };
+    var clean=function(h,max){
+      return String(h||'').replace(/<svg[\\s\\S]*?<\\/svg>/gi,'<svg/>').replace(/<script[\\s\\S]*?<\\/script>/gi,'')
+        .replace(/\\s+/g,' ').slice(0,max);
+    };
+    var marks=doc.querySelectorAll('[class*=size],[class*=Size],[id*=size],[data-testid*=size],[aria-label*=ize],[data-attr*=size],[data-attr*=Size]');
     for(var z=0;z<marks.length&&sizeProbe.length<3;z++){
       var mk=marks[z],tx=txt(mk);
-      if(!tx||tx.length>400)continue;
-      sizeProbe.push((mk.outerHTML||'').slice(0,600));
+      if(!tx||tx.length>400||pageChrome(mk))continue;
+      sizeProbe.push(clean(mk.outerHTML,800));
+    }
+    /*
+     * 장바구니 버튼을 감싼 영역 한 조각 — 사이즈 선택은 거의 항상 그 버튼 바로 위에 있다.
+     * 사이즈 칸 이름을 모르는 사이트에서도 이 조각에는 사이즈 마크업이 들어온다.
+     */
+    var bags=doc.querySelectorAll('button,[role=button],input[type=submit]');
+    for(var y=0;y<bags.length;y++){
+      var bt=bags[y];
+      if(!/add to (bag|cart)|장바구니/i.test(txt(bt)||bt.value||'')||pageChrome(bt))continue;
+      var box=bt;
+      for(var up=0;up<6&&box.parentElement&&box.parentElement!==doc.body;up++){
+        box=box.parentElement;
+        if((box.textContent||'').length>1500)break;
+      }
+      sizeProbe.push(clean(box.outerHTML,4000));
+      break;
     }
   }
+  /*
+   * 정가(취소선 가격) — 사이트가 **직접 세일이라고 말한** 근거다 (운영자 요청 2026-11-16).
+   * 상품명(h1)에서 위로 올라가 가격이 처음 보이는 블록 안에서만 찾는다 — 메뉴·추천 상품의 가격을
+   * 잡지 않게. 취소선(del·s·line-through)이거나 'Regular Price'·'Was' 라벨이 붙은 가격만 정가다.
+   * 색상별 최고가로 추론하지 않는다 — 그렇게 했다가 없는 43% 세일을 지어낸 적이 있다(supabase.ts).
+   */
+  var listPriceCents=null;
+  try{
+    var h1=doc.querySelector('h1'),pscope=null;
+    for(var a1=h1;a1&&a1!==doc.body;a1=a1.parentElement){
+      var t1=a1.textContent||'';
+      if(t1.length>8000)break;
+      if(/\\$\\s?\\d/.test(t1)){pscope=a1;break;}
+    }
+    if(pscope){
+      var PRICE=/^(?:([A-Za-z][A-Za-z ]{0,24}):?\\s*)?(?:CA|C)?\\$\\s?(\\d{1,3}(?:,\\d{3})*(?:\\.\\d{1,2})?)(?:\\s*CAD)?$/i;
+      var pwin=doc.defaultView||window;
+      var pels=pscope.querySelectorAll('*');
+      for(var e1=0;e1<pels.length;e1++){
+        var pel=pels[e1];
+        var ptx=(pel.textContent||'').replace(/\\s+/g,' ').trim();
+        if(!ptx||ptx.length>40)continue;
+        var pm=PRICE.exec(ptx);
+        if(!pm)continue;
+        var struck=false;
+        for(var s1=pel,d1=0;s1&&d1<3;s1=s1.parentElement,d1++){
+          if(/^(DEL|S|STRIKE)$/.test(s1.tagName)){struck=true;break;}
+          try{
+            var cs=pwin.getComputedStyle(s1);
+            if(/line-through/.test(String(cs.textDecorationLine||cs.textDecoration||''))){struck=true;break;}
+          }catch(_){}
+        }
+        var labelled=/regular|was|original|compare|list price|정가/i.test(pm[1]||'');
+        if(!struck&&!labelled)continue;
+        var pc=Math.round(parseFloat(pm[2].replace(/,/g,''))*100);
+        if(pc>0&&(listPriceCents===null||pc>listPriceCents))listPriceCents=pc;
+      }
+    }
+  }catch(_){}
   var n=doc.querySelectorAll('script[type="application/ld+json"]');
   return {jsonld:[].map.call(n,function(s){return s.textContent}),
-          dom:{selectedColour:col,sizes:sizes},
+          dom:{selectedColour:col,sizes:sizes,listPriceCents:listPriceCents},
           probe:probe,sizeProbe:sizeProbe.length?sizeProbe:undefined};
 }`;
 

@@ -186,7 +186,7 @@ describe('고시 항목은 수집과 같은 자리에서 뽑는다', () => {
 
   it('수집이 캡처를 읽은 뒤 곧바로 뽑는다', () => {
     const i = cli.indexOf('importCaptures(dir,');
-    const j = cli.indexOf('writeDisclosure(dir)');
+    const j = cli.indexOf('writeDisclosure(dir,');
     expect(i).toBeGreaterThan(0);
     expect(j).toBeGreaterThan(i);
   });

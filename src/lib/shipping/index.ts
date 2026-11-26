@@ -68,3 +68,27 @@ export function quoteShipping(
     shippingKrw: config.baseFeeKrw + units * config.ratePer500gKrw + (oversize ? config.oversizeFeeKrw : 0),
   };
 }
+
+// ── 경쟁사식 배송비 (2026-11-16 운영자 결정 — 실제 운임이 정해지기 전까지) ───────
+/*
+ * 찰스월드·세레나마켓 스마트스토어 화면(2026-11-16)에서 읽은 배송비 체계를 따른다.
+ * 둘 다 관부가세는 별도이고, 배송비가 상품 가격대·종류에 따라 갈린다.
+ *
+ *   캐나다구스 (플리스 72만~파카 175만)          99,000   두 곳 모두 전 상품 동일
+ *   셔츠·니트·레깅스 등 20만 원 이하             15,000~20,000
+ *   Polo 니트·블레이저 등 20만~40만              29,000~30,000
+ *   Coach 가방·패딩 베스트 20만~40만             49,000
+ *   아크테릭스 부츠 40만 · Burberry 72만          79,000
+ *
+ * 노비스는 화면에 없었다 — 같은 다운 파카라 캐나다구스와 같게 둔다.
+ * 40만 원 넘는 구간은 근거가 두 건뿐이다. 실제 운임표가 나오면 이 표를 바꾼다.
+ *
+ * 배송비는 면세 한도(USD 150) 판정에서는 빠지지만, 과세되면 과세가격에 들어간다(관부가세 대상).
+ * 상품 마진을 배송비로 옮겨 한도를 맞추지 않는다 — 신고가를 낮춘 것으로 볼 수 있다.
+ */
+export function competitorShippingKrw(brandSlug: string, category: string, priceKrw: number): number {
+  if (brandSlug === 'canada-goose' || brandSlug === 'nobis') return 99_000;
+  if (priceKrw <= 200_000) return category === 'accessory' ? 15_000 : 19_000;
+  if (priceKrw <= 400_000) return category === 'bag' ? 49_000 : 30_000;
+  return 79_000;
+}

@@ -59,11 +59,16 @@ async function readText(path) {
   }
 }
 
-/** 텍스트 끝의 `279CAD` → 279. 없으면 null (가격 없는 상품은 등록하지 않는다) */
-function priceCadOf(text) {
+/**
+ * 텍스트 끝의 `279CAD` → 279. 없으면 null (가격 없는 상품은 등록하지 않는다)
+ *
+ * 천 단위 쉼표를 읽는다. 실측(2026-11-07): Wyndham Parka 의 `1,595CAD` 를 `595` 로 읽어
+ * 판매가가 ₩823,600 으로 잡혔다 — 정상가의 3분의 1 이다.
+ */
+export function priceCadOf(text) {
   if (!text) return null;
-  const all = [...text.matchAll(/([0-9]+(?:\.[0-9]+)?)\s*CAD/gi)];
-  return all.length ? Number(all[all.length - 1][1]) : null;
+  const all = [...text.matchAll(/(?<![0-9,.])((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?)\s*CAD/gi)];
+  return all.length ? Number(all[all.length - 1][1].replace(/,/g, '')) : null;
 }
 
 /**
@@ -115,9 +120,30 @@ function sortCoach(files) {
  * 캐나다구스는 `2052M_61.avif`(대표) + `2052M_61_a.avif`(부가) 형태다.
  * 접미사 없는 것이 정면 컷이므로 맨 앞에 두고 나머지는 접미사 순으로 고정한다.
  */
-function sortCanadaGoose(files) {
-  const suffix = (f) => f.replace(/\.[a-z]+$/i, '').match(/_([a-z])$/i)?.[1]?.toLowerCase() ?? '';
-  return [...files].sort((a, b) => suffix(a).localeCompare(suffix(b)) || a.localeCompare(b));
+/*
+ * 2026-11 부터 공식몰 CDN 이름은 컷 종류를 말한다 — `5079MB_9061_on_front_01.jpg`.
+ * 가나다순이면 `off_detail`(클로즈업)이 맨 앞이라 카드 대표가 클로즈업, 호버가 전신이 됐다
+ * (운영자 지적 2026-11-09). 착용 정면 → 전신 → 측면 → 뒷면 → 여민 정면 → 디테일 → 단독 컷 순.
+ * 카드는 첫 장, 호버는 둘째 장이다.
+ */
+const CG_VIEWS = ['on_front', 'on_full_body', 'on_side', 'on_back', 'on_front_closed', 'on_detail', 'off_flat_lay', 'off_detail'];
+
+export function sortCanadaGoose(files) {
+  const stem = (f) => f.replace(/\.[a-z]+$/i, '');
+  const view = (f) => {
+    const m = stem(f).match(/_((?:on|off)_[a-z_]+?)_(\d+)$/i);
+    if (!m) return null;
+    const i = CG_VIEWS.indexOf(m[1].toLowerCase());
+    return { rank: i === -1 ? CG_VIEWS.length : i, n: Number(m[2]) };
+  };
+  const suffix = (f) => stem(f).match(/_([a-z])$/i)?.[1]?.toLowerCase() ?? '';
+  return [...files].sort((a, b) => {
+    const va = view(a);
+    const vb = view(b);
+    if (va && vb) return va.rank - vb.rank || va.n - vb.n || a.localeCompare(b);
+    if (va || vb) return va ? 1 : -1; // 옛 이름(`_a`)과 섞이면 옛 대표 컷을 앞에 둔다
+    return suffix(a).localeCompare(suffix(b)) || a.localeCompare(b);
+  });
 }
 
 function sortPolo(files) {
@@ -302,6 +328,18 @@ function lululemonGender(name) {
   return 'unisex';
 }
 
+/**
+ * 공식몰 페이지 제목의 분류가 성별을 말한다 — details.txt 첫 줄
+ * `Define Jacket *Nulu | Women's Coats & Jackets | lululemon`. 상품명에 `Women's` 가 없는
+ * 상품이 대부분이라 이름만 보면 전부 공용이 됐다 (2026-11-16: 44개 중 37개가 unisex — 브라까지).
+ * 제목이 없으면(상세를 다른 형식으로 받은 상품) 이름 규칙으로 돌아간다.
+ */
+function lululemonGenderOf(name, details) {
+  const dept = /\|\s*(Men|Women)'s\b[^|]*\|\s*lululemon\s*$/im.exec(details ?? '')?.[1];
+  if (dept) return dept.toLowerCase() === 'men' ? 'men' : 'women';
+  return lululemonGender(name);
+}
+
 function lululemonCategory(name) {
   if (/Claw|Hair Clip|Bag|Belt|Vest|Pack/i.test(name)) return 'accessory';
   if (/Jacket|Coat/i.test(name)) return 'outerwear';
@@ -352,9 +390,18 @@ export async function parseLululemon() {
     out.push({
       brand: 'lululemon',
       brandSlug: 'lululemon',
-      // 상품명의 성별 접두사는 목록에서 중복이라 뗀다 — 성별은 필터가 말해 준다
-      name: name.replace(/^(Men's|Women's)\s+/i, ''),
-      gender: lululemonGender(name),
+      /*
+       * 상품명의 성별 접두사는 목록에서 중복이라 뗀다 — 성별은 필터가 말해 준다.
+       * 맨 앞의 `lululemon` 도 뗀다 — 카드에 브랜드가 따로 찍혀 `lululemon lululemon Align™` 이 된다.
+       */
+      name: name.replace(/^(Men's|Women's)\s+/i, '').replace(/^lululemon\s+/i, ''),
+      gender: lululemonGenderOf(name, details),
+      /*
+       * slug 는 예전 규칙 그대로 만든다 — 주문·찜·요청·DB 상품이 slug 로 묶여 있어, 바꾸면
+       * 시드가 같은 상품을 새로 하나 더 만든다. 성별도 이름이 말할 때만 붙였었다.
+       */
+      slugName: name.replace(/^(Men's|Women's)\s+/i, ''),
+      slugGender: lululemonGender(name),
       category,
       sizes: lululemonSizes(details, category),
       detailsText: details,
@@ -405,7 +452,8 @@ const CANADA_GOOSE_LINES = {
 };
 
 /** 상품명 끝의 디스크 표기. 색상 속성이지 상품 이름이 아니다. */
-const stripDisc = (name) => name.replace(/\s+(Black|Classic|Tonal)?\s*Dis[ck]$/i, '').trim();
+// White Disc 는 2026-11 새 주소 형식(`-white-disc-1101ww`)에서 처음 나왔다
+const stripDisc = (name) => name.replace(/\s+(Black|Classic|Tonal|White)?\s*Dis[ck]$/i, '').trim();
 
 /**
  * 디스크 폴더명을 공식 표기로 모은다.
@@ -418,7 +466,7 @@ const stripDisc = (name) => name.replace(/\s+(Black|Classic|Tonal)?\s*Dis[ck]$/i
  * 아는 형태가 아니면 null을 돌려주고 폴더명을 그대로 쓴다 — 지어내지 않는다.
  */
 function normalizeDisc(folder) {
-  const m = folder.trim().match(/^(?:dis[ck]\s+)?(classic|black|tonal)(?:\s+dis[ck])?$/i);
+  const m = folder.trim().match(/^(?:dis[ck]\s+)?(classic|black|tonal|white)(?:\s+dis[ck])?$/i);
   if (!m) return null;
   const word = m[1].toLowerCase();
   return `${word[0].toUpperCase()}${word.slice(1)} Disc`;

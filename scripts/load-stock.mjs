@@ -15,6 +15,9 @@
  * `last_success_at`이 저절로 낡아 신선도 게이트가 닫는다 —
  * 판매를 막는 쪽으로 저절로 기우는 것이 옳은 방향이다.
  *
+ * 예외 — **수집은 성공했는데 답이 "없다"인 행**은 정리한다(src/lib/db/stock-retire.ts).
+ * 읽은 페이지에서 사라진 색상·사이즈는 단종, 아무도 수집하지 않는 주소는 끈다.
+ *
  * ## service_role을 쓴다
  * RLS를 우회한다. CLAUDE.md에서 허용한 "크롤러 워커" 경로다.
  * 이 스크립트는 서버에서만 돌리고, 키를 로그에 남기지 않는다.
@@ -28,7 +31,7 @@ import { mergePayloads, toLoadInput } from '../src/lib/db/stock-load.ts';
 import { canonicalSize, listingRows } from '../src/lib/db/seed-rows.ts';
 import { latestReportTag, reportsToPrune, summarizeReport } from '../src/lib/db/stock-report.ts';
 import { latestObserved, planPriceSync } from '../src/lib/db/price-sync.ts';
-import { DEFAULT_PRICING_CONFIG } from '../src/lib/pricing/index.ts';
+import { planListingCleanup } from '../src/lib/db/stock-retire.ts';
 
 // 프로젝트 경로에 한글이 포함되므로 URL.pathname 대신 fileURLToPath를 쓴다
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -199,7 +202,7 @@ let varErr = null;
 for (let from = 0; ; from += 1000) {
   const { data, error } = await db
     .from('product_variants')
-    .select('id, sku, size, color, stock_type, cost_cad_cents, price_krw, products!inner(slug, brand_id)')
+    .select('id, sku, size, color, stock_type, cost_cad_cents, price_krw, products!inner(slug, brand_id, category, price_manual, brands(slug))')
     .range(from, from + 999);
   if (error) { varErr = error; break; }
   dbVariants.push(...data);
@@ -240,6 +243,7 @@ for (const r of rows) {
     availability: r.availability,
     current_price_cad_cents: r.current_price_cad_cents,
     on_sale: r.on_sale,
+    list_price_cad_cents: r.list_price_cad_cents ?? null,
     last_checked_at: r.last_checked_at,
     last_success_at: r.last_success_at,
     active: true,
@@ -251,18 +255,11 @@ for (const m of missing.slice(0, 8)) console.log(`    못 붙음: ${m}`);
 if (missing.length > 8) console.log(`    … 외 ${missing.length - 8}행`);
 
 /*
- * 공식몰 가격이 바뀌면 판매가도 따라 바꾼다 (src/lib/db/price-sync.ts).
- * 지금 판매가의 원가 대비 배수를 지킨 채 원가만 옮긴다 — 엑셀로 정한 마진이 조용히 바뀌지 않게.
+ * 공식몰 가격으로 판매가를 정한다 (src/lib/db/price-sync.ts · src/lib/pricing computeStorePrice).
+ * 2026-11-16 운영자 결정: 전 상품 같은 공식 — 환율 1,000원 고정, GST 환급, 수수료 6%,
+ * 순마진 아우터 10% · 그 외 15%. 원가가 그대로여도 옛 공식의 판매가면 새 공식으로 옮긴다.
  * 2026-10-09 사장님 결정: "재고수집은 가격과 색상별 재고를 업데이트하는 것" — PROJECT.md §6.6.
  */
-const { data: pricingRow } = await db.from('settings').select('value').eq('key', 'pricing').maybeSingle();
-const pv = pricingRow?.value ?? {};
-const pricing = {
-  ...DEFAULT_PRICING_CONFIG,
-  ...(typeof pv.gst_rate === 'number' ? { gstRate: pv.gst_rate } : {}),
-  ...(typeof pv.handling_fee_cad_cents === 'number' ? { handlingFeeCadCents: pv.handling_fee_cad_cents } : {}),
-  ...(typeof pv.round_to_krw === 'number' ? { roundToKrw: pv.round_to_krw } : {}),
-};
 const observed = latestObserved(listings);
 const { changes: priceChanges, skipped: priceSkipped } = planPriceSync(
   [...observed.values()].map((l) => {
@@ -271,23 +268,68 @@ const { changes: priceChanges, skipped: priceSkipped } = planPriceSync(
       variantId: l.variant_id,
       listingId: l.product_url, // 적재 뒤 실제 listing id 로 바꾼다
       stockType: v?.stock_type ?? 'on_demand',
+      category: v?.products?.category ?? null,
+      brandSlug: v?.products?.brands?.slug ?? null,
       costCadCents: v?.cost_cad_cents ?? null,
       priceKrw: v?.price_krw ?? null,
       observedCadCents: l.current_price_cad_cents,
+      priceManual: v?.products?.price_manual === true,
     };
   }),
-  pricing,
 );
 console.log(`판매가 연동: 바뀔 옵션 ${priceChanges.length}개${priceSkipped.length ? ` · 기준 없음 ${priceSkipped.length}개` : ''}`);
 for (const c of priceChanges.slice(0, 10)) {
   const v = dbVariantById.get(c.variantId);
   console.log(
     `    ${v?.products?.slug ?? c.variantId} ${v?.color ?? ''} ${v?.size ?? ''}: ` +
-      `CA$${c.before.cost_cad_cents / 100} → CA$${c.after.cost_cad_cents / 100} · ` +
-      `₩${c.before.price_krw.toLocaleString('ko-KR')} → ₩${c.after.price_krw.toLocaleString('ko-KR')}`,
+      `CA$${c.before.cost_cad_cents == null ? '—' : c.before.cost_cad_cents / 100} → CA$${c.after.cost_cad_cents / 100} · ` +
+      `₩${c.before.price_krw == null ? '—' : c.before.price_krw.toLocaleString('ko-KR')} → ₩${c.after.price_krw.toLocaleString('ko-KR')}`,
   );
 }
 if (priceChanges.length > 10) console.log(`    … 외 ${priceChanges.length - 10}개`);
+
+/*
+ * 고칠 길이 없는 리스팅 정리 (src/lib/db/stock-retire.ts, 2026-11-10).
+ * 읽은 페이지에서 사라진 색상·사이즈는 단종으로, 아무도 수집하지 않는 주소는 끈다.
+ * 수집은 됐는데 옵션과 안 맞은 주소(수집기가 못 읽은 것)는 건드리지 않는다.
+ */
+const activeListings = [];
+for (let from = 0; ; from += 1000) {
+  const { data, error } = await db
+    .from('supplier_listings')
+    .select('id, variant_id, product_url, last_success_at, product_variants!inner(color)')
+    .eq('active', true)
+    .range(from, from + 999);
+  if (error) dbUnreachable('리스팅을 읽지 못했다', error);
+  activeListings.push(...data);
+  if (data.length < 1000) break;
+}
+const cleanup = planListingCleanup({
+  active: activeListings.map((l) => ({
+    id: l.id,
+    variant_id: l.variant_id,
+    product_url: l.product_url,
+    last_success_at: l.last_success_at,
+    color: l.product_variants.color,
+  })),
+  observed: listings,
+  collectedUrls: new Set(variants.map((v) => v.supplierUrl).filter(Boolean)),
+  now: new Date(),
+});
+{
+  const count = (xs, why) => xs.filter((x) => x.why === why).length;
+  const urlOf = new Map(activeListings.map((l) => [l.id, l.product_url]));
+  console.log(
+    `리스팅 정리: 단종 ${cleanup.discontinue.length}행 (색상 ${count(cleanup.discontinue, 'colour')} · 사이즈 ${count(cleanup.discontinue, 'size')})` +
+      ` · 끔 ${cleanup.deactivate.length}행 (다른 주소로 옮김 ${count(cleanup.deactivate, 'superseded')} · 수집 안 함 ${count(cleanup.deactivate, 'abandoned')})`,
+  );
+  const perUrl = new Map();
+  for (const x of [...cleanup.discontinue.map((d) => ({ ...d, kind: '단종' })), ...cleanup.deactivate.map((d) => ({ ...d, kind: '끔' }))]) {
+    const k = `${x.kind} ${urlOf.get(x.id)}`;
+    perUrl.set(k, (perUrl.get(k) ?? 0) + 1);
+  }
+  for (const [k, n] of perUrl) console.log(`    ${k} (${n})`);
+}
 
 if (!COMMIT) {
   console.log('\n미리보기다. 실제로 쓰려면 --commit 을 붙여라.');
@@ -362,6 +404,41 @@ if (checks.length > 0) {
   }
 }
 console.log(`stock_checks ${checks.length}행 기록 (중복 ${written.length - checks.length}행 건너뜀)`);
+
+// ── 리스팅 정리 적용 ─────────────────────────────────────────────
+/*
+ * 단종은 그 페이지를 읽은 시각으로 성공 처리한다 — "확인했고, 없다"는 신선한 관측이다.
+ * 그래서 관리자 화면의 '확인 만료'에서 빠지고, 스토어는 품절로 보여 준다.
+ * 다음 회차에 다시 보이면 위 upsert 가 재고로 되돌린다.
+ */
+{
+  const byAt = new Map();
+  for (const d of cleanup.discontinue) byAt.set(d.at, [...(byAt.get(d.at) ?? []), d.id]);
+  let done = 0;
+  for (const [at, ids] of byAt) {
+    for (let i = 0; i < ids.length; i += 100) {
+      const chunk = ids.slice(i, i + 100);
+      const { error } = await db
+        .from('supplier_listings')
+        .update({ availability: 'discontinued', last_checked_at: at, last_success_at: at, fail_count: 0 })
+        .in('id', chunk);
+      if (error) { console.error(`  단종 처리 실패: ${error.message}`); continue; }
+      const { error: logErr } = await db
+        .from('stock_checks')
+        .insert(chunk.map((id) => ({ listing_id: id, checked_at: at, status: 'ok', availability: 'discontinued' })));
+      if (logErr) console.error(`  단종 관측 기록 실패: ${logErr.message}`);
+      done += chunk.length;
+    }
+  }
+  const off = cleanup.deactivate.map((d) => d.id);
+  let offDone = 0;
+  for (let i = 0; i < off.length; i += 100) {
+    const { error } = await db.from('supplier_listings').update({ active: false }).in('id', off.slice(i, i + 100));
+    if (error) console.error(`  리스팅 끄기 실패: ${error.message}`);
+    else offDone += Math.min(100, off.length - i);
+  }
+  console.log(`리스팅 정리: 단종 ${done}행 · 끔 ${offDone}행`);
+}
 
 // ── 판매가 연동 ──────────────────────────────────────────────────
 /*

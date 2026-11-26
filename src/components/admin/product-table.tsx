@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { shortUrl } from '@/lib/admin/official-url';
+import { FinanceCells, NameCell, type FinanceRow } from '@/components/admin/product-row-edit';
 import { InvertedChip } from '@/components/ui/states';
 import { STATUS_LABEL } from '@/app/admin/products/state';
-import { formatKrw } from '@/lib/money';
+import { BULK_FORM_ID } from '@/app/admin/products/bulk-state';
 import { cn } from '@/lib/utils/cn';
+import { publishBlockers, saleSummary, uniformOrRange, type AdminProductRow, type BrandRef } from '@/lib/admin/product-row';
 
 /**
  * 관리자 상품 표 (DESIGN.md §9 "대시보드 상품 테이블").
@@ -11,7 +13,11 @@ import { cn } from '@/lib/utils/cn';
  * 흰 배경, 행 사이 `1px solid #c4c4c4`, 숫자 열은 `tabular-nums` 우측 정렬.
  * 그림자도, 헤더 배경 틴트도 없다.
  *
- * 마지막 열이 **게시 조건**이다. 고시 항목이나 스마트스토어 주소가 비면
+ * 상품명·판매가·원가·배송비는 표에서 바로 고친다(2026-11-16 운영자 요청 — product-row-edit.tsx).
+ * 순마진은 그 숫자로 바로 다시 계산한다. 원가·마진은 관리자 전용이다 (CLAUDE.md 규칙 1).
+ * 분류·옵션 수·구매 경로 열은 같은 요청으로 뺐다.
+ *
+ * **게시 조건** 열은 그대로다. 고시 항목이나 스마트스토어 주소가 비면
  * DB 제약(`products_disclosure_complete`)이 `active`를 막으므로,
  * 저장에서 거절당하기 전에 여기서 먼저 이유를 보여준다.
  *
@@ -19,58 +25,7 @@ import { cn } from '@/lib/utils/cn';
  * `#e8005d` 한 줄, 보관은 opacity 0.4다.
  */
 
-const CATEGORY_LABEL: Record<string, string> = {
-  outerwear: '아우터',
-  top: '상의',
-  bottom: '하의',
-  bag: '가방',
-  wallet: '지갑',
-  shoes: '신발',
-  accessory: '악세서리',
-};
-
-const GENDER_LABEL: Record<string, string> = { men: '남성', women: '여성', unisex: '공용', kids: '아동' };
-
-type BrandRef = { name: string; official_site_url: string | null };
-
-/** Supabase 중첩 조회는 관계에 따라 객체 또는 배열로 온다 — 둘 다 받는다. */
-export type AdminProductRow = {
-  id: string;
-  name: string;
-  slug: string;
-  category: string;
-  gender: string;
-  status: string;
-  featured_rank: number | null;
-  shipping_krw: number | null;
-  smartstore_url: string | null;
-  official_url: string | null;
-  origin_country: string | null;
-  material: string | null;
-  care: string | null;
-  manufacturer: string | null;
-  as_contact: string | null;
-  brands: BrandRef | BrandRef[] | null;
-  product_variants: { price_krw: number | null; active: boolean; smartstore_url: string | null }[] | null;
-};
-
-/**
- * 게시를 막고 있는 것들. DB의 products_disclosure_complete와 **같은 목록이어야 한다.**
- *
- * 구매 경로(smartstore_url)는 2026-08-31 이후 게시 조건이 아니다(20260831000015).
- * 여기에 남겨 두면 실제로는 게시할 수 있는 상품이 화면에서 "구매 경로 없음"으로
- * 보여, 운영자가 못 올리는 줄 알고 손을 놓는다 — 실측: 아크테릭스 27건이 그 상태였다.
- * 살 수 없다는 사실은 스토어가 이미 정직하게 말한다("아직 판매를 준비하고 있어요").
- */
-export function publishBlockers(row: AdminProductRow): string[] {
-  const missing: string[] = [];
-  if (!row.origin_country) missing.push('원산지');
-  if (!row.material) missing.push('소재');
-  if (!row.care) missing.push('취급주의');
-  if (!row.manufacturer) missing.push('제조자');
-  if (!row.as_contact) missing.push('A/S');
-  return missing;
-}
+export { publishBlockers, type AdminProductRow } from '@/lib/admin/product-row';
 
 const brandOf = (b: AdminProductRow['brands']): BrandRef | null =>
   (Array.isArray(b) ? b[0] : b) ?? null;
@@ -89,23 +44,6 @@ function officialLink(row: AdminProductRow, brand: BrandRef | null) {
   return null;
 }
 
-/**
- * 구매 경로가 색상 단위인지 상품 단위인지.
- *
- * 스마트스토어 상품 URL 은 옵션을 실어 나를 수 없어서, 상품 단위 주소로 보내면 고객이
- * 우리 화면에서 고른 색을 저쪽에서 **다시 고른다.** 색상마다 스토어 상품을 따로 등록하면
- * 그 마찰이 사라지는데, 일부만 채워 두면 안 채운 색은 다른 색 페이지로 떨어진다 —
- * 그러니 몇 개가 자기 주소를 가졌는지 세어서 보여준다.
- */
-function buyPathScope(row: AdminProductRow) {
-  const variants = (row.product_variants ?? []).filter((v) => v.active);
-  const own = variants.filter((v) => v.smartstore_url).length;
-
-  if (own === 0) return row.smartstore_url ? { label: '상품 주소 하나', warn: false } : null;
-  if (own === variants.length) return { label: `색상별 ${own}개`, warn: false };
-  // 섞여 있는 것이 제일 위험하다. 안 채운 색은 다른 색 페이지로 간다.
-  return { label: `색상별 ${own}/${variants.length}`, warn: true };
-}
 
 function Th({ children, right }: { children: React.ReactNode; right?: boolean }) {
   return (
@@ -125,29 +63,41 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
   return (
     // 열을 숨기지 않는다 — 운영자는 전체 숫자를 봐야 한다 (DESIGN.md §8)
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[1000px] border-collapse">
+      <table className="w-full min-w-[1280px] border-collapse">
         <thead>
           <tr className="border-y border-outline">
+            <th scope="col" className="w-10 px-4 py-3"><span className="sr-only">선택</span></th>
             <Th>상품</Th>
             <Th>브랜드</Th>
-            <Th>분류</Th>
-            <Th right>옵션</Th>
             <Th right>판매가</Th>
+            <Th right>원가</Th>
             <Th right>배송비</Th>
+            <Th right>순마진</Th>
             <Th>상태</Th>
             <Th>게시 조건</Th>
-            <Th>구매 경로</Th>
             <Th>공식몰</Th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => {
             const variants = (row.product_variants ?? []).filter((v) => v.active);
-            const price = variants[0]?.price_krw ?? null;
             const missing = publishBlockers(row);
             const brand = brandOf(row.brands);
             const official = officialLink(row, brand);
-            const buyPath = buyPathScope(row);
+            const price = uniformOrRange(variants.map((v) => v.price_krw));
+            const cost = uniformOrRange(variants.map((v) => v.cost_cad_cents));
+            const finance: FinanceRow = {
+              id: row.id,
+              category: row.category,
+              brandSlug: brand?.slug ?? '',
+              priceKrw: price.one,
+              priceRange: price.range,
+              costCadCents: cost.one,
+              costRange: cost.range,
+              shippingKrw: row.shipping_krw,
+              priceManual: row.price_manual === true,
+              sale: saleSummary(variants),
+            };
 
             return (
               <tr
@@ -155,39 +105,43 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
                 className={cn('border-b border-outline align-top', row.status === 'archived' && 'opacity-40')}
               >
                 <td className="px-4 py-4">
-                  <Link
-                    href={`/admin/products/${row.id}/edit`}
-                    className="text-product font-bold text-ink underline-offset-4 hover:underline"
-                  >
-                    {row.name}
-                  </Link>
+                  {/* 표 밖의 일괄 변경 폼에 붙는다 (BulkStatusBar) */}
+                  <input
+                    type="checkbox"
+                    form={BULK_FORM_ID}
+                    name="ids"
+                    value={row.id}
+                    aria-label={`${row.name} 선택`}
+                    className="mt-1 size-4 accent-ink"
+                  />
+                </td>
+                <td className="px-4 py-4">
+                  <NameCell id={row.id} name={row.name} />
                   <p className="mt-1 text-meta text-muted-text">
-                    /{row.slug}
+                    {/*
+                      상세페이지는 카탈로그 파일로 그려져 임시저장 상품도 열린다 — 게시 전에 화면을 확인하는 길이다.
+                      수정 화면을 떠나지 않게 새 탭으로 연다.
+                    */}
+                    <a
+                      href={`/products/${row.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="상세페이지를 새 탭으로 엽니다"
+                      className="underline underline-offset-4 hover:text-ink"
+                    >
+                      /products/{row.slug}
+                      <span className="sr-only"> 상세페이지 (새 탭)</span>
+                    </a>
                     {row.featured_rank !== null && ` · BEST ${row.featured_rank}`}
+                    {' · '}
+                    <Link href={`/admin/products/${row.id}/edit`} className="underline underline-offset-4 hover:text-ink">
+                      수정 화면
+                    </Link>
                   </p>
                 </td>
                 <td className="px-4 py-4 text-meta text-ink">{brand?.name ?? '—'}</td>
-                <td className="px-4 py-4 text-meta text-ink">
-                  {GENDER_LABEL[row.gender] ?? row.gender} ·{' '}
-                  {CATEGORY_LABEL[row.category] ?? row.category}
-                </td>
-                <td data-numeric className="px-4 py-4 text-right text-meta font-bold text-ink">
-                  {variants.length}
-                </td>
-                <td data-numeric className="px-4 py-4 text-right text-meta font-bold text-ink">
-                  {price === null ? '—' : formatKrw(price)}
-                </td>
-                <td data-numeric className="px-4 py-4 text-right text-meta text-ink">
-                  {row.shipping_krw === null ? (
-                    // 비어 있는 것은 "안 정함"이 아니라 "무게로 계산함"이다. 그대로 쓴다.
-                    <span className="text-muted-text">무게 기준</span>
-                  ) : row.shipping_krw === 0 ? (
-                    '무료'
-                  ) : (
-                    <span className="font-bold">{formatKrw(row.shipping_krw)}</span>
-                  )}
-                </td>
-                <td className="px-4 py-4">
+                <FinanceCells row={finance} />
+                <td className="whitespace-nowrap px-4 py-4">
                   {row.status === 'active' ? (
                     <InvertedChip>판매 중</InvertedChip>
                   ) : (
@@ -201,15 +155,6 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
                     <span className="text-meta text-muted-text">갖춰졌습니다</span>
                   ) : (
                     <span className="text-meta font-bold text-sale">{missing.join(' · ')} 없음</span>
-                  )}
-                </td>
-                <td className="px-4 py-4">
-                  {buyPath === null ? (
-                    <span className="text-meta text-muted-text">—</span>
-                  ) : (
-                    <span className={cn('text-meta', buyPath.warn ? 'font-bold text-sale' : 'text-ink')}>
-                      {buyPath.label}
-                    </span>
                   )}
                 </td>
                 <td className="px-4 py-4">

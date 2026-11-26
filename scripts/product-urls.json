@@ -4,20 +4,1586 @@
     "scripts/official-urls.json 과 달리 이 파일은 자동 생성이다 — 손으로 고치면 다음 실행에 덮인다.",
     "손으로 정한 값이 필요하면 official-urls.json 에 적어라. 그쪽이 언제나 이긴다."
   ],
+  "룰루레몬/Adapted State Track Jacket/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/adapted-state-track-jacket/nvc0s6az98?fp=1&color=0001"
+  },
+  "룰루레몬/Cold-Weather Running Thermal Tight 29/Black, New": {
+    "url": "https://shop.lululemon.com/en-ca/p/cold-weather-running-thermal-tight-29/nueby391we?fp=1&color=0001"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Beach Ball Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Dove Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Fog Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Graphite Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Hailstone Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Lava Cake": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Nomad": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Sheer Oak": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Wacky Khaki": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/Warm Ash Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Dance Studio Mid-Rise Pant Regular/White": {
+    "url": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382"
+  },
+  "룰루레몬/Daydrift Low-Rise Extra-Wide Leg Trouser Regular Herringbone/Scattered Herringbone Black Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/daydrift-low-ex-wide-leg-trouser-regular-herring/isro2smliz?color=82018"
+  },
+  "룰루레몬/Daydrift Low-Rise Extra-Wide Leg Trouser Regular Herringbone/Scattered Herringbone Mahogany Muse Pinecone": {
+    "url": "https://shop.lululemon.com/en-ca/p/daydrift-low-ex-wide-leg-trouser-regular-herring/isro2smliz?color=82018"
+  },
+  "룰루레몬/Define Cropped Hooded Jacket Nulu/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358"
+  },
+  "룰루레몬/Define Cropped Hooded Jacket Nulu/Cherry Ember Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358"
+  },
+  "룰루레몬/Define Cropped Hooded Jacket Nulu/Icy Taupe Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358"
+  },
+  "룰루레몬/Define Cropped Hooded Jacket Nulu/Mahogany Muse Gold Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358"
+  },
+  "룰루레몬/Define Cropped Hooded Jacket Nulu/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358"
+  },
+  "룰루레몬/Define Cropped Hooded Jacket Nulu/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358"
+  },
+  "룰루레몬/Define Cropped Hooded Jacket Nulu/True Navy Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358"
+  },
+  "룰루레몬/Define Cropped Hooded Jacket Nulu/White": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Black Gold Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Black Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Blush Quartz Gold Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Citrus Sizzle Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Dusty Diamond Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Flamingo Fun Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Icy Taupe Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Light Ivory Gold Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Moonlight Floral Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Sapphire Sprint": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/True Leopard Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/True Navy Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Cropped Jacket Nulu/White": {
+    "url": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911"
+  },
+  "룰루레몬/Define Jacket Luon/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket/vd1eldejjq?fp=1&color=0001"
+  },
+  "룰루레몬/Define Jacket Nulu/Beach Ball Blue Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Black Gold Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Blush Quartz": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Burgundy Bay": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Dusty Diamond Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Flamingo Fun Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Ivy Grove": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Light Ivory Gold Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Mahogany Muse Gold Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Moonlight Floral Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Oxford Red": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Pink Flare": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Pink Pearl Gold Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Sapphire Sprint": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Sequoia": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Thawed Camo Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/True Leopard Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/True Navy Mirror Silver Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/Walnut Crunch": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Define Jacket Nulu/White": {
+    "url": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Liquid Fire Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Raspberry Rave": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Rocket Red": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/Spruce Shadow": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Fast and Free 6-Pocket High-Rise Tight 28 Updated Design/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1"
+  },
+  "룰루레몬/Flannel Jacket/Heathered Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/flannel-jacket/fzed06nf3n?color=79451"
+  },
+  "룰루레몬/Flannel Jacket/Heathered Hailstone Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/flannel-jacket/fzed06nf3n?color=79451"
+  },
+  "룰루레몬/Flannel Jacket/Heathered Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/flannel-jacket/fzed06nf3n?color=79451"
+  },
+  "룰루레몬/Flannel Mid-Rise Pant/Heathered Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/flannel-mid-rise-pant/okkbo5gxvh?color=79451"
+  },
+  "룰루레몬/Flannel Mid-Rise Pant/Heathered Hailstone Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/flannel-mid-rise-pant/okkbo5gxvh?color=79451"
+  },
+  "룰루레몬/FlexyFlex Strappy Longline Yoga Bra Light Support, A–C Cups/Shallot": {
+    "url": "https://shop.lululemon.com/en-ca/p/flexyflex-strappy-long-yoga-bra-light-support-ac/op6ll8m0bv?color=27148&fp=1"
+  },
+  "룰루레몬/FlexyFlex Strappy Yoga Bra Light Support, A-C Cups/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/flexyflex-strappy-yoga-bra-light-ac-cups/tcfhq4un3y?color=76950&fp=1"
+  },
+  "룰루레몬/Flow Y Bra Light Support, C D Cup Updated Design/Moonlit Green, New": {
+    "url": "https://shop.lululemon.com/en-ca/p/flow-y-bra-light-support-cd-cup-updated-design/n1zi25r1vw?fp=1&color=80064"
+  },
+  "룰루레몬/Flow Y Bra Nulu Light Support, A–C Cups/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/flow-y-bra-nulu/dyg89zdqvr?fp=1&color=31382"
+  },
+  "룰루레몬/Groove High-Rise Wide-Leg Pant Regular/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994"
+  },
+  "룰루레몬/Groove High-Rise Wide-Leg Pant Regular/Burgundy Bay": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994"
+  },
+  "룰루레몬/Groove High-Rise Wide-Leg Pant Regular/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994"
+  },
+  "룰루레몬/Groove High-Rise Wide-Leg Pant Regular/Cypress Forest": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994"
+  },
+  "룰루레몬/Groove High-Rise Wide-Leg Pant Regular/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994"
+  },
+  "룰루레몬/Groove High-Rise Wide-Leg Pant Regular/Graphite Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994"
+  },
+  "룰루레몬/Groove High-Rise Wide-Leg Pant Regular/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994"
+  },
+  "룰루레몬/Groove High-Rise Wide-Leg Pant Regular/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994"
+  },
+  "룰루레몬/Groove High-Rise Wide-Leg Pant Regular/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994"
+  },
+  "룰루레몬/Groove Nulu High-Rise Flared Pant Regular/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/groove-nulu-high-rise-flared-pant-regular/t0soheeog1?color=0001&fp=1"
+  },
+  "룰루레몬/Hold Tight Hooded Half Zip/Heathered Toasted Pink": {
+    "url": "https://shop.lululemon.com/en-ca/p/hold-tight-hooded-half-zip/gr3vc2laou?fp=1&color=74110"
+  },
+  "룰루레몬/Hold Tight Hooded Half Zip/Heathered Vapor": {
+    "url": "https://shop.lululemon.com/en-ca/p/hold-tight-hooded-half-zip/gr3vc2laou?fp=1&color=74110"
+  },
+  "룰루레몬/Hold Tight Hooded Half Zip/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/hold-tight-hooded-half-zip/gr3vc2laou?fp=1&color=74110"
+  },
+  "룰루레몬/License to Train High-Rise Tight 25 Panelled/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/license-to-train-high-rise-tight-25-panelled/m5n7o7xtmq?fp=1&color=74110"
+  },
+  "룰루레몬/License to Train High-Rise Tight 25 Panelled/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/license-to-train-high-rise-tight-25-panelled/m5n7o7xtmq?fp=1&color=74110"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Beach Ball Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Club Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Cranberry Charm": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Flamingo Fun Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Heathered Core Medium Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Lavender Rock": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Lilac Play": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Lotus Lavender": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Shallot": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/White": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Longline Bra Light Support, B C Cup/Willow Leaf": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631"
+  },
+  "룰루레몬/Like a Cloud Ribbed Longline Bra Light Support, B C Cup/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1"
+  },
+  "룰루레몬/Like a Cloud Ribbed Longline Bra Light Support, B C Cup/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1"
+  },
+  "룰루레몬/Like a Cloud Ribbed Longline Bra Light Support, B C Cup/Cypress Forest": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1"
+  },
+  "룰루레몬/Like a Cloud Ribbed Longline Bra Light Support, B C Cup/Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1"
+  },
+  "룰루레몬/Like a Cloud Ribbed Longline Bra Light Support, B C Cup/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1"
+  },
+  "룰루레몬/Like a Cloud Ribbed Longline Bra Light Support, B C Cup/Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1"
+  },
+  "룰루레몬/Like a Cloud Ribbed Longline Bra Light Support, B C Cup/Smoky Velvet": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1"
+  },
+  "룰루레몬/Like a Cloud Ribbed Longline Bra Light Support, B C Cup/White": {
+    "url": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Atmospheric Purple": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Aurora Haze Purple Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Berry Rumble": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Burgundy Bay": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Flamingo Fun Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Grape Mist": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Graphite Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Ivy Grove": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Lavender Rock": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Mosaic Geo Burgundy Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Phantom Camo Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Rainforest Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Rocket Red": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Shallot": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Silver Dust Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Stamp Dot Beach Ball Blue True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/True Leopard Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Willow Leaf": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 25/Zebra Camo Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Atmospheric Purple": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Beach Ball Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Coal": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Cranberry Charm": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Flamingo Fun Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Grape Mist": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Graphite Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Indochine Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Lavender Rock": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Moonlight Floral Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Mosaic Geo Burgundy Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Oxford Red": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Phantom Camo Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Pink Flare": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Rainforest Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Raspberry Rave": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Rocket Red": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Sequoia": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Shallot": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Silver Dust Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Smoky Velvet": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Smoothie Wash Blueberry Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Stamp Dot Beach Ball Blue True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Steel Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/True Leopard Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Warm Ash Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Willow Leaf": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Pant 28/Zebra Camo Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Flamingo Fun Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Lavender Rock": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Mulberry Spark": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Pink Flare": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Raspberry Rave": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/Stamp Dot Beach Ball Blue True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align No Line™ High-Rise Short 6/White": {
+    "url": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Atmospheric Purple": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Butter Cream": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Dotted Magnolia Pink Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Grape Mist": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Graphite Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Heathered Core Medium Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Leopardo Shift Micro Emboss Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Lined Truleopard MAX Brown Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Mini Filigree Lace Grey Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Ocean Wave": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Oxford Red": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Phantom Camo Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Raspberry Rave": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Rocket Red": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Sequoia": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Sinatra Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Smoky Velvet": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Smoothie Wash Blueberry Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Steel Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/True Leopard Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 25/Willow Leaf": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Army Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Atmospheric Purple": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Autumn Rust": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Bay Leaf": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Beach Ball Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Berry Rumble": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Clubhouse Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Dotted Magnolia Pink Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Graphite Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Heathered Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Heathered Core Medium Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Leopardo Shift Micro Emboss Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Lined Truleopard MAX Brown Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Mini Filigree Lace Grey Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Nightfall": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Ocean Wave": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Phantom Camo Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Rainforest Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Raspberry Rave": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Red Merlot": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Rocket Red": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Sequoia": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Sinatra Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Smoky Velvet": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Steel Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/True Leopard Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant 28/Willow Leaf": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066"
+  },
+  "룰루레몬/lululemon Align™ High-Rise Pant with Pockets 28/Mahogany Muse, New": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28-pockets/beg6zp3kmr?fp=1&color=74110"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Citrus Sizzle Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Cranberry Brown": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Cypress Forest": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Fog Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Lavender Frost": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Ocean Wave": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Pink Organza": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Rainforest Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Sapphire Sprint": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/Seafoam": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Align™ Tank Top Light Support, A B Cup/White": {
+    "url": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
+  },
+  "룰루레몬/lululemon Energy Bra Medium Support, B-D Cups Evolve/Willow Leaf": {
+    "url": "https://shop.lululemon.com/en-ca/p/energy-bra-medium-support-b-d-cups-evolve/pfii21izfz?color=72763&fp=1"
+  },
+  "룰루레몬/lululemon Energy Longline Bra Medium Support, B-D Cups Evolve/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/energy-longline-bra-medium-support-bd-cup-evolve/t7gn26yaql?color=0001&fp=1"
+  },
+  "룰루레몬/lululemon Focuser Scoop-Neck Bra Nulu Light Support, C D Cup/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/focuser-scoop-neck-bra-nulu-light-support-cd-cup/gvgvou02ye?color=0001&fp=1"
+  },
+  "룰루레몬/Mist Over Windbreaker/Beach Ball Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994"
+  },
+  "룰루레몬/Mist Over Windbreaker/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994"
+  },
+  "룰루레몬/Mist Over Windbreaker/Cypress Forest": {
+    "url": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994"
+  },
+  "룰루레몬/Mist Over Windbreaker/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994"
+  },
+  "룰루레몬/Mist Over Windbreaker/Matcha Magic": {
+    "url": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994"
+  },
+  "룰루레몬/Mist Over Windbreaker/Raspberry Rave": {
+    "url": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994"
+  },
+  "룰루레몬/Mist Over Windbreaker/Sweet Sorbet": {
+    "url": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994"
+  },
+  "룰루레몬/Mist Over Windbreaker/White": {
+    "url": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994"
+  },
+  "룰루레몬/Polartec 200 Series Fleece Half Zip/Heathered Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043"
+  },
+  "룰루레몬/Polartec 200 Series Fleece Half Zip/Heathered Graphite Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043"
+  },
+  "룰루레몬/Polartec 200 Series Fleece Half Zip/Heathered Icy Taupe": {
+    "url": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043"
+  },
+  "룰루레몬/Polartec 200 Series Fleece Half Zip/Heathered Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043"
+  },
+  "룰루레몬/Polartec 200 Series Fleece Half Zip/Heathered Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043"
+  },
+  "룰루레몬/Polartec 200 Series Fleece Half Zip/Heathered Pinecone": {
+    "url": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043"
+  },
+  "룰루레몬/Scuba Cropped Funnel-Neck Half Zip Waffle/Heathered Core Medium Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400"
+  },
+  "룰루레몬/Scuba Cropped Funnel-Neck Half Zip Waffle/Heathered Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400"
+  },
+  "룰루레몬/Scuba Cropped Funnel-Neck Half Zip Waffle/Heathered Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400"
+  },
+  "룰루레몬/Scuba Cropped Funnel-Neck Half Zip Waffle/Heathered Porcelain Pink": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400"
+  },
+  "룰루레몬/Scuba Cropped Funnel-Neck Half Zip Waffle/Heathered Warm Ash Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400"
+  },
+  "룰루레몬/Scuba Evolve Classic Full-Zip Hoodie/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641"
+  },
+  "룰루레몬/Scuba Evolve Classic Full-Zip Hoodie/Fuchsia Taffy Tone Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641"
+  },
+  "룰루레몬/Scuba Evolve Classic Full-Zip Hoodie/Heathered Core Ultra Light Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641"
+  },
+  "룰루레몬/Scuba Evolve Classic Full-Zip Hoodie/Icy Taupe Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641"
+  },
+  "룰루레몬/Scuba Evolve Classic Full-Zip Hoodie/Light Ivory Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641"
+  },
+  "룰루레몬/Scuba Evolve Classic Full-Zip Hoodie/Pink Pearl Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641"
+  },
+  "룰루레몬/Scuba Evolve Classic Full-Zip Hoodie/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641"
+  },
+  "룰루레몬/Scuba Evolve Classic Full-Zip Hoodie/Toasted Pink Gold": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641"
+  },
+  "룰루레몬/Scuba Evolve Classic Full-Zip Hoodie/True Navy Mirror Silver": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Heathered Core Ultra Light Grey": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Lavender Rock": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Raspberry Rave": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/Toasted Pink": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Scuba Evolve Oversized Jogger Regular/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996"
+  },
+  "룰루레몬/Silky High-Rise Wide-Leg Yoga Pant/True Navy, New": {
+    "url": "https://shop.lululemon.com/en-ca/p/silky-high-rise-wide-leg-yoga-pant/xk8mk94cu8?fp=1&color=31382"
+  },
+  "룰루레몬/Softstreme High-Rise Pant Regular/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1"
+  },
+  "룰루레몬/Softstreme High-Rise Pant Regular/Bone": {
+    "url": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1"
+  },
+  "룰루레몬/Softstreme High-Rise Pant Regular/Fog Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1"
+  },
+  "룰루레몬/Softstreme High-Rise Pant Regular/Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1"
+  },
+  "룰루레몬/Softstreme High-Rise Pant Regular/Riverstone": {
+    "url": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1"
+  },
+  "룰루레몬/Softstreme High-Rise Pant Regular/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1"
+  },
+  "룰루레몬/Softstreme High-Rise Pant Regular/Walnut Crunch": {
+    "url": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Beach Ball Blue Beach Ball Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Black Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Bleu Nuit Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Burgundy Bay Burgundy Bay": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Chameleon Chameleon": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Citrus Sizzle Tone Citrus Sizzle Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Dreamy Blue Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Fuchsia Taffy Tone Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Goodnight Plum Goodnight Plum": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Mahogany Muse Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Moonlit Green Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Ocean Wave Ocean Wave": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Orange Punch Orange Punch": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Oxford Red Oxford Red": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Pink Flare Pink Flare": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Pink Pearl Pink Pearl": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Rainforest Green Rainforest Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Raspberry Rave Flamingo Fun Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Sapphire Sprint Sapphire Sprint": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Slate White": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/Sweet Sorbet Sweet Sorbet": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/True Navy True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Swiftly Tech Racerback Tank Top 2.0 Waist Length/White White": {
+    "url": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151"
+  },
+  "룰루레몬/Women's Big Cozy Half Zip/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-half-zip/qixz8zg431?color=76953"
+  },
+  "룰루레몬/Women's Big Cozy Half Zip/Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-half-zip/qixz8zg431?color=76953"
+  },
+  "룰루레몬/Women's Big Cozy Half Zip/Pinecone": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-half-zip/qixz8zg431?color=76953"
+  },
+  "룰루레몬/Women's Big Cozy Half Zip/Sand Dollar": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-half-zip/qixz8zg431?color=76953"
+  },
+  "룰루레몬/Women's Big Cozy Oversized Barrel-Leg Sweatpant/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-oversized-barrel-leg-sweatpant/sda3eqf0gb?color=76953"
+  },
+  "룰루레몬/Women's Big Cozy Oversized Barrel-Leg Sweatpant/Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-oversized-barrel-leg-sweatpant/sda3eqf0gb?color=76953"
+  },
+  "룰루레몬/Women's Big Cozy Oversized Barrel-Leg Sweatpant/Pinecone": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-oversized-barrel-leg-sweatpant/sda3eqf0gb?color=76953"
+  },
+  "룰루레몬/Women's Big Cozy Oversized Barrel-Leg Sweatpant/Sand Dollar": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-oversized-barrel-leg-sweatpant/sda3eqf0gb?color=76953"
+  },
+  "룰루레몬/Women's Cross Chill Performance Jacket/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950"
+  },
+  "룰루레몬/Women's Cross Chill Performance Jacket/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950"
+  },
+  "룰루레몬/Women's Cross Chill Performance Jacket/Icy Taupe": {
+    "url": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950"
+  },
+  "룰루레몬/Women's Cross Chill Performance Jacket/Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950"
+  },
+  "룰루레몬/Women's Cross Chill Performance Jacket/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950"
+  },
+  "룰루레몬/Women's Cross Chill Performance Jacket/Toasted Pink": {
+    "url": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950"
+  },
+  "룰루레몬/Women's Wunder Puff 600-Down-Fill Long Jacket/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-wunder-puff-jacket-long/q8kjqs7jiy?fp=1&color=33454"
+  },
+  "룰루레몬/Women's Wunder Puff 600-Down-Fill Long Jacket/Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-wunder-puff-jacket-long/q8kjqs7jiy?fp=1&color=33454"
+  },
+  "룰루레몬/Women's Wunder Puff 600-Down-Fill Long Jacket/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/womens-wunder-puff-jacket-long/q8kjqs7jiy?fp=1&color=33454"
+  },
+  "룰루레몬/Wunder Puff Oversized Jacket/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-puff-oversized-jacket/qpmr6r8qpg?color=80001"
+  },
+  "룰루레몬/Wunder Puff Oversized Jacket/Uptown Tan": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-puff-oversized-jacket/qpmr6r8qpg?color=80001"
+  },
+  "룰루레몬/Wunder Train High-Rise Tight with Pockets 28/Atmospheric Purple": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110"
+  },
+  "룰루레몬/Wunder Train High-Rise Tight with Pockets 28/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110"
+  },
+  "룰루레몬/Wunder Train High-Rise Tight with Pockets 28/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110"
+  },
+  "룰루레몬/Wunder Train High-Rise Tight with Pockets 28/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110"
+  },
+  "룰루레몬/Wunder Train High-Rise Tight with Pockets 28/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110"
+  },
+  "룰루레몬/Wunder Train High-Rise Tight with Pockets 28/Raspberry Rave": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110"
+  },
+  "룰루레몬/Wunder Train High-Rise Tight with Pockets 28/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110"
+  },
+  "룰루레몬/Wunder Train High-Rise Tight with Pockets 28/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110"
+  },
+  "룰루레몬/Wunder Train High-Rise Tight with Pockets 28/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Beach Ball Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Bleu Nuit": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Burgundy Bay": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Deep Marina": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Dreamy Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Dusty Diamond": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Fuchsia Taffy Tone": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Mahogany Muse": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Moonlit Green": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Mulberry Spark": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Ocean Wave": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Phantom Camo Black Multi": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Prep Blue": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Raspberry Rave": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Remixed Marine": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Sassy Sage": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/True Navy": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No Line High-Rise Tight 28/Zebra Camo Emboss Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1"
+  },
+  "룰루레몬/Wunder Train No-Line Piped High-Rise Tight 25/Black Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-piped-high-rise-tight-25/cymedo6pyq?fp=1&color=73299"
+  },
+  "룰루레몬/Wunder Train No-Line Piped High-Rise Tight 25/Walnut Crunch Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-piped-high-rise-tight-25/cymedo6pyq?fp=1&color=73299"
+  },
+  "룰루레몬/Wunder Train Piped Sports Bra Medium Support, B C Cup/Black Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-piped-sports-bra-medium-support-bc/trms19tzwn?fp=1&color=36522"
+  },
+  "룰루레몬/Wunder Train Piped Sports Bra Medium Support, B C Cup/Walnut Crunch Light Ivory": {
+    "url": "https://shop.lululemon.com/en-ca/p/wunder-train-piped-sports-bra-medium-support-bc/trms19tzwn?fp=1&color=36522"
+  },
+  "룰루레몬/Wundermost Ultra-Soft Nulu Scoop-Neck Bralette A–C Cups/Black": {
+    "url": "https://shop.lululemon.com/en-ca/p/wundermost-ultra-soft-nulu-scoop-neck-bralette-ac/fkodtm0fw1?color=0001&fp=1"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Aquaculture": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Black Sapphire": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Cloud / Black": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Fluidity / Blk Sapphire": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Headwaters": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Larch": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Mongoose / Bracken": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Solitude": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Spotlight": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Stone Red": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom Hoody Men's/Stratus": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150"
+  },
+  "아크테릭스/남성/Atom SV Hoody Men's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-sv-hoody-9902"
+  },
+  "아크테릭스/남성/Atom SV Hoody Men's/Blurple": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-sv-hoody-9902"
+  },
+  "아크테릭스/남성/Atom SV Hoody Men's/Bracken": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-sv-hoody-9902"
+  },
+  "아크테릭스/남성/Atom SV Hoody Men's/Cloud": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/atom-sv-hoody-9902"
+  },
+  "아크테릭스/남성/Fissile SV Down Jacket Men's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/fissile-sv-down-jacket-9886"
+  },
+  "아크테릭스/남성/Fissile SV Down Jacket Men's/Mongoose": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/fissile-sv-down-jacket-9886"
+  },
+  "아크테릭스/남성/Sabre Insulated Jacket Men's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/sabre-insulated-jacket-9913"
+  },
+  "아크테릭스/남성/Sabre Insulated Jacket Men's/Mantis / Dark Jade": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/sabre-insulated-jacket-9913"
+  },
+  "아크테릭스/남성/Sabre Insulated Jacket Men's/Ultima": {
+    "url": "https://arcteryx.com/ca/en/shop/mens/sabre-insulated-jacket-9913"
+  },
+  "아크테릭스/여성/Altira Cropped Jacket Women's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/altira-cropped-jacket-0094"
+  },
+  "아크테릭스/여성/Altira Cropped Jacket Women's/Kasumi": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/altira-cropped-jacket-0094"
+  },
+  "아크테릭스/여성/Altira Cropped Jacket Women's/Rune": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/altira-cropped-jacket-0094"
+  },
+  "아크테릭스/여성/Atom Hoody Women's/Alpine Rose": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452"
+  },
+  "아크테릭스/여성/Atom Hoody Women's/Arctic Silk II": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452"
+  },
+  "아크테릭스/여성/Atom Hoody Women's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452"
+  },
+  "아크테릭스/여성/Atom Hoody Women's/Bracken": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452"
+  },
+  "아크테릭스/여성/Atom Hoody Women's/Larch": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452"
+  },
+  "아크테릭스/여성/Atom SV Hoody Women's/Alpine Rose": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853"
+  },
+  "아크테릭스/여성/Atom SV Hoody Women's/Arctic Silk II": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853"
+  },
+  "아크테릭스/여성/Atom SV Hoody Women's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853"
+  },
+  "아크테릭스/여성/Atom SV Hoody Women's/Mongoose": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853"
+  },
+  "아크테릭스/여성/Beta Jacket Women's/Alpine Rose II": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867"
+  },
+  "아크테릭스/여성/Beta Jacket Women's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867"
+  },
+  "아크테릭스/여성/Beta Jacket Women's/Blurple": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867"
+  },
+  "아크테릭스/여성/Beta Jacket Women's/Lt Renegade": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867"
+  },
+  "아크테릭스/여성/Beta Jacket Women's/Mongoose": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867"
+  },
+  "아크테릭스/여성/Beta Jacket Women's/Sea Salt / Arctic Silk": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867"
+  },
+  "아크테릭스/여성/Gamma Hoody Women's/Alpine Rose": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561"
+  },
+  "아크테릭스/여성/Gamma Hoody Women's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561"
+  },
+  "아크테릭스/여성/Gamma Hoody Women's/Bracken": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561"
+  },
+  "아크테릭스/여성/Gamma Hoody Women's/Kasumi": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561"
+  },
+  "아크테릭스/여성/Gamma Hoody Women's/Lt Renegade": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561"
+  },
+  "아크테릭스/여성/Gamma MX Hoody Women's/Alpine Rose": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456"
+  },
+  "아크테릭스/여성/Gamma MX Hoody Women's/Arctic Silk": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456"
+  },
+  "아크테릭스/여성/Gamma MX Hoody Women's/Black": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456"
+  },
+  "아크테릭스/여성/Gamma MX Hoody Women's/Blurple": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456"
+  },
+  "아크테릭스/여성/Gamma MX Hoody Women's/Mongoose": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456"
+  },
+  "아크테릭스/여성/Gamma MX Hoody Women's/Renegade / Rocket": {
+    "url": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456"
+  },
+  "캐나다구스/KIDS(2~7years)/Crofton Hoodie/Pink Lemonade": {
+    "url": "https://www.canadagoose.com/en-ca/products/crofton-hoodie-5460k?variant=53273937346784"
+  },
+  "캐나다구스/KIDS(2~7years)/Kids Snowy Owl Parka/Oxford Navy": {
+    "url": "https://www.canadagoose.com/en-ca/products/kids-snowy-owl-parka-4576k?variant=53275443626208"
+  },
+  "캐나다구스/KIDS(2~7years)/Kids Vanier Vest/Oxford Navy": {
+    "url": "https://www.canadagoose.com/en-ca/products/kids-vanier-vest-4554k?variant=53274819952864"
+  },
+  "캐나다구스/KIDS(6+years)/Youth Expedition Parka/Bloom Pink": {
+    "url": "https://www.canadagoose.com/en-ca/products/youth-expedition-parka-4552y?variant=53274382631136"
+  },
+  "캐나다구스/KIDS(6+years)/Youth Juniper Parka/Bloom Pink": {
+    "url": "https://www.canadagoose.com/en-ca/products/youth-juniper-parka-4559y?variant=53275433664736"
+  },
+  "캐나다구스/KIDS(6+years)/Youth Juniper Parka/Classic Disc/Bloom Pink": {
+    "url": "https://www.canadagoose.com/en-ca/products/youth-juniper-parka-4559y?variant=53275433664736"
+  },
+  "캐나다구스/KIDS(6+years)/Youth Logan Parka/Nrth Star Wh": {
+    "url": "https://www.canadagoose.com/en-ca/products/youth-logan-parka-4557y?variant=53275589247200"
+  },
+  "캐나다구스/KIDS(6+years)/Youth Vanier Vest/Northstar White": {
+    "url": "https://www.canadagoose.com/en-ca/products/youth-vanier-vest-4554y?variant=53270394077408"
+  },
+  "캐나다구스/남성/Chilliwack Fleece Bomber/Black Disc/Quarry Grey": {
+    "url": "https://www.canadagoose.com/en-ca/products/chilliwack-fleece-bomber-black-disc-7220mb?variant=53275648622816"
+  },
+  "캐나다구스/남성/Expedition Parka/Classic Disc/Black": {
+    "url": "https://www.canadagoose.com/en-ca/products/expedition-parka-2051m?variant=53270397714656"
+  },
+  "캐나다구스/남성/Lodge Jacket/Black Disc/Black": {
+    "url": "https://www.canadagoose.com/en-ca/products/lodge-jacket-black-disc-5079mb?variant=53274777288928"
+  },
+  "캐나다구스/남성/Matawin Stripe Knit Crew/Classic Disc/Stone Marine Cobalt": {
+    "url": "https://www.canadagoose.com/en-ca/products/matawin-stripe-knit-crew-7647m?variant=53270565519584"
+  },
+  "캐나다구스/남성/Murray Parka/Classic Disc/Military Tan": {
+    "url": "https://www.canadagoose.com/en-ca/products/murray-parka-1741m?variant=53274590347488"
+  },
+  "캐나다구스/남성/Murray Parka/Military Tan": {
+    "url": "https://www.canadagoose.com/en-ca/products/murray-parka-1741m?variant=53274590347488"
+  },
   "캐나다구스/여성/Freestyle Vest/Black Disc/North Star White": {
     "url": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-black-disc-2836LB.html"
   },
   "캐나다구스/여성/Freestyle Vest/Classic Disc/Black": {
-    "url": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-2836L.html"
+    "url": "https://www.canadagoose.com/en-ca/products/freestyle-vest-2836l?variant=53275102806240"
+  },
+  "캐나다구스/여성/Grandview Cropped Jacket/Black Disc/Nrth Star Wh": {
+    "url": "https://www.canadagoose.com/en-ca/products/grandview-cropped-jacket-black-disc-2266wb?variant=53275486814432"
+  },
+  "캐나다구스/여성/Louise Parka/Black Disc/Optic White": {
+    "url": "https://www.canadagoose.com/en-ca/products/louise-parka-black-disc-1720wb?variant=53274334003424"
   },
   "캐나다구스/여성/Mystique Parka/Classic Disc/Black": {
-    "url": "https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html"
+    "url": "https://www.canadagoose.com/en-ca/products/mystique-parka-3035w?variant=53274559152352"
   },
   "캐나다구스/여성/Shelburne Parka/Black Disc/North Star White": {
     "url": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-black-disc-3802WB.html"
   },
+  "캐나다구스/여성/Shelburne Parka/Classic Disc/Limestone": {
+    "url": "https://www.canadagoose.com/en-ca/products/shelburne-parka-3802w?variant=53275534196960"
+  },
   "캐나다구스/여성/Shelburne Parka/Tonal Disc/Taupe Grey": {
     "url": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-tonal-disc-3802WT.html"
+  },
+  "캐나다구스/여성/Simcoe Zip Up Fleece Jacket/White Disc/Bloom Pink": {
+    "url": "https://www.canadagoose.com/en-ca/products/simcoe-zip-up-fleece-jacket-white-disc-1101ww?variant=53274040697056"
+  },
+  "캐나다구스/여성/Soren Fleece Vest/Classic Disc/Black": {
+    "url": "https://www.canadagoose.com/en-ca/products/soren-fleece-vest-7234wt?variant=53274307231968"
+  },
+  "코치/Emily Shoulder Bag In Loved Leather/Silver,Black Brown": {
+    "url": "https://ca.coach.com/en/products/emily-shoulder-bag-in-loved-leather/CFO51.html?frp=CFO51+SVPMZ"
+  },
+  "코치/Emily Shoulder Bag In Shearling/Gold,Natural": {
+    "url": "https://ca.coach.com/en/products/emily-shoulder-bag-in-shearling/CFO75-IMNAT.html"
+  },
+  "코치/Emily Shoulder Bag With Quilting/Gold,Black": {
+    "url": "https://ca.coach.com/en/products/emily-shoulder-bag-with-quilting/CDX21.html?frp=CDX21+IMBLK"
+  },
+  "코치/Emily Shoulder Bag With Quilting/Gold,Deep Blue": {
+    "url": "https://ca.coach.com/en/products/emily-shoulder-bag-with-quilting/CDX21.html?frp=CDX21+IMBLK"
+  },
+  "코치/Emily Shoulder Bag/Silver,Black": {
+    "url": "https://ca.coach.com/en/products/emily-shoulder-bag/CDW87.html?frp=CDW87+SV%2FBK"
+  },
+  "코치/Faye Mini Drawstring Bag With Quilting/Gold,Black": {
+    "url": "https://ca.coach.com/en/products/faye-mini-drawstring-bag-with-quilting/CDB69.html?frp=CDB69+IMBLK"
+  },
+  "코치/Nolita 19 In Shearling/Gold,Natural": {
+    "url": "https://ca.coach.com/en/products/nolita-19-in-shearling/CFU95.html?frp=CFU95+IMNAT"
+  },
+  "코치/Teri Mini Crossbody Bag In Loved Leather/Silver,Black Brown": {
+    "url": "https://ca.coach.com/en/products/teri-mini-crossbody-bag-in-loved-leather/CFO45.html?frp=CFO45+SVPMZ"
+  },
+  "코치/Teri Mini Crossbody Bag In Shearling/Gold,Natural": {
+    "url": "https://ca.coach.com/en/products/teri-mini-crossbody-bag-in-shearling/CFP05-IMNAT.html"
+  },
+  "코치/Teri Shoulder Bag In Shearling/Gold,Natural": {
+    "url": "https://ca.coach.com/en/products/teri-shoulder-bag-in-shearling/CFO65-IMNAT.html?fromSearch=teri"
   },
   "투미/Dynamic Backpack/Black": {
     "url": "https://ca.tumi.com/en/p/dynamic-backpack-01426141041/"
@@ -27,5 +1593,230 @@
   },
   "투미/TUMI Brief Pack®/Black": {
     "url": "https://ca.tumi.com/en/p/tumi-brief-pack--01589571041/"
+  },
+  "폴로/남성/Aran-Knit Wool-Alpaca Full-Zip Sweater/Jicama Brown Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/aran-knit-wool-alpaca-full-zip-sweater/100107348.html?cgid=men-clothing"
+  },
+  "폴로/남성/Bi-Swing Jacket/Refined Navy": {
+    "url": "https://www.ralphlauren.ca/men-clothing/bi-swing-jacket/1594.html?cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Cotton Quarter-Zip Sweater/Andover Cream": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Cotton Quarter-Zip Sweater/Blue Borage Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Cotton Quarter-Zip Sweater/Camel Melange": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Cotton Quarter-Zip Sweater/Fawn Grey Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Cotton Quarter-Zip Sweater/Hunter Navy Red": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Cotton Quarter-Zip Sweater/Hunter Navy White": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Cotton Quarter-Zip Sweater/Navy Tourmaline Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Cotton Quarter-Zip Sweater/Polo Black": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Cotton Quarter-Zip Sweater/Wenge Brown Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Quarter-Zip Sweater/Aged Wine Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Quarter-Zip Sweater/Andover Cream": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Quarter-Zip Sweater/Blue Borage Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Quarter-Zip Sweater/Camel Melange": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Quarter-Zip Sweater/Fawn Grey Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Quarter-Zip Sweater/Hunter Navy": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Quarter-Zip Sweater/Lodgepole Pine Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing"
+  },
+  "폴로/남성/Cable-Knit Quarter-Zip Sweater/Polo Black": {
+    "url": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing"
+  },
+  "폴로/남성/Garment-Dyed Twill Jacket/Newport Navy": {
+    "url": "https://www.ralphlauren.ca/men-clothing/garment-dyed-twill-jacket/100105667.html?cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Andover Cream": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Andover Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Blue Hyacinth Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Camel Melange": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Deck Wash White": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Light Walnut Brown": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Lodgepole Pine Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Merlot Wine Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Navy Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Nutmeg Brown Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Polo Black": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Mesh-Knit Cotton Quarter-Zip Sweater/Wenge Brown Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Polo Ralph Lauren Yankees Velour Jacket/Polo Black": {
+    "url": "https://www.ralphlauren.ca/men-clothing/polo-ralph-lauren-yankees-velour-jacket/100100554.html?cgid=men-clothing"
+  },
+  "폴로/남성/Relaxed Fit Cable-Knit Cotton Sweater/Andover Cream": {
+    "url": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-cable-knit-cotton-sweater/100104574.html?dwvar100104574_colorname=Andover%20Cream&cgid=men-clothing"
+  },
+  "폴로/남성/Relaxed Fit Cable-Knit Sweater Jacket/Dark Granite Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-cable-knit-sweater-jacket/100103909.html?cgid=men-clothing"
+  },
+  "폴로/남성/Relaxed Fit Knit Corduroy Polo Shirt/Clubhouse Cream": {
+    "url": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-knit-corduroy-polo-shirt/100100228.html?cgid=men-clothing"
+  },
+  "폴로/남성/Relaxed Fit Wool-Cotton Sweater/Andover Cream": {
+    "url": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-wool-cotton-sweater/100103922.html?cgid=men-clothing"
+  },
+  "폴로/남성/Rib-Knit Cotton Polo-Collar Sweater/Camel Melange": {
+    "url": "https://www.ralphlauren.ca/men-clothing/rib-knit-cotton-polo-collar-sweater/100110870.html?dwvar100110870_colorname=Camel%20Melange&cgid=men-clothing"
+  },
+  "폴로/남성/Textured Cotton Polo-Collar Sweater/Andover Cream": {
+    "url": "https://www.ralphlauren.ca/men-clothing/textured-cotton-polo-collar-sweater/100103914.html?cgid=men-clothing"
+  },
+  "폴로/남성/The Beaton Quilted Jacket/College Navy": {
+    "url": "https://www.ralphlauren.ca/men-clothing/the-beaton-quilted-jacket/625555.html?cgid=men-clothing"
+  },
+  "폴로/남성/Wool Quarter-Zip Sweater/Aged Wine Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Wool Quarter-Zip Sweater/Cinnamon Brown Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Wool Quarter-Zip Sweater/Crouton Tan Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Wool Quarter-Zip Sweater/Fawn Grey Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Wool Quarter-Zip Sweater/Hunter Navy": {
+    "url": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Wool Quarter-Zip Sweater/Light Coronet Purple Heat": {
+    "url": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Wool Quarter-Zip Sweater/Lodgepole Pine Heather": {
+    "url": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing"
+  },
+  "폴로/남성/Wool Quarter-Zip Sweater/Polo Black": {
+    "url": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing"
+  },
+  "폴로/여성/Cable Wool-Cashmere Half-Zip Sweater/Authentic Cream": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-wool-cashmere-half-zip-sweater/100058330.html?cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Cashmere Crewneck Cardigan/Flannel Grey Heather": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-cashmere-crewneck-cardigan/648888.html?dwvar648888_colorname=Flannel%20Grey%20Heather&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Polo Shirt/Colby Blue": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Polo Shirt/Fall Yellow": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Polo Shirt/Newport Navy": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Polo Shirt/RL Red": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Polo Shirt/White": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/Authentic Cream": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/Cedar Heather": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/Collection Camel Melange": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/College Green": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/Damson Melange": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/Dockside Blue Heather": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/Flannel Grey Heather": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/Hunter Navy": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/Polo Black": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Cardigan/University Red": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere Snapped Jacket/Flannel Grey Heather": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-snapped-jacket/100095962.html?cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere V-Neck Sweater/Collection Camel Melange": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere V-Neck Sweater/Cream": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere V-Neck Sweater/Hunter Navy": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere V-Neck Sweater/New Litchfield Blue": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing"
+  },
+  "폴로/여성/Cable-Knit Wool-Cashmere V-Neck Sweater/Polo Black": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing"
+  },
+  "폴로/여성/Cashmere V-Neck Cardigan/Cream": {
+    "url": "https://www.ralphlauren.ca/women-clothing/cashmere-v-neck-cardigan/100102780.html?cgid=women-clothing"
+  },
+  "폴로/여성/Mini-Cable Short-Sleeve Henley Sweater/Hunter Navy": {
+    "url": "https://www.ralphlauren.ca/women-clothing/mini-cable-short-sleeve-henley-sweater/100087725.html?dwvar100087725_colorname=Hunter%20Navy&cgid=women-clothing"
+  },
+  "폴로/여성/Polo Bear Wool-Cashmere Sweater/Gray Heather": {
+    "url": "https://www.ralphlauren.ca/women-clothing/polo-bear-wool-cashmere-sweater/100087723.html?cgid=women-clothing"
+  },
+  "폴로/여성/Striped Wool-Blend Rugby Sweater/Wine Litch Blue": {
+    "url": "https://www.ralphlauren.ca/women-clothing/striped-wool-blend-rugby-sweater/100087697.html?cgid=women-clothing"
   }
 }

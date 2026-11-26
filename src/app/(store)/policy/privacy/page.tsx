@@ -1,4 +1,5 @@
 import { Clause, DocNote, DocShell, DocTable, RelatedDocs } from '@/components/store/prose-page';
+import { BUSINESS } from '@/lib/business';
 
 export const metadata = { title: '개인정보처리방침' };
 
@@ -9,7 +10,7 @@ export const metadata = { title: '개인정보처리방침' };
  * 개인정보 보호법상 국외 이전 고지가 형식이 아니라 실체다(제6조).
  * 개인통관고유부호는 민감하게 다루기로 한 항목이므로 별도 조문을 둔다(제5조).
  *
- * TODO(business): 사업자 정보와 보호책임자 확정 후 [FILL IN]을 교체한다.
+ * 보호책임자는 대표(src/lib/business.ts). TODO(business): 연락 이메일, 공고·시행일자.
  * TODO(legal): 오픈 전 법률 검토. 지금은 초안이다.
  */
 export default function PrivacyPage() {
@@ -170,8 +171,11 @@ export default function PrivacyPage() {
           개인정보 처리에 관한 업무를 총괄하여 책임지고, 이용자의 불만 처리 및 피해 구제를 담당하는 책임자는 다음과
           같습니다.
         </p>
-        {/* TODO(business): 보호책임자 성명과 연락처 확정 후 교체 */}
-        <p className="mt-3">보호책임자 [FILL IN: 성명] · 연락처 [FILL IN: 이메일]</p>
+        {/* TODO(business): 연락처(이메일) — src/lib/business.ts 의 email 을 채우면 여기 나온다 */}
+        <p className="mt-3">
+          보호책임자 {BUSINESS.owner}(대표) · 연락처{' '}
+          {BUSINESS.email ?? '고객센터 1:1 문의'}
+        </p>
       </Clause>
 
       <Clause no="제11조" title="권익침해 구제방법">

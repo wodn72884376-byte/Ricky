@@ -36,3 +36,24 @@ await writeFile(
 );
 
 console.log('Pretendard Variable → public/fonts/pretendard + src/app/fonts.css');
+
+/*
+ * Pretendard JP — 일본어 페이지(`/ja`) 전용 (2026-11-10).
+ * Pretendard 에는 가나가 없고 한자는 한국식 자형이라, 일본어를 그대로 두면 가나만 시스템 서체로
+ * 떨어져 한 줄에 서체가 둘 섞인다. 같은 디자인의 JP 판을 `/ja` 레이아웃에서만 불러온다 —
+ * 한국어 화면은 이 파일을 내려받지 않는다.
+ */
+const jpSrc = join(root, 'node_modules/pretendard-jp/dist/web/variable');
+const jpDest = join(root, 'public/fonts/pretendard-jp');
+if (existsSync(jpSrc)) {
+  await rm(jpDest, { recursive: true, force: true });
+  await mkdir(jpDest, { recursive: true });
+  await cp(join(jpSrc, 'woff2-dynamic-subset'), join(jpDest, 'woff2-dynamic-subset'), { recursive: true });
+  const jpCss = await readFile(join(jpSrc, 'pretendardvariable-jp-dynamic-subset.css'), 'utf8');
+  await writeFile(
+    join(root, 'src/app/fonts-jp.css'),
+    '/* 생성 파일 — 직접 수정하지 말 것. `npm run fonts:sync`로 재생성한다. */\n' +
+      jpCss.replaceAll('./woff2-dynamic-subset/', '/fonts/pretendard-jp/woff2-dynamic-subset/'),
+  );
+  console.log('Pretendard JP Variable → public/fonts/pretendard-jp + src/app/fonts-jp.css');
+}

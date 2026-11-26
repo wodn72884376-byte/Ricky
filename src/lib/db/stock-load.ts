@@ -25,6 +25,8 @@ export type StockPayload = {
     supplierUrl: string | null;
     observedCadCents: number | null;
     onSale: boolean;
+    /** 공식몰 정가(취소선). 예전 회차 파일에는 없다 */
+    listCadCents?: number | null;
     sizes: { label: string; availability: string; cadCents: number | null }[];
     checkedAt: string;
     source: string;
@@ -79,6 +81,7 @@ export function toLoadInput(variants: StockPayload['variants']): LoadInput {
       priceCents: s.cadCents,
       // 세일 여부는 색상 단위다 — 사이즈마다 다르지 않다 (실측 380행에서 0건)
       onSale: v.onSale,
+      listPriceCents: v.listCadCents ?? null,
     })),
     checkedAt: v.checkedAt,
     source: v.source,

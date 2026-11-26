@@ -10,6 +10,7 @@ import { Bag, ChevronDown, Search } from '@/components/ui/icons';
 import { AccountMenu } from './account-menu';
 import { MegaMenu, type GenderMenus } from './mega-menu';
 import { SearchBar } from './search-bar';
+import { LanguageSwitch } from './language-switch';
 import { BRAND_COLUMNS, PRIMARY_NAV, brandHref, brandShort } from '@/lib/nav';
 import { getLines, getLinesOnServer, subscribe } from '@/lib/cart-store';
 import { cn } from '@/lib/utils/cn';
@@ -49,11 +50,13 @@ function Utilities({ compact = false }: { compact?: boolean }) {
           <span className="sr-only">검색</span>
         </Link>
       )}
+      {/* 언어 선택 — 지구본 드롭다운 (2026-11-10). 순서: 검색 > 언어 > 계정 > 장바구니 (운영자 지정) */}
+      <LanguageSwitch current="ko" />
+      <AccountMenu iconsOnly />
       {/*
         결제는 스마트스토어에서 상품 하나씩 일어나지만 장바구니는 남는다 —
         배송비가 상품마다 정해져 있으니 담아 두면 합계를 알 수 있다 (2026-08-28 운영자 지적).
       */}
-      <AccountMenu iconsOnly />
       <Link href="/cart" className="relative flex size-11 items-center justify-center text-ink">
         <Bag />
         <span className="sr-only">장바구니</span>

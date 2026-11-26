@@ -8,3 +8,21 @@
 #
 # 받아 온 뒤:
 #   npm run intake -- --from-captures     캡처에서 상품 폴더를 만든다
+https://www.canadagoose.com/en-ca/products/louise-parka-black-disc-1720wb?variant=53274334003424
+https://www.canadagoose.com/en-ca/products/mystique-parka-3035w?variant=53274559152352
+https://www.canadagoose.com/en-ca/products/soren-fleece-vest-7234wt?variant=53274307231968
+https://www.canadagoose.com/en-ca/products/grandview-cropped-jacket-black-disc-2266wb?variant=53275486814432
+https://www.canadagoose.com/en-ca/products/simcoe-zip-up-fleece-jacket-white-disc-1101ww?variant=53274040697056
+https://www.canadagoose.com/en-ca/products/shelburne-parka-3802w?variant=53275534196960
+https://www.canadagoose.com/en-ca/products/expedition-parka-2051m?variant=53270397714656
+https://www.canadagoose.com/en-ca/products/chilliwack-fleece-bomber-black-disc-7220mb?variant=53275648622816
+https://www.canadagoose.com/en-ca/products/lodge-jacket-black-disc-5079mb?variant=53274777288928
+https://www.canadagoose.com/en-ca/products/matawin-stripe-knit-crew-7647m?variant=53270565519584
+https://www.canadagoose.com/en-ca/products/youth-juniper-parka-4559y?variant=53275433664736
+https://www.canadagoose.com/en-ca/products/freestyle-vest-2836l?variant=53275102806240
+https://www.canadagoose.com/en-ca/products/crofton-hoodie-5460k?variant=53273937346784
+https://www.canadagoose.com/en-ca/products/kids-snowy-owl-parka-4576k?variant=53275442938080
+https://www.canadagoose.com/en-ca/products/kids-vanier-vest-4554k?variant=53274819166432
+https://www.canadagoose.com/en-ca/products/youth-expedition-parka-4552y?variant=53274382762208
+https://www.canadagoose.com/en-ca/products/youth-vanier-vest-4554y?variant=53270393749728
+https://www.canadagoose.com/en-ca/products/youth-logan-parka-4557y?variant=53275588296928

@@ -60,6 +60,27 @@ describe('구획 읽기 — 실제 DOM', () => {
     expect(d.care).toBe('Dry clean only');
   });
 
+  it('캐나다구스 새 사이트 서랍 — 홍보 문단 대신 혼용률 줄, DETAILS 끝의 MADE IN CANADA', async (ctx) => {
+    if (!browser) return ctx.skip();
+    // 운영자 화면 캡처(2026-11-10, Lodge Jacket 5079MB)와 그 페이지에서 수집된 문장 그대로
+    const { d } = await read(`
+      <header><nav><div>Fall/Winter Collection Made in Canada Bestsellers</div></nav></header>
+      <main><aside class="drawer">
+        <div class="tab-panel"><p class="title">HIGHLIGHTS</p><p>The Lodge Jacket is lightweight and packable.</p>
+          <p class="title">DETAILS</p><ul><li>Fixed hood with adjustable drawcord</li><li>Two exterior zippered side seam pockets</li></ul>
+          <div class="made"><span class="icon"></span><span>MADE IN CANADA</span></div></div>
+        <div class="tab-panel">
+          <div class="block"><p class="title">MATERIALS</p><p>Feather-Light Ripstop Matte</p>
+            <p>Lightweight, Water-Repellent, Wind-Resistant &amp; Durable Selected for its feather-like weight without compromising on performance, Feather-Light Ripstop Matte is crafted from 100% Nylon. This multi-functional fabric with a matte finish is built to last.</p></div>
+          <div class="block"><p class="title">FILL</p><p>750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers</p></div>
+          <div class="block"><p class="title">EXTERIOR</p><p>100% Polyamide</p></div>
+          <div class="block"><p class="title">CARE</p><p>Turn garment inside out. Machine wash cold (30°C). Do not bleach. Tumble dry low.</p></div></div>
+      </aside></main>`);
+    expect(d.material).toBe('100% Polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers');
+    expect(d.origin).toBe('CANADA');
+    expect(d.care).toContain('Machine wash cold');
+  });
+
   it('부위마다 나뉜 줄을 한 소재로 모은다 — 룰루레몬', async (ctx) => {
     if (!browser) return ctx.skip();
     const { d } = await read(`

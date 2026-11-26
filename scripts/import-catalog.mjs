@@ -10,7 +10,8 @@
  *
  * **가격 공식은 src/lib/pricing 과 같아야 한다.** 여기 상수를 고치면 거기도 고친다.
  */
-import { mkdir, writeFile, rm, readFile } from 'node:fs/promises';
+import { mkdir, writeFile, rm, readFile, rename, stat } from 'node:fs/promises';
+import { readFileSync, unlinkSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -18,6 +19,8 @@ import { colourKey, parseAll } from './parse-arcteryx.mjs';
 import { parseNewBrands, parseWarnings } from './parse-brands.mjs';
 import { coachSpecs } from './coach-specs.mjs';
 import { countryCode, loadArcteryxDetails } from './arcteryx-details.mjs';
+import { brandDetails } from './brand-details.mjs';
+import { computeStorePrice } from '../src/lib/pricing/index.ts';
 
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -61,10 +64,10 @@ async function loadOfficialUrls(warn) {
  *
  * 손으로 넣은 `official-urls.json` 이 언제나 이긴다. 이건 그게 없을 때의 바닥이다.
  */
-async function loadCollectedDisclosure(warn) {
+async function loadCollectedDisclosure(warn, file = 'scripts/product-disclosure.json') {
   let raw;
   try {
-    raw = await readFile(join(ROOT, 'scripts/product-disclosure.json'), 'utf8');
+    raw = await readFile(join(ROOT, file), 'utf8');
   } catch {
     return {}; // 아직 수집 전이다
   }
@@ -72,7 +75,28 @@ async function loadCollectedDisclosure(warn) {
     const parsed = JSON.parse(raw);
     return Object.fromEntries(Object.entries(parsed).filter(([k]) => !k.startsWith('_')));
   } catch (e) {
-    warn(`scripts/product-disclosure.json 이 올바른 JSON 이 아니다 (${e.message}) — 수집한 고시를 쓰지 않는다`);
+    warn(`${file} 이 올바른 JSON 이 아니다 (${e.message}) — 수집한 값을 쓰지 않는다`);
+    return {};
+  }
+}
+
+/**
+ * 한국 공식몰 고시 (`scripts/korean-disclosure.json`, 사람이 원문을 보고 적는 파일).
+ * 규칙 5 가 인정하는 출처이고 한국어 고시 그대로라 **다른 출처보다 먼저 쓴다.**
+ * origin 은 이미 ISO 코드다.
+ */
+async function loadKoreanDisclosure(warn) {
+  let raw;
+  try {
+    raw = await readFile(join(ROOT, 'scripts/korean-disclosure.json'), 'utf8');
+  } catch {
+    return {};
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return Object.fromEntries(Object.entries(parsed).filter(([k]) => !k.startsWith('_')));
+  } catch (e) {
+    warn(`scripts/korean-disclosure.json 이 올바른 JSON 이 아니다 (${e.message}) — 한국 고시를 쓰지 않는다`);
     return {};
   }
 }
@@ -142,26 +166,31 @@ async function loadManualUrls(relPath, warn) {
   return { byProduct, byColor };
 }
 const OUT_IMG = join(ROOT, 'public/images/products');
+/*
+ * 이미지는 **여기에 다 만든 뒤 마지막에 한 번에 바꿔 끼운다.**
+ * 예전엔 OUT_IMG 를 먼저 지우고 한 장씩 채웠다. 변환이 5분 넘게 걸리는데, 그 사이에
+ * 끊기면(감시 서비스 재시작·PC 종료·타임아웃) 상품 이미지가 통째로 빈다 — 실측(2026-11-07):
+ * 5분 제한에 걸려 218장이 지워진 채 남았다. 공식몰 URL 등록이 이 스크립트를 사람 없이
+ * 돌리므로, 중간에 죽어도 지난번 이미지가 그대로 남아야 한다.
+ * node_modules 아래라 저장소에도 배포에도 들어가지 않는다.
+ */
+const STAGE_IMG = join(ROOT, 'node_modules/.cache/import-catalog/products');
 const CARD_W = 900;
 const DETAIL_W = 1600;
 
-/** src/lib/pricing/index.ts 의 DEFAULT_PRICING_CONFIG 와 같은 값이어야 한다 */
-const GST = 1.05;
-const CAD_KRW = 1000;          // TODO(fx): fx_rates에서 읽는다
-const FX_BUFFER = 1.02;
-const MARGIN = 1.28;
-const HANDLING_CAD = 6;        // 배대지 검수·재포장 건당
-const ceil100 = (n) => Math.ceil(n / 100) * 100;
-
+/*
+ * 판매가·배송비는 src/lib/pricing 의 computeStorePrice 하나가 정한다 (2026-11-16 운영자 결정).
+ * 재고 적재(price-sync)·DB 시드와 같은 함수다 — 이 스크립트에 공식을 옮겨 적지 않는다.
+ * 그래서 이 스크립트는 node 가 아니라 tsx 로 돈다 (package.json catalog:import).
+ */
 function slug(s) {
   return String(s).toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-/** 가격표가 없는 브랜드의 판매가. computeSalePrice()와 같은 순서로 계산한다. */
-function priceFromCad(cad) {
-  const landedCad = cad * GST + HANDLING_CAD;
-  const costKrw = Math.round(landedCad * CAD_KRW * FX_BUFFER);
-  return { costKrw, priceKrw: ceil100(costKrw * MARGIN) };
+/** 판매가·배송비. 계산은 computeStorePrice 가 한다. */
+function priceFromCad(cad, category, brandSlug = '') {
+  const r = computeStorePrice(Math.round(cad * 100), category, brandSlug);
+  return { costKrw: r.costKrw, priceKrw: r.priceKrw, shippingKrw: r.shippingKrw };
 }
 
 /** 색상·소재 한국어 표기. 없으면 영문 그대로 둔다 — 지어내지 않는다. */
@@ -228,8 +257,322 @@ const KO = {
  * 성인 라인에 같은 이름이 있을 수 있기 때문이다.
  */
 function productSlugOf(p) {
-  const nameSaysIt = p.gender === 'kids' && /^(kids|youth)\b/i.test(p.name);
-  return slug(`${p.brandSlug} ${p.name} ${p.gender === 'unisex' || nameSaysIt ? '' : p.gender}`);
+  // 파서가 slug 용 이름·성별을 따로 주면 그것을 쓴다 — 표시 이름을 고쳐도 slug 는 그대로 둔다 (룰루레몬)
+  const name = p.slugName ?? p.name;
+  const gender = p.slugGender ?? p.gender;
+  const nameSaysIt = gender === 'kids' && /^(kids|youth)\b/i.test(name);
+  return slug(`${p.brandSlug} ${name} ${gender === 'unisex' || nameSaysIt ? '' : gender}`);
+}
+
+/**
+ * 색상 단어 사전 — 사전(KO)에 통째로 없는 색상을 단어 단위로 음역한다.
+ * 공식 색상명을 옮겨 적는 것이지 색을 짐작하는 게 아니다(`Sassy Sage` → `새시 세이지`).
+ * 한 단어라도 모르면 그 단어만 영문으로 남는다 — 남은 영문은 새 단어가 생겼다는 신호다.
+ * `Heat` 는 폴로 폴더명이 잘린 `Heather` 다(`Light Coronet Purple Heat`).
+ */
+const COLOUR_WORD_KO = {
+  Cake: '케이크',
+  Club: '클럽',
+  Dove: '도브',
+  Fog: '포그',
+  Lava: '라바',
+  Lotus: '로터스',
+  Oak: '오크',
+  Sheer: '시어',
+  Wacky: '왜키',
+  '24K': '24K',
+  Aged: '에이지드',
+  Anchor: '앵커',
+  Andover: '앤도버',
+  Aqua: '아쿠아',
+  Aquaculture: '아쿠아컬처',
+  Army: '아미',
+  Ash: '애쉬',
+  Atmospheric: '애트머스페릭',
+  Aurora: '오로라',
+  Autumn: '오텀',
+  Ball: '볼',
+  Bay: '베이',
+  Beach: '비치',
+  Berry: '베리',
+  Black: '블랙',
+  Blaze: '블레이즈',
+  Bleu: '블뢰',
+  Blk: '블랙',
+  Blue: '블루',
+  Blueberry: '블루베리',
+  Blurple: '블러플',
+  Blush: '블러쉬',
+  Bracken: '브래컨',
+  Brown: '브라운',
+  Burgundy: '버건디',
+  Butter: '버터',
+  Camo: '카모',
+  Cedar: '시더',
+  Chameleon: '카멜레온',
+  Charm: '참',
+  Cherry: '체리',
+  Chocolate: '초콜릿',
+  Cinnamon: '시나몬',
+  Citrus: '시트러스',
+  Classic: '클래식',
+  Clubhouse: '클럽하우스',
+  Coal: '콜',
+  Cobalt: '코발트',
+  Colby: '콜비',
+  College: '칼리지',
+  Core: '코어',
+  Coronet: '코로넷',
+  Cranberry: '크랜베리',
+  Cream: '크림',
+  Crouton: '크루통',
+  Crunch: '크런치',
+  Cypress: '사이프러스',
+  Dark: '다크',
+  Deck: '덱',
+  Deep: '딥',
+  Desert: '데저트',
+  Diamond: '다이아몬드',
+  Dk: '다크',
+  Dollar: '달러',
+  Dot: '도트',
+  Dotted: '도티드',
+  Dreamy: '드리미',
+  Dusk: '더스크',
+  Dust: '더스트',
+  Dusty: '더스티',
+  Ember: '엠버',
+  Emboss: '엠보스',
+  Euphoria: '유포리아',
+  Fall: '폴',
+  Filigree: '필리그리',
+  Fire: '파이어',
+  Flamingo: '플라밍고',
+  Floral: '플로럴',
+  Fluidity: '플루이디티',
+  Forage: '포리지',
+  Forest: '포레스트',
+  Fuchsia: '푸시아',
+  Fun: '펀',
+  Geo: '지오',
+  Gold: '골드',
+  Goodnight: '굿나잇',
+  Granite: '그래나이트',
+  Grape: '그레이프',
+  Graphite: '그래파이트',
+  Gray: '그레이',
+  Green: '그린',
+  Grey: '그레이',
+  Grove: '그로브',
+  Hailstone: '헤일스톤',
+  Haze: '헤이즈',
+  Heather: '헤더',
+  Heathered: '헤더드',
+  Herringbone: '헤링본',
+  Hyacinth: '히아신스',
+  Icy: '아이시',
+  II: 'II',
+  Indochine: '인도친',
+  Ivory: '아이보리',
+  Ivy: '아이비',
+  Jade: '제이드',
+  Java: '자바',
+  Jicama: '히카마',
+  Kasumi: '카스미',
+  Khaki: '카키',
+  Lace: '레이스',
+  Larch: '라치',
+  Lavender: '라벤더',
+  Leaf: '리프',
+  Leopard: '레오파드',
+  Leopardo: '레오파르도',
+  Light: '라이트',
+  Lined: '라인드',
+  Liquid: '리퀴드',
+  Litch: '리치',
+  Lodgepole: '롯지폴',
+  Luminous: '루미너스',
+  MAX: '맥스',
+  Magic: '매직',
+  Magnolia: '매그놀리아',
+  Mahogany: '마호가니',
+  Mantis: '맨티스',
+  Marina: '마리나',
+  Marine: '마린',
+  Mars: '마스',
+  Matcha: '말차',
+  Medium: '미디엄',
+  Merlot: '메를로',
+  Micro: '마이크로',
+  Mini: '미니',
+  Mirror: '미러',
+  Mist: '미스트',
+  Moonlight: '문라이트',
+  Moonlit: '문릿',
+  Mosaic: '모자이크',
+  Moss: '모스',
+  Mulberry: '멀베리',
+  Multi: '멀티',
+  Muse: '뮤즈',
+  Natural: '내추럴',
+  Navy: '네이비',
+  Newport: '뉴포트',
+  Nightfall: '나이트폴',
+  Nomad: '노마드',
+  Northstar: '노스스타',
+  Nrth: '노스',
+  Nuit: '뉘',
+  Nutmeg: '너트메그',
+  Ocean: '오션',
+  Olive: '올리브',
+  Onyx: '오닉스',
+  Optic: '옵틱',
+  Orange: '오렌지',
+  Oxford: '옥스퍼드',
+  Party: '파티',
+  Phantom: '팬텀',
+  Pine: '파인',
+  Pinecone: '파인콘',
+  Pink: '핑크',
+  Plum: '플럼',
+  Pool: '풀',
+  Porcelain: '포슬린',
+  Prep: '프렙',
+  Punch: '펀치',
+  Purple: '퍼플',
+  Quarry: '쿼리',
+  Quartz: '쿼츠',
+  RL: 'RL',
+  Rainforest: '레인포레스트',
+  Raspberry: '라즈베리',
+  Rave: '레이브',
+  Red: '레드',
+  Refined: '리파인드',
+  Remixed: '리믹스드',
+  Renegade: '레니게이드',
+  Rock: '록',
+  Rocket: '로켓',
+  Rowan: '로완',
+  Rumble: '럼블',
+  Rune: '룬',
+  Rust: '러스트',
+  Sage: '세이지',
+  Sand: '샌드',
+  Sapphire: '사파이어',
+  Sassy: '새시',
+  Scattered: '스캐터드',
+  Seafoam: '시폼',
+  Sequoia: '세쿼이아',
+  Shadow: '섀도',
+  Shallot: '샬롯',
+  Shift: '시프트',
+  Silver: '실버',
+  Silverbirch: '실버버치',
+  Sinatra: '시나트라',
+  Sizzle: '시즐',
+  Slate: '슬레이트',
+  Smoky: '스모키',
+  Smoothie: '스무디',
+  Solitude: '솔리튜드',
+  Sorbet: '소르베',
+  Spark: '스파크',
+  Spotlight: '스포트라이트',
+  Sprint: '스프린트',
+  Spruce: '스프루스',
+  Stamp: '스탬프',
+  Star: '스타',
+  Steel: '스틸',
+  Stone: '스톤',
+  Stratus: '스트라투스',
+  Stripe: '스트라이프',
+  Sweet: '스위트',
+  Taffy: '태피',
+  Tan: '탄',
+  Tatsu: '타츠',
+  Taupe: '토프',
+  Thawed: '쏘드',
+  Toasted: '토스티드',
+  Tone: '톤',
+  Tourmaline: '투르말린',
+  True: '트루',
+  Truleopard: '트루레오파드',
+  Ultima: '울티마',
+  Ultra: '울트라',
+  University: '유니버시티',
+  Uptown: '업타운',
+  Vapor: '베이퍼',
+  Velvet: '벨벳',
+  Vitality: '바이탈리티',
+  Walnut: '월넛',
+  Warm: '웜',
+  Wash: '워시',
+  Wave: '웨이브',
+  Wenge: '웬지',
+  Wh: '화이트',
+  White: '화이트',
+  Willow: '윌로',
+  Wine: '와인',
+  Yellow: '옐로',
+  Zebra: '지브라',
+  Mongoose: '몽구스',
+  Habitat: '해비탯',
+  Alpine: '알파인',
+  Rose: '로즈',
+  Arctic: '아틱',
+  Silk: '실크',
+  Sea: '씨',
+  Salt: '솔트',
+  Disc: '디스크',
+  Tonal: '토널',
+  Lilac: '릴락',
+  Play: '플레이',
+  Pearl: '펄',
+  Flare: '플레어',
+  Candy: '캔디',
+  Cloud: '클라우드',
+  Foam: '폼',
+  Void: '보이드',
+  Peony: '피오니',
+  Parfait: '파르페',
+  French: '프렌치',
+  Press: '프레스',
+  Burnt: '번트',
+  Caramel: '카라멜',
+  Heat: '헤더',
+};
+
+/**
+ * 하드웨어 색 반복을 정리한다. 룰루레몬 색상은 `몸판/지퍼/장식` 이라 폴더명에
+ * `Black Gold Gold` · `True Navy Mirror Silver Mirror Silver` · `Bleu Nuit Bleu Nuit` 처럼 같은 말이 겹쳐 온다.
+ *   앞뒤 절반이 같으면 하나로, 끝의 같은 말 두 번은 `몸판 / 하드웨어` 로.
+ */
+function collapseRepeats(label) {
+  const t = label.split(/\s+/);
+  const eq = (a, b) => a.length === b.length && a.every((w, i) => w === b[i]);
+  if (t.length % 2 === 0 && eq(t.slice(0, t.length / 2), t.slice(t.length / 2))) return t.slice(0, t.length / 2).join(' ');
+  for (let k = 3; k >= 1; k -= 1) {
+    if (t.length < 2 * k + 1) continue;
+    const tail = t.slice(-k);
+    if (eq(tail, t.slice(-2 * k, -k))) return `${t.slice(0, -2 * k).join(' ')} / ${tail.join(' ')}`;
+  }
+  return label;
+}
+
+/** 단어열을 앞에서부터 가장 긴 사전 항목으로 끊어 옮긴다. KO 의 통짜 표기(`Beach Ball Blue` → `비치볼 블루`)가 먼저다 */
+function koWords(label) {
+  const t = label.split(/\s+/).filter(Boolean);
+  const out = [];
+  for (let i = 0; i < t.length; ) {
+    let hit = null;
+    for (let n = Math.min(4, t.length - i); n >= 1 && !hit; n -= 1) {
+      const phrase = t.slice(i, i + n).join(' ');
+      const ko = KO[phrase] ?? (n === 1 ? COLOUR_WORD_KO[phrase] : undefined);
+      if (ko) hit = { ko, n };
+    }
+    out.push(hit ? hit.ko : t[i]);
+    i += hit ? hit.n : 1;
+  }
+  return out.join(' ');
 }
 
 /** 조각 단위로 번역한다. `suede Warm Brown` → `스웨이드 웜 브라운` */
@@ -238,20 +581,15 @@ function koLabel(label) {
 
   /*
     `A / B` 는 조각마다 번역한다. 캐나다구스 색상이 전부 `Classic Disc / Atlantic Navy` 모양인데,
-    아래 접두사 규칙만으로는 `클래식 디스크 / Atlantic Navy` 처럼 반만 번역된다.
+    통짜로 번역하면 `클래식 디스크 / Atlantic Navy` 처럼 반만 번역된다.
     통짜 항목(`Sassy Sage / Cypress Forest`)은 위에서 이미 걸러졌으므로 여기 오지 않는다.
   */
   if (label.includes(' / ')) {
     return label.split(' / ').map((part) => koLabel(part.trim())).join(' / ');
   }
-
-  for (const [en, ko] of Object.entries(KO).sort((a, b) => b[0].length - a[0].length)) {
-    if (label.startsWith(en + ' ')) {
-      const rest = label.slice(en.length + 1);
-      return `${ko} ${KO[rest] ?? rest}`;
-    }
-  }
-  return label;
+  const collapsed = collapseRepeats(label);
+  if (collapsed !== label) return koLabel(collapsed);
+  return koWords(label);
 }
 
 /** 케어 라벨 어휘. 고시 표에 영문을 그대로 두지 않기 위한 최소 사전이다. */
@@ -285,6 +623,9 @@ const FABRIC_KO = [
   [/\bshiny\b/gi, '샤이니'], [/\bsoft\b/gi, '소프트'],
 
   // 부위
+  // 룰루레몬 부위 (2026-11-16 — `Waistband 안감` · `Bra 안감` · `Under Band` 로 반만 옮겨졌다)
+  [/\bwaistband\b/gi, '허리밴드'], [/\bunder ?band\b/gi, '언더밴드'], [/\bmiddle layer\b/gi, '중간층'],
+  [/\bribbed trim\b/gi, '립 트림'], [/\bbra\b/gi, '브라'],
   [/\blining\b/gi, '안감'], [/\bbody\b/gi, '겉감'], [/\bshell\b/gi, '겉감'],
   [/\bmesh\b/gi, '메시'], [/\bpanel\b/gi, '패널'], [/\bfront\b/gi, '앞면'],
   [/\bback\b/gi, '뒷면'], [/\bpocket\b/gi, '포켓'], [/\bhem band\b/gi, '밑단 밴드'],
@@ -293,6 +634,16 @@ const FABRIC_KO = [
   // 접속사는 마지막에 — 앞선 구문 매칭을 깨뜨리지 않도록
   [/\bor\b/gi, '또는'], [/\band\b/gi, '및'],
 ];
+
+/**
+ * 지역만 적힌 원산지(공식몰 `MADE IN EUROPE`)의 고시 표 문구. 나라 코드가 아니므로 관세 판정에는 안 쓴다
+ * (CLAUDE.md 규칙 5, 2026-11-16). 실제 제조국은 출고 전 검수에서 라벨로 확인한다.
+ */
+const REGION_KO = { europe: '유럽' };
+function regionNote(region) {
+  const ko = REGION_KO[String(region ?? '').trim().toLowerCase()];
+  return ko ? `${ko} (공식몰 표기, 국가는 실물 라벨 기준)` : null;
+}
 
 function ko(text) {
   if (!text) return null;
@@ -338,7 +689,7 @@ function poloCare(text) {
 function lululemonMaterialCare(text) {
   const mat = text?.match(/^Materials\s*\n([\s\S]*?)\n\s*Care\s*\n/m);
   // `$`에 m 플래그를 함께 쓰면 줄 끝에서 끊긴다 — Care 블록 전체를 가져와야 한다
-  const care = text?.match(/\n\s*Care\s*\n([\s\S]*?)(?:\n?\s*[\d.]+CAD\s*$|$)/);
+  const care = text?.match(/\n\s*Care\s*\n([\s\S]*?)(?:\n?\s*[\d.,]+CAD\s*$|$)/);
   const clean = (s) =>
     s?.trim().split('\n').map((l) => l.trim()).filter((l) => l && l !== '•').join(', ') ?? null;
   return { material: clean(mat?.[1]), care: clean(care?.[1]) };
@@ -392,8 +743,55 @@ async function toDetail(srcPath, destBase) {
 const arcteryx = await parseAll();
 const others = await parseNewBrands();
 
-await rm(OUT_IMG, { recursive: true, force: true });
-await mkdir(OUT_IMG, { recursive: true });
+/*
+ * 한 번에 하나만 돈다. 두 개가 겹치면 뒤에 시작한 쪽이 아래 rm 으로 앞쪽의 작업 폴더를
+ * 지우고, 앞쪽은 반쯤 빈 폴더를 public 에 바꿔 끼운다 — 실측(2026-11-15 10:01): "2558장 변환"
+ * 으로 끝났는데 public/images/products 에 541장만 남아 상품 87개의 대표 사진이 사라졌다.
+ * 잠금 파일에 pid 를 적고, 그 프로세스가 이미 없으면 남은 잠금으로 보고 넘겨받는다.
+ */
+const LOCK = join(ROOT, 'node_modules/.cache/import-catalog.lock');
+await mkdir(join(ROOT, 'node_modules/.cache'), { recursive: true });
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+/*
+ * 앞의 실행이 끝날 때까지 기다린다. 예전엔 곧바로 실패로 끝냈는데, 감시 서비스의 URL 등록이
+ * 수동 실행과 겹치자 받아 온 요청 30건이 전부 '실패' 로 찍혔다(실측 2026-11-16 09:35 UTC) —
+ * 사진·상세는 다 받아 놓고 카탈로그 단계에서만 밀린 것이다. 이미지 변환이 5분 넘게 걸리므로
+ * 넉넉히 30분까지 기다린다.
+ */
+const WAIT_MS = 30 * 60_000;
+const waitStart = Date.now();
+let announced = false;
+for (;;) {
+  const held = Number((await readFile(LOCK, 'utf8').catch(() => '')).trim());
+  if (!held || held === process.pid || !alive(held)) break;
+  if (Date.now() - waitStart > WAIT_MS) {
+    console.error(`다른 catalog:import 가 30분 넘게 실행 중이다 (pid ${held}). 끝난 뒤 다시 돌려라 — 겹치면 사진이 지워진다.`);
+    process.exit(1);
+  }
+  if (!announced) {
+    console.log(`다른 catalog:import 가 실행 중이다 (pid ${held}) — 끝날 때까지 기다린다.`);
+    announced = true;
+  }
+  await new Promise((r) => setTimeout(r, 5_000));
+}
+await writeFile(LOCK, String(process.pid), 'utf8');
+process.on('exit', () => {
+  try {
+    if (readFileSync(LOCK, 'utf8').trim() === String(process.pid)) unlinkSync(LOCK);
+  } catch {
+    // 이미 없다
+  }
+});
+
+await rm(STAGE_IMG, { recursive: true, force: true });
+await mkdir(STAGE_IMG, { recursive: true });
 
 const catalog = [];
 // 파서가 규칙에서 벗어난 원본 폴더를 건너뛴 기록. 조용히 사라지면 아무도 모른다.
@@ -411,6 +809,13 @@ const warnings = [...parseWarnings];
   안내했지만 여기서 열어 보지 않아서, 걷어 온 고시가 카탈로그에 한 번도 닿지 않았다.
 */
 const collectedDisclosure = await loadCollectedDisclosure((w) => warnings.push(w));
+// 확장이 걷어 온 상세 문구(HIGHLIGHTS · DETAILS). details.txt 에 없는 부분만 채운다 (scripts/brand-details.mjs)
+const collectedText = await loadCollectedDisclosure((w) => warnings.push(w), 'scripts/product-text.json');
+const koreanDisclosure = await loadKoreanDisclosure((w) => warnings.push(w));
+// 한국 공식몰 정발가 (코치·폴로, 상품코드로 맞춘 것만) — 없거나 깨졌으면 비운다. 정발가가 없으면 할인율을 안 보여 줄 뿐이다
+const krPrices = await readFile(join(ROOT, 'scripts/kr-prices.json'), 'utf8')
+  .then((t) => JSON.parse(t))
+  .catch(() => ({}));
 
 /*
   스크래핑 프로젝트가 모아 둔 공식몰 상품 상세. 없으면 빈 객체이고 임포트는 그대로 돈다 —
@@ -441,6 +846,19 @@ const dirUrl = (dir) => {
   if (!dir) return null;
   const rel = relative(ROOT, dir).split(sep).join('/');
   return officialUrls.byDir[rel] ?? null;
+};
+
+/**
+ * 상품 폴더 아래 아무 색상의 intake 주소. 아크테릭스는 색상 폴더 없이 상품 폴더 하나에
+ * 이미지를 모으는데, intake 는 `<상품 폴더>/<색상>` 으로 적는다 — 색상 폴더 키로는
+ * 영영 안 맞는다. 이걸 안 읽어서 공식몰 URL 등록으로 들어온 아크테릭스 상품이
+ * `officialUrl = 없음` 으로 DB 에 들어갔다 (실측 2026-11-07: 7건).
+ */
+const productDirUrl = (dir) => {
+  if (!dir) return null;
+  const prefix = `${relative(ROOT, dir).split(sep).join('/')}/`;
+  const hit = Object.entries(officialUrls.byDir).find(([k]) => k.startsWith(prefix));
+  return hit?.[1] ?? null;
 };
 
 /** 채워 넣은 색상 중 카탈로그에 없는 것. 색상명을 고치면 조용히 버려지므로 경고한다. */
@@ -495,27 +913,39 @@ for (const p of arcteryx) {
     continue;
   }
 
-  const auto = sheet ? null : priceFromCad(folderCad);
-  const productCad = sheet ? sheet.cad : folderCad;
-  const productPriceKrw = sheet ? sheet.priceKrw : auto.priceKrw;
-  // 엑셀 상품은 예전부터 배대지·버퍼 없이 원가를 잡아 왔다. 그 값을 여기서 바꾸지 않는다.
-  const productCostKrw = sheet ? Math.round(sheet.cad * GST * CAD_KRW) : auto.costKrw;
-
   const category = categoryOfArcteryx(baseName);
+  /*
+    판매가는 엑셀이든 폴더든 **같은 공식**이다(2026-11-16 운영자 결정). 엑셀에 손으로 적힌
+    판매가는 쓰지 않는다 — 옛 기준이라 순마진이 −1%~21% 로 들쭉날쭉했고 몇은 적자였다.
+    엑셀에서는 CAD 원가와 한국 정발가만 가져온다.
+  */
+  const productCad = sheet ? sheet.cad : folderCad;
+  const auto = priceFromCad(productCad, category, 'arcteryx');
+  const productPriceKrw = auto.priceKrw;
+  const productCostKrw = auto.costKrw;
   const variants = [];
 
   for (const c of p.colors) {
     if (!c.hero) continue;
     const colorSlug = slug(c.color);
-    const destBase = join(OUT_IMG, `${productSlug}-${colorSlug}`);
+    const destBase = join(STAGE_IMG, `${productSlug}-${colorSlug}`);
     await toCard(join(p.dir, c.hero.file), destBase);
     await toDetail(join(p.dir, c.hero.file), destBase);
     converted += 2;
 
     const extras = [];
+    /*
+     * 같은 뷰는 한 번만. 사람이 넣은 `…-Back-View.avif` 옆에 URL 등록이 같은 컷을 `.jpg` 로
+     * 또 받으면 둘이 같은 출력 이름이 되어 갤러리에 같은 사진이 두 번 들어갔다
+     * (실측 2026-11-07: 5개 상품, React key 중복 오류). 먼저 온 것(파서 순서)을 쓴다.
+     */
+    const seenViews = new Set([slug(c.hero.view ?? 'view')]);
     for (const img of c.images.filter((i) => i !== c.hero)) {
-      const b = `${productSlug}-${colorSlug}-${slug(img.view ?? 'view')}`;
-      await toDetail(join(p.dir, img.file), join(OUT_IMG, b));
+      const view = slug(img.view ?? 'view');
+      if (seenViews.has(view)) continue;
+      seenViews.add(view);
+      const b = `${productSlug}-${colorSlug}-${view}`;
+      await toDetail(join(p.dir, img.file), join(STAGE_IMG, b));
       extras.push(`/images/products/${b}.webp`);
       converted++;
     }
@@ -526,7 +956,7 @@ for (const p of arcteryx) {
       절반은 틀린 값으로 판다.
     */
     const colourCad = p.priceFile?.byColour?.[colourKey(c.color)] ?? null;
-    const colourPrice = colourCad === null ? null : priceFromCad(colourCad);
+    const colourPrice = colourCad === null ? null : priceFromCad(colourCad, category, 'arcteryx');
 
     variants.push({
       color: c.color,
@@ -535,7 +965,7 @@ for (const p of arcteryx) {
       sku: `${c.sku ?? p.sku ?? 'X'}-${colorSlug.toUpperCase()}`,
       cardImage: `/images/products/${productSlug}-${colorSlug}-card.webp`,
       detailImages: [`/images/products/${productSlug}-${colorSlug}.webp`, ...extras],
-      officialUrl: colorUrl(productSlug, c.color),
+      officialUrl: colorUrl(productSlug, c.color) ?? dirUrl(join(p.dir, c.color)),
       smartstoreUrl: smartstoreOf(productSlug, c.color),
       ...(colourPrice
         ? {
@@ -567,9 +997,10 @@ for (const p of arcteryx) {
       null로 둔다 — 원산지는 관세(CKFTA)를 가르므로 추정해서 채우지 않는다.
       실측: 아크테릭스는 베트남·방글라데시·중국·인도네시아 생산이라 **캐나다산이 아니다.**
     */
-    originCountry: detail?.originCountry ?? countryCode(collectedDisclosure[productSlug]?.origin) ?? null,
-    material: detail?.materials.join(' / ') || ko(collectedDisclosure[productSlug]?.material) || null,
-    care: detail?.care.join(', ') || ko(collectedDisclosure[productSlug]?.care) || null,
+    originCountry: koreanDisclosure[productSlug]?.origin ?? detail?.originCountry ?? countryCode(collectedDisclosure[productSlug]?.origin) ?? null,
+    originNote: koreanDisclosure[productSlug]?.origin ?? detail?.originCountry ?? countryCode(collectedDisclosure[productSlug]?.origin) ? null : regionNote(collectedDisclosure[productSlug]?.region),
+    material: koreanDisclosure[productSlug]?.material ?? (detail?.materials.join(' / ') || ko(collectedDisclosure[productSlug]?.material) || null),
+    care: koreanDisclosure[productSlug]?.care ?? (detail?.care.join(', ') || ko(collectedDisclosure[productSlug]?.care) || null),
     manufacturer: MANUFACTURER.arcteryx,
     /** 공식몰 표기 무게. 없으면 카테고리 추정값으로 배송비를 잡는다 */
     weightG: detail?.weightG ?? null,
@@ -586,12 +1017,12 @@ for (const p of arcteryx) {
     costKrw: productCostKrw,
     priceKrw: productPriceKrw,
     krRetailKrw: sheet?.krRetailKrw ?? null,
-    // TODO(data): 상품마다 운영자가 정한다. 넣기 전까지는 무게 기준 계산값을 쓴다.
-    shippingKrw: null,
+    // 경쟁사식 배송비(computeStorePrice). 실제 운임이 정해지면 src/lib/shipping 의 표를 바꾼다.
+    shippingKrw: auto.shippingKrw,
     // TODO(data): 스마트스토어에 상품을 올리고 URL을 넣는다. 없으면 구매 버튼이 안 뜬다.
     smartstoreUrl: smartstoreUrls.byProduct[productSlug] ?? null,
     // 상세 수집분과 재고 수집분이 같은 주소를 준다(24/24 대조 확인). 수집기 쪽을 먼저 본다.
-    officialUrl: officialUrls.byProduct[productSlug] ?? detail?.sourceUrl ?? null,
+    officialUrl: officialUrls.byProduct[productSlug] ?? detail?.sourceUrl ?? productDirUrl(p.dir) ?? null,
     sizes: category === 'accessory' || category === 'bag' ? ['ONE SIZE'] : ['XS', 'S', 'M', 'L', 'XL'],
     variants,
   });
@@ -600,7 +1031,19 @@ for (const p of arcteryx) {
 // ── 코치 · 폴로 · 룰루레몬 (폴더 텍스트 기반) ─────────────────────
 for (const p of others) {
   const productSlug = productSlugOf(p);
-  const priced = p.colors.filter((c) => c.priceCad);
+  /*
+   * 0바이트 사진(받다 끊긴 파일)은 뺀다. 한 장 때문에 sharp 가 'Input Buffer is empty' 로 죽어
+   * 카탈로그 전체가 멈췄다 (실측 2026-11-16: 룰루레몬 Dance Studio / Graphite Grey / 7.jpg).
+   */
+  for (const c of p.colors) {
+    const kept = [];
+    for (const f of c.images) {
+      if ((await stat(join(c.dir, f)).catch(() => null))?.size) kept.push(f);
+      else warnings.push(`${p.brand} ${p.name} / ${c.label}: 빈 사진 ${f} — 건너뜀`);
+    }
+    c.images = kept;
+  }
+  const priced = p.colors.filter((c) => c.priceCad && c.images.length > 0);
 
   if (priced.length === 0) {
     warnings.push(`${p.brand} ${p.name}: 가격 정보 없음 — 건너뜀 (색상 ${p.colors.length}개)`);
@@ -614,24 +1057,27 @@ for (const p of others) {
   }
 
   const variants = [];
+  // 대표 배송비는 대표 가격과 같은 색상(첫 색상)의 것이다
+  let leadShippingKrw = null;
   for (const c of priced) {
     const colorSlug = slug(c.key);
     const base = `${productSlug}-${colorSlug}`;
     const hero = c.images[0];
 
-    await toCard(join(c.dir, hero), join(OUT_IMG, base));
-    await toDetail(join(c.dir, hero), join(OUT_IMG, base));
+    await toCard(join(c.dir, hero), join(STAGE_IMG, base));
+    await toDetail(join(c.dir, hero), join(STAGE_IMG, base));
     converted += 2;
 
     const extras = [];
     for (const [i, file] of c.images.slice(1).entries()) {
       const b = `${base}-${i + 2}`;
-      await toDetail(join(c.dir, file), join(OUT_IMG, b));
+      await toDetail(join(c.dir, file), join(STAGE_IMG, b));
       extras.push(`/images/products/${b}.webp`);
       converted++;
     }
 
-    const { costKrw, priceKrw } = priceFromCad(c.priceCad);
+    const { costKrw, priceKrw, shippingKrw } = priceFromCad(c.priceCad, p.category, p.brandSlug);
+    if (variants.length === 0) leadShippingKrw = shippingKrw;
     variants.push({
       color: c.label,
       colorKo: koLabel(c.label),
@@ -669,6 +1115,20 @@ for (const p of others) {
     : null;
   // 원본 폴더에 없으면 공식몰에서 걷어 온 값으로 채운다
   const collected = collectedDisclosure[productSlug] ?? {};
+  /*
+    상품 대표 페이지. 색상마다 PDP 가 다른 브랜드는 색상 것 중 하나면 충분하다 —
+    없으면 재고 수집이 열 페이지를 모르고, 상품만 올라간 채 재고가 안 붙는다.
+  */
+  const officialUrl =
+    officialUrls.byProduct[productSlug] ?? variants.find((v) => v.officialUrl)?.officialUrl ?? null;
+  // 공식몰 상세(설명·디테일·실측). 코치는 색상별 specs 가 맡는다 (scripts/brand-details.mjs)
+  const details = brandDetails(
+    p.brandSlug,
+    p.detailsText,
+    officialUrl,
+    (w) => warnings.push(`${p.brand} ${p.name}: ${w}`),
+    collectedText[productSlug] ?? null,
+  );
 
   catalog.push({
     slug: productSlug,
@@ -683,28 +1143,52 @@ for (const p of others) {
       걷어 온 원산지다. 둘 다 없으면 null — 게시가 막힌다.
       CA면 CKFTA로 관세가 0%가 되지만 **부가세 10%는 그대로 부과된다.**
     */
-    originCountry: p.originCountry ?? countryCode(collected.origin) ?? null,
-    material: material ?? ko(collected.material) ?? null,
-    care: care ?? ko(collected.care) ?? null,
+    // 한국 공식몰 고시가 있으면 그것이 먼저다 (scripts/korean-disclosure.json)
+    originCountry: koreanDisclosure[productSlug]?.origin ?? p.originCountry ?? countryCode(collected.origin) ?? null,
+    originNote: koreanDisclosure[productSlug]?.origin ?? p.originCountry ?? countryCode(collected.origin) ? null : regionNote(collected.region),
+    material: koreanDisclosure[productSlug]?.material ?? material ?? ko(collected.material) ?? null,
+    care: koreanDisclosure[productSlug]?.care ?? care ?? ko(collected.care) ?? null,
     manufacturer: MANUFACTURER[p.brandSlug] ?? null,
     cadCents: lead.cadCents,
     costKrw: lead.costKrw,
     priceKrw: lead.priceKrw,
-    // 한국 정발가는 확인된 것만 넣는다. 추정치를 넣지 않는다.
-    krRetailKrw: null,
-    // TODO(data): 상품마다 운영자가 정한다. 넣기 전까지는 무게 기준 계산값을 쓴다.
-    shippingKrw: null,
+    /*
+      한국 정발가는 확인된 것만 넣는다. 추정치를 넣지 않는다.
+      코치·폴로는 한국 공식몰에서 **같은 상품코드**의 정상가를 읽어 온 값이다
+      (스크래핑 npm run kr-prices → scripts/kr-prices.json, 2026-11-16).
+    */
+    krRetailKrw: krPrices[productSlug]?.krw ?? null,
+    // 경쟁사식 배송비(computeStorePrice). 실제 운임이 정해지면 src/lib/shipping 의 표를 바꾼다.
+    shippingKrw: leadShippingKrw,
     // TODO(data): 스마트스토어에 상품을 올리고 URL을 넣는다. 없으면 구매 버튼이 안 뜬다.
     smartstoreUrl: smartstoreUrls.byProduct[productSlug] ?? null,
-    /*
-      상품 대표 페이지. 색상마다 PDP 가 다른 브랜드는 색상 것 중 하나면 충분하다 —
-      없으면 재고 수집이 열 페이지를 모르고, 상품만 올라간 채 재고가 안 붙는다.
-    */
-    officialUrl:
-      officialUrls.byProduct[productSlug] ?? variants.find((v) => v.officialUrl)?.officialUrl ?? null,
+    details,
+    officialUrl,
     sizes: p.sizes,
     variants,
   });
+}
+
+/*
+ * 한 스타일 코드가 두 상품에 걸려 있으면 같은 상품이 두 번 등록된 것이다 — 폴더 이름만 달라
+ * 따로 잡혔을 때 생긴다. 막지는 않는다(어느 쪽이 맞는지는 사람이 본다). 경고로 드러낸다.
+ * 코드가 없는 브랜드는 SKU 머리에 브랜드명이 들어가 있어(`LULULEMON-…`) 뺀다.
+ * 등록 단계의 중복 판정은 스크래핑 src/details/dedupe.ts 다 — 이건 그걸 지나친 것의 마지막 그물이다.
+ */
+{
+  const owners = new Map();
+  for (const p of catalog) {
+    for (const v of p.variants) {
+      const head = String(v.sku ?? '').split('-')[0];
+      if (!head || /^[A-Z]{7,}$/.test(head) || head.toLowerCase() === p.brandSlug.replace(/-/g, '')) continue;
+      const key = `${p.brandSlug}:${head}`;
+      if (!owners.has(key)) owners.set(key, new Set());
+      owners.get(key).add(p.slug);
+    }
+  }
+  for (const [key, slugs] of owners) {
+    if (slugs.size > 1) warnings.push(`같은 스타일 코드가 여러 상품에 있다 — ${key} : ${[...slugs].join(', ')} (중복 등록 의심)`);
+  }
 }
 
 const header = `/**
@@ -718,7 +1202,7 @@ const header = `/**
  *     캐나다산이 아니면 CKFTA 관세 면제를 받을 수 없다 (PROJECT.md §3.3).
  *   - weightG: 배송비 산정에 필요하다. 실측하거나 공식몰 스펙에서 가져온다.
  *   - krRetailKrw: 아크테릭스만 있다. 나머지는 한국 정발가 확인 후 채운다.
- *   - shippingKrw: 전부 null이다. 관리자 상품 등록 화면에서 상품마다 입력한다.
+ *   - shippingKrw: 경쟁사식 배송비(computeStorePrice)다. 실제 운임이 정해지면 바꾼다.
  *   - smartstoreUrl: scripts/smartstore-urls.json 에 채운다. 없으면 구매 버튼 대신 안내가 뜬다.
  *     색상마다 스토어 상품을 따로 등록했으면 byColor 로 적는다 — 그러면 고객이 색을 다시 안 고른다.
  */
@@ -761,11 +1245,17 @@ export type CatalogProduct = {
   category: string;
   /** 실물 라벨 기준. 미확인이면 null */
   originCountry: string | null;
+  /**
+   * 나라 코드로 못 적는 공식몰 원산지 표기(\`유럽\` 등). 고시 표에만 쓰고 관세 판정에는 안 쓴다.
+   * originCountry 가 있으면 null 이다.
+   */
+  originNote?: string | null;
   /** 공식몰 표기 무게(g). 없으면 카테고리 추정값을 쓴다 (weightGOf) */
   weightG?: number | null;
   /**
-   * 공식몰 상품 상세. 아크테릭스만 있다 — 다른 브랜드는 원본에 이만한 구조가 없다.
-   * 값(영문 스펙 문장)은 제조사 표기 그대로다. 라벨만 한국어로 옮겼다.
+   * 공식몰 상품 상세. 아크테릭스는 scripts/arcteryx-ko.mjs, 나머지 브랜드는
+   * scripts/brand-details.mjs 가 문장 사전으로 옮긴다. 사전에 없는 문장은 영문 그대로다.
+   * 코치는 없다 — 색상별 specs 가 같은 역할을 한다.
    */
   details?: {
     description: string | null;
@@ -803,6 +1293,13 @@ export type CatalogProduct = {
   variants: CatalogVariant[];
 };
 `;
+
+// 다 만들었다 — 이제야 바꿔 끼운다. 이 사이 몇 밀리초만 비어 있다
+const OLD_IMG = `${STAGE_IMG}.old`;
+await rm(OLD_IMG, { recursive: true, force: true });
+await rename(OUT_IMG, OLD_IMG).catch(() => {}); // 처음 돌리면 없을 수 있다
+await rename(STAGE_IMG, OUT_IMG);
+await rm(OLD_IMG, { recursive: true, force: true });
 
 await writeFile(
   join(ROOT, 'src/lib/catalog.generated.ts'),

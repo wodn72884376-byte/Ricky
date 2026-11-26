@@ -71,3 +71,11 @@ describe('PRIMARY_NAV', () => {
     expect(PRIMARY_NAV.map((n) => n.key)).toContain('kids');
   });
 });
+
+describe('mixedByBrand — 홈 전체 상품은 브랜드를 번갈아 놓는다', () => {
+  it('브랜드마다 한 개씩 돌아가며, 브랜드 안 순서는 지킨다', async () => {
+    const { mixedByBrand } = await import('@/lib/catalog');
+    const items = ['a1', 'a2', 'a3', 'b1', 'c1', 'c2'].map((id) => ({ id, brandSlug: id[0]! }));
+    expect(mixedByBrand(items).map((p) => p.id)).toEqual(['a1', 'b1', 'c1', 'a2', 'c2', 'a3']);
+  });
+});

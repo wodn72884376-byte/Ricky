@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AdminHeader, AdminTable, LoadError, NoDatabase, Td, Th } from '@/components/admin/admin-ui';
+import { fetchAll } from '@/lib/supabase/fetch-all';
 import { StatCard } from '@/components/admin/stat-card';
 import { EmptyState, InvertedChip } from '@/components/ui/states';
 import { requireAdminPage } from '@/lib/admin/guard';
@@ -48,11 +49,15 @@ export default async function AdminMonitoringPage() {
   const opts = { hours: settings.freshnessHours, maxFail: settings.maxFail };
 
   const [{ data, error }, { count: reviewCount }, { data: lastCheck }] = await Promise.all([
-    supabase
-      .from('supplier_listings')
-      .select('id, product_url, availability, last_checked_at, last_success_at, fail_count, tier, brands(name), product_variants(sku, products(name))')
-      .eq('active', true)
-      .limit(5000),
+    // 1,000행 상한을 넘는다 — 나눠 받는다 (lib/supabase/fetch-all.ts)
+    fetchAll((from, to) =>
+      supabase
+        .from('supplier_listings')
+        .select('id, product_url, availability, last_checked_at, last_success_at, fail_count, tier, brands(name), product_variants(sku, products(name))')
+        .eq('active', true)
+        .order('id')
+        .range(from, to),
+    ),
     supabase.from('listing_events').select('*', { count: 'exact', head: true }).eq('needs_review', true).is('resolved_at', null),
     supabase.from('stock_checks').select('checked_at, status').order('checked_at', { ascending: false }).limit(1),
   ]);

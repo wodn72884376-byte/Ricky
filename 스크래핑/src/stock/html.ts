@@ -160,6 +160,10 @@ export type MissingProduct = {
   codes: string[];
   /** 이름으로 여러 건이 걸려 자동으로 고르지 못한 URL 들 */
   candidates?: string[];
+  /** 알고 있는 공식몰 상품 페이지. 있으면 거기서 북마클릿을 누르면 된다 */
+  urls?: string[];
+  /** 상품 페이지를 모를 때 공식몰 검색 결과로 가는 주소 */
+  searchUrl?: string | null;
 };
 
 /** 왜 못 받았는지. 다음 행동이 각각 다르다. */
@@ -173,6 +177,21 @@ function missReason(m: MissingProduct): string {
   }
   if (m.codes.length === 0) {
     return '상품코드 없음 — 원본 폴더 <code>details.txt</code> 에 <code>Style Number</code> 를 넣고 카탈로그를 다시 만들어라';
+  }
+  const pages = m.urls ?? [];
+  if (pages.length > 0) {
+    return (
+      '아래 페이지를 열고 북마클릿을 누른다' +
+      (pages.length > 1 ? ` (페이지 ${pages.length}개 — 각각)` : '') +
+      '<br>' +
+      pages.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join('<br>')
+    );
+  }
+  if (m.searchUrl) {
+    return (
+      '상품 페이지 주소를 모른다 — 공식몰에서 찾아 그 페이지에서 북마클릿을 누른다<br>' +
+      `<a href="${esc(m.searchUrl)}" target="_blank" rel="noopener">공식몰에서 «${esc(m.name)}» 검색</a>`
+    );
   }
   return '북마클릿으로 이 상품 페이지에서 받아오면 된다';
 }
@@ -281,7 +300,7 @@ export function renderStockHtml(
           .map(
             (m) =>
               `<tr><td>${esc(BRANDS[m.brand as keyof typeof BRANDS]?.labelKo ?? m.brand)}</td>` +
-              `<td>${esc(m.name)}</td>` +
+              `<td>${m.urls?.[0] ? `<a href="${esc(m.urls[0])}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name)}</td>` +
               `<td class="url">${esc(m.codes.join(', ') || '—')}</td>` +
               `<td class="url">${missReason(m)}</td></tr>`,
           )

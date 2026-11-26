@@ -230,3 +230,26 @@ describe('extractOpenGraph', () => {
     expect(extractOpenGraph(html, 'CAD')?.priceMinor).toBeNull();
   });
 });
+
+describe('배열 size (룰루레몬 기장 상품, 실측 2026-11-20)', () => {
+  it('["8", SizeSpecification] 에서 사이즈 8 을 읽는다', () => {
+    const ld = {
+      '@context': 'https://schema.org/',
+      '@type': 'ProductGroup',
+      name: 'lululemon Align™ High-Rise Pant 25"',
+      hasVariant: [
+        {
+          '@type': 'Product',
+          sku: '154876600',
+          color: 'Legacy Green',
+          size: ['8', { '@type': 'SizeSpecification', hasMeasurement: { '@type': 'QuantitativeValue', name: 'inseam', value: '25', unitCode: 'INH' } }],
+          offers: [{ '@type': 'Offer', price: '59.00', priceCurrency: 'CAD', availability: 'https://schema.org/InStock' }],
+        },
+      ],
+    };
+    const html = `<script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+    const v = extractProduct(html, 'CAD')?.variants[0];
+    expect(v?.size).toBe('8');
+    expect(v?.color).toBe('Legacy Green');
+  });
+});

@@ -1,4 +1,5 @@
 import { ProductFilters } from '@/components/admin/product-filters';
+import { BulkStatusBar } from '@/components/admin/bulk-status-bar';
 import { ProductTable, type AdminProductRow } from '@/components/admin/product-table';
 import { ButtonLink } from '@/components/ui/button';
 import { EmptyResult, EmptyState } from '@/components/ui/states';
@@ -57,6 +58,9 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
         >
           옵션 엑셀
         </ButtonLink>
+        <ButtonLink href="/admin/products/intake" variant="ghost" size="md">
+          공식몰 URL로 등록
+        </ButtonLink>
         <ButtonLink href="/admin/products/new" variant="inverted" size="md">
           상품 등록
         </ButtonLink>
@@ -87,7 +91,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
   let query = supabase
     .from('products')
     // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃고 결과가 통째로 에러 타입이 된다.
-    .select('id, name, slug, category, gender, status, featured_rank, shipping_krw, smartstore_url, official_url, origin_country, material, care, manufacturer, as_contact, brands(name, official_site_url), product_variants(price_krw, active, smartstore_url)')
+    .select('id, name, slug, category, gender, status, featured_rank, shipping_krw, price_manual, smartstore_url, official_url, origin_country, origin_note, material, care, manufacturer, as_contact, brands(name, slug, official_site_url), product_variants(price_krw, cost_cad_cents, color, active, smartstore_url, supplier_listings(active, on_sale, list_price_cad_cents, current_price_cad_cents))')
     .order('updated_at', { ascending: false })
     .limit(200);
 
@@ -140,6 +144,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
             {rows.length === 200 && ' (최근 200개까지 보여줍니다)'}
           </p>
           <div className="mt-3">
+            <BulkStatusBar total={rows.length} />
             <ProductTable rows={rows} />
           </div>
         </>

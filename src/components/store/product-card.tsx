@@ -53,6 +53,8 @@ export type ProductCardProps = {
   /** 이 상품에 있는 색상들. 상품명 아래 동그란 칩으로 놓는다 */
   colors?: ColorChip[];
   availability?: ProductCardAvailability;
+  /** 최근 30일 안에 등록한 상품 (src/lib/new-products.ts) */
+  isNew?: boolean;
   /** 목록 첫 화면의 카드에만 true. LCP 이미지를 미루지 않는다 */
   priority?: boolean;
   className?: string;
@@ -72,6 +74,7 @@ export function ProductCard({
   name,
   priceKrw,
   compareAtKrw,
+  isNew = false,
   colors,
   availability = 'available',
   priority = false,
@@ -147,7 +150,19 @@ export function ProductCard({
 
       <div className="mt-3 flex flex-col gap-2">
         <div className="flex flex-col gap-1">
-          <span className="text-meta text-muted-text">{brand}</span>
+          {/*
+            NEW 는 색이 아니라 굵기로만 말한다 — 세일 레드는 할인율 전용이다 (DESIGN.md §4 Sale Pill).
+            사진 위에 얹지 않고 브랜드 줄 앞에 둔다. 스크린리더에는 '신상품'으로 읽힌다.
+          */}
+          <span className="flex items-center gap-2 text-meta text-muted-text">
+            {isNew && (
+              <span className="font-bold tracking-wide text-ink">
+                <span aria-hidden="true">NEW</span>
+                <span className="sr-only">신상품</span>
+              </span>
+            )}
+            {brand}
+          </span>
           <h3 className={cn('text-product font-normal', dimmed ? 'text-muted-text' : 'text-ink')}>
             {/* 카드 전체를 덮는 유일한 링크 */}
             <Link href={href} className="after:absolute after:inset-0 after:content-['']">

@@ -441,15 +441,21 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
       // PerimeterX 가 PDP 를 막는다. 사이트맵은 열리지만 상세를 못 읽는다.
       automation: 'bookmarklet',
       /*
-       * omitsSoldOut 을 **켜지 않는다.** 2026-10 에 켜 보려다 멈췄다.
+       * JSON-LD 는 **살 수 있는 색상·사이즈 조합만** 싣는다. 빠진 칸은 품절이다.
        *
-       * JSON-LD 에서 빠진 칸이 회차마다 들락날락한다(실측 10-06~09, 9회차: 650001 의
-       * Polo Black M, 100040971 의 Hunter Navy 사이즈들). 재고처럼 보이지만,
-       * 같은 650001 에서 JSON-LD 에 S·M 만 있던 Garden Trail Heather 가 **화면에는
-       * XS~XXL 이 다 있고 일부만 품절**이었던 실측이 있다(stock-import 시험).
-       * 즉 빠진 칸은 모르는 것이다 — 켜면 살 수 있는 사이즈를 품절로 막는다.
-       * 답은 화면 사이즈 읽기를 고치는 것이다(지금 랄프로렌에서 0개를 읽는다).
+       * 2026-10 에는 켜지 않았다 — 빠진 칸이 회차마다 들락날락했고, JSON-LD 에 S·M 만 있던
+       * Garden Trail Heather 가 화면에는 XS~XXL 버튼이 다 있었기 때문이다. 그런데 랄프로렌은
+       * 품절 사이즈도 버튼을 그리고 줄만 긋는다. 버튼이 다 있다는 것은 재고가 있다는 뜻이 아니었다.
+       *
+       * 2026-11-14 운영자 화면 7장으로 확인했다: 사이즈가 실린 색상은 JSON-LD 목록과
+       * 줄 안 그은 사이즈가 정확히 같았다(100058394 Camel XXS·XS·L·XXL / Flannel Grey XXL /
+       * Authentic Cream L·XL·XXL / Flanders Red XS~L·XXL). 들락날락은 실제 재고 변동이었다.
+       *
+       * 남는 구멍 둘 — 둘 다 화면 읽기로만 막힌다:
+       *  - JSON-LD 가 품절을 InStock 으로 싣는 경우가 있다(634135 Fawn Grey M, 같은 날).
+       *  - 색상이 6개 이상이면 JSON-LD 가 사이즈를 아예 안 싣는다.
        */
+      omitsSoldOut: true,
       sitemapUrls: ['https://www.ralphlauren.ca/index'],
       // 실측 URL: /men-clothing-sweaters/cable-knit-cotton-sweater/515061.html
       // 슬러그와 코드 사이가 대시가 아니라 슬래시인 경우가 있다.

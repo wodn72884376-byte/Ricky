@@ -23,6 +23,7 @@
     "manage": "tsx src/cli.ts manage",
     "disclose": "tsx src/cli.ts disclose",
     "intake": "tsx src/cli.ts intake",
+    "kr-prices": "tsx src/cli.ts kr-prices",
     "catalog:import": "npm --prefix .. run catalog:import --",
     "db:seed": "npm --prefix .. run db:seed --"
   },

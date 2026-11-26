@@ -49,3 +49,22 @@ describe('배송비 견적', () => {
     expect(quoteShipping(1_000).shippingKrw).toBe(5_000 + 2 * 4_500);
   });
 });
+
+describe('경쟁사식 배송비', () => {
+  it('캐나다구스·노비스는 가격과 상관없이 99,000원', async () => {
+    const { competitorShippingKrw } = await import('@/lib/shipping');
+    expect(competitorShippingKrw('canada-goose', 'outerwear', 717_000)).toBe(99_000);
+    expect(competitorShippingKrw('canada-goose', 'top', 150_000)).toBe(99_000);
+    expect(competitorShippingKrw('nobis', 'outerwear', 1_500_000)).toBe(99_000);
+  });
+
+  it('가격대 경계 — 20만·40만 원은 아래 구간에 든다', async () => {
+    const { competitorShippingKrw } = await import('@/lib/shipping');
+    expect(competitorShippingKrw('polo', 'top', 200_000)).toBe(19_000);
+    expect(competitorShippingKrw('polo', 'top', 200_100)).toBe(30_000);
+    expect(competitorShippingKrw('lululemon', 'accessory', 55_000)).toBe(15_000);
+    expect(competitorShippingKrw('coach', 'bag', 400_000)).toBe(49_000);
+    expect(competitorShippingKrw('coach', 'bag', 400_100)).toBe(79_000);
+    expect(competitorShippingKrw('arcteryx', 'outerwear', 1_078_600)).toBe(79_000);
+  });
+});

@@ -241,3 +241,26 @@ export function PanelLeft({ className, size = 20 }: IconProps) {
     </svg>
   );
 }
+
+/** 언어 선택 트리거 (2026-11-10). 선으로만 — 원 하나, 경선 하나, 위선 둘. */
+export function Globe({ className, size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      <circle cx="10" cy="10" r="7.25" />
+      <path d="M2.75 10h14.5" />
+      <path d="M10 2.75c-2 2-3 4.4-3 7.25s1 5.25 3 7.25c2-2 3-4.4 3-7.25s-1-5.25-3-7.25Z" />
+    </svg>
+  );
+}

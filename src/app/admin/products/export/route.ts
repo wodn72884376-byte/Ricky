@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { fetchAll } from '@/lib/supabase/fetch-all';
 import {
   exportFileName,
   productsCsv,
   variantsCsv,
   type AdminVariantRow,
 } from '@/lib/admin/product-export';
-import type { AdminProductRow } from '@/components/admin/product-table';
+import type { AdminProductRow } from '@/lib/admin/product-row';
 import { hasSupabaseEnv } from '@/lib/env';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { createClient } from '@/lib/supabase/server';
@@ -60,7 +61,7 @@ export async function GET(request: NextRequest) {
   let query = supabase
     .from('products')
     // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃는다.
-    .select('id, name, slug, category, gender, status, featured_rank, shipping_krw, smartstore_url, official_url, origin_country, material, care, manufacturer, as_contact, brands(name, official_site_url), product_variants(price_krw, active, smartstore_url)')
+    .select('id, name, slug, category, gender, status, featured_rank, shipping_krw, smartstore_url, official_url, origin_country, origin_note, material, care, manufacturer, as_contact, brands(name, official_site_url), product_variants(price_krw, active, smartstore_url)')
     .order('updated_at', { ascending: false })
     // 화면은 200개까지만 보여주지만 파일은 전부 담는다 — 스프레드시트는 스크롤이 싸다.
     .limit(5000);
@@ -83,18 +84,19 @@ async function variantExport(
   supabase: Awaited<ReturnType<typeof createClient>>,
   filters: { q: string; status: string; brandId: string | null },
 ) {
-  let query = supabase
-    .from('product_variants')
-    // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃는다.
-    .select('sku, size, color, price_krw, weight_g, official_url, smartstore_url, active, products!inner(name, slug, official_url, smartstore_url, brand_id, status, brands(name))')
-    .order('sku')
-    .limit(20000);
-
-  if (filters.q) query = query.ilike('products.name', `%${escapeLike(filters.q)}%`);
-  if (filters.status) query = query.eq('products.status', filters.status as ProductStatus);
-  if (filters.brandId) query = query.eq('products.brand_id', filters.brandId);
-
-  const { data, error } = await query;
+  // 1,000행 상한을 넘는다 — 나눠 받는다 (lib/supabase/fetch-all.ts)
+  const { data, error } = await fetchAll((from, to) => {
+    let query = supabase
+      .from('product_variants')
+      // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃는다.
+      .select('sku, size, color, price_krw, weight_g, official_url, smartstore_url, active, products!inner(name, slug, official_url, smartstore_url, brand_id, status, brands(name))')
+      .order('sku')
+      .order('id');
+    if (filters.q) query = query.ilike('products.name', `%${escapeLike(filters.q)}%`);
+    if (filters.status) query = query.eq('products.status', filters.status as ProductStatus);
+    if (filters.brandId) query = query.eq('products.brand_id', filters.brandId);
+    return query.range(from, to);
+  });
   if (error) return new NextResponse('옵션을 불러오지 못했습니다.', { status: 502 });
 
   return csvResponse(variantsCsv((data ?? []) as unknown as AdminVariantRow[]), exportFileName('옵션'));

@@ -17,7 +17,7 @@
  */
 import type { CatalogProduct } from '@/lib/catalog.generated';
 import type { AvailabilityState } from '@/lib/supabase/types';
-import { AS_CONTACT } from '../disclosure';
+import { AS_CONTACT, originNoteFor } from '../disclosure';
 
 /**
  * 사이즈가 없는 상품(가방·지갑)의 사이즈 표기.
@@ -47,6 +47,8 @@ export type ProductRowSeed = {
   category: string;
   gender: string;
   origin_country: string | null;
+  /** 제조국 나열 표기 — origin_country 를 모를 때만, 브랜드 단위 (disclosure.ts). 관세 계산에는 안 쓴다 */
+  origin_note: string | null;
   material: string | null;
   care: string | null;
   manufacturer: string | null;
@@ -89,6 +91,7 @@ export function productRow(p: CatalogProduct): ProductRowSeed {
     category: p.category,
     gender: p.gender,
     origin_country: p.originCountry,
+    origin_note: p.originCountry ? null : (p.originNote ?? originNoteFor(p.brandSlug, null)),
     material: p.material,
     care: p.care,
     manufacturer: p.manufacturer,
@@ -217,7 +220,7 @@ export type LinkedStock = {
    * 행이 뭉개진다.
    */
   productUrl: string;
-  sizes: { label: string; availability: string; priceCents: number | null; onSale: boolean }[];
+  sizes: { label: string; availability: string; priceCents: number | null; onSale: boolean; listPriceCents?: number | null }[];
   checkedAt: string;
   source: string;
 };
@@ -232,6 +235,8 @@ export type ListingRowSeed = {
   availability: AvailabilityState;
   current_price_cad_cents: number | null;
   on_sale: boolean;
+  /** 공식몰 정가(취소선). 세일 할인율을 관리자 화면에 보여 준다 (2026-11-16) */
+  list_price_cad_cents: number | null;
   last_checked_at: string;
   /** 수집이 성공했을 때만 채운다. 신선도 게이트가 이 값만 본다 (§6.5) */
   last_success_at: string;
@@ -273,6 +278,7 @@ export function listingRows(linked: LinkedStock[]): ListingRowSeed[] {
         availability,
         current_price_cad_cents: s.priceCents,
         on_sale: s.onSale,
+        list_price_cad_cents: s.listPriceCents ?? null,
         last_checked_at: l.checkedAt,
         last_success_at: l.checkedAt,
       });

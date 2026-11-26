@@ -31,7 +31,16 @@ export type BentoTile = {
 
 export function BrandBento({ tiles }: { tiles: BentoTile[] }) {
   return (
-    <div className="grid grid-cols-1 gap-12 md:grid-cols-3 lg:gap-10">
+    /*
+     * 타일 폭은 개수와 상관없이 3열 기준(⅓)으로 둔다. 둘이면 2열로 늘리는 대신 ⅔ 폭에
+     * 가운데 둔다 — 늘리면 4:5 사진이 한 화면을 넘는다 (2026-11-07 코치 타일을 뺄 때).
+     */
+    <div
+      className={cn(
+        'grid grid-cols-1 gap-12 lg:gap-10',
+        tiles.length === 2 ? 'md:mx-auto md:w-2/3 md:grid-cols-2' : 'md:grid-cols-3',
+      )}
+    >
       {tiles.map((tile, i) => (
         <BentoCard key={tile.href} tile={tile} priority={i === 0} />
       ))}

@@ -1,0 +1,954 @@
+/* ========================================================
+   SMILEY RICKY - NAVER SMARTSTORE CANVAS STYLES
+   Exact 860px Width Standard for Korean E-Commerce
+   Design Tone: Emotional Minimal & Modern Tailoring
+   ======================================================== */
+
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --sr-width: 860px;
+  --sr-bg: #FFFFFF;
+  --sr-bg-subtle: #F8F8F7;
+  --sr-bg-card: #F4F4F2;
+  --sr-text-main: #141414;
+  --sr-text-sub: #4A4A4A;
+  --sr-text-muted: #7E7E7E;
+  --sr-text-light: #A5A5A5;
+  --sr-border: #E5E5E3;
+  --sr-border-light: #EFEFEF;
+  --sr-accent: #0A0A0A;
+  --sr-point-gold: #B89B72;
+  --sr-font-kr: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --sr-font-en: "Montserrat", sans-serif;
+  --sr-font-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+/* Canvas Root Container */
+#smartstore-canvas {
+  width: var(--sr-width);
+  min-width: var(--sr-width);
+  max-width: var(--sr-width);
+  margin: 0 auto;
+  background-color: var(--sr-bg);
+  color: var(--sr-text-main);
+  font-family: var(--sr-font-kr);
+  line-height: 1.65;
+  letter-spacing: -0.02em;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#smartstore-canvas *,
+#smartstore-canvas *::before,
+#smartstore-canvas *::after {
+  box-sizing: border-box;
+}
+
+/* Section Common Container */
+.sr-section {
+  width: 100%;
+  position: relative;
+  background-color: var(--sr-bg);
+  border-bottom: 1px solid var(--sr-border-light);
+}
+
+.sr-container {
+  width: 100%;
+  padding: 80px 54px;
+}
+
+.sr-container.compact {
+  padding: 50px 54px;
+}
+
+.sr-container.spacious {
+  padding: 100px 54px;
+}
+
+/* Section Header Typography */
+.sr-section-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.sr-section-tag {
+  display: inline-block;
+  font-family: var(--sr-font-en);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--sr-point-gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.sr-section-title {
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--sr-text-main);
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+  word-break: keep-all;
+}
+
+.sr-section-en-title {
+  font-family: var(--sr-font-serif);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--sr-text-muted);
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+.sr-section-desc {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--sr-text-sub);
+  max-width: 660px;
+  margin: 0 auto;
+  word-break: keep-all;
+}
+
+/* ========================================================
+   SECTION 01: HERO & BRAND INTRO
+   ======================================================== */
+.sr-hero {
+  padding: 60px 54px 70px;
+  text-align: center;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAFAF9 100%);
+}
+
+.sr-hero-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.sr-brand-name {
+  font-family: var(--sr-font-en);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  color: var(--sr-accent);
+}
+
+.sr-brand-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: #F0EEE9;
+  color: #72624F;
+  letter-spacing: 0.06em;
+}
+
+.sr-hero-season {
+  font-family: var(--sr-font-en);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  color: var(--sr-text-muted);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.sr-hero-title-group {
+  margin-bottom: 28px;
+}
+
+.sr-hero-en-title {
+  font-family: var(--sr-font-serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: var(--sr-accent);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.sr-hero-kr-title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--sr-text-main);
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+}
+
+.sr-hero-subtitle {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--sr-text-sub);
+  margin-top: 14px;
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
+  word-break: keep-all;
+}
+
+.sr-hero-divider {
+  width: 50px;
+  height: 2px;
+  background-color: var(--sr-point-gold);
+  margin: 30px auto 40px;
+}
+
+/* Hero Main Image Slot */
+.sr-hero-photo-wrap {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* ========================================================
+   SECTION 02: EDITORIAL NOTE
+   ======================================================== */
+.sr-editorial {
+  background-color: #F8F8F6;
+  border-top: 1px solid var(--sr-border);
+  border-bottom: 1px solid var(--sr-border);
+}
+
+.sr-editorial-card {
+  background: #FFFFFF;
+  border: 1px solid var(--sr-border);
+  padding: 50px 48px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.sr-quote-icon {
+  font-family: var(--sr-font-serif);
+  font-size: 42px;
+  color: var(--sr-point-gold);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.sr-editorial-title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--sr-accent);
+  letter-spacing: -0.03em;
+  margin-bottom: 22px;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.sr-editorial-desc {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--sr-text-sub);
+  word-break: keep-all;
+}
+
+/* ========================================================
+   SECTION 03: MD'S COMMENT & 3 KEY SELLING POINTS
+   ======================================================== */
+.sr-md-banner {
+  background-color: #171717;
+  color: #FFFFFF;
+  padding: 40px 48px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 60px;
+}
+
+.sr-md-profile {
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.sr-md-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: #2E2E2E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+  border: 2px solid var(--sr-point-gold);
+  color: var(--sr-point-gold);
+  font-size: 26px;
+}
+
+.sr-md-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+}
+
+.sr-md-role {
+  font-size: 11px;
+  color: #999999;
+  font-family: var(--sr-font-en);
+}
+
+.sr-md-text {
+  border-left: 1px solid #333333;
+  padding-left: 28px;
+}
+
+.sr-md-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sr-point-gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: inline-block;
+}
+
+.sr-md-quote {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #E2E2E0;
+  font-style: normal;
+  word-break: keep-all;
+}
+
+/* 3 Key Selling Point Cards */
+.sr-points-list {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.sr-point-item {
+  display: flex;
+  background: #FFFFFF;
+  border: 1px solid var(--sr-border);
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.02);
+}
+
+.sr-point-item:nth-child(even) {
+  flex-direction: row-reverse;
+}
+
+.sr-point-photo-box {
+  flex: 0 0 48%;
+  min-height: 380px;
+  background-color: #F3F3F1;
+  position: relative;
+}
+
+.sr-point-content-box {
+  flex: 0 0 52%;
+  padding: 44px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sr-point-num {
+  font-family: var(--sr-font-serif);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--sr-point-gold);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.sr-point-sub {
+  font-family: var(--sr-font-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--sr-text-muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.sr-point-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--sr-accent);
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+  word-break: keep-all;
+}
+
+.sr-point-desc {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--sr-text-sub);
+  word-break: keep-all;
+}
+
+/* ========================================================
+   SECTION 04: CHECK POINT CHART
+   ======================================================== */
+.sr-checklist-grid {
+  background: #FFFFFF;
+  border: 1px solid var(--sr-border);
+  padding: 40px 48px;
+}
+
+.sr-check-row {
+  display: flex;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--sr-border-light);
+}
+
+.sr-check-row:last-child {
+  border-bottom: none;
+}
+
+.sr-check-label {
+  flex: 0 0 130px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sr-accent);
+}
+
+.sr-check-options {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+}
+
+.sr-check-opt {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--sr-border);
+  background: var(--sr-bg-subtle);
+  font-size: 13px;
+  text-align: center;
+  color: var(--sr-text-muted);
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.sr-check-opt.active {
+  background: #171717;
+  color: #FFFFFF;
+  border-color: #171717;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.sr-season-guide-box {
+  margin-top: 30px;
+  background-color: #F8F8F6;
+  border: 1px dashed var(--sr-point-gold);
+  padding: 16px 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--sr-text-main);
+  border-radius: 4px;
+}
+
+.sr-season-guide-box strong {
+  color: #9E7A4A;
+  margin-right: 8px;
+}
+
+/* ========================================================
+   SECTION 05: LOOKBOOK & MODEL STYLING
+   ======================================================== */
+.sr-model-badge-wrap {
+  display: inline-flex;
+  align-items: center;
+  background: #F1EFEA;
+  border: 1px solid #E2DFD7;
+  padding: 10px 24px;
+  margin-bottom: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4A463F;
+}
+
+.sr-lookbook-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sr-lookbook-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.sr-styling-tip-box {
+  margin-top: 36px;
+  background: #FFFFFF;
+  border-left: 3px solid var(--sr-point-gold);
+  padding: 24px 30px;
+  background-color: #FAF9F6;
+}
+
+.sr-styling-tip-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--sr-point-gold);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.sr-styling-tip-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--sr-text-main);
+}
+
+/* ========================================================
+   SECTION 06: CLOSE-UP DETAILS
+   ======================================================== */
+.sr-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 24px;
+}
+
+.sr-detail-card {
+  background: #FFFFFF;
+  border: 1px solid var(--sr-border);
+  overflow: hidden;
+}
+
+.sr-detail-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #F5F5F3;
+  position: relative;
+}
+
+.sr-detail-info {
+  padding: 22px 20px;
+}
+
+.sr-detail-num {
+  font-family: var(--sr-font-en);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sr-point-gold);
+  letter-spacing: 0.12em;
+  margin-bottom: 4px;
+}
+
+.sr-detail-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sr-accent);
+  margin-bottom: 8px;
+  word-break: keep-all;
+}
+
+.sr-detail-desc {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--sr-text-sub);
+  word-break: keep-all;
+}
+
+/* ========================================================
+   SECTION 07: COLOR PALETTE
+   ======================================================== */
+.sr-colors-grid {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.sr-color-card {
+  flex: 1;
+  max-width: 220px;
+  background: #FFFFFF;
+  border: 1px solid var(--sr-border);
+  padding: 20px;
+  text-align: center;
+}
+
+.sr-color-chip {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.sr-color-en {
+  font-family: var(--sr-font-en);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--sr-accent);
+  margin-bottom: 4px;
+}
+
+.sr-color-kr {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sr-text-sub);
+  margin-bottom: 6px;
+}
+
+.sr-color-desc {
+  font-size: 11px;
+  color: var(--sr-text-muted);
+}
+
+/* ========================================================
+   SECTION 08: SIZE GUIDE & MEASUREMENTS
+   ======================================================== */
+.sr-size-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+
+.sr-size-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 13px;
+}
+
+.sr-size-table th {
+  background: #191919;
+  color: #FFFFFF;
+  padding: 14px 12px;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  border: 1px solid #2B2B2B;
+}
+
+.sr-size-table td {
+  padding: 14px 12px;
+  border: 1px solid var(--sr-border);
+  color: var(--sr-text-main);
+  background: #FFFFFF;
+}
+
+.sr-size-table tr:nth-child(even) td {
+  background: #FAFAFA;
+}
+
+.sr-size-table td:first-child {
+  font-weight: 700;
+  background: #F4F4F2;
+}
+
+.sr-size-notice {
+  font-size: 12px;
+  color: var(--sr-text-muted);
+  text-align: right;
+  margin-bottom: 40px;
+}
+
+/* Staff Reviews */
+.sr-staff-reviews {
+  background: #F9F9F8;
+  border: 1px solid var(--sr-border);
+  padding: 30px 36px;
+}
+
+.sr-staff-review-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sr-accent);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sr-staff-review-item {
+  display: flex;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--sr-border);
+  font-size: 13px;
+  align-items: flex-start;
+}
+
+.sr-staff-review-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.sr-staff-meta {
+  flex: 0 0 240px;
+  font-weight: 600;
+  color: var(--sr-text-main);
+}
+
+.sr-staff-tag {
+  display: inline-block;
+  font-size: 11px;
+  background: #E8E5DD;
+  color: #554D3F;
+  padding: 2px 8px;
+  border-radius: 2px;
+  margin-left: 6px;
+  font-weight: 700;
+}
+
+.sr-staff-content {
+  flex: 1;
+  color: var(--sr-text-sub);
+  line-height: 1.6;
+}
+
+/* ========================================================
+   SECTION 09: PRODUCT INFO & LAUNDRY
+   ======================================================== */
+.sr-info-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 40px;
+}
+
+.sr-info-table th {
+  width: 160px;
+  background: #F6F6F4;
+  padding: 14px 18px;
+  text-align: left;
+  border: 1px solid var(--sr-border);
+  font-weight: 600;
+  color: var(--sr-accent);
+}
+
+.sr-info-table td {
+  padding: 14px 20px;
+  border: 1px solid var(--sr-border);
+  color: var(--sr-text-sub);
+  background: #FFFFFF;
+}
+
+.sr-laundry-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.sr-laundry-card {
+  background: #FFFFFF;
+  border: 1px solid var(--sr-border);
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.sr-laundry-icon {
+  font-size: 26px;
+  color: var(--sr-point-gold);
+  margin-bottom: 12px;
+}
+
+.sr-laundry-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sr-accent);
+  margin-bottom: 6px;
+}
+
+.sr-laundry-desc {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--sr-text-muted);
+  word-break: keep-all;
+}
+
+.sr-cs-notice-box {
+  background: #171717;
+  color: #FFFFFF;
+  padding: 36px 40px;
+  text-align: center;
+}
+
+.sr-cs-title {
+  font-family: var(--sr-font-en);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  margin-bottom: 12px;
+  color: var(--sr-point-gold);
+}
+
+.sr-cs-desc {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #D2D2D2;
+}
+
+/* ========================================================
+   PHOTO DROPZONE & INTERACTIVE SLOTS
+   Semi-Automated Photo Ingestion
+   ======================================================== */
+.sr-photo-slot {
+  position: relative;
+  width: 100%;
+  background: #F4F4F2;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #D0D0CD;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.sr-photo-slot:hover {
+  border-color: #171717;
+}
+
+.sr-photo-slot.has-image {
+  border-style: solid;
+  border-color: transparent;
+  background: #FFFFFF;
+}
+
+.sr-photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Slot Placeholders */
+.sr-dropzone-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  text-align: center;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  color: #8C8C8C;
+  transition: all 0.2s ease;
+}
+
+.sr-photo-slot:hover .sr-dropzone-placeholder {
+  color: #171717;
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.sr-dropzone-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+  color: #B5B5B0;
+  transition: color 0.2s ease;
+}
+
+.sr-photo-slot:hover .sr-dropzone-icon {
+  color: var(--sr-point-gold);
+  transform: translateY(-2px);
+}
+
+.sr-dropzone-text {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.sr-dropzone-hint {
+  font-size: 11px;
+  color: #A0A0A0;
+}
+
+/* Photo Action Bar (When image exists) */
+.sr-photo-actions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: none;
+  gap: 6px;
+  z-index: 10;
+}
+
+.sr-photo-slot:hover .sr-photo-actions {
+  display: flex;
+}
+
+.sr-photo-btn {
+  background: rgba(18, 18, 18, 0.85);
+  backdrop-filter: blur(4px);
+  color: #FFFFFF;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.2s ease;
+}
+
+.sr-photo-btn:hover {
+  background: #000000;
+  color: var(--sr-point-gold);
+}
+
+/* Ratios for various slots */
+.sr-aspect-hero {
+  aspect-ratio: 4 / 5;
+  min-height: 800px;
+}
+
+.sr-aspect-point {
+  aspect-ratio: 4 / 5;
+  height: 100%;
+}
+
+.sr-aspect-lookbook-tall {
+  aspect-ratio: 3 / 4;
+  min-height: 700px;
+}
+
+.sr-aspect-lookbook-pair {
+  aspect-ratio: 4 / 5;
+  min-height: 480px;
+}
+
+.sr-aspect-detail {
+  aspect-ratio: 4 / 3;
+}
+
+.sr-aspect-macro {
+  aspect-ratio: 16 / 9;
+  min-height: 450px;
+}
+
+/* Inline Editable Highlight */
+[contenteditable="true"] {
+  outline: none;
+  position: relative;
+  transition: background 0.2s ease;
+  border-radius: 2px;
+}
+
+[contenteditable="true"]:hover {
+  background-color: rgba(212, 180, 131, 0.12);
+  cursor: text;
+}
+
+[contenteditable="true"]:focus {
+  background-color: rgba(212, 180, 131, 0.2);
+  box-shadow: 0 0 0 2px var(--sr-point-gold);
+}

@@ -311,3 +311,95 @@ describe('mergeRounds — 여러 회차의 판독 합치기', () => {
     });
   });
 });
+
+describe('readDisclosure — 폴로 상세 목록 (2026-11-15 실측, 625234)', () => {
+  const list = [
+    'Regular Fit: wider at the chest while still maintaining a modern silhouette.',
+    'Size medium has a 26.75" body length (front and back), a 17.75" shoulder, a 41.5" chest, and a 25.5" sleeve length.',
+    'Rib-knit mockneck. Quarter-zip placket with a suede zipper pull.',
+    'Long sleeves with rib-knit cuffs.',
+    'Rib-knit hem.',
+    'Signature embroidered Pony at the left chest.',
+    '90% wool, 10% cashmere.',
+    'Hand wash. Imported.',
+    'Model is 6\'1" (185 cm) and wears a size medium.',
+  ];
+
+  it('목록 전체가 아니라 혼용률 줄만 소재다. "Imported" 는 원산지가 아니다', () => {
+    const d = readDisclosure([
+      S('(혼용률·관리)', list.join(' ')),
+      S('(상세) Details', list.join('\n')),
+    ]);
+    expect(d.material).toBe('90% wool, 10% cashmere');
+    expect(d.care).toBe('Hand wash.');
+    expect(d.origin).toBeNull();
+  });
+
+  it('홍보 문장 속 혼용률은 잡지 않는다', () => {
+    const d = readDisclosure([
+      S('Materials', "Designed to protect you in nature's most extreme conditions and cold climates, Arctic Tech® is an iconic heritage textile crafted from a blend of 84% polyester and 16% cotton. Containing cotton, a natural fibre, the fabric will develop a patina and build character over time."),
+      S('Exterior', '84% Recycled polyester, 16% Organic cotton'),
+    ]);
+    expect(d.material).toBe('84% Recycled polyester, 16% Organic cotton');
+  });
+});
+
+describe('readDisclosure — 2026-11-15 실측 보강', () => {
+  it('상세 서랍의 MADE IN CANADA 도 원산지다', () => {
+    const d = readDisclosure([
+      S('(상세) Details', 'Removable down-filled hood\nReinforced elbows for durability\n-30°C & BELOW | TEI 5\nMADE IN CANADA'),
+      S('Materials', '84% Recycled polyester, 16% Organic cotton'),
+    ]);
+    expect(d.origin?.toLowerCase()).toBe('canada');
+  });
+
+  it('상세 서랍이라도 나라가 아니면 원산지가 아니다 — Made in Europe', () => {
+    const d = readDisclosure([S('(상세) Details', 'Rib-knit cuffs\nMADE IN EUROPE')]);
+    expect(d.origin).toBeNull();
+  });
+
+  it('마침표 뒤 공백이 지워진 관리 문장을 가른다', () => {
+    const d = readDisclosure([
+      S('(혼용률·관리)', 'Signature embroidered Pony at the left chest.100% cotton.Machine washable or dry clean.Imported.Model is 5\'10" (178 cm) and wears a size small.'),
+    ]);
+    expect(d.care).toBe('Machine washable or dry clean.');
+  });
+});
+
+describe('roundsBySlug — 같은 상품의 색상 페이지가 여럿', () => {
+  it('앞 페이지의 원산지가 마지막 페이지에 덮이지 않는다', async () => {
+    const { roundsBySlug, mergeRounds } = await import('../details/collect.ts');
+    const capture = {
+      url: 'x',
+      title: 'x',
+      jsonld: [],
+      batch: [
+        { url: 'a', slug: 'kids', title: '', jsonld: [], sections: [S('(원산지)', 'made in canada'), S('Exterior', '84% Recycled polyester, 16% Organic cotton')] },
+        { url: 'b', slug: 'kids', title: '', jsonld: [], sections: [S('Exterior', '84% Recycled polyester, 16% Organic cotton')] },
+      ],
+    } as unknown as Parameters<typeof roundsBySlug>[0];
+    const pages = roundsBySlug(capture).get('kids')!;
+    expect(pages).toHaveLength(2);
+    expect(mergeRounds(pages.map(readDisclosure)).origin?.toLowerCase()).toBe('canada');
+  });
+});
+
+describe('지역만 적힌 원산지 (캐나다구스 MADE IN EUROPE, 2026-11-16)', () => {
+  it('나라 코드로는 안 넣고 지역으로 남긴다', () => {
+    const d = readDisclosure([
+      { h: '(혼용률·관리)', t: '100% Extrafine baby merino wool' },
+      { h: '(원산지)', t: 'made in europe' },
+    ]);
+    expect(d.origin).toBeNull();
+    expect(d.region).toBe('Europe');
+  });
+
+  it('나라가 적혀 있으면 지역은 버린다', () => {
+    const d = readDisclosure([
+      { h: '(혼용률·관리)', t: '100% Wool' },
+      { h: '(원산지)', t: 'Made in Italy' },
+    ]);
+    expect(d.origin).toBe('Italy');
+    expect(d.region).toBeNull();
+  });
+});

@@ -103,6 +103,8 @@ export type LinkedVariant = {
     availability: StockRow['availability'];
     priceCents: number | null;
     onSale: boolean;
+    /** 공식몰 정가(취소선·그룹 offer). 세일이 아니면 판매가와 같거나 null */
+    listPriceCents?: number | null;
   }[];
   /**
    * 이 재고를 본 공급처 페이지.
@@ -214,12 +216,19 @@ function urlKey(url: string | null | undefined): string | null {
  * 상품이 확정됐으므로 상품코드는 더 볼 것이 없다. 색상 규칙은 브랜드마다 다르니
  * 기존 것을 그대로 쓴다 — 여기서 새 규칙을 만들면 두 벌이 된다.
  */
-function matchesByColour(brand: BrandKey, sku: string, row: StockRow): boolean {
+function matchesByColour(brand: BrandKey, sku: string, row: StockRow, loose = true): boolean {
   const [head, ...rest] = sku.split('-');
   const tail = rest.join('-');
   if (!head || !tail) return false;
   if (brand === 'canadagoose') return canadaGooseColourMatches(tail, row.colour);
-  return key(tail) === key(row.colour) || key(tail).endsWith(key(firstLocale(row.colour)));
+  if (key(tail) === key(row.colour)) return true;
+  return loose && key(tail).endsWith(key(firstLocale(row.colour)));
+}
+
+/** SKU 꼬리(색상)가 이 행의 색상과 정확히 같은가. */
+function sameColour(sku: string, row: StockRow): boolean {
+  const tail = sku.split('-').slice(1).join('-');
+  return !!tail && (key(tail) === key(row.colour) || key(tail) === key(firstLocale(row.colour)));
 }
 
 export function fillSoleColour(rows: StockRow[], catalog: CatalogLike): StockRow[] {
@@ -303,13 +312,35 @@ export function linkStock(input: StockRow[], catalog: CatalogLike): LinkReport {
     );
 
     for (const variant of product.variants) {
-      const mine = rows.filter(
+      const onOwnPage = (r: StockRow) => r.brand === brand && ownUrls.has(urlKey(r.productUrl) ?? '');
+      const matched = rows.filter(
         (r) =>
           r.brand === brand &&
-          (matches(brand, variant.sku, product.name, r) ||
-            (ownUrls.has(urlKey(r.productUrl) ?? '') &&
-              matchesByColour(brand, variant.sku, r))),
+          (matches(brand, variant.sku, product.name, r) || (onOwnPage(r) && matchesByColour(brand, variant.sku, r, false))),
       );
+      /*
+       * 이 상품의 페이지에서 읽은 행이 있으면 그것만 쓴다. 이름 유사도로 붙는 브랜드(룰루레몬)는
+       * 이름이 비슷한 **다른 상품**의 같은 색까지 붙는다 — 실측(2026-11-07): Extra Large Claw Hair Clip
+       * 의 French Press(재고 있음)에 Jumbo Claw Clip 의 French Press(품절)가 섞여, 행 순서에 따라
+       * 답이 갈렸다. 확인 시각이 같으면 '최신 우선' 도 가르지 못한다.
+       */
+      const fromOwnPage = matched.filter(onOwnPage);
+      const exact = fromOwnPage.length > 0 ? fromOwnPage : matched;
+      /*
+       * '~로 끝나면 같은 색' 은 정확한 짝이 없을 때만 쓴다. 그리고 그 행이 **이 상품의 다른
+       * 색상과 정확히 같으면** 그 색상의 것이다.
+       * 실측(2026-11-07): Atom Hoody 의 'CLOUD-BLACK' 이 'Black' 으로 끝난다는 이유로 같은 페이지의
+       * Black 행(전부 재고 있음)까지 받아, 품절인 Cloud / Black XS~XL 이 상세페이지에서 살 수 있게 나왔다.
+       */
+      const mine =
+        exact.length > 0
+          ? exact
+          : rows.filter(
+              (r) =>
+                onOwnPage(r) &&
+                matchesByColour(brand, variant.sku, r) &&
+                !product.variants.some((o) => o !== variant && sameColour(o.sku, r)),
+            );
 
       if (mine.length === 0) {
         /*
@@ -345,6 +376,7 @@ export function linkStock(input: StockRow[], catalog: CatalogLike): LinkReport {
           availability: r.availability,
           priceCents: r.priceCents,
           onSale: r.onSale,
+          listPriceCents: r.listPriceCents,
         }));
 
       // variant의 신선도는 **가장 오래된 사이즈** 기준이 아니라 가장 최근 확인 시각이다 —

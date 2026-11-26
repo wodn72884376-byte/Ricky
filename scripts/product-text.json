@@ -1,0 +1,1676 @@
+{
+  "_주석": [
+    "확장·북마클릿이 상품 페이지에서 걷어 온 상세 문구(HIGHLIGHTS · DETAILS). npm run disclose 로 다시 만든다.",
+    "자동 생성 파일이다 — 손으로 고치면 다음 실행에 덮인다. 고칠 값은 상품 폴더의 details.txt 에 적는다(그쪽이 이긴다).",
+    "영문 원문 그대로다. 한국어는 scripts/brand-details.mjs 의 문장 사전이 붙인다."
+  ],
+  "polo-cable-knit-cotton-cardigan-men": {
+    "description": null,
+    "lines": [
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 26.75\" body length (front and back), a 16.75\" shoulder, a 41\" chest, and a 25.5\" sleeve length.",
+      "Rib-knit Polo collar. Buttoned placket. Buttons custom-developed with a \"Ralph Lauren RL\" logo.",
+      "Long sleeves with rib-knit cuffs. Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton. Machine washable. Imported.",
+      "By choosing our cotton products, you're supporting our investment in the Better Cotton™ mission to help cotton communities survive and thrive, while protecting and restoring the environment.",
+      "This product is sourced via a system of mass balance and therefore may not contain Better Cotton™. Visit bettercotton.org/massbalance for more information about mass balance.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100066198"
+    ]
+  },
+  "polo-cable-knit-cotton-full-zip-sweater-men": {
+    "description": null,
+    "lines": [
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 26.75\" body length (front and back), a 17.5\" shoulder, a 41.5\" chest, and a 25.5\" sleeve length.",
+      "Rib-knit mockneck. Full-zip front. Suede zipper pull custom-developed with a “Polo” logo.",
+      "Long sleeves with rib-knit cuffs.",
+      "Two front waist welt pockets.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton. Machine washable. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 634135"
+    ]
+  },
+  "polo-cable-knit-cotton-polo-sweater-men": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 26.75\" body length (front and back), a 16\" shoulder, and a 40\" chest.",
+      "Rib-knit Polo collar. Two-button placket. Buttons custom-developed with an “RL Ralph Lauren” logo.",
+      "Short sleeves with rib-knit armbands.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton.",
+      "Hand wash or dry clean. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 650001"
+    ]
+  },
+  "polo-cable-knit-wool-cashmere-cardigan-men": {
+    "description": null,
+    "lines": [
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 27\" body length (front and back), a 17.5\" shoulder, a 42.5\" chest, and a 25.5\" sleeve length.",
+      "V-neck. Buttoned placket. Long sleeves with rib-knit cuffs.",
+      "Two front waist welt pockets.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "90% wool, 10% cashmere.",
+      "Hand wash or dry clean. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100103776"
+    ]
+  },
+  "polo-cable-knit-wool-cashmere-sweater-men": {
+    "description": null,
+    "lines": [
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 26.5\" body length (front and back), a 16.75\" shoulder, a 41.5\" chest, and a 25.75\" sleeve length.",
+      "Rib-knit Polo collar. Two-button placket.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "90% wool, 10% cashmere.",
+      "Hand wash or dry clean. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100066187"
+    ]
+  },
+  "polo-cable-knit-wool-cashmere-sweater2-men": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 26.75\" body length (front and back), an 18\" shoulder, a 41.5\" chest, and a 25.25\" sleeve length.",
+      "Crewneck.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "90% wool, 10% cashmere.",
+      "Hand wash or dry clean. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 625239"
+    ]
+  },
+  "polo-cable-knit-cotton-crewneck-cardigan-women": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Slim fit. Intended to hit at the hip.",
+      "Size medium has a 22.25\" body length and a 24.5\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the shoulder point and changes 0.5\" between sizes.",
+      "Rib-knit crewneck. Buttoned placket with grosgrain trim.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "Shell: cotton. Trim: viscose.",
+      "Machine washable or dry clean. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 638619"
+    ]
+  },
+  "polo-cable-knit-cotton-crewneck-sweater-women": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Slim fit.",
+      "Size medium has a 22.75\" body length and a 24.75\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the shoulder and changes 0.5\" between sizes.",
+      "Crewneck.",
+      "Long sleeves with rib-knit cuffs. Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton.",
+      "Machine washable or dry clean.",
+      "Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 638616"
+    ]
+  },
+  "polo-cable-knit-cotton-quarter-zip-sweater-women": {
+    "description": null,
+    "lines": [
+      "Relaxed fit. Intended to hit at the hip.",
+      "Size medium has a 21.25\" body length and a 20\" sleeve length. Body length is taken from the high point of the shoulder.",
+      "Rib-knit flap collar. Half-zip placket.",
+      "Long sleeves with ribbed cuffs. Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton. Machine washable or dry clean. Imported.",
+      "By choosing our cotton products, you’re supporting our investment in the Better Cotton™ mission to help cotton communities survive and thrive, while protecting and restoring the environment.",
+      "This product is sourced via a system of mass balance and therefore may not contain Better Cotton™. Visit bettercotton.org/massbalance for more information about mass balance.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100040971"
+    ]
+  },
+  "polo-cable-knit-wool-cashmere-polo-sweater-women": {
+    "description": null,
+    "lines": [
+      "Straight, slightly slim fit. Intended to hit at the hip.",
+      "Size medium has a 22.75\" body length and a 24.75\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length changes 0.5\" between sizes.",
+      "Polo collar. Two-button placket. Shell buttons.",
+      "Long sleeves with rib-knit cuffs. Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "Body: 80% wool, 20% cashmere. Hand wash or dry clean. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100058394"
+    ]
+  },
+  "polo-cable-knit-wool-cashmere-sweater-women": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Slim fit. Intended to hit at the hip.",
+      "Size medium has a 23.5\" body length and a 23\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the shoulder seam and changes 0.5\" between sizes.",
+      "Crewneck. Long sleeves with rib-knit cuffs. Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "80% wool, 20% cashmere (exclusive of decoration).",
+      "Hand wash or dry clean. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 648895"
+    ]
+  },
+  "lululemon-fast-and-free-trail-running-vest-men": {
+    "description": null,
+    "lines": [
+      "Chest Measurements",
+      "XS/S: 88.9cm–96.5cm (35\"–38\")",
+      "M/L: 99.1cm–106.7cm (39\"–42\")",
+      "XL/XXL: 109.2cm–121.9cm (43\"–48\")",
+      "Adjustable stretch sternum straps keep your vest snug and secure as you run. Bonus: detach and use as a hair tie in a pinch",
+      "Reflective design element",
+      "Hiking poles, hydration flask, hydration bladder, phone, and bicycle light not included",
+      "Strap on top of shoulder keeps your hydration hose in place",
+      "Whistle in front pocket",
+      "Front drop-in pocket fits a 500ml hydration flask with an elasticated loop to keep flask in place",
+      "Secure zippered pockets fit your phone",
+      "Drop-in pockets for running essentials",
+      "Back storage fits a 1.5L hydration bladder",
+      "Attach your bicycle light to the loop on the lower back of the vest",
+      "Secure your hiking poles to your lower back with the adjustable shockcords",
+      "Fabric",
+      "Strategic fabric placement for mobility and thermal comfort"
+    ]
+  },
+  "lululemon-fast-and-free-trail-running-vest-women": {
+    "description": null,
+    "lines": [
+      "Chest Measurements",
+      "XXS/XS: 76.2cm–81.3cm (30\"–32\")",
+      "S/M: 83.8cm–91.4cm (33\"–36\")",
+      "L/XL: 94cm–106.7cm (37\"–42\")",
+      "Adjustable stretch sternum straps keep your vest snug and secure as you run. Bonus: detach and use as a hair tie in a pinch",
+      "Reflective design element",
+      "Hiking poles, hydration flask, hydration bladder, phone, and bicycle light not included",
+      "Strap on top of shoulder keeps your hydration hose in place",
+      "Whistle in front pocket",
+      "Front drop-in pocket fits a 500ml hydration flask with an elasticated loop to keep flask in place",
+      "Secure zippered pockets fit your phone",
+      "Drop-in pockets for running essentials",
+      "Back storage fits a 1.5L hydration bladder",
+      "Attach your bicycle light to the loop on the lower back of the vest",
+      "Secure your hiking poles to your lower back with the adjustable shockcords",
+      "Fabric",
+      "Strategic fabric placement for mobility and thermal comfort"
+    ]
+  },
+  "canada-goose-freestyle-vest-women": {
+    "description": "The Freestyle Vest is crafted in our signature Arctic Tech® for a dry touch, water-repellent finish. It features a slightly longer back hem for added coverage and brushed tricot lining at the collar for softness around the face.",
+    "lines": [
+      "Placket with hidden snap closures over zipper",
+      "Brushed tricot chin guard",
+      "Two exterior zippered hand pockets",
+      "One interior drop-in mesh pocket",
+      "5°C to -5°C | TEI 1"
+    ]
+  },
+  "canada-goose-mystique-parka-women": {
+    "description": "The Mystique Parka is crafted from Arctic Tech®, a trusted, water-repellent fabric that's been part of our story since the beginning. Featuring ribbed knit cuffs, fleece-lined pockets, and a brushed tricot chin guard for soft touches throughout.",
+    "lines": [
+      "Removable hood is adjustable two ways",
+      "Two-way zipper",
+      "Tricot-lined chin guard",
+      "Rib-knit cuffs",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Two fleece-lined welt pockets with hidden snap closures",
+      "One interior zippered security pocket, two lower mesh pockets",
+      "-30°C & Below | TEI 5"
+    ]
+  },
+  "canada-goose-shelburne-parka-women": {
+    "description": "The Shelburne Parka is crafted in Arctic Tech®, a fabric rooted in history within our story to provide maximum cold-weather protection. Featuring our signature snorkel hood and back venting with snaps for customizable mobility.",
+    "lines": [
+      "Adjustable down-filled snorkel hood",
+      "Placket with hidden snap-closures over two-way zipper",
+      "Tricot-lined chin guard",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Adjustable cuffs with snap closures",
+      "Recessed rib-knit cuffs",
+      "Back vent with snap closure",
+      "Two exterior fleece-lined hand pockets with snap closures",
+      "One interior zippered security pocket, two mesh drop-in pockets",
+      "-10°C to -20°C | TEI 3"
+    ]
+  },
+  "canada-goose-crofton-hoodie-kids": {
+    "description": "The Kid's Crofton Hoodie is crafted from Feather Light Ripstop Shiny for water-repellent, wind-resistant protection. Crafted with sleek, low-bulk reflective Power Stretch® cuffs and double-stripe reflective details at the back of the jacket for visibility.",
+    "lines": [
+      "Down-filled hood with reflective trim stitching",
+      "Storm flap underneath one-way zipper",
+      "Reflective Power Stretch® cuffs",
+      "Signature double stripe reflective on back hood",
+      "Goose I.D. hand-me-down label",
+      "Two exterior pockets: zippered hand pockets",
+      "made in canada"
+    ]
+  },
+  "canada-goose-louise-parka-women": {
+    "description": "The Louise Parka is made from Arctic Tech®, a heritage-inspired textile that’s durable with a water-repellant finish. Designed with our signature snorkel hood for an added barrier against the elements.",
+    "lines": [
+      "Adjustable snorkel hood with down-filled brim",
+      "Tricot-lined chin guard",
+      "Dropped shoulders",
+      "Interior backpack straps for hands-free carrying",
+      "Recessed rib knit cuffs",
+      "Placket with hidden snap closures over zipper",
+      "Two zippered pockets",
+      "One interior zippered security pocket, one drop-in pocket",
+      "-15°C to -25°C | TEI 4"
+    ]
+  },
+  "canada-goose-soren-fleece-vest-women": {
+    "description": "The Soren Fleece Vest is made from Wool Sherpa. With a soft finish, it features an adjustable hem for a customizable fit.",
+    "lines": [
+      "Two-way zipper with binding",
+      "Adjustable hem with shock cord",
+      "Two contrast jersey-lined welt pockets with hidden zipper",
+      "made in europe"
+    ]
+  },
+  "canada-goose-grandview-cropped-jacket-women": {
+    "description": "The Grandview Cropped Jacket is crafted in Arctic Tech®, a fabric rooted in history within our story to provide maximum cold-weather protection. Featuring an intentionally cropped fit and high collar.",
+    "lines": [
+      "Placket with snap button closure over two-way zipper",
+      "Rib knit cuffs",
+      "Cordura® piping at sleeve hem",
+      "Interior drawcord at hem",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Two zippered side seam pockets",
+      "Two interior mesh drop-in pockets, one zippered security pocket",
+      "0°C to -15°C | TEI 2"
+    ]
+  },
+  "canada-goose-simcoe-zip-up-fleece-jacket-women": {
+    "description": "The Simcoe Zip Up Fleece Jacket is crafted from 2-Layer Kind High Pile Fleece and designed with cocooned comfort in mind. Featuring an oversized fit and hip-length silhouette, it is finished with dropped shoulders and a high collar for a relaxed, cozy feel. An interior drawcord at the waist allows you to adjust the shape and styling.",
+    "lines": [
+      "Structured 4\" high collar",
+      "Dropped shoulder with relaxed sleeve",
+      "Two-way centre front zipper",
+      "Reinforced cuffs, right hand pocket and waist hem",
+      "Adjustable waist hem with interior drawcord",
+      "Three exterior pockets: one zippered chest pocket, two zippered hand warmer pockets",
+      "made in europe"
+    ]
+  },
+  "canada-goose-expedition-parka-men": {
+    "description": "The Expedition Parka was originally created in the '80s for scientists working in McMurdo Station, Antarctica. Whether your next journey is through a frozen urban landscape or across uncharted ice fields, this parka provides performance that is proven at the South Pole each year by the National Science Foundation division of Polar Research. Crafted from Arctic Tech®, a fabric rooted in history within our story to provide maximum cold-weather protection.",
+    "lines": [
+      "Adjustable down-filled hood",
+      "Tricot-lined chin guard",
+      "Webbing grab strap at upper back with Expedition emblem patch",
+      "Waist features interior drawcord to customize fit and retain warmth",
+      "Recessed rib-knit cuffs",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Nylon elasticized snow skirt for added protection",
+      "Placket with Velcro® closures over two-way zipper",
+      "Storm flap underneath zipper adds a layer of protection",
+      "Four double-entry pockets with top flap Velcro® closures and zippered side entry",
+      "Utility pocket on left sleeve, utility pocket on right sleeve with top flap and Velcro® closure",
+      "One zippered security pocket, two mesh drop-in pockets",
+      "-30°C & Below | TEI 5"
+    ]
+  },
+  "canada-goose-chilliwack-fleece-bomber-men": {
+    "description": "The Chilliwack Fleece Bomber is cozy and breathable, crafted from Kind Fleece—our next generation of fleece. It features the adjustable snorkel hood from our Chilliwack Parka and an intentionally relaxed fit.",
+    "lines": [
+      "Fixed hood with adjustable drawcord",
+      "Rib-knit cuffs and hem",
+      "High-abrasion areas are reinforced with CORDURA® fabric for added durability",
+      "Two exterior zippered side seam pockets",
+      "made in canada"
+    ]
+  },
+  "canada-goose-lodge-jacket-men": {
+    "description": "Warm and windproof, the Lodge Jacket is perfect for mild winter days or cooler spring and fall evenings. Its ability to be packed neatly into its own inner pocket is ideal for backcountry activities",
+    "lines": [
+      "Down filled collar with brushed tricot fabric",
+      "Packs into right interior zipper pocket",
+      "Storm flap underneath two-way zipper",
+      "Power Stretch® cuffs",
+      "Interior drawcord",
+      "Three exterior pockets: one zippered chest pocket, two zippered hand pockets",
+      "Two interior pockets: one zippered security pocket, one mesh drop-in pocket",
+      "0°C to -15°C | TEI 2"
+    ]
+  },
+  "canada-goose-matawin-stripe-knit-crew-men": {
+    "description": "The Matawin Knit Crew is made from Extrafine Merino Wool, a delicate yarn with a refined texture, spun in Italy. This delicate knit features bold sports stripes and a fine fibre structure, for indulgent comfort that balances with easy wearability.",
+    "lines": [
+      "Rib knit collar, cuffs and hem",
+      "Fully fashioned sleeves",
+      "made in europe"
+    ]
+  },
+  "canada-goose-youth-juniper-parka": {
+    "description": "Designed with a longer fit for added protection from cold and wind, our Juniper Parka offers exceptional warmth on the chilliest days. Fleece-lined pockets keep hands warm against cold winds. Updated hood details with fleece lined skirt gives a soft-to-the-touch feel around the face.",
+    "lines": [
+      "Hood features a removable zipper guard for the option of changing your hood trim for a customized look and added protection (this jacket is not compatible with Heritage hood trims)",
+      "Gosling Graduate System: additional fabric in the sleeve allows for 1 1/2\" extension to grow with your child. Look for the \"red thread\"",
+      "Down-filled removable hood adds warmth and element protection",
+      "Tricot chin guard for softness and comfort",
+      "Glove clips in both sleeves to keep gloves from getting misplaced",
+      "Recessed rib-knit cuffs add comfort and lock in heat",
+      "Storm guard with snap closures over two-way zipper keeps the elements out. Unzip from the bottom for added range of motion or venting",
+      "Two exterior pockets: fleece-lined hand-warmer pockets",
+      "Side vents with snap closures for extra ventilation and range of motion",
+      "made in canada"
+    ]
+  },
+  "canada-goose-kids-snowy-owl-parka": {
+    "description": "Playground snowfalls are no match for our Snowy Owl Parka, a winter-ready layer that provides essential warmth. This made-for-play design has updated features like streamlined hood and interior details, and CORDURA® reinforced cuffs. The additional fabric in the sleeves lets the parka grow with your mini adventurer, and convenient glove hooks prevent mittens from being misplaced.",
+    "lines": [
+      "Gosling Graduate System: additional fabric in the sleeve allows for 1 1/2\" extension to grow with your child. Look for the \"red thread\"",
+      "Goose I.D. label on interior for identification and contact information",
+      "Removable down-filled hood is adjustable and adds warmth and element protection",
+      "Tricot lined lining and hood skirt for softness and comfort",
+      "Reinforced elbows for durability",
+      "Placket with snap closures over two-way zipper keeps the elements out",
+      "CORDURA® piping on cuffs adds durability in high abrasian areas",
+      "Glove clips in both sleeves to keep gloves from getting misplaced",
+      "Recessed rib knit cuffs add comfort and lock in heat",
+      "2 exterior hand warmer pockets",
+      "made in canada"
+    ]
+  },
+  "canada-goose-kids-vanier-vest": {
+    "description": "The Vanier Vest takes distinct design cues from our adult-sized Freestyle Vest. A classic transitional layer, it combines the high-performance durability of our iconic Arctic Tech® fabric with the essential warmth of lightweight down. Featuring reflective tape across the back collar for added visibility in low light.",
+    "lines": [
+      "Hem cut longer in back",
+      "Brushed tricot interior collar",
+      "Storm flap with snap closures over centre-front zipper",
+      "Signature double stripe reflective on back collar",
+      "Two hand warmer pockets",
+      "Goose ID hand-me-down interior label",
+      "made in canada"
+    ]
+  },
+  "canada-goose-youth-expedition-parka": {
+    "description": "Developed for scientists working in Antarctica, this is the youth version of the Expedition Parka. Updated with streamlined hood details and added reflectivity across the back, this parka has a down-filled hood and brushed tricot chin guard for vital elemental protection and added warmth for comfortable wear.",
+    "lines": [
+      "Hood features a removable zipper guard for the option of changing your hood trim for a customized look and added protection (this jacket is not compatible with Heritage hood trims)",
+      "Gosling Graduate System: additional fabric in the sleeve allows for 1 1/2\" extension to grow with your child. Look for the \"red thread\"",
+      "Down-filled hood adds warmth and element protection",
+      "Brushed tricot chin guard for added warmth and comfort",
+      "Double-stripe reflective for visibility in low light",
+      "Storm guard over two-way centre front zipper. Unzip from the bottom for added range of motion",
+      "Interior snow skirt blocks out snow and harsh winds",
+      "Recessed rib-knit cuffs",
+      "Goose I.D. hand-me-down label on interior",
+      "Eight exterior pockets: four large drop-in pockets with four zipper closure side entry pockets",
+      "made in canada"
+    ]
+  },
+  "canada-goose-youth-vanier-vest": {
+    "description": "The Vanier Vest takes distinct design cues from our adult-sized Freestyle Vest. A classic transitional layer, it combines the high-performance durability of our iconic Arctic Tech® fabric with the essential warmth of lightweight down. Featuring reflective tape across the back collar for added visibility in low light.",
+    "lines": [
+      "Hem cut longer in back",
+      "Brushed tricot interior collar",
+      "Storm flap with snap closures over centre-front zipper",
+      "Signature double stripe reflective on back collar",
+      "Two hand warmer pockets",
+      "Goose ID hand-me-down interior label",
+      "made in canada"
+    ]
+  },
+  "canada-goose-youth-logan-parka": {
+    "description": "The Logan Parka is a high-performance jacket that holds warmth in the harshest conditions. Additional fabric extends in the sleeves, so your parka will grow with your child.",
+    "lines": [
+      "Gosling Graduate System: additional fabric in the sleeve allows for 1 1/2\" extension to grow with your child. Look for the \"red thread\"",
+      "Longer hem in the back for extra protection",
+      "Reinforced elbow patches for added durability",
+      "Reflective details for visibility in low light",
+      "Glove hooks in both sleeves to keep gloves from getting misplaced",
+      "Recessed rib-knit cuffs add comfort and lock in heat",
+      "Storm guard with snap closures over two-way zipper",
+      "3 exterior pockets: one zippered chest pocket, two fleece-lined hand warmer pockets",
+      "made in canada"
+    ]
+  },
+  "polo-cable-knit-quarter-zip-sweater-men": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 26.75\" body length (front and back), a 17.75\" shoulder, a 41.5\" chest, and a 25.5\" sleeve length.",
+      "Rib-knit mockneck. Quarter-zip placket with a suede zipper pull. Zipper pull custom-developed with a “Polo” logo.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "90% wool, 10% cashmere.",
+      "Hand wash. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 625234"
+    ]
+  },
+  "polo-garment-dyed-twill-jacket-men": {
+    "description": null,
+    "lines": [
+      "Size medium has a 26.75\" body length (front and back), a 20.5\" shoulder, a 46.5\" chest, and a 36\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Mockneck with ribbed interior. Full-zip front with a rubber zipper pull.",
+      "Long sleeves with elasticized cuffs.",
+      "Two front waist zip pockets. Two interior chest pockets.",
+      "Elasticized hem. Fully lined.",
+      "Signature embroidered Pony at the left chest.",
+      "Shell: 70% cotton, 30% nylon. Ribbed trim: 99% nylon, 1% elastane. Lining: 100% polyester. Machine washable. Imported.",
+      "Coloring may rub off onto fabrics and upholstery.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100105667"
+    ]
+  },
+  "polo-cable-knit-cotton-quarter-zip-sweater-men": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 26.5\" body length (front and back), a 16.75\" shoulder, a 41\" chest, and a 25.25\" sleeve length.",
+      "Rib-knit mockneck. Quarter-zip placket. Suede zipper pull custom-developed with a “Polo” logo.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton.",
+      "Machine washable. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 546351"
+    ]
+  },
+  "polo-mesh-knit-cotton-quarter-zip-sweater-men": {
+    "description": null,
+    "lines": [
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 27\" body length (front and back), a 17.75\" shoulder, a 42\" chest, and a 25.25\" sleeve length.",
+      "Rib-knit mockneck. Quarter-zip placket. Zipper custom-developed with a “Polo” logo.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton.",
+      "Machine washable. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100094256"
+    ]
+  },
+  "polo-bi-swing-jacket-men": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Size medium has a 28\" front body length, a 27½\" back body length, a 20\" shoulder, a 50\" chest, and a 35½\" sleeve length. Sleeve length is taken from the center back of the neck and changes ¾\" between sizes.",
+      "Point collar. Full-zip front. Extended buttoned throat tab.",
+      "Long sleeves with adjustable buttoned tabs at the cuffs.",
+      "Two front waist angled pockets. Interior left chest pocket.",
+      "Elasticized hem at the sides and back. Fully lined.",
+      "Signature embroidered pony at the left chest.",
+      "Shell and sleeve lining: 100% polyester. Body lining: 100% cotton.",
+      "Machine washable. Imported.",
+      "Model is 6'1\"/185 cm and wears a size medium.",
+      "Style Number: 1594"
+    ]
+  },
+  "polo-relaxed-fit-cable-knit-sweater-jacket-men": {
+    "description": null,
+    "lines": [
+      "Relaxed Fit: Fully fashioned shape is wider at the chest and shoulders. Slightly shorter length.",
+      "Size medium has a 26.5\" body length (front and back), a 25.75\" shoulder, a 49\" chest, and a 22.25\" sleeve length.",
+      "Rib-knit baseball collar. Snapped placket. Enameled snaps custom-developed with a “Ralph Lauren” logo.",
+      "Long sleeves with rib-knit cuffs.",
+      "Two front waist welt pockets with concealed snaps.",
+      "Rib-knit hem. Fully lined and filled.",
+      "Signature embroidered Pony at the left chest.",
+      "Shell: 90% wool, 10% cashmere. Lining: 60% cupro, 40% cotton. Fill: 100% polyester. Dry clean. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100103909"
+    ]
+  },
+  "polo-aran-knit-wool-alpaca-full-zip-sweater-men": {
+    "description": null,
+    "lines": [
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 25.75\" body length (front and back), a 20.75\" shoulder, a 44\" chest, and a 22.75\" sleeve length.",
+      "Rib-knit spread collar. Two-way full-zip front. Suede zipper pulls custom-developed with a “Polo” logo.",
+      "Long sleeves with rib-knit cuffs.",
+      "Two front waist welt pockets.",
+      "Rib-knit hem. Leather “Polo” patch at the left hem.",
+      "90% wool, 10% alpaca wool.",
+      "Hand wash. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100107348"
+    ]
+  },
+  "polo-polo-ralph-lauren-yankees-velour-jacket-men": {
+    "description": null,
+    "lines": [
+      "Size medium has a 27\" body length (front and back), a 23\" shoulder, a 53\" chest, and a 35\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Striped ribbed baseball collar. Snapped placket. Enameled snaps custom-developed with a “1967 Polo RL” logo.",
+      "Long sleeves with striped ribbed cuffs.",
+      "Twill New York Yankees™ logo patch at the left chest. Twill “Yankees™” appliqué at the center back.",
+      "Two front waist snapped pockets. “Ralph Lauren” script embroidered below the right pocket.",
+      "Striped ribbed hem. Fully lined and filled.",
+      "Shell: 80% cotton, 20% polyester. Lining: 51% cupro, 49% cotton. Fill: 100% polyester. Machine washable. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Major League Baseball trademarks and copyrights are used with permission of Major League Baseball Properties, Inc. Visit MLB.com.",
+      "Style Number: 100100554"
+    ]
+  },
+  "polo-the-beaton-quilted-jacket-men": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Size medium has a 28.25\" front body length, 28\" back body length, a 19.25\" shoulder, a 47\" chest, and a 36\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Corduroy straight collar. Throat latch with a snapped closure. Full-zip front. Leather zipper pull. Snapped storm placket. Metal snaps custom-developed with a “Ralph Lauren” logo.",
+      "Long sleeves with snapped barrel cuffs. Corduroy facing at the cuffs. Ventilating metal grommets at the underarms.",
+      "Left chest buttoned pocket. Two front waist buttoned pockets with an additional side entry. Interior left chest pocket. Interior right waist pocket. Buttons custom-developed with a “Polo Ralph Lauren” logo.",
+      "Double vent with snapped closures. Fully lined and filled.",
+      "“Polo Ralph Lauren” shield patch with our signature Pony at the left sleeve.",
+      "Shell and fill: 100% polyester. Lining: 100% nylon. Collar and cuffs: 100% cotton.",
+      "Machine washable. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 625555"
+    ]
+  },
+  "polo-relaxed-fit-wool-cotton-sweater-men": {
+    "description": null,
+    "lines": [
+      "Relaxed Fit: Fully fashioned shape is wider at the chest and shoulders. Slightly shorter length.",
+      "Size medium has a 26\" body length (front and back), a 21.25\" shoulder, a 46.5\" chest, and a 22.75\" sleeve length.",
+      "Crewneck.",
+      "Long sleeves with rib-knit cuffs.",
+      "“Polo Ralph Lauren” script and “New York” embroidered at the center front.",
+      "Rib-knit hem.",
+      "55% wool, 45% cotton.",
+      "Hand wash. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100103922"
+    ]
+  },
+  "polo-wool-quarter-zip-sweater-men": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 27.25\" body length, a 17.5\" shoulder, a 42\" chest, and a 25.25\" sleeve length.",
+      "Rib-knit mockneck. Quarter-zip front. Suede zipper pull custom-developed with a “Polo” logo. Faux-suede piping at the interior back of the neck.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% wool.",
+      "Hand wash or dry clean. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 625233"
+    ]
+  },
+  "polo-rib-knit-cotton-polo-collar-sweater-men": {
+    "description": null,
+    "lines": [
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 27\" body length (front and back), a 17.75\" shoulder, and a 42\" chest.",
+      "Rib-knit Polo collar. Three-button placket. Buttons custom-developed with an “RL Ralph Lauren” logo.",
+      "Short sleeves with rib-knit armbands.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton.",
+      "Machine washable. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100110870"
+    ]
+  },
+  "polo-relaxed-fit-knit-corduroy-polo-shirt-men": {
+    "description": null,
+    "lines": [
+      "Relaxed Fit: A comfortable silhouette. Cut fuller through the chest and shoulders. Slightly shorter length.",
+      "Size medium has a 27.5\" front body length, a 26.5\" back body length, a 22.75\" shoulder, a 46\" chest, and a 34.5\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Polo collar. Three-button placket.",
+      "Long sleeves with banded cuffs.",
+      "Banded hem.",
+      "Signature embroidered Pony at the left chest.",
+      "Shell: 60% cotton, 37% polyester, 3% elastane (exclusive of trim).",
+      "Machine washable. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100100228"
+    ]
+  },
+  "polo-relaxed-fit-cable-knit-cotton-sweater-men": {
+    "description": null,
+    "lines": [
+      "Relaxed Fit.",
+      "Size medium has a 25.75\" body length, a 20.75\" shoulder, and a 44.5\" chest.",
+      "Rib-knit Polo collar. Buttoned placket. Buttons custom-developed with a \"Ralph Lauren RL\" logo.",
+      "Short sleeves with rib-knit armbands.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton.",
+      "Machine washable. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100104574"
+    ]
+  },
+  "polo-textured-cotton-polo-collar-sweater-men": {
+    "description": null,
+    "lines": [
+      "Regular Fit: wider at the chest while still maintaining a modern silhouette.",
+      "Size medium has a 27\" body length (front and back), a 17.75\" shoulder, and a 43\" chest.",
+      "Rib-knit Polo collar with contrast tipping. Single-button placket. Button custom-developed with an “RL Ralph Lauren” logo.",
+      "Short sleeves with rib-knit armbands.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton.",
+      "Machine washable. Imported.",
+      "Model is 6'1\" (185 cm) and wears a size medium.",
+      "Style Number: 100103914"
+    ]
+  },
+  "polo-cable-knit-wool-cashmere-v-neck-sweater-women": {
+    "description": null,
+    "lines": [
+      "Slim fit. Intended to hit at the hip.",
+      "Size medium has a 23.25\" body length and a 23.75\" sleeve length.",
+      "V-neckline. Long sleeves with ribbed cuffs. Ribbed hem.",
+      "Signature embroidered pony at the left chest.",
+      "80% wool, 20% cashmere.",
+      "Hand wash. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 648896"
+    ]
+  },
+  "polo-cable-knit-polo-shirt-women": {
+    "description": null,
+    "lines": [
+      "Slim fit. Intended to hit at the hip.",
+      "Size medium has a 22.5\" front body length and a 23.5\" back body length. Body length is taken from the high point of the shoulder.",
+      "Ribbed Polo collar. Two-button placket. Short sleeves with ribbed cuffs. Tennis tail.",
+      "Signature embroidered Pony at the left chest.",
+      "100% cotton",
+      "Machine washable or dry clean. Imported.",
+      "By choosing our cotton products, you’re supporting our investment in the Better Cotton™ mission to help cotton communities survive and thrive, while protecting and restoring the environment.",
+      "This product is sourced via a system of mass balance and therefore may not contain Better Cotton™. Visit bettercotton.org/learnmore for more information about mass balance.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 658724"
+    ]
+  },
+  "polo-mini-cable-short-sleeve-henley-sweater-women": {
+    "description": null,
+    "lines": [
+      "Slim fit. Intended to hit at the hip.",
+      "Size medium has a 21.5\" body length. Body length is taken from the high point of the shoulder.",
+      "Henley neckline. Six-button placket. Shell buttons.",
+      "Short sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the right hip.",
+      "Body: 100% cotton.",
+      "Machine washable or dry clean. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100087725"
+    ]
+  },
+  "polo-cashmere-v-neck-cardigan-women": {
+    "description": null,
+    "lines": [
+      "Relaxed fit. Intended to hit at the hip.",
+      "Size medium has a 22.75\" body length and a 21.25\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the armband.",
+      "V-neckline. Buttoned placket.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Body: 100% cashmere.",
+      "Hand wash or dry clean.",
+      "Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100102780"
+    ]
+  },
+  "polo-cable-knit-wool-cashmere-snapped-jacket-women": {
+    "description": null,
+    "lines": [
+      "Relaxed fit. Intended to hit at the hip.",
+      "Size medium has a 24\" body length and a 20.5\" sleeve length. Body length is taken from the high point of the shoulder.",
+      "Rib-knit baseball collar. Snapped placket. Metal snaps custom-developed with a “Madison Ave NYC Polo RL” logo.",
+      "Long sleeves with rib-knit cuffs. Two front waist angled besom pockets.",
+      "Rib-knit hem. Quilted cupro-cotton twill lining. Fully lined and lightly filled.",
+      "Signature embroidered Pony at the left chest.",
+      "Shell: 90% wool, 10% cashmere. Lining: 60% cupro, 40% cotton. Fill: 100% polyester.",
+      "Dry clean. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100095962"
+    ]
+  },
+  "polo-cable-knit-cashmere-crewneck-cardigan-women": {
+    "description": null,
+    "lines": [
+      "Slim fit. Intended to hit at the hip.",
+      "Size medium has a 22\" body length and a 25.25\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the shoulder point and changes 0.5\" between sizes.",
+      "Rib-knit crewneck. Buttoned placket.",
+      "Long sleeves with rib-knit cuffs. Rib-knit hem.",
+      "100% cashmere.",
+      "Hand wash or dry clean. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 648888"
+    ]
+  },
+  "polo-cable-knit-wool-cashmere-cardigan-women": {
+    "description": null,
+    "lines": [
+      "Slim fit. Intended to hit at the hip.",
+      "Size medium has a 22\" body length and a 24.75\" sleeve length. Body length and sleeve length are taken from the high point of the shoulder. Sleeve length changes 0.5\" between sizes.",
+      "Rib-knit crewneck. Rib-knit buttoned placket.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "Body: 80% wool, 20% cashmere.",
+      "Hand wash or dry clean. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100058271"
+    ]
+  },
+  "polo-cable-wool-cashmere-half-zip-sweater-women": {
+    "description": null,
+    "lines": [
+      "Relaxed fit. Intended to hit at the hip.",
+      "Size medium has a 21.25\" body length and a 20.25\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length is taken from the center back of the neck.",
+      "Mockneck. Half-zip placket.",
+      "Long sleeves with rib-knit cuffs. Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "80% wool, 20% cashmere. Hand wash or dry clean. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100058330"
+    ]
+  },
+  "polo-striped-wool-blend-rugby-sweater-women": {
+    "description": null,
+    "lines": [
+      "Relaxed fit. Intended to hit at the hip.",
+      "Size medium has a 26.5\" body length and a 21.75\" sleeve length. Body length is taken from the natural high point of the shoulder at the neck seam. Sleeve length is taken from the shoulder point and changes 0.5\" between sizes.",
+      "Rib-knit rugby collar. Three-button placket. Shell buttons.",
+      "Long sleeves with rib-knit cuffs. Dropped shoulders. Rib-knit hem.",
+      "Signature embroidered Pony at the left chest.",
+      "Body: 96% wool, 4% other fibers.",
+      "Hand wash or dry clean.",
+      "Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100087697"
+    ]
+  },
+  "polo-polo-bear-wool-cashmere-sweater-women": {
+    "description": null,
+    "lines": [
+      "Relaxed fit. Intended to hit at the hip.",
+      "Size medium has a 23.5\" body length and a 23\" sleeve length. Body length is taken from the high point of the shoulder. Sleeve length changes 0.5\" between sizes.",
+      "Rib-knit crewneck.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Polo Bear intarsia-knit and embroidered at the front. “RL” cross-stitched above the left hem.",
+      "Body: 90% wool, 10% cashmere. Design: 60% wool, 19% camel hair, 8% nylon, 6% viscose, 6% cotton, 1% cashmere.",
+      "Hand wash or dry clean. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100087723"
+    ]
+  },
+  "lululemon-flannel-jacket": {
+    "description": null,
+    "lines": [
+      "Relaxed Fit, Hip Length",
+      "A loose fit with a little extra room",
+      "Sits below the waistband for moderate, everyday coverage",
+      "Hand pockets, one with a hidden card sleeve",
+      "Cinchable shockcord hem",
+      "Soft Flannel Fabric",
+      "Soft",
+      "PrimaLoft® insulation adds a layer of warmth"
+    ]
+  },
+  "lululemon-flannel-mid-rise-pant": {
+    "description": null,
+    "lines": [
+      "Mid Rise, Full Length",
+      "Relaxed fit is roomy through glutes and thighs",
+      "Hand pockets with hidden card sleeve",
+      "Internal drawcord lets you customize your fit",
+      "Cinchable shockcord hems",
+      "Soft Flannel Fabric",
+      "Soft",
+      "Warm"
+    ]
+  },
+  "lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone": {
+    "description": null,
+    "lines": [
+      "Low Rise, Full Length",
+      "Relaxed fit is roomy through glutes and thighs",
+      "Extra-wide leg",
+      "31.5\" inseam, intended to puddle at shoes for heights of 5'5\"-5'8\"",
+      "Hand pockets, one with a card sleeve",
+      "Back welt pockets are stitched closed—snip open to use",
+      "Cinch the interior drawcord to customize your fit",
+      "Faux fly",
+      "Functional belt loops",
+      "Cottony-Soft Herringbone Luon™ Fabric",
+      "Cottony soft",
+      "Sweat-wicking",
+      "Four-way stretch",
+      "Supportive",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-define-jacket-nulu": {
+    "description": null,
+    "lines": [
+      "Slim Fit, Hip Length",
+      "Skims your body",
+      "Sits below the waistband for moderate, everyday coverage",
+      "Zippered pockets",
+      "Thumbholes and Cuffins™ keep sleeves down and chills out",
+      "Locker loop for easy hanging",
+      "Zipper garage keeps chafe in check",
+      "Elastic zipper pull doubles as an emergency hair tie",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Sweat-wicking",
+      "Four-way stretch",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-lululemon-align-high-rise-pant-25": {
+    "description": null,
+    "lines": [
+      "High Rise, 25\" Length",
+      "Intended to sit above ankle",
+      "Hidden waistband pocket fits a card or key, and won’t get in your way",
+      "This collection’s great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-scuba-evolve-classic-full-zip-hoodie": {
+    "description": null,
+    "lines": [
+      "Classic Fit, Hip Length",
+      "This classic fit floats away from your body and feels a touch roomier than our original Scuba Full-Zip Hoodie",
+      "Sits below the waistband for moderate, everyday coverage",
+      "Hand pockets, one with a hidden card sleeve",
+      "Thumbholes",
+      "Elastic zipper pull doubles as an emergency hair tie—remove it from the zipper and pull it out horizontally to snap it into a round elastic for your hair or your wrist",
+      "Improved two-sided zipper guard protects your chin against chafe",
+      "Two-way metal zipper",
+      "Thoughtful design details like discreet stitching, lined pockets, and refined construction give it a clean, elevated look",
+      "Luxuriously Soft Cotton-Blend SuperLoft™ Light Fabric",
+      "Brushed on both sides for luxurious softness",
+      "Naturally breathable",
+      "Cozy fleece interior",
+      "Has a compact, lofty feel and a lighter drape",
+      "Soft ribbed panels at the sides, hem, and cuffs"
+    ]
+  },
+  "lululemon-scuba-evolve-oversized-jogger-regular": {
+    "description": null,
+    "lines": [
+      "Mid Rise, Full Length",
+      "Oversized fit is exaggerated and feels extra roomy. Compared to our original Scuba oversized joggers, these will feel baggier and less tapered from the thighs down to the cuffs",
+      "28\" inseam, intended to sit at ankle for heights of 5'5\"-5'8\"",
+      "Discreet pockets along the front seams have a hidden card sleeve on one side",
+      "Roll the waistband down to wear the interior drawcord on the outside",
+      "Elasticated cuffs",
+      "Thoughtful design details like discreet stitching, signature curved seamlines, and refined construction give it a clean, elevated look",
+      "Luxuriously Soft Cotton-Blend SuperLoft™ Light Fabric",
+      "Brushed on both sides for luxurious softness",
+      "Naturally breathable",
+      "Cozy fleece interior",
+      "Has a compact, lofty feel and a lighter drape",
+      "Soft ribbed panelling down the sides matches back to our Scuba sweatshirts"
+    ]
+  },
+  "lululemon-groove-high-rise-wide-leg-pant-regular": {
+    "description": null,
+    "lines": [
+      "High Rise, Full Length",
+      "Sits away from body, hip to hem",
+      "32.5\" inseam, intended to skim the floor for heights of 5'5\"-5'8\"",
+      "Hand pockets, one with a hidden card sleeve",
+      "Waistband drawcord helps you customize the fit",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-lululemon-align-high-rise-pant-28": {
+    "description": null,
+    "lines": [
+      "High Rise, 28\" Length",
+      "Full length intended to sit at ankle",
+      "Hidden waistband pocket fits a card or key, and won’t get in your way",
+      "This collection’s great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-big-cozy-half-zip-women": {
+    "description": null,
+    "lines": [
+      "Oversized Fit, Hip Length",
+      "An exaggerated fit that feels extra roomy",
+      "Sits below the waistband for moderate, everyday coverage",
+      "Ribbed cuffs and hem",
+      "Heavyweight Fleece Fabric",
+      "Heavyweight",
+      "Stretchy",
+      "Soft and smooth on the outside",
+      "Plush, fleecy interior",
+      "Added elastane improves stretch and shape retention"
+    ]
+  },
+  "lululemon-big-cozy-oversized-barrel-leg-sweatpant-women": {
+    "description": null,
+    "lines": [
+      "Mid Rise, Full Length",
+      "Oversized fit is an exaggerated roomy fit",
+      "Wide at thigh, curves from knee to taper at hem",
+      "30.5\" inseam, intended to puddle at shoes for heights of 5'5\"-5'8\"",
+      "Hand pockets, one with a hidden card sleeve",
+      "Ribbed waistband with a continuous drawcord",
+      "Heavyweight Fleece Fabric",
+      "Heavyweight",
+      "Stretchy",
+      "Soft and smooth on the outside",
+      "Plush, fleecy interior",
+      "Added elastane improves stretch and shape retention"
+    ]
+  },
+  "lululemon-wunder-puff-oversized-jacket": {
+    "description": null,
+    "lines": [
+      "Oversized Fit, Knee Length",
+      "Oversized fit is purposefully large with exaggerated proportions. Size down if you prefer a slimmer fit",
+      "Zippered hand pockets, one with a hidden phone sleeve",
+      "Zippered interior chest pockets",
+      "Hood cinches at the back to maintain peripheral visibility",
+      "Interior cinches at the hem and back waist",
+      "Close-fitting internal cuffs",
+      "Two-way zipper",
+      "Water-Repellent SoftMatte™ Fabric",
+      "Water-repellent",
+      "Windproof",
+      "600-fill-power goose down insulates through extra loft",
+      "Ultra Warmth",
+      "Designed for comfort in temperatures as cold as -30ºC/-22ºF"
+    ]
+  },
+  "lululemon-define-cropped-jacket-nulu": {
+    "description": null,
+    "lines": [
+      "Slim Fit, Waist Length",
+      "Skims your body",
+      "Not too short, not too long, just right around the waistband",
+      "Zippered pockets",
+      "Thumbholes and Cuffins™ keep sleeves down and chills out",
+      "Locker loop for easy hanging",
+      "Zipper garage keeps chafe in check",
+      "Elastic zipper pull doubles as an emergency hair tie",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-scuba-cropped-funnel-neck-half-zip-waffle": {
+    "description": null,
+    "lines": [
+      "Relaxed Fit, Waist Length",
+      "A loose fit with a little extra room",
+      "Not too short, not too long, just right around the waistband",
+      "Kangaroo pocket with a hidden card sleeve",
+      "Zipper garage keeps chafe in check",
+      "Elastic zipper pull doubles as an emergency hair tie",
+      "Thumbholes",
+      "Cotton-Blend Waffle-Knit Fabric",
+      "Waffle-knit fabric is softly textured on the outside",
+      "Smooth against your skin"
+    ]
+  },
+  "lululemon-define-cropped-hooded-jacket-nulu": {
+    "description": null,
+    "lines": [
+      "Slim Fit, Waist Length",
+      "Skims your body",
+      "Not too short, not too long, just right around the waistband",
+      "Zippered pockets",
+      "Thumbholes and Cuffins™ keep sleeves down and chills out",
+      "Locker loop for easy hanging",
+      "Zipper garage keeps chafe in check",
+      "Elastic zipper pull doubles as an emergency hair tie",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-define-jacket-luon": {
+    "description": null,
+    "lines": [
+      "Slim Fit, Hip Length",
+      "Skims your body",
+      "Sits below the waistband for moderate, everyday coverage",
+      "Zippered pockets",
+      "Thumbholes and Cuffins™ keep sleeves down and chills out",
+      "Locker loop for easy hanging",
+      "Zipper garage keeps chafe in check",
+      "Elastic zipper pull doubles as an emergency hair tie",
+      "Cottony-Soft Feel, Luon™ Fabric",
+      "Cottony soft",
+      "Sweat-wicking",
+      "Four-way stretch",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-hold-tight-hooded-half-zip": {
+    "description": null,
+    "lines": [
+      "Tight Fit, Waist Length",
+      "Contours your body",
+      "Not too short, not too long, just right around the waistband",
+      "Soft Ribbed Modal Fabric",
+      "Soft, ribbed texture",
+      "Four-way stretch",
+      "Quick-drying",
+      "Naturally breathable",
+      "Added elastane improves stretch and shape retention"
+    ]
+  },
+  "lululemon-wunder-train-no-line-piped-high-rise-tight-25": {
+    "description": null,
+    "lines": [
+      "High Rise, 25\" Length",
+      "Intended to sit above ankle",
+      "No front-rise seam (no line) gives a smooth look and feel",
+      "Hidden pocket in the waistband has space for your card and keys",
+      "Waistband drawcord keeps your leggings in place so you don’t have to pull them up",
+      "Our Fastest-Drying, Everlux™ Fabric",
+      "Our fastest-drying fabric",
+      "Breathable",
+      "Sweat-wicking",
+      "Four-way stretch",
+      "Supportive",
+      "Feels cool and sleek on the inside, soft and brushed on the outside",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-lululemon-align-no-line-high-rise-pant-25": {
+    "description": null,
+    "lines": [
+      "High Rise, 25\" Length",
+      "Intended to sit above ankle",
+      "Hidden waistband pocket fits a card or key, and won’t get in your way",
+      "This collection’s great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
+      "We removed the front-rise seam from this version for a smooth look and feel",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-license-to-train-high-rise-tight-25-panelled": {
+    "description": null,
+    "lines": [
+      "High Rise, 25\" Length",
+      "Intended to sit above ankle",
+      "No front seam for a flat, smooth silhouette",
+      "Front liner panel for extra coverage",
+      "Quick-Dry Everlux™ Fabric Panels",
+      "Everlux™ fabric panels are quick-drying",
+      "Breathable",
+      "Sweat-wicking",
+      "Soft, brushed feel",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-lululemon-align-no-line-high-rise-pant-28": {
+    "description": null,
+    "lines": [
+      "High Rise, 28\" Length",
+      "Full length intended to sit at ankle",
+      "Hidden waistband pocket fits a card or key, and won’t get in your way",
+      "This collection’s great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
+      "We removed the front-rise seam from this version for a smooth look and feel",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-wunder-train-high-rise-tight-with-pockets-28": {
+    "description": null,
+    "lines": [
+      "High Rise, 28” Length",
+      "Full length intended to sit at ankle",
+      "Two side drop-in pockets fit your phone",
+      "Hidden pocket in the waistband has space for your card and keys",
+      "Waistband drawcord keeps your leggings in place so you don’t have to pull them up",
+      "Quick-Drying Everlux™ Fabric",
+      "Our fastest-drying fabric",
+      "Breathable",
+      "Sweat-wicking",
+      "Four-way stretch",
+      "Supportive",
+      "Feels cool and sleek on the inside, soft and brushed on the outside",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-wunder-train-no-line-high-rise-tight-28": {
+    "description": null,
+    "lines": [
+      "High Rise, 28” Length",
+      "Full length intended to sit at ankle",
+      "No front-rise seam (no line) gives a smooth look and feel",
+      "Waistband drawcord keeps your leggings in place so you don’t have to pull them up",
+      "Hidden pocket in the waistband has space for your card and keys",
+      "Quick-Dry Everlux™ Fabric",
+      "Our fastest-drying fabric",
+      "Breathable",
+      "Sweat-wicking",
+      "Four-way stretch",
+      "Supportive",
+      "Feels cool and sleek on the inside, soft and brushed on the outside",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-fast-and-free-6-pocket-high-rise-tight-28-updated-design": {
+    "description": null,
+    "lines": [
+      "High Rise, 28\" Length",
+      "Full length intended to sit at ankle",
+      "Updated waistband storage system features three drop-in pockets and one back zippered pocket",
+      "A rebalanced and bonded waistband provides a lighter on-body feel",
+      "Continuous drawcord",
+      "No inseam for a smooth stride",
+      "Side drop-in pockets",
+      "Pass a lightweight layer though the back waistband pocket under the bartack when you're in a pinch",
+      "Reflective design elements",
+      "Sleek and Weightless Nulux™ Fabric",
+      "Weightless coverage",
+      "Engineered four-way stretch",
+      "Quick-drying",
+      "Sweat-wicking",
+      "Feels sleek and cool to the touch",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-lululemon-align-high-rise-pant-with-pockets-28": {
+    "description": null,
+    "lines": [
+      "High Rise, 28\" Length",
+      "Full length intended to sit at ankle",
+      "Discreet side pockets",
+      "Back drop-in pocket can hold a key, card, or phone",
+      "This collection’s great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-groove-nulu-high-rise-flared-pant-regular": {
+    "description": null,
+    "lines": [
+      "High Rise, Full Length",
+      "Hugs your body from waist to knee",
+      "Flares out from the knee to hem",
+      "32.5\" inseam, intended to skim the floor for heights of 5'5\"-5'8\"",
+      "Back drop-in waistband pocket holds a card, key, or cell phone",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-silky-high-rise-wide-leg-yoga-pant": {
+    "description": null,
+    "lines": [
+      "High Rise, Full Length",
+      "Sits away from body, hip to hem",
+      "33\" inseam, intended to sit at ankle for heights of 5'5\"-5'8\"",
+      "Back drop-in pocket",
+      "Hand pockets with card sleeve",
+      "Waistband lies flat and won't dig in",
+      "Silky Lightweight Fabric",
+      "Lightweight",
+      "Feels silky and cool to the touch",
+      "Sweat-wicking",
+      "Quick-drying",
+      "Four-way stretch performance"
+    ]
+  },
+  "lululemon-cold-weather-running-thermal-tight-29": {
+    "description": null,
+    "lines": [
+      "High Rise, 29\" Length",
+      "Full length intended to sit at ankle",
+      "Side drop-in pockets",
+      "Zippered pockets on the back waistband and leg",
+      "Continuous drawcord",
+      "Zippers at the cuff make them easy to get on and off quickly",
+      "Reflective design elements",
+      "Warm Brushed Fabric",
+      "Sweat-wicking",
+      "Quick-drying",
+      "Four-way stretch",
+      "Brushed interior for added warmth",
+      "Water-repellent panels"
+    ]
+  },
+  "lululemon-flow-y-bra-nulu-light-support-a-c-cups": {
+    "description": null,
+    "lines": [
+      "Light Support, A–C Cups",
+      "Intended for low-impact activities",
+      "Pockets for optional, removable cups",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-flow-y-bra-light-support-c-d-cup-updated-design": {
+    "description": null,
+    "lines": [
+      "Light Support, C/D Cups, Updated Design",
+      "Intended for low-impact activities",
+      "Some slight adjustments have been made to this bra's design—we smoothed out the fabric under the bust, reshaped the back strap, and removed the darts to create a sleeker look and improved fit.",
+      "Lightweight elastic underband is thoughtfully constructed to optimize comfort with low-profile seams and soft, brushed fabric",
+      "Optional, removable cups provide coverage and shaping. Insert cups into the laser-cut pocket openings on the inside of bra",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-flexyflex-strappy-yoga-bra-light-support-a-c-cups": {
+    "description": null,
+    "lines": [
+      "Light Support, A–C Cups",
+      "Intended for low-impact activities",
+      "Bonded underband won't constrict, dig in, or ride up",
+      "Pockets for optional, removable cups",
+      "Super-Soft Fabric",
+      "Super-soft on the outside with a luxuriously sleek lining",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Quick-drying",
+      "Added Lycra® fibre provides enhanced stretch and excellent shape retention over time"
+    ]
+  },
+  "lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve": {
+    "description": null,
+    "lines": [
+      "Medium Support, B–D Cups",
+      "Intended for medium-impact activities",
+      "Back crossover straps are placed to clear shoulder blades for minimal distractions and have varied widths for dimension",
+      "Lightweight elastic underband is thoughtfully constructed with low-profile seams for optimal comfort",
+      "Pockets for optional, removable cups",
+      "Sweat-Wicking Fabric",
+      "Sweat-wicking",
+      "Smooth",
+      "Four-way stretch",
+      "Quick-drying"
+    ]
+  },
+  "lululemon-flexyflex-strappy-longline-yoga-bra-light-support-a-c-cups": {
+    "description": null,
+    "lines": [
+      "Light Support, A–C Cups",
+      "Intended for low-impact activities",
+      "Bonded underband won't constrict, dig in, or ride up",
+      "Pockets for optional, removable cups",
+      "Super-Soft Fabric",
+      "Super-soft on the outside with a luxuriously sleek lining",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Quick-drying",
+      "Added Lycra® fibre provides enhanced stretch and excellent shape retention over time"
+    ]
+  },
+  "lululemon-lululemon-energy-longline-bra-medium-support-b-d-cups-evolve": {
+    "description": null,
+    "lines": [
+      "Medium Support, B–D Cups",
+      "Intended for medium-impact activities",
+      "Medium support that doesn't feel restrictive",
+      "Back crossover straps are placed to clear shoulder blades for minimal distractions and have varied widths for dimension",
+      "Lightweight elastic underband is thoughtfully constructed with low-profile seams for optimal comfort",
+      "Pockets for optional, removable cups",
+      "Sweat-Wicking Fabric",
+      "Sweat-wicking",
+      "Smooth",
+      "Four-way stretch",
+      "Quick-drying"
+    ]
+  },
+  "lululemon-lululemon-focuser-scoop-neck-bra-nulu-light-support-c-d-cup": {
+    "description": null,
+    "lines": [
+      "Light Support, C/D Cups",
+      "Intended for low-impact activities",
+      "Minimal construction and moulded cups give shaping and a lightweight, comfortable sensation",
+      "Removable cup inserts provide extra coverage",
+      "High-stretch underband sits comfortably on body and is easy to put on and take off",
+      "Pockets for optional, removable cups",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-wundermost-ultra-soft-nulu-scoop-neck-bralette-a-c-cups": {
+    "description": null,
+    "lines": [
+      "Adjustable straps",
+      "Pockets for optional, removable cups",
+      "Ultra-Soft and Lightweight Nulu™ Fabric",
+      "This is an ultra-soft version of our Nulu™ fabric",
+      "Lightweight",
+      "Brushed for a luxurious feel and an elevated look",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Quick-drying",
+      "Added Lycra® fibre for stretch and shape retention",
+      "Fabric is double layered for coverage, support, and a seriously soft feel on both sides"
+    ]
+  },
+  "lululemon-polartec-200-series-fleece-half-zip": {
+    "description": null,
+    "lines": [
+      "Oversized Fit, Hip Length",
+      "An exaggerated fit that feels extra roomy",
+      "Sits below the waistband for moderate, everyday coverage",
+      "Zippered kangaroo pocket with hidden phone sleeve",
+      "High neck for added coverage",
+      "Cinchable hem",
+      "Polartec® 200 Series Fleece Fabric",
+      "Polartec® 200 Series fleece provides warmth without weight",
+      "Naturally breathable",
+      "Has the smooth look and feel of classic fleece",
+      "Polartec® is a registered trademark of MMI-IPCO, LLC"
+    ]
+  },
+  "lululemon-mist-over-windbreaker": {
+    "description": null,
+    "lines": [
+      "Slim Fit, Hip Length",
+      "Slim fit skims your body",
+      "Zippered hand pockets",
+      "Large, zippered back pocket with a hidden phone sleeve",
+      "No-bounce loop keeps your hood in place",
+      "Thumbholes",
+      "Water-Repellent Fabric",
+      "Water-repellent",
+      "Four-way stretch",
+      "UV protective",
+      "UPF 40+ provides very good UV protection to only covered areas. This item's protection may be reduced with use, or if it gets stretched or wet. Sun exposure causes skin damage"
+    ]
+  },
+  "lululemon-cross-chill-performance-jacket-women": {
+    "description": null,
+    "lines": [
+      "Slim Fit, Hip Length",
+      "Slim fit skims your body",
+      "Zippered exterior pockets with a hidden phone sleeve",
+      "Zippered back pocket",
+      "Hood cinches at the back to maintain peripheral visibility",
+      "Reflective details",
+      "Thumbholes",
+      "Water-Resistant SoftSeal™ Fabric",
+      "Water-resistant",
+      "Windproof",
+      "Breathable",
+      "Four-way stretch",
+      "Super-soft fleece backing",
+      "Four-way stretch, water-repellent tech fleece fabric is brushed for warmth"
+    ]
+  },
+  "lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length": {
+    "description": null,
+    "lines": [
+      "Slim Fit, Waist Length",
+      "Skims your body",
+      "Shortened length won't ride up on long runs or race day",
+      "Silverescent™ technology, powered by X-STATIC®, inhibits the growth of odour-causing bacteria on the garment",
+      "Seamless Construction",
+      "Our seamless knitting technique uses fewer seams to engineer targeted texture and breathability into the garment for minimal chafe and maximum comfort",
+      "Lightweight",
+      "Four-way stretch",
+      "Sweat-wicking"
+    ]
+  },
+  "lululemon-lululemon-align-no-line-high-rise-short-6": {
+    "description": null,
+    "lines": [
+      "Lined for Coverage, High Rise, 6\" Length",
+      "Wear this light colour with confidence. Our white and light colours are lined for coverage. The second layer of fabric adds a slightly thicker feel",
+      "Hidden waistband pocket fits a card or key, and won’t get in your way",
+      "This collection’s great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
+      "We removed the front-rise seam for a smooth look and feel",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-dance-studio-mid-rise-pant-regular": {
+    "description": null,
+    "lines": [
+      "Mid Rise, Full Length",
+      "Classic fit is an easy fit that floats away from your body",
+      "31.5\" inseam, intended to sit below ankle for heights of 5'5\"–5'8\"",
+      "Hand pockets, one with a hidden pocket for small items",
+      "Waistband drawcord helps you customize the fit",
+      "Hem drawcords let you adjust your look",
+      "Lightweight Swift Fabric",
+      "Lightweight",
+      "Two-way stretch"
+    ]
+  },
+  "lululemon-like-a-cloud-ribbed-longline-bra-light-support-b-c-cup": {
+    "description": null,
+    "lines": [
+      "Light Support, B/C Cups",
+      "Intended for low-impact activities",
+      "Moulded foam cups are lightweight and malleable",
+      "Sweat-Wicking Ribbed Fabric",
+      "Sweat-wicking",
+      "Quick-drying",
+      "Four-way stretch",
+      "Smooth, ribbed texture"
+    ]
+  },
+  "lululemon-like-a-cloud-longline-bra-light-support-b-c-cup": {
+    "description": null,
+    "lines": [
+      "Light Support, B/C Cups",
+      "Intended for low-impact activities",
+      "Moulded foam cups are lightweight and malleable",
+      "Sweat-Wicking Fabric",
+      "Sweat-wicking",
+      "Soft",
+      "Four-way stretch",
+      "Quick-drying"
+    ]
+  },
+  "polo-stretch-slim-fit-striped-oxford-shirt-women": {
+    "description": null,
+    "lines": [
+      "Stretch Slim Fit: a narrow shoulder and gently tapered waist reinforced by stretch. Intended to hit at the hip.",
+      "US size 8 has a 28.5\" back body length and a 33\" sleeve length. Body length and sleeve length are taken from the center back of the neck. Sleeve length changes 0.25\" between sizes.",
+      "Button-down point collar. Buttoned placket. Long sleeves with buttoned barrel cuffs. Back yoke. Shirttail hem.",
+      "Multicolored signature embroidered Pony at the left chest.",
+      "98% cotton, 2% elastane.",
+      "Machine washable or dry clean. Imported.",
+      "By choosing our cotton products, you're supporting our investment in the Better Cotton™ mission to help cotton communities survive and thrive, while protecting and restoring the environment.",
+      "This product is sourced via a system of mass balance and therefore may not contain Better Cotton™. Visit bettercotton.org/massbalance for more information about mass balance.",
+      "Model is 5'10\" (178 cm) and wears a US size 4.",
+      "Style Number: 100027249"
+    ]
+  },
+  "lululemon-wunder-train-piped-sports-bra-medium-support-b-c-cup": {
+    "description": null,
+    "lines": [
+      "Medium Support, B/C Cups",
+      "Intended for medium-impact activities",
+      "Back cut-out for airflow",
+      "Laser-cut pocket openings for optional, removable cups",
+      "Our Fastest-Drying, Everlux™ Fabric",
+      "Our fastest-drying fabric",
+      "Breathable",
+      "Sweat-wicking",
+      "Supportive",
+      "Soft, brushed feel",
+      "Liner is smooth, sweat-wicking, and four-way stretch",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-adapted-state-track-jacket": {
+    "description": null,
+    "lines": [
+      "Relaxed Fit, Hip Length",
+      "A loose fit with a little extra room",
+      "Sits below the waistband for moderate, everyday coverage",
+      "Zippered hand pockets with hidden phone sleeve",
+      "Locker loop for easy hanging",
+      "Lightweight Swift Fabric",
+      "Lightweight",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Quick-drying"
+    ]
+  },
+  "lululemon-lululemon-align-tank-top-light-support-a-b-cup": {
+    "description": null,
+    "lines": [
+      "Light Support",
+      "Sizes 0-14 fit A/B cups",
+      "Sizes 16-20 fit C/D cups",
+      "Tight fit contours your body",
+      "Cropped length is cut above the waist—perfect with high-rise pants",
+      "Intended for low-impact activities",
+      "Built-in shelf bra for added support and coverage",
+      "Pockets for optional, removable cups",
+      "Buttery-Soft and Weightless Nulu™ Fabric",
+      "So buttery soft, it feels weightless",
+      "Four-way stretch",
+      "Sweat-wicking",
+      "Breathable",
+      "Added Lycra® fibre for stretch and shape retention"
+    ]
+  },
+  "lululemon-wunder-puff-600-down-fill-long-jacket-women": {
+    "description": null,
+    "lines": [
+      "Relaxed Fit, Calf Length",
+      "Relaxed fit feels roomy and can be worn over larger layers. Size down if you prefer a slimmer fit",
+      "Removable hood",
+      "Cinch the interior waist drawcord to customize your fit",
+      "Zippered hand pockets with hidden phone sleeve",
+      "Interior pockets hold the essentials",
+      "Close-fitting interior cuffs help hold in heat",
+      "Two-way zipper",
+      "Water-Repellent SoftMatte™ Fabric",
+      "Water-repellent",
+      "Windproof",
+      "600-fill-power goose down insulates through extra loft",
+      "Ultra Warmth",
+      "Designed for comfort in temperatures as cold as -30ºC/-22ºF"
+    ]
+  },
+  "lululemon-softstreme-high-rise-pant-regular": {
+    "description": null,
+    "lines": [
+      "High Rise, Full Length",
+      "An easy fit that floats away from your body",
+      "Falls straight down from hip to hem",
+      "31\" inseam, intended to sit below the ankle for heights of 5'5\"–5'8\"",
+      "Hand pockets, one with a hidden card sleeve",
+      "Shockcord at the waist to customize fit",
+      "Peach-Fuzz-Soft Softstreme™ Fabric",
+      "Peach-fuzz soft texture",
+      "Feels smooth next to skin",
+      "Four-way stretch",
+      "Weighty drape",
+      "Machine washable. Water drops can easily mark this fabric—a simple wash will remove them"
+    ]
+  }
+}

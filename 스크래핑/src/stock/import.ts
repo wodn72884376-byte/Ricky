@@ -69,6 +69,21 @@ export function captureToStocks(capture: StockCapture): ProductStock[] {
   );
 }
 
+/**
+ * 공식몰이 "그런 페이지 없다" 고 답한 화면.
+ *
+ * 실측(2026-11-07): 캐나다구스 Freestyle Crew Vest 두 주소가 '404 Not Found' 를 돌려줬다.
+ * 404 화면에도 회사 소개 JSON-LD 가 있어 '상품 JSON-LD 가 없다' 로만 떨어졌고, 같은 주소의
+ * 10월 수집분과 합쳐져 리포트에 **'404 Not Found' 라는 상품이 재고 28/41** 로 실렸다.
+ * (DB 는 행마다 옛 확인 시각이 남아 신선도 게이트가 막았다 — 판매는 열리지 않았다.)
+ */
+export const PAGE_GONE_REASON = '공식몰에 페이지가 없다 (404) — 단종됐거나 주소가 바뀌었다';
+
+export function looksLikeNotFound(title: string | null | undefined): boolean {
+  const t = title ?? '';
+  return /\b404\b[^|]*not found|not found[^|]*\b404\b|page not found|page (?:you|was) .*not (?:be )?found/i.test(t);
+}
+
 /** 수집 파일 1건 → ProductStock */
 export function captureToStock(capture: StockCapture): ProductStock {
   const brand = brandFromUrl(capture.url);
@@ -85,6 +100,11 @@ export function captureToStock(capture: StockCapture): ProductStock {
 
   if (!brand) {
     return { ...base, error: `등록되지 않은 사이트다: ${capture.url}` };
+  }
+
+  if (looksLikeNotFound(capture.title)) {
+    // 제목이 상품명이 아니다 — 리포트에 '404 Not Found' 라는 상품이 생기지 않게 주소로 이름을 단다
+    return { ...base, brand, productName: productDisplayName(null, null, capture.url), error: PAGE_GONE_REASON };
   }
 
   // 북마클릿이 담아 온 원문을 파싱한다. 깨진 블록 하나가 전체를 막지 않는다.
@@ -134,6 +154,17 @@ export function captureToStock(capture: StockCapture): ProductStock {
    */
   const displayName = productDisplayName(product.name, capture.title, capture.url);
 
+  /*
+   * 정가 — JSON-LD 그룹 offer 가 먼저고(코치), 없으면 **화면의 취소선 가격**이다(2026-11-16).
+   * 취소선은 사이트가 직접 말한 세일이라 추론이 아니다. 그 값보다 싼 색상만 세일이 된다.
+   * 코치는 쓰지 않는다 — 한 페이지에 스타일이 다른 관련 상품을 묶어 두어서, 선택된 색상의
+   * 정가로 다른 상품의 싼 가격을 세일로 오인한다(jsonld.ts 정가 판별 주석).
+   */
+  const domList = brand === 'coach' ? null : (capture.dom?.listPriceCents ?? null);
+  const listPriceMinor =
+    product.listPriceMinor ??
+    (domList !== null && product.variants.some((v) => v.priceMinor !== null && v.priceMinor < domList) ? domList : null);
+
   const rows: StockRow[] = product.variants.map((v) => ({
     brand,
     productCode,
@@ -147,11 +178,8 @@ export function captureToStock(capture: StockCapture): ProductStock {
     size: normalizeSize(brand, v.size, v.sku),
     availability: v.availability,
     priceCents: v.priceMinor,
-    listPriceCents: product.listPriceMinor,
-    onSale:
-      product.listPriceMinor !== null &&
-      v.priceMinor !== null &&
-      product.listPriceMinor > v.priceMinor,
+    listPriceCents: listPriceMinor,
+    onSale: listPriceMinor !== null && v.priceMinor !== null && listPriceMinor > v.priceMinor,
     checkedAt,
     // 사람이 직접 연 페이지에서 온 값이다. 리포트에서 자동 수집분과 구분된다.
     source: 'manual',
@@ -298,7 +326,28 @@ function applyDomTruth(
   ];
   if (passes.length === 0) return rows;
 
-  const ctx: MergeContext = { brand, checkedAt, productCode, productName, url: capture.url };
+  /*
+   * 사이트가 **살 수 있는 조합만** 싣는 브랜드(omitsSoldOut)에서, 그 색상의 사이즈를
+   * 사이트가 하나라도 적었다면 적지 않은 사이즈는 품절이다. 화면이 '있음'이라고 해도 살리지 않는다.
+   *
+   * 실측(랄프로렌 100058394, 2026-11-14 운영자 화면 7장): JSON-LD 에 Camel Melange 는
+   * XXS·XS·L·XXL 만 있었고 화면에서도 S·M·XL 에 줄이 그어져 있었다. 그런데 화면 읽기가
+   * 줄 그은 사이즈를 못 알아봐 S·M·XL 을 '있음'으로 읽었고, 그게 그대로 재고가 됐다.
+   * 캐나다구스도 같은 구조다(화면 읽기가 Shopify 품절 표시를 못 알아본다 — mergedAvailability).
+   */
+  const listed = BRANDS[brand].ca.omitsSoldOut
+    ? new Set(rows.filter((r) => r.colour && r.size.label !== '-').map((r) => `${r.colour}|${r.size.label}`))
+    : null;
+  const listedColours = listed ? new Set([...listed].map((k) => k.split('|')[0] ?? '')) : null;
+
+  const ctx: MergeContext = {
+    brand,
+    checkedAt,
+    productCode,
+    productName,
+    url: capture.url,
+    siteListed: listed && listedColours ? { pairs: listed, colours: listedColours } : null,
+  };
 
   let out = rows;
   for (const pass of passes) {
@@ -371,6 +420,8 @@ type MergeContext = {
   productCode: string | null;
   productName: string;
   url: string;
+  /** 사이트(JSON-LD)가 적은 색상·사이즈. 살 수 있는 것만 싣는 브랜드에서만 있다 (applyDomTruth). */
+  siteListed: { pairs: Set<string>; colours: Set<string> } | null;
 };
 
 /** Shopify 같은 플랫폼의 내부 번호(12자리 이상 숫자). 브랜드 상품코드가 아니다. */
@@ -434,7 +485,11 @@ function mergeColourSizes(
       colour,
       colourCode: existing?.colourCode ?? null,
       size,
-      availability: mergedAvailability(opt.available, existing?.availability),
+      availability:
+        // 사이트가 이 색상의 사이즈를 적었는데 이 사이즈는 빠뜨렸다 → 품절 (applyDomTruth 주석)
+        ctx.siteListed?.colours.has(colour) && !ctx.siteListed.pairs.has(`${colour}|${size.label}`)
+          ? 'out_of_stock'
+          : mergedAvailability(opt.available, existing?.availability),
       priceCents: existing?.priceCents ?? template?.priceCents ?? null,
       listPriceCents: existing?.listPriceCents ?? template?.listPriceCents ?? null,
       onSale: existing?.onSale ?? template?.onSale ?? false,
@@ -462,6 +517,23 @@ function mergeColourSizes(
  */
 export function mergeProductStock(parts: ProductStock[]): ProductStock {
   const base = parts.reduce((a, b) => (a.checkedAt >= b.checkedAt ? a : b));
+
+  /*
+   * 가장 새 캡처가 '페이지 없음' 이면 옛 재고를 끌어오지 않는다. 시간 초과 같은 일시 실패는
+   * 옛 행을 보여 주는 게 낫지만, 404 는 공식몰이 그 상품을 내렸다는 답이다 — 옛 행을 붙이면
+   * 사라진 상품이 재고 있는 것처럼 읽힌다. 이름·코드만 마지막으로 읽힌 캡처에서 빌린다.
+   */
+  if (base.error === PAGE_GONE_REASON) {
+    const lastGood = parts
+      .filter((p) => p.rows.length > 0)
+      .reduce<ProductStock | null>((a, b) => (!a || b.checkedAt > a.checkedAt ? b : a), null);
+    return {
+      ...base,
+      productName: lastGood?.productName ?? base.productName,
+      productCode: lastGood?.productCode ?? base.productCode,
+      rows: [],
+    };
+  }
   const byKey = new Map<string, StockRow>();
 
   for (const p of [...parts].sort((a, b) => a.checkedAt.localeCompare(b.checkedAt))) {
@@ -475,7 +547,25 @@ export function mergeProductStock(parts: ProductStock[]): ProductStock {
       (a.colour ?? '').localeCompare(b.colour ?? '') || compareSizes(a.size.label, b.size.label),
   );
 
-  return { ...base, rows, error: rows.length === 0 ? base.error : null };
+  /*
+   * 이름·코드는 **재고가 읽힌** 마지막 캡처에서 가져온다. 확장은 한 회차에 일부만 열어서
+   * 나머지는 빈 캡처(제목·JSON-LD 없음)로 오고, 차단되면 제목이 'Access Denied' 다. 가장 새 캡처의
+   * 이름을 그대로 쓰면 리포트에 `prod11870457` · `fzed06nf3n` · `Access Denied` 가 상품명으로 뜬다
+   * (실측 2026-11-20: 룰루레몬 53개 중 36개).
+   */
+  const named = base.rows.length > 0
+    ? base
+    : parts
+        .filter((p) => p.rows.length > 0)
+        .reduce<ProductStock | null>((a, b) => (!a || b.checkedAt > a.checkedAt ? b : a), null);
+
+  return {
+    ...base,
+    productName: named?.productName ?? base.productName,
+    productCode: base.productCode ?? named?.productCode ?? null,
+    rows,
+    error: rows.length === 0 ? base.error : null,
+  };
 }
 
 /**

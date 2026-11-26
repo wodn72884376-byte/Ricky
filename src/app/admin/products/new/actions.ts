@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { hasSupabaseEnv } from '@/lib/env';
 import { getSessionUser } from '@/lib/supabase/auth';
+import { originNoteFor } from '@/lib/disclosure';
 import { createClient } from '@/lib/supabase/server';
 import { computeSalePrice } from '@/lib/pricing';
 import type { ProductCategory, ProductGender, StockType } from '@/lib/supabase/types';
@@ -103,6 +104,7 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
         : Number(input.featuredRank),
       hs_code: input.hsCode || null,
       origin_country: input.originCountry || null,
+      origin_note: originNoteFor(input.brandSlug, input.originCountry || null),
       description: input.description || null,
       material: input.material || null,
       care: input.care || null,

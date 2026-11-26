@@ -8,7 +8,7 @@ import {
   variantsCsv,
   type AdminVariantRow,
 } from './product-export';
-import { publishBlockers, type AdminProductRow } from '@/components/admin/product-table';
+import { publishBlockers, type AdminProductRow } from '@/lib/admin/product-row';
 
 /**
  * CSV 생성.
@@ -304,5 +304,9 @@ describe('publishBlockers — DB 게시 게이트와 같은 목록', () => {
 
   it('다 갖춰지면 비어 있다', () => {
     expect(publishBlockers(row())).toEqual([]);
+  });
+
+  it('제조국 코드가 없어도 나열 표기가 있으면 원산지는 통과 (20261116000021)', () => {
+    expect(publishBlockers(row({ origin_country: null, origin_note: '베트남·중국 등 (생산 시기별 상이, 실물 라벨 기준)' }))).toEqual([]);
   });
 });

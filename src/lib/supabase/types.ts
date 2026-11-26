@@ -58,11 +58,15 @@ export type ProductRow = {
   hs_code: string | null;
   /** 원산지 — 실물 라벨 또는 그 상품의 공식몰 표기. 브랜드 국적으로 추정 금지. */
   origin_country: string | null;
+  /** 판매가를 관리자가 직접 정함 — 재고 적재가 판매가를 공식으로 다시 계산하지 않는다 (20261116000022) */
+  price_manual: boolean;
+  /** 제조국 나열 표기 — origin_country 를 모를 때 고시 표에만 쓴다. 관세 계산에는 안 쓴다 (20261116000021) */
+  origin_note: string | null;
   /** origin_country = 'CA' 일 때만 true (DB generated column). 관세 0%, 부가세는 별도 부과. */
   ckfta_eligible: boolean | null;
   description: string | null;
   images: Json;
-  /** 상품 정보 제공 고시 — active 상태에는 아래 넷과 origin_country가 모두 있어야 한다 (DB check) */
+  /** 상품 정보 제공 고시 — active 상태에는 아래 넷과 origin_country 또는 origin_note 가 있어야 한다 (DB check) */
   material: string | null;
   care: string | null;
   manufacturer: string | null;
@@ -380,6 +384,21 @@ export type OrderLookupAttemptRow = {
   succeeded: boolean;
 }
 
+/* ── 20261107000020: 공식몰 URL 등록 대기열 ── */
+export type IntakeRequestRow = {
+  id: string;
+  url: string;
+  brand_slug: string | null;
+  gender: 'men' | 'women' | 'unisex' | 'kids' | null;
+  status: 'queued' | 'waiting' | 'done' | 'failed';
+  message: string | null;
+  product_slug: string | null;
+  requested_by: string | null;
+  created_at: string;
+  updated_at: string;
+  finished_at: string | null;
+}
+
 /**
  * `interface`가 아니라 `type`이어야 한다. postgrest-js의 `GenericSchema` 제약은
  * 인덱스 시그니처 호환을 요구하는데, interface는 암묵적 인덱스 시그니처를 얻지 못한다.
@@ -405,6 +424,7 @@ export type Database = {
       supplier_listings: TableDef<SupplierListingRow>;
       stock_reports: TableDef<StockReportRow>;
       inquiries: TableDef<InquiryRow>;
+      intake_requests: TableDef<IntakeRequestRow>;
       inquiry_replies: TableDef<InquiryReplyRow>;
       wishlists: TableDef<WishlistRow>;
       restock_alerts: TableDef<RestockAlertRow>;

@@ -5,6 +5,7 @@ import { EmptyResult } from '@/components/ui/states';
 import { requireAdminPage } from '@/lib/admin/guard';
 import { AVAILABILITY_KO, one } from '@/lib/admin/labels';
 import { supplierSellability, type Sellability } from '@/lib/admin/ops';
+import { fetchAll } from '@/lib/supabase/fetch-all';
 import { loadOpsSettings } from '@/lib/admin/settings';
 import { formatElapsed } from '@/lib/date';
 import { hasSupabaseEnv } from '@/lib/env';
@@ -66,12 +67,16 @@ export default async function AdminInventoryPage({ searchParams }: PageProps<'/a
   const supabase = await createClient();
   const settings = await loadOpsSettings(supabase);
 
-  const { data, error } = await supabase
-    .from('product_variants')
-    .select('id, sku, size, color, products(name, brands(name, slug)), supplier_listings(availability, last_success_at, fail_count, active, product_url)')
-    .eq('active', true)
-    .order('sku')
-    .limit(5000);
+  // 1,000행 상한을 넘는다 — 나눠 받는다 (lib/supabase/fetch-all.ts)
+  const { data, error } = await fetchAll((from, to) =>
+    supabase
+      .from('product_variants')
+      .select('id, sku, size, color, products(name, brands(name, slug)), supplier_listings(availability, last_success_at, fail_count, active, product_url)')
+      .eq('active', true)
+      .order('sku')
+      .order('id')
+      .range(from, to),
+  );
 
   const all = ((data ?? []) as unknown as VariantRow[]).map((v) => {
     const b = one(v.products?.brands);

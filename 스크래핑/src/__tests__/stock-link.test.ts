@@ -39,7 +39,7 @@ describe('linkStock — 브랜드별 조인 키', () => {
     const { linked } = linkStock([row()], CATALOG);
     const hit = linked.find((l) => l.sku === 'X000010932-GRAPHITE-BLACK');
     expect(hit?.sizes).toEqual([
-      { label: 'M', availability: 'in_stock', priceCents: 95000, onSale: false },
+      { label: 'M', availability: 'in_stock', priceCents: 95000, onSale: false, listPriceCents: null },
     ]);
   });
 
@@ -110,5 +110,62 @@ describe('linkStock — 브랜드별 조인 키', () => {
     );
     const { linked } = linkStock(sizes, CATALOG);
     expect(linked[0]!.sizes.map((s) => s.label)).toEqual(['XS', 'S', 'M', 'L']);
+  });
+});
+
+describe('linkStock — 색상 이름이 다른 색상으로 끝날 때', () => {
+  /*
+   * 실측(2026-11-07): Atom Hoody 의 'Cloud / Black' 이 같은 페이지의 'Black' 재고까지 받아,
+   * 품절인 XS~XL 이 상세페이지에서 살 수 있게 나왔다.
+   */
+  const URL = 'https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556';
+  const catalog = [
+    {
+      slug: 'atom',
+      name: 'Atom Hoody',
+      brandSlug: 'arcteryx',
+      officialUrl: URL,
+      variants: [
+        { sku: 'X000009556-BLACK', color: 'Black' },
+        { sku: 'X000009556-CLOUD-BLACK', color: 'Cloud Black' },
+      ],
+    },
+  ];
+  const at = '2026-11-08T04:00:10.239Z';
+  const black = row({ productCode: 'X000009556', productUrl: URL, colour: 'Black', availability: 'in_stock', checkedAt: at });
+  const cloud = row({ productCode: 'X000009556', productUrl: URL, colour: 'Cloud / Black', availability: 'out_of_stock', checkedAt: at });
+
+  it('정확한 짝이 있으면 끝맺음이 같은 다른 색을 섞지 않는다 — 행 순서와 무관하게', () => {
+    for (const order of [[black, cloud], [cloud, black]]) {
+      const { linked } = linkStock(order, catalog);
+      const c = linked.find((l) => l.color === 'Cloud Black');
+      expect(c?.sizes.map((s) => s.availability)).toEqual(['out_of_stock']);
+      expect(linked.find((l) => l.color === 'Black')?.sizes.map((s) => s.availability)).toEqual(['in_stock']);
+    }
+  });
+
+  it('정확한 짝이 없을 때 다른 색상의 행을 끌어오지 않는다', () => {
+    const { linked } = linkStock([black], catalog);
+    expect(linked.find((l) => l.color === 'Cloud Black')).toBeUndefined();
+  });
+});
+
+describe('linkStock — 이름이 비슷한 다른 상품', () => {
+  const OWN = 'https://shop.lululemon.com/en-ca/p/hair-accessories/Extra-Large-Claw-Hair-Clip/_/prod11440065';
+  const OTHER = 'https://shop.lululemon.com/en-ca/p/hair-accessories/Jumbo-Claw-Clip/_/prod11870457';
+  const catalog = [
+    { slug: 'xl-clip', name: 'Extra Large Claw Hair Clip', brandSlug: 'lululemon', officialUrl: OWN,
+      variants: [{ sku: 'LULU-FRENCH-PRESS-BURNT-CARAMEL', color: 'French Press / Burnt Caramel' }] },
+  ];
+  const at = '2026-11-08T03:58:00.000Z';
+  const base = { brand: 'lululemon' as const, productCode: null, colour: 'French Press/Burnt Caramel', size: { declared: 'ONE SIZE', code: null, width: null, label: 'ONE SIZE' }, checkedAt: at };
+  const own = row({ ...base, productName: 'Extra Large Claw Hair Clip', productUrl: OWN, availability: 'in_stock' });
+  const other = row({ ...base, productName: 'Jumbo Claw Hair Clip', productUrl: OTHER, availability: 'out_of_stock' });
+
+  it('자기 페이지에서 읽은 값을 쓴다 — 행 순서와 무관하게', () => {
+    for (const order of [[own, other], [other, own]]) {
+      const { linked } = linkStock(order, catalog);
+      expect(linked[0]?.sizes.map((s) => s.availability)).toEqual(['in_stock']);
+    }
   });
 });

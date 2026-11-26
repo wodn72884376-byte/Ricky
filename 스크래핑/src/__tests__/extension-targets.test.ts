@@ -15,8 +15,8 @@ const BAKED = 'https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html';
 const FRESH = 'https://www.canadagoose.com/en-ca/products/new-parka-9999m';
 const OTHER_SITE = 'https://www.newbrand.com/p/thing';
 
-function harness(opts: { targetsJson?: unknown; deny?: string[] }) {
-  const store: Record<string, unknown> = {};
+function harness(opts: { targetsJson?: unknown; deny?: string[]; store?: Record<string, unknown> }) {
+  const store: Record<string, unknown> = { ...opts.store };
   const opened: string[] = [];
   const saved: Array<{ targetsFp: string }> = [];
   const chrome = {
@@ -24,7 +24,8 @@ function harness(opts: { targetsJson?: unknown; deny?: string[] }) {
       getURL: (p: string) => `chrome-extension://ricky/${p}`,
       onInstalled: { addListener() {} }, onStartup: { addListener() {} }, onMessage: { addListener() {} },
     },
-    alarms: { onAlarm: { addListener() {} } },
+    alarms: { onAlarm: { addListener() {} }, create() {}, clear: async () => true },
+    windows: { getAll: async () => [{ id: 1, focused: true }], get: async () => ({ id: 1 }), create: async () => ({ id: 2 }), remove: async () => {} },
     permissions: { contains: async (o: { origins: string[] }) => !(opts.deny ?? []).some((d) => o.origins[0]!.startsWith(d)) },
     storage: {
       local: {
@@ -85,6 +86,26 @@ describe('확장 — 대상 목록은 targets.json 에서 매 회차 읽는다',
     });
     await h.runOnce('시험');
     expect(h.opened).toEqual([FRESH]);
+  });
+});
+
+describe('확장 — 오래 못 읽은 페이지부터 연다', () => {
+  // 실측(2026-11-16 룰루레몬): 13번째쯤부터 Access Denied. 순서가 늘 같으면 뒤쪽 신규 상품은 영영 안 열린다.
+  const STOCK_A = 'https://shop.lululemon.com/en-ca/p/a/prod1';
+  const STOCK_B = 'https://shop.lululemon.com/en-ca/p/b/prod2';
+  const NEW = 'https://shop.lululemon.com/en-ca/p/new/prod3';
+  const targetsJson = { fp: 'f', targets: [{ url: STOCK_A, slug: 'a' }, { url: STOCK_B, slug: 'b' }, { url: NEW, slug: '', needsImages: true }] };
+
+  it('한 번도 안 읽은 신규 상품이 먼저, 그다음 오래 전에 읽은 재고 페이지', async () => {
+    const h = harness({ targetsJson, store: { lastRead: { [STOCK_A]: 2000, [STOCK_B]: 1000 } } });
+    await h.runOnce('시험');
+    expect(h.opened).toEqual([NEW, STOCK_B, STOCK_A]);
+  });
+
+  it('기록이 없으면 목록 순서 그대로', async () => {
+    const h = harness({ targetsJson });
+    await h.runOnce('시험');
+    expect(h.opened).toEqual([STOCK_A, STOCK_B, NEW]);
   });
 });
 

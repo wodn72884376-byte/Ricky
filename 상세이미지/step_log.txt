@@ -1,0 +1,60 @@
+Exports: ['CatalogVariant', 'CatalogProduct', 'CATALOG', 'findBySlug']
+Catalog var: CATALOG
+Could not find regex alpha_details directly.
+Alpha snippet:
+arcteryx-alpha-jacket-men",
+    "brand": "Arc'teryx",
+    "brandSlug": "arcteryx",
+    "name": "Alpha Jacket",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": "VN",
+    "material": "겉감: 20D Hadron™ - 3L GORE-TEX® PRO, 78gsm, FC0 DWR - 나일론 94%, 폴리아릴레이트 6% + ePE·PU 멤브레인, 이면 나일론 100% / 배색: 50D Hadron™- 3L GORE-TEX® PRO ePE, 99 gsm, FC0 DWR - 나일론 94%, 폴리아릴레이트 6% + ePE·PU 멤브레인, 이면 나일론 100% / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
+    "care": "세탁기 중간 온도, 건조기 일반·중간 온도, 표백 금지, 드라이클리닝 금지, 다림질 금지, 단독 세탁, 섬유유연제 사용 금지, 세탁 전 여밈 모두 잠그기, 두 번 헹구기, 젖은 채로 방치 금지, 건조 후 즉시 꺼내기",
+    "manufacturer": "Arc'teryx Equipment",
+    "weightG": 358,
+    "details": {
+      "description": "알파 재킷은 1g도 아쉬운 빠르고 기술적인 등반을 위해 만들었어요. 그러면서도 믿을 만한 알파인 보호막이라는 조건은 양보하지 않았고요. GORE-TEX PRO ePE에 50D Hadron™ 겉감을 더해 방수·투습과 마모 저항 사이의 균형을 잡았고, 거친 지형과 변하는 날씨에서 매일 입기에 알맞아요. 하네스와 함께 쓸 수 있는 구조와 정교한 입체 패턴으로, 어떤 날씨에서도 오를 수 있게 만든 재킷이에요.\n\n더 두꺼운 옵션이 필요하다면 Alpha SV Jacket를 보세요.",
+      "productTip": null,
+      "fit": {
+        "label": "레귤러",
+        "text": "가슴·허리·엉덩이·허벅지를 편안하게 재단한 클래식 핏이에요. 움직임이 자유롭고 실루엣이 살아 있으며, 다른 레이어 위나 아래에 편하게 겹쳐 입을 수 있어요."
+      },
+      "groups": [
+        {
+          "label": "주요 특성",
+          "values": [
+            "방수",
+            "방풍",
+            "통기성",
+            "내구성"
+          ]
+        },
+        {
+          "label": "구조",
+          "values": [
+            "PFAS를 의도적으로 넣지 않은 GORE-TEX® PRO ePE 원단이 가볍고 튼튼하게 방수·방풍·투습으로 보호해요",
+            "아크테릭스 자체 개발 Hadron™ 겉감이 초경량 성능과 알파인에서 검증된 내구성을 줘요"
+          ]
+        },
+        {
+          "label": "소매",
+          "values": [
+            "소매단의 조절되는 Velcro® 여밈"
+          ]
+        },
+        {
+          "label": "디자인과 핏",
+          "values": [
+            "총장(뒤 중심 기준): M 사이즈 78cm · 사이즈마다 달라져요"
+          ]
+        },
+        {
+          "label": "원단 처리",
+          "values": [
+            "FC0 DWR(내구성 발수) 처리로 물기를 튕겨 내고 PFAS를 의도적으로 넣지 않았어요"
+          ]
+        },
+        {
+          "label": "밑단",
+        

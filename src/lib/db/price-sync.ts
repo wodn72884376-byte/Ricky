@@ -1,53 +1,53 @@
 /**
- * 공식몰 가격이 바뀌면 판매가를 따라 바꾼다 — 순수 계산. 쓰기는 `scripts/load-stock.mjs` 가 한다.
+ * 공식몰 가격에 맞춰 판매가를 정한다 — 순수 계산. 쓰기는 `scripts/load-stock.mjs` 가 한다.
  *
- * ## 왜 공식으로 새로 계산하지 않고 비율로 옮기는가
- * 판매가는 두 갈래로 정해져 왔다 — 엑셀 가격표(사람이 마진을 정한 값)와
- * `priceFromCad` 공식. 공식으로 다시 계산하면 엑셀 상품의 마진이 조용히 바뀐다.
- * 그래서 **지금 판매가가 원가 대비 몇 배인지를 그대로 두고** 원가만 바꾼다:
+ * ## 공식으로 다시 계산한다 (2026-11-16 운영자 결정)
+ *   새 판매가 = computeStorePrice(공식몰가, 카테고리, 브랜드)    (src/lib/pricing)
  *
- *   새 판매가 = ceil100( 지금 판매가 × 새 매입원가 / 지금 매입원가 )
- *   매입원가  = 공식몰가 × (1 + GST) + 배대지 핸들링     (src/lib/pricing 과 같은 정의)
+ * 예전엔 "지금 판매가가 원가의 몇 배인지" 를 지킨 채 원가만 옮겼다. 엑셀 가격표에서 사람이
+ * 정한 마진을 조용히 바꾸지 않으려던 것인데, 판매가를 전 상품 같은 공식으로 정하기로 하면서
+ * 그 이유가 사라졌다. 비율로 옮기면 옛 공식의 마진이 영영 남는다.
  *
- * 환율이 분자·분모에서 지워지므로 환율 값이 없어도 계산된다.
+ * 그래서 **원가가 그대로여도** 공식이 말하는 판매가와 다르면 바꾼다 — 공식이 바뀐 뒤 첫 적재에서
+ * 전 상품이 새 공식으로 옮겨 간다.
  *
  * ## 무엇은 건드리지 않는가
  * - 선매입(`preheld`): 이미 산 물건이다. 공식몰가가 바뀌어도 우리 원가는 그대로다.
- * - 관측가가 없거나(수집 실패) 지금 원가와 같은 것.
- * - 기준 원가·판매가가 없는 것: 비율을 낼 수 없다. 지어내지 않고 건너뛴다.
+ * - 관측가가 없는 것(수집 실패): 지어내지 않는다.
+ * - 판매가를 사람이 정한 상품(`price_manual`): 판매가는 두고 원가만 공식몰가로 옮긴다.
  *
  * 판매가는 고객에게 통합 단일가로만 나간다 (CLAUDE.md 규칙 1). 금액은 전부 정수다 (규칙 2).
  */
-import { ceilTo } from '../money';
-import { DEFAULT_PRICING_CONFIG, type PricingConfig } from '../pricing';
+import { computeStorePrice } from '../pricing';
 
 export type PriceSyncRow = {
   variantId: string;
   listingId: string;
   stockType: 'preheld' | 'on_demand';
+  /** 상품 카테고리 — 마진이 갈린다(아우터 10% · 그 외 15%) */
+  category: string | null;
+  /** 브랜드 슬러그 — 캐나다구스·코치는 카테고리와 상관없이 5% */
+  brandSlug: string | null;
   /** 지금 DB 의 원가(공식몰가, CAD cent) */
   costCadCents: number | null;
   /** 지금 DB 의 판매가(원) */
   priceKrw: number | null;
   /** 이번에 공식몰에서 본 가격(CAD cent) */
   observedCadCents: number | null;
+  /** 관리자가 판매가를 직접 정한 상품(products.price_manual). 판매가는 두고 원가만 따라간다 */
+  priceManual?: boolean;
 };
 
 export type PriceChange = {
   variantId: string;
   listingId: string;
   type: 'price_up' | 'price_down';
-  before: { cost_cad_cents: number; price_krw: number };
+  before: { cost_cad_cents: number | null; price_krw: number | null };
   after: { cost_cad_cents: number; price_krw: number };
 };
 
-function landedCents(cadCents: number, config: PricingConfig): number {
-  return Math.round(cadCents * (1 + config.gstRate)) + config.handlingFeeCadCents;
-}
-
 export function planPriceSync(
   rows: readonly PriceSyncRow[],
-  config: PricingConfig = DEFAULT_PRICING_CONFIG,
 ): { changes: PriceChange[]; skipped: { variantId: string; reason: string }[] } {
   const changes: PriceChange[] = [];
   const skipped: { variantId: string; reason: string }[] = [];
@@ -55,22 +55,23 @@ export function planPriceSync(
   for (const r of rows) {
     if (r.stockType !== 'on_demand') continue;
     const observed = r.observedCadCents;
-    if (observed == null || observed <= 0 || observed === r.costCadCents) continue;
-    if (r.costCadCents == null || r.costCadCents <= 0 || r.priceKrw == null || r.priceKrw <= 0) {
-      skipped.push({ variantId: r.variantId, reason: '기준 원가·판매가가 없어 비율을 낼 수 없다' });
-      continue;
-    }
+    if (observed == null || observed <= 0) continue;
 
-    // 정수 곱셈 후 한 번만 나눈다 — float 누적을 피한다 (규칙 2)
-    const price = ceilTo(
-      (r.priceKrw * landedCents(observed, config)) / landedCents(r.costCadCents, config),
-      config.roundToKrw,
-    );
+    // 사람이 정한 판매가는 그대로 둔다 — 공식으로 되돌리면 고친 의미가 없다 (20261116000022)
+    const price =
+      r.priceManual && r.priceKrw != null
+        ? r.priceKrw
+        : computeStorePrice(observed, r.category ?? '', r.brandSlug ?? '').priceKrw;
+    if (observed === r.costCadCents && price === r.priceKrw) continue;
 
+    const up =
+      r.costCadCents != null && observed !== r.costCadCents
+        ? observed > r.costCadCents
+        : price > (r.priceKrw ?? 0);
     changes.push({
       variantId: r.variantId,
       listingId: r.listingId,
-      type: observed > r.costCadCents ? 'price_up' : 'price_down',
+      type: up ? 'price_up' : 'price_down',
       before: { cost_cad_cents: r.costCadCents, price_krw: r.priceKrw },
       after: { cost_cad_cents: observed, price_krw: price },
     });

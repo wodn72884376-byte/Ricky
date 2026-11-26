@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { originNoteFor } from '@/lib/disclosure';
 
 /**
  * 상품 등록·수정이 공유하는 입력 규격.
@@ -135,6 +136,8 @@ export const UpdateSchema = z.object({
 /** 게시하려면 있어야 하는 것들. DB의 products_disclosure_complete와 같은 목록이다. */
 export function missingForPublish(input: {
   originCountry: string;
+  /** 제조국 나열 표기가 있는 브랜드(disclosure.ts)는 코드 없이도 게시할 수 있다 */
+  brandSlug?: string;
   material?: string;
   care?: string;
   manufacturer?: string;
@@ -142,7 +145,7 @@ export function missingForPublish(input: {
   smartstoreUrl?: string;
 }): Record<string, string> {
   const missing: Record<string, string> = {};
-  if (!input.originCountry) missing.originCountry = '게시하려면 원산지가 필요합니다. 실물 라벨이나 공식몰 상품 페이지를 확인해 주십시오.';
+  if (!input.originCountry && !originNoteFor(input.brandSlug)) missing.originCountry = '게시하려면 원산지가 필요합니다. 실물 라벨이나 공식몰 상품 페이지를 확인해 주십시오.';
   if (!input.material) missing.material = '게시하려면 소재 표기가 필요합니다.';
   if (!input.care) missing.care = '게시하려면 취급 시 주의사항이 필요합니다.';
   if (!input.manufacturer) missing.manufacturer = '게시하려면 제조자가 필요합니다.';

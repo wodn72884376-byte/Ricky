@@ -1,0 +1,178 @@
+{
+  "Arc'teryx": {
+    "name": "Alpha Jacket",
+    "slug": "arcteryx-alpha-jacket-men",
+    "has_details": true,
+    "details": {
+      "description": "알파 재킷은 1g도 아쉬운 빠르고 기술적인 등반을 위해 만들었어요. 그러면서도 믿을 만한 알파인 보호막이라는 조건은 양보하지 않았고요. GORE-TEX PRO ePE에 50D Hadron™ 겉감을 더해 방수·투습과 마모 저항 사이의 균형을 잡았고, 거친 지형과 변하는 날씨에서 매일 입기에 알맞아요. 하네스와 함께 쓸 수 있는 구조와 정교한 입체 패턴으로, 어떤 날씨에서도 오를 수 있게 만든 재킷이에요.\n\n더 두꺼운 옵션이 필요하다면 Alpha SV Jacket를 보세요.",
+      "productTip": null,
+      "fit": {
+        "label": "레귤러",
+        "text": "가슴·허리·엉덩이·허벅지를 편안하게 재단한 클래식 핏이에요. 움직임이 자유롭고 실루엣이 살아 있으며, 다른 레이어 위나 아래에 편하게 겹쳐 입을 수 있어요."
+      },
+      "groups": [
+        {
+          "label": "주요 특성",
+          "values": [
+            "방수",
+            "방풍",
+            "통기성",
+            "내구성"
+          ]
+        },
+        {
+          "label": "구조",
+          "values": [
+            "PFAS를 의도적으로 넣지 않은 GORE-TEX® PRO ePE 원단이 가볍고 튼튼하게 방수·방풍·투습으로 보호해요",
+            "아크테릭스 자체 개발 Hadron™ 겉감이 초경량 성능과 알파인에서 검증된 내구성을 줘요"
+          ]
+        },
+        {
+          "label": "소매",
+          "values": [
+            "소매단의 조절되는 Velcro® 여밈"
+          ]
+        },
+        {
+          "label": "디자인과 핏",
+          "values": [
+            "총장(뒤 중심 기준): M 사이즈 78cm · 사이즈마다 달라져요"
+          ]
+        },
+        {
+          "label": "원단 처리",
+          "values": [
+            "FC0 DWR(내구성 발수) 처리로 물기를 튕겨 내고 PFAS를 의도적으로 넣지 않았어요"
+          ]
+        },
+        {
+          "label": "밑단",
+          "values": [
+            "벙어리장갑이나 장갑을 낀 채로 쓰기 쉬운 Cohaesive™ 밑단 조절 장치"
+          ]
+        },
+        {
+          "label": "후드",
+          "values": [
+            "조절되는 StormHood™"
+          ]
+        },
+        {
+          "label": "포켓",
+          "values": [
+            "안쪽 지퍼 보안 포켓",
+            "안쪽 덤프 포켓 1개",
+            "지퍼 가슴 포켓은 하네스와 배낭을 멘 채로도 꺼내기 쉬워요",
+            "하네스와 함께 쓸 수 있는 가슴 포켓 2개"
+          ]
+        },
+        {
+          "label": "스노스포츠 기능",
+          "values": [
+            "RECCO® 리플렉터가 조난 시 수색·구조를 도와요"
+          ]
+        },
+        {
+          "label": "지속가능성",
+          "values": [
+            "bluesign® 기준을 충족하는 공정으로 만든 소재가 들어갔어요",
+            "원액 염색 이면",
+            "PFAS(과불화화합물) 규제 준수",
+            "원액 염색 겉면"
+          ]
+        },
+        {
+          "label": "지퍼",
+          "values": [
+            "겨드랑이 지퍼로 열을 쉽게 빼요"
+          ]
+        }
+      ],
+      "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/alpha-jacket-0932"
+    },
+    "material": "겉감: 20D Hadron™ - 3L GORE-TEX® PRO, 78gsm, FC0 DWR - 나일론 94%, 폴리아릴레이트 6% + ePE·PU 멤브레인, 이면 나일론 100% / 배색: 50D Hadron™- 3L GORE-TEX® PRO ePE, 99 gsm, FC0 DWR - 나일론 94%, 폴리아릴레이트 6% + ePE·PU 멤브레인, 이면 나일론 100% / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있어요",
+    "care": "세탁기 중간 온도, 건조기 일반·중간 온도, 표백 금지, 드라이클리닝 금지, 다림질 금지, 단독 세탁, 섬유유연제 사용 금지, 세탁 전 여밈 모두 잠그기, 두 번 헹구기, 젖은 채로 방치 금지, 건조 후 즉시 꺼내기",
+    "specs": []
+  },
+  "Coach": {
+    "name": "Brooklyn Shoulder Bag 28",
+    "slug": "coach-brooklyn-shoulder-bag-28-women",
+    "has_details": false,
+    "details": null,
+    "material": "우븐 가죽",
+    "care": null,
+    "specs": [
+      [
+        {
+          "label": "치수",
+          "values": [
+            "가로 29.2cm · 세로 22.2cm · 폭 7cm"
+          ]
+        },
+        {
+          "label": "소재",
+          "values": [
+            "우븐 레더"
+          ]
+        },
+        {
+          "label": "손잡이",
+          "values": [
+            "손잡이 · 드롭 26.7cm"
+          ]
+        },
+        {
+          "label": "특징",
+          "values": [
+            "마그네틱 스냅 여밈"
+          ]
+        }
+      ]
+    ]
+  },
+  "Polo Ralph Lauren": {
+    "name": "Cable-Knit Cotton Cardigan",
+    "slug": "polo-cable-knit-cotton-cardigan-men",
+    "has_details": false,
+    "details": null,
+    "material": "100% 면",
+    "care": "기계 세탁 가능.",
+    "specs": []
+  },
+  "lululemon": {
+    "name": "Extra Large Claw Hair Clip",
+    "slug": "lululemon-extra-large-claw-hair-clip-women",
+    "has_details": false,
+    "details": null,
+    "material": "전체: 70% 리사이클 폴리메틸메타크릴레이트(PMMA), 30% 폴리메틸메타크릴레이트(PMMA)",
+    "care": "젖은 천으로 닦기",
+    "specs": []
+  },
+  "Canada Goose": {
+    "name": "Crofton Hoodie",
+    "slug": "canada-goose-crofton-hoodie-kids",
+    "has_details": false,
+    "details": null,
+    "material": null,
+    "care": null,
+    "specs": []
+  },
+  "Nobis": {
+    "name": "Alta Performance Shell Jacket",
+    "slug": "nobis-alta-performance-shell-jacket-men",
+    "has_details": false,
+    "details": null,
+    "material": null,
+    "care": "기계 세탁 가능",
+    "specs": []
+  },
+  "TUMI": {
+    "name": "Dynamic Backpack",
+    "slug": "tumi-dynamic-backpack",
+    "has_details": false,
+    "details": null,
+    "material": null,
+    "care": null,
+    "specs": []
+  }
+}

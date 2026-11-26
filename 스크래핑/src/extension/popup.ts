@@ -20,6 +20,8 @@ export const POPUP_HTML = String.raw`<!doctype html>
 <div class="row"><span class="dim">상태</span><b id="st">—</b></div>
 <div class="row"><span class="dim">마지막 수집</span><span id="last">—</span></div>
 <div class="row"><span class="dim">받은 상품</span><span id="got">—</span></div>
+<div class="row" id="errrow" hidden><span class="warn">실패 사유</span><span id="err"></span></div>
+<div class="row" id="retryrow" hidden><span class="dim">다시 시도</span><span id="retry"></span></div>
 <div class="row" id="blockrow" hidden><span class="warn">robots 가 막음</span><span id="blocked"></span></div>
 <div class="row" id="unkrow" hidden><span class="warn">robots 못 읽음</span><span id="unknown"></span></div>
 <div class="row" id="imgrow" hidden><span id="imglabel" class="dim">신규 상품 이미지</span><span id="imgs"></span></div>
@@ -46,6 +48,11 @@ async function paint() {
     : s.lastError ? '실패' : s.stopped ? '정지됨' : '대기';
   $('last').textContent = fmt(s.finishedAt);
   $('got').textContent = s.collected == null ? '—' : s.collected + '건';
+  // '실패' 한 단어로는 고칠 방법을 모른다 — 사유와 자동 재시도 시각을 같이 보인다
+  $('errrow').hidden = !s.lastError || !!s.running;
+  $('err').textContent = s.lastError || '';
+  $('retryrow').hidden = !s.nextRetryAt || !!s.running;
+  $('retry').textContent = fmt(s.nextRetryAt);
   /*
    * 둘을 합치면 안 된다 — 고치는 방법이 정반대다.
    *   막음     = 공식몰이 그 경로를 금지했다. 우리가 할 일은 없다.

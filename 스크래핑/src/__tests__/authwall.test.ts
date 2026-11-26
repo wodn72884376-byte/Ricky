@@ -161,7 +161,9 @@ describe('확장 — 수집하는 사이에 페이지가 넘어가면', () => {
     let onUpdated: ((id: number, info: { status?: string }) => void) | null = null;
     const chrome = {
       runtime: { onInstalled: { addListener() {} }, onStartup: { addListener() {} }, onMessage: { addListener() {} } },
-      alarms: { onAlarm: { addListener() {} } },
+      alarms: { onAlarm: { addListener() {} }, create() {}, clear: async () => true },
+      windows: { getAll: async () => [{ id: 1, focused: true }], get: async () => ({ id: 1 }), create: async () => ({ id: 2 }), remove: async () => {} },
+      storage: { local: { get: async () => ({}), set: async () => {}, remove: async () => {} } },
       tabs: {
         create: async () => ({ id: 7 }),
         get: async () => ({ id: 7, url }),
@@ -252,7 +254,8 @@ describe('확장 — 로그인으로 넘어간 주소는 하루 쉰다', () => {
     const saved: Array<{ batch: Array<{ error?: string }> }> = [];
     const chrome = {
       runtime: { onInstalled: { addListener() {} }, onStartup: { addListener() {} }, onMessage: { addListener() {} } },
-      alarms: { onAlarm: { addListener() {} } },
+      alarms: { onAlarm: { addListener() {} }, create() {}, clear: async () => true },
+      windows: { getAll: async () => [{ id: 1, focused: true }], get: async () => ({ id: 1 }), create: async () => ({ id: 2 }), remove: async () => {} },
       storage: {
         local: {
           get: async (k: string) => ({ [k]: store[k] }),

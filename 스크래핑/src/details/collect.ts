@@ -23,10 +23,11 @@ import { detectBlockPage } from '../extract/blockpage.ts';
 import { CAPTURE_FILE_PREFIX, type DocSection, type StockCapture } from '../stock/bookmarklet.ts';
 import { readDisclosure, SNIFFED, type Disclosure } from './disclose.ts';
 import { catalogProducts } from '../stock/products.ts';
+import { mergeProductText, readProductText, type ProductText } from './product-text.ts';
 
 export type DisclosureFile = Record<
   string,
-  { material?: string; care?: string; origin?: string; originText?: string; source: string }
+  { material?: string; care?: string; origin?: string; originText?: string; region?: string; source: string }
 >;
 
 /**
@@ -39,6 +40,31 @@ export type DisclosureFile = Record<
  * 실측 사고: 캐나다구스 8페이지를 북마클릿으로 걷었는데 고시 항목이 한 건도 안 들어왔다.
  * 확장이 못 열어서 북마클릿으로 받은 브랜드가 정작 여기서 통째로 버려지고 있었다.
  */
+/**
+ * 캡처 하나 → 상품마다 **페이지별** 구획 목록. 같은 상품의 색상 페이지가 여럿이면 모두 남긴다.
+ *
+ * 마지막 페이지만 남기면 앞 페이지에서 읽은 항목이 사라진다 — 실측(2026-11-15): 캐나다구스
+ * 아동 7개가 색상마다 페이지가 따로인데, 마지막 색상 페이지에 원산지 줄이 없어서
+ * `MADE IN CANADA` 가 통째로 빠졌다. 페이지마다 한 회차로 보고 mergeRounds 가 합친다.
+ */
+export function roundsBySlug(
+  capture: StockCapture,
+  slugOfUrl?: (url: string) => string | null,
+): Map<string, DocSection[][]> {
+  const out = new Map<string, DocSection[][]>();
+  const items: Array<{ url?: string; slug?: string; sections?: DocSection[] }> = capture.batch
+    ?.length
+    ? (capture.batch as Array<{ url?: string; slug?: string; sections?: DocSection[] }>)
+    : [{ url: capture.url, sections: capture.sections }];
+  for (const b of items) {
+    if (!b.sections?.length) continue;
+    const slug = b.slug || (b.url && slugOfUrl ? slugOfUrl(b.url) : null);
+    if (!slug) continue;
+    out.set(slug, [...(out.get(slug) ?? []), b.sections]);
+  }
+  return out;
+}
+
 export function sectionsBySlug(
   capture: StockCapture,
   slugOfUrl?: (url: string) => string | null,
@@ -93,6 +119,15 @@ export async function collectDisclosure(
   slugOfUrl?: (url: string) => string | null,
   serverPages: Array<{ slug: string; url: string }> = [],
 ): Promise<DisclosureFile> {
+  return disclosureOf(await readRounds(dir, slugOfUrl, serverPages));
+}
+
+/** 상품마다 회차별 구획. 고시와 상세 문구가 같은 회차를 읽는다 — 파일을 두 번 열지 않는다. */
+async function readRounds(
+  dir: string,
+  slugOfUrl?: (url: string) => string | null,
+  serverPages: Array<{ slug: string; url: string }> = [],
+): Promise<Map<string, DocSection[][]>> {
   const files = (await readdir(dir))
     .filter((f) => f.startsWith(CAPTURE_FILE_PREFIX) && f.endsWith('.json'))
     .sort();
@@ -108,8 +143,8 @@ export async function collectDisclosure(
   for (const f of files) {
     try {
       const capture = JSON.parse(await readFile(join(dir, f), 'utf8')) as StockCapture;
-      for (const [slug, sections] of sectionsBySlug(capture, slugOfUrl)) {
-        bySlug.set(slug, [...(bySlug.get(slug) ?? []), sections]);
+      for (const [slug, pages] of roundsBySlug(capture, slugOfUrl)) {
+        bySlug.set(slug, [...(bySlug.get(slug) ?? []), ...pages]);
       }
     } catch {
       // 형식이 다른 파일은 조용히 넘긴다 — import 쪽이 이미 세고 있다
@@ -121,6 +156,10 @@ export async function collectDisclosure(
     bySlug.set(slug, [...(bySlug.get(slug) ?? []), sections]);
   }
 
+  return bySlug;
+}
+
+function disclosureOf(bySlug: Map<string, DocSection[][]>): DisclosureFile {
   const out: DisclosureFile = {};
   for (const [slug, rounds] of bySlug) {
     const merged = mergeRounds(rounds.map(readDisclosure));
@@ -140,16 +179,18 @@ export function mergeRounds(rounds: Disclosure[]): Disclosure {
     care: last('care'),
     origin: withOrigin?.origin ?? null,
     originText: withOrigin?.originText ?? null,
+    region: withOrigin ? null : last('region'),
   };
 }
 
 function toEntry(d: Disclosure): DisclosureFile[string] | null {
-  if (!d.material && !d.care && !d.origin) return null;
+  if (!d.material && !d.care && !d.origin && !d.region) return null;
   return {
     ...(d.material ? { material: d.material } : {}),
     ...(d.care ? { care: d.care } : {}),
     ...(d.origin ? { origin: d.origin } : {}),
     ...(d.originText ? { originText: d.originText } : {}),
+    ...(d.region ? { region: d.region } : {}),
     source: 'collected',
   };
 }
@@ -185,8 +226,23 @@ export async function writeDisclosure(
   slugOfUrl?: (url: string) => string | null,
   serverPages: Array<{ slug: string; url: string }> = serverDisclosurePages(),
 ): Promise<{ path: string; count: number }> {
-  const data = await collectDisclosure(dir, slugOfUrl, serverPages);
+  const rounds = await readRounds(dir, slugOfUrl, serverPages);
+  const data = disclosureOf(rounds);
   const path = join(fileURLToPath(runtime.paths.app), 'scripts', 'product-disclosure.json');
+  await writeProductText(rounds);
+
+  /*
+   * 서버에서 받는 페이지가 이번에 실패했으면 **직전 값을 남긴다.**
+   * 서버 페이지는 캡처 파일이 없어 그 회차가 유일한 출처다 — 실패를 빈손으로 쓰면
+   * 예전에 제대로 읽은 고시가 지워진다. 실측(2026-11-14): 노비스가 429 를 돌려줘
+   * 3개 상품의 소재·관리가 파일에서 통째로 빠졌다.
+   */
+  const previous = await readFile(path, 'utf8')
+    .then((t) => JSON.parse(t) as DisclosureFile)
+    .catch(() => ({}) as DisclosureFile);
+  for (const pg of serverPages) {
+    if (!data[pg.slug] && previous[pg.slug]) data[pg.slug] = previous[pg.slug]!;
+  }
 
   const withNote = {
     _주석: [
@@ -202,4 +258,27 @@ export async function writeDisclosure(
   const count = Object.keys(data).length;
   log.ok(`고시 항목 ${count}건 → ${path}`);
   return { path, count };
+}
+
+/**
+ * 상품 상세 문구(소개 문단 · 디테일 목록) → `스마일리키/scripts/product-text.json`.
+ * 카탈로그 임포트가 `details.txt` 에 없는 부분을 여기서 채운다 (scripts/brand-details.mjs).
+ */
+async function writeProductText(bySlug: Map<string, DocSection[][]>): Promise<void> {
+  const data: Record<string, ProductText> = {};
+  for (const [slug, rounds] of bySlug) {
+    const t = mergeProductText(rounds.map(readProductText));
+    if (t) data[slug] = t;
+  }
+  const path = join(fileURLToPath(runtime.paths.app), 'scripts', 'product-text.json');
+  const withNote = {
+    _주석: [
+      '확장·북마클릿이 상품 페이지에서 걷어 온 상세 문구(HIGHLIGHTS · DETAILS). npm run disclose 로 다시 만든다.',
+      '자동 생성 파일이다 — 손으로 고치면 다음 실행에 덮인다. 고칠 값은 상품 폴더의 details.txt 에 적는다(그쪽이 이긴다).',
+      '영문 원문 그대로다. 한국어는 scripts/brand-details.mjs 의 문장 사전이 붙인다.',
+    ],
+    ...data,
+  };
+  await writeFile(path, `${JSON.stringify(withNote, null, 2)}\n`, 'utf8');
+  log.ok(`상세 문구 ${Object.keys(data).length}건 → ${path}`);
 }

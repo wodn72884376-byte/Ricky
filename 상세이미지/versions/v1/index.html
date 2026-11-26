@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RICKY - 네이버 스마트스토어 상세페이지 자동화 스튜디오</title>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  
+  <!-- Design System CSS (Pretendard & 860px Canvas) -->
+  <link rel="stylesheet" href="css/ricky-canvas.css">
+  <link rel="stylesheet" href="css/studio.css">
+
+  <!-- html2canvas for High-Res SmartStore Image Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+  <!-- ==========================================
+       STUDIO HEADER
+       ========================================== -->
+  <header class="studio-header">
+    <div class="studio-brand-group">
+      <div class="studio-logo">RICKY STUDIO</div>
+      <div class="studio-badge">알버타 직매입 상세페이지</div>
+    </div>
+
+    <!-- Prominent Product Quick Selector in Top Bar -->
+    <div class="studio-product-picker">
+      <select id="product-quick-select" class="product-quick-dropdown">
+        <!-- Dynamically populated with all products -->
+      </select>
+    </div>
+
+    <div class="studio-actions">
+      <button id="btn-toggle-drawer" class="btn-studio btn-secondary" title="상품 목록 열기/닫기">
+        <i class="fa-solid fa-list-ul"></i> 상품 목록
+      </button>
+      <button id="btn-open-register-modal" class="btn-studio btn-new-product">
+        <i class="fa-solid fa-plus"></i> 새 상품 직접 등록
+      </button>
+      <button id="btn-export-full" class="btn-studio btn-primary" title="세로 전체 1장 고화질 다운로드">
+        <i class="fa-solid fa-download"></i> 전체 통이미지 다운로드
+      </button>
+      <button id="btn-export-split" class="btn-studio btn-accent" title="스마트스토어 업로드용 5개 분할 다운로드">
+        <i class="fa-solid fa-scissors"></i> 규격 5분할 다운로드
+      </button>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       BRAND PILLS & EDIT NOTICE SUB-BAR
+       ========================================== -->
+  <div class="studio-subbar">
+    <div class="brand-pills-wrap">
+      <button class="brand-pill active" data-brand="ALL">전체 브랜드</button>
+      <button class="brand-pill" data-brand="아크테릭스">아크테릭스</button>
+      <button class="brand-pill" data-brand="폴로">폴로 랄프로렌</button>
+      <button class="brand-pill" data-brand="캐나다구스">캐나다구스</button>
+      <button class="brand-pill" data-brand="노비스">노비스</button>
+      <button class="brand-pill" data-brand="룰루레몬">룰루레몬</button>
+      <button class="brand-pill" data-brand="코치">코치</button>
+      <button class="brand-pill" data-brand="투미">투미</button>
+    </div>
+    <div class="edit-mode-indicator">
+      <i class="fa-solid fa-pen-to-square"></i>
+      <span>화면의 모든 글자는 클릭하여 직접 자유롭게 수정할 수 있습니다</span>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       WORKSPACE LAYOUT
+       ========================================== -->
+  <div class="studio-workspace">
+    
+    <!-- PRODUCT CATALOG DRAWER (COLLAPSIBLE) -->
+    <aside id="studio-catalog-drawer" class="studio-catalog-drawer">
+      
+      <!-- Search Box -->
+      <div class="catalog-search-box">
+        <div class="search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="catalog-search-input" class="search-input" placeholder="상품명, 모델명 검색 (예: Beta AR, Langford...)">
+        </div>
+      </div>
+
+      <!-- Catalog List -->
+      <div id="catalog-list-wrap" class="catalog-list-wrap">
+        <!-- Dynamically rendered -->
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer-stat">
+        <span id="catalog-count-text">연동 상품: 0개</span>
+        <span>캐나다 캘거리 직매입</span>
+      </div>
+
+    </aside>
+
+    <!-- CENTER STAGE: 860px NAVER SMARTSTORE CANVAS (FULL 8 SECTIONS) -->
+    <main id="canvas-stage" class="studio-canvas-stage">
+      
+      <!-- Hidden file input for slot click -->
+      <input type="file" id="rk-hidden-file-input" accept="image/*" style="display: none;">
+
+      <!-- ==========================================
+           860px NAVER CANVAS ROOT
+           ========================================== -->
+      <div id="smartstore-canvas">
+
+        <!-- ==========================================
+             SLICE 01: BRAND HERO & COLORWAYS
+             ========================================== -->
+        <div id="slice-1" class="rk-slice-wrap">
+          <!-- SECTION 01: BRAND HEADER & HERO (NO PRICE) -->
+          <section id="sec-brand-hero" class="rk-section">
+            
+            <!-- Brand Wordmark Header -->
+            <div class="rk-brand-header">
+              <div class="rk-brand-meta-group">
+                <div id="rk-brand-name-latin" class="rk-brand-name-latin" contenteditable="true">ARC'TERYX</div>
+                <div id="rk-brand-origin-badge" class="rk-brand-origin-badge" contenteditable="true">
+                  캐나다 알버타 공식 매장 직매입 셀렉션 · RICKY
+                </div>
+              </div>
+              <div class="rk-retailer-badge" contenteditable="true">ALBERTA DIRECT RETAIL</div>
+            </div>
+
+            <!-- Sourcing & PST 0% Advantage Notice -->
+            <div class="rk-sourcing-banner">
+              <div class="rk-sourcing-title">
+                <span class="rk-chip">공식 매장 매입</span>
+                <span id="rk-sourcing-head" contenteditable="true">캐나다 알버타 현지 매장 직접 매입 안내</span>
+              </div>
+              <p id="rk-sourcing-desc" class="rk-sourcing-desc" contenteditable="true">
+                본 상품은 캐나다 알버타주(캘거리) 공식 매장에서 주문 즉시 실물 재고를 확인하고 매입하여 안전하게 배송됩니다. 알버타주는 주 판매세(PST 0%)가 면제되는 지역으로 가장 합리적인 원가로 정품만을 전해드립니다.
+              </p>
+            </div>
+
+            <!-- Hero Main Content (NO PRICE) -->
+            <div class="rk-hero-content">
+              <div class="rk-hero-titles">
+                <div id="rk-hero-category" class="rk-hero-category" contenteditable="true">OUTDOOR / GORE-TEX JACKET</div>
+                <h1 id="rk-hero-title-en" class="rk-hero-title-en" contenteditable="true">BETA AR GORE-TEX JACKET MEN'S</h1>
+                <div id="rk-hero-title-kr" class="rk-hero-title-kr" contenteditable="true">아크테릭스 베타 AR 고어텍스 남성 재킷</div>
+              </div>
+
+              <!-- Full Bleed Hero Photo Dropzone -->
+              <div class="rk-hero-photo-wrap">
+                <div class="rk-photo-slot rk-aspect-hero" data-slot="slot-hero">
+                  <div class="rk-dropzone-placeholder">
+                    <i class="fa-solid fa-camera"></i>
+                    <div class="rk-dropzone-text">대표 상품 컷 (Hero Cut)</div>
+                    <div class="rk-dropzone-hint">클릭하시거나 이미지 파일을 이곳에 드래그해 주시기 바랍니다.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </section>
+
+          <!-- SECTION 02: COLORWAYS & REAL COLORS -->
+          <section id="sec-colorways" class="rk-section">
+            <div class="rk-color-section">
+              <div class="rk-color-header">
+                <div class="rk-tag-lead">AVAILABLE COLOURWAYS</div>
+                <h2 class="rk-heading-2" contenteditable="true">컬러 라인업 & 실물 컬러</h2>
+                <p id="rk-color-subtext" class="rk-sub-text" contenteditable="true">현지 공식 매장에서 취급하는 시즌 공식 컬러웨이입니다.</p>
+              </div>
+
+              <!-- Top Color Selector Chips Grid -->
+              <div id="rk-colorways-list" class="rk-colorways-list">
+                <!-- Dynamically populated color selection items with thumb + KR/EN name -->
+              </div>
+
+              <!-- Real Color Showcase Gallery -->
+              <div id="rk-color-showcase-wrap" class="rk-color-showcase-wrap">
+                <div class="rk-color-showcase-title-row">
+                  <div class="rk-tag-lead" style="margin: 0;">REAL COLOR CUTS</div>
+                  <div class="rk-color-showcase-lead">실물 컬러 상세 컷</div>
+                </div>
+                <div id="rk-color-showcase" class="rk-color-showcase-grid">
+                  <!-- Dynamically populated real photo cuts for each color -->
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+
+        <!-- ==========================================
+             SLICE 02: EDITORIAL LOOKBOOK
+             ========================================== -->
+        <div id="slice-2" class="rk-slice-wrap">
+          <!-- SECTION 03: ACTION LOOKBOOK & STYLING -->
+          <section id="sec-lookbook" class="rk-section">
+            <div class="rk-container">
+              <div class="rk-tag-lead">EDITORIAL LOOKBOOK</div>
+              <h2 class="rk-heading-2" contenteditable="true">실제 착용 실루엣 & 핏 가이드</h2>
+              <p id="rk-lookbook-desc" class="rk-sub-text" contenteditable="true">
+                혹독한 기후 환경에서의 자유로운 움직임을 위해 설계된 인체공학적 입체 패턴 실루엣입니다. 이너 레이어링을 고려한 최적의 핏감을 선사합니다.
+              </p>
+
+              <div class="rk-lookbook-stack">
+                <!-- Main Action Cut -->
+                <div class="rk-photo-slot rk-aspect-lookbook" data-slot="slot-look-1">
+                  <div class="rk-dropzone-placeholder">
+                    <i class="fa-solid fa-image"></i>
+                    <div class="rk-dropzone-text">룩북 01. 메인 아웃핏 전신/액션 컷</div>
+                    <div class="rk-dropzone-hint">착용 실루엣과 전체 기장감을 보여주는 사진</div>
+                  </div>
+                </div>
+
+                <!-- Pair Cuts -->
+                <div class="rk-lookbook-grid-2">
+                  <div class="rk-photo-slot rk-aspect-lookbook-half" data-slot="slot-look-2">
+                    <div class="rk-dropzone-placeholder">
+                      <i class="fa-solid fa-image"></i>
+                      <div class="rk-dropzone-text">룩북 02. 측면 / 움직임 컷</div>
+                      <div class="rk-dropzone-hint">자연스러운 드레이프와 핏</div>
+                    </div>
+                  </div>
+
+                  <div class="rk-photo-slot rk-aspect-lookbook-half" data-slot="slot-look-3">
+                    <div class="rk-dropzone-placeholder">
+                      <i class="fa-solid fa-image"></i>
+                      <div class="rk-dropzone-text">룩북 03. 상반신 / 후드 컷</div>
+                      <div class="rk-dropzone-hint">카라 높이 및 착용감</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rk-styling-tip-banner">
+                <div class="rk-styling-tip-title">STYLING TIP</div>
+                <div id="rk-styling-tip-text" class="rk-styling-tip-text" contenteditable="true">
+                  단독 착용은 물론, 간절기에는 플리스나 경량 다운 위에 쉘 재킷으로 레이어드하여 사계절 전천후 아우터로 활용하실 수 있습니다.
+                </div>
+              </div>
+
+            </div>
+          </section>
+        </div>
+
+
+        <!-- ==========================================
+             SLICE 03: 4 PROMISES & EVIDENTIAL INSPECTION
+             ========================================== -->
+        <div id="slice-3" class="rk-slice-wrap">
+          <!-- SECTION 04: 4 PROMISES & EVIDENTIAL INSPECTION -->
+          <section id="sec-promises-proof" class="rk-section">
+            <div class="rk-container">
+              
+              <div class="rk-tag-lead">RICKY PROMISES & EVIDENTIAL PROOF</div>
+              <h2 class="rk-heading-2" contenteditable="true">출고 전 실물 검수 & 정품 약속</h2>
+              <p class="rk-sub-text" contenteditable="true">
+                과장된 수식어 대신, 실제로 지키는 4가지 사실과 출고 검수 사진으로 정품을 증명합니다.
+              </p>
+
+              <div class="rk-promises-grid">
+                <div class="rk-promise-card">
+                  <div class="rk-promise-num">PROMISE 01</div>
+                  <div class="rk-promise-title" contenteditable="true">공식 매장 직접 매입</div>
+                  <div class="rk-promise-body" contenteditable="true">모든 상품은 캐나다 공식 매장에서 RICKY가 직접 매입합니다. 중간 유통 대리인을 거치지 않습니다.</div>
+                </div>
+
+                <div class="rk-promise-card">
+                  <div class="rk-promise-num">PROMISE 02</div>
+                  <div class="rk-promise-title" contenteditable="true">실물 검수 사진 보관</div>
+                  <div class="rk-promise-body" contenteditable="true">출고 전에 실물 택, 시리얼 번호, 봉제 마감 상태를 고화질로 촬영하여 기록을 철저히 보관합니다.</div>
+                </div>
+
+                <div class="rk-promise-card">
+                  <div class="rk-promise-num">PROMISE 03</div>
+                  <div class="rk-promise-title" contenteditable="true">정밀 패키징 & 항공 특송</div>
+                  <div class="rk-promise-body" contenteditable="true">완충재를 덧댄 정밀 박스 포장 후 캘거리 발 인천행 직행 항공 화물로 신속하게 출고합니다.</div>
+                </div>
+
+                <div class="rk-promise-card">
+                  <div class="rk-promise-num">PROMISE 04</div>
+                  <div class="rk-promise-title" contenteditable="true">매입 영수증 동봉</div>
+                  <div class="rk-promise-body" contenteditable="true">개인정보를 마스킹한 현지 매장 구매 영수증 및 인보이스 사본을 상품과 함께 동봉하여 전달합니다.</div>
+                </div>
+              </div>
+
+              <!-- Inspection Photo Grid -->
+              <div class="rk-inspection-banner">
+                <div class="rk-inspection-text-group">
+                  <div class="rk-inspection-title" contenteditable="true">출고 전 실제 검수 컷 (Inspection Photos)</div>
+                  <div class="rk-inspection-desc" contenteditable="true">실물 태그, 내부 케어라벨, 방수 심실링 마감을 확인하실 수 있습니다.</div>
+                </div>
+                <span class="rk-chip quiet">실물 검수 완료</span>
+              </div>
+
+              <div class="rk-lookbook-grid-2" style="margin-top: 16px;">
+                <div class="rk-photo-slot rk-aspect-macro" data-slot="slot-proof-1">
+                  <div class="rk-dropzone-placeholder">
+                    <i class="fa-solid fa-fingerprint"></i>
+                    <div class="rk-dropzone-text">검수 컷 01. 정품 택 & 시리얼 라벨</div>
+                    <div class="rk-dropzone-hint">실물 라벨 확대 컷</div>
+                  </div>
+                </div>
+
+                <div class="rk-photo-slot rk-aspect-macro" data-slot="slot-proof-2">
+                  <div class="rk-dropzone-placeholder">
+                    <i class="fa-solid fa-receipt"></i>
+                    <div class="rk-dropzone-text">검수 컷 02. 매입 인보이스 / 패키지</div>
+                    <div class="rk-dropzone-hint">출고 포장 상태 사진</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+        </div>
+
+        <!-- ==========================================
+             SLICE 04: TECHNICAL SPECS & SIZE MEASUREMENT
+             ========================================== -->
+        <div id="slice-4" class="rk-slice-wrap">
+          <!-- SECTION 05: TECHNICAL SPEC & MACRO DETAILS -->
+          <section id="sec-macro-specs" class="rk-section">
+            <div class="rk-container">
+
+              <div class="rk-tag-lead">TECHNICAL CRAFTSMANSHIP</div>
+              <h2 class="rk-heading-2" contenteditable="true">정교한 마감과 기능성 디테일</h2>
+              <p class="rk-sub-text" contenteditable="true">고기능성 원단과 정밀 봉제로 완성된 주요 구조입니다.</p>
+
+              <!-- 4 Macro Details -->
+              <div class="rk-macro-grid">
+                <div class="rk-macro-card">
+                  <div class="rk-photo-slot rk-aspect-macro" data-slot="slot-detail-1">
+                    <div class="rk-dropzone-placeholder">
+                      <i class="fa-solid fa-magnifying-glass-plus"></i>
+                      <div class="rk-dropzone-text">디테일 01. 스톰 후드 & 넥 라인</div>
+                    </div>
+                  </div>
+                  <div class="rk-macro-info">
+                    <div id="rk-dt-title-1" class="rk-macro-title" contenteditable="true">스톰후드 (StormHood™) & 하이넥 칼라</div>
+                    <div id="rk-dt-desc-1" class="rk-macro-desc" contenteditable="true">헬멧 착용이 가능하며 시야를 가리지 않는 원터치 조절 스토퍼 시스템.</div>
+                  </div>
+                </div>
+
+                <div class="rk-macro-card">
+                  <div class="rk-photo-slot rk-aspect-macro" data-slot="slot-detail-2">
+                    <div class="rk-dropzone-placeholder">
+                      <i class="fa-solid fa-magnifying-glass-plus"></i>
+                      <div class="rk-dropzone-text">디테일 02. WaterTight™ 방수 지퍼</div>
+                    </div>
+                  </div>
+                  <div class="rk-macro-info">
+                    <div id="rk-dt-title-2" class="rk-macro-title" contenteditable="true">YKK 방수 지퍼 & 핏 지퍼 벤트</div>
+                    <div id="rk-dt-desc-2" class="rk-macro-desc" contenteditable="true">플랩 없이도 빗물을 완벽 차단하며 겨드랑이 벤틸레이션으로 체온 조절.</div>
+                  </div>
+                </div>
+
+                <div class="rk-macro-card">
+                  <div class="rk-photo-slot rk-aspect-macro" data-slot="slot-detail-3">
+                    <div class="rk-dropzone-placeholder">
+                      <i class="fa-solid fa-magnifying-glass-plus"></i>
+                      <div class="rk-dropzone-text">디테일 03. 심실링 테이핑 & 자수 로고</div>
+                    </div>
+                  </div>
+                  <div class="rk-macro-info">
+                    <div id="rk-dt-title-3" class="rk-macro-title" contenteditable="true">마이크로 심실링 테이프 & 정밀 자수</div>
+                    <div id="rk-dt-desc-3" class="rk-macro-desc" contenteditable="true">원단 무게를 줄이고 투습 면적을 극대화한 초경량 심실링 테이핑 마감.</div>
+                  </div>
+                </div>
+
+                <div class="rk-macro-card">
+                  <div class="rk-photo-slot rk-aspect-macro" data-slot="slot-detail-4">
+                    <div class="rk-dropzone-placeholder">
+                      <i class="fa-solid fa-magnifying-glass-plus"></i>
+                      <div class="rk-dropzone-text">디테일 04. 커프스 & 햄라인 스트링</div>
+                    </div>
+                  </div>
+                  <div class="rk-macro-info">
+                    <div id="rk-dt-title-4" class="rk-macro-title" contenteditable="true">다이컷 벨크로 커프스 & 듀얼 스트링</div>
+                    <div id="rk-dt-desc-4" class="rk-macro-desc" contenteditable="true">장갑 착용 시에도 조절이 간편한 손목 벨크로와 찬바람 유입을 막는 밑단 스트링.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Technical Spec Table -->
+              <table class="rk-spec-table">
+                <tbody>
+                  <tr>
+                    <th contenteditable="true">원단 소재 (Material)</th>
+                    <td id="rk-spec-material" contenteditable="true">N80d Most Rugged 3L GORE-TEX PRO</td>
+                  </tr>
+                  <tr>
+                    <th contenteditable="true">방수 및 투습 성능</th>
+                    <td id="rk-spec-performance" contenteditable="true">28,000mm 이상 완전 방수 / RET &lt; 6 투습</td>
+                  </tr>
+                  <tr>
+                    <th contenteditable="true">제조국 / 원산지</th>
+                    <td id="rk-spec-origin" contenteditable="true">캐나다 (Canada) 공식 매장 정품 매입</td>
+                  </tr>
+                  <tr>
+                    <th contenteditable="true">주요 추천 활동</th>
+                    <td id="rk-spec-activities" contenteditable="true">올라운드 마운티니어링, 알파인 클라이밍, 트레킹, 데일리</td>
+                  </tr>
+                </tbody>
+              </table>
+
+            </div>
+          </section>
+
+          <!-- SECTION: OFFICIAL PRODUCT DETAILS (공식몰 제품 상세) -->
+          <section id="sec-product-details" class="rk-section">
+            <div class="rk-container">
+              <div class="rk-tag-lead">OFFICIAL PRODUCT DETAILS</div>
+              <h2 id="rk-pdp-main-title" class="rk-heading-2" contenteditable="true">제품 상세</h2>
+              <p class="rk-sub-text" contenteditable="true">캐나다 공식 스펙 및 구조적 특성을 한국어로 정밀 검증한 공식 상세 정보입니다.</p>
+
+              <!-- Main Editorial Description -->
+              <div id="rk-pdp-description" class="rk-pdp-description" contenteditable="true">
+                <!-- Rendered paragraphs -->
+              </div>
+
+              <!-- Product Tip (if available) -->
+              <div id="rk-pdp-tip-box" class="rk-pdp-tip-box" style="display: none;">
+                <i class="fa-solid fa-circle-info rk-pdp-tip-icon"></i>
+                <div id="rk-pdp-tip-text" class="rk-pdp-tip-text" contenteditable="true"></div>
+              </div>
+
+              <!-- Fit Guide -->
+              <div id="rk-pdp-fit-box" class="rk-pdp-fit-box">
+                <div class="rk-pdp-fit-title">
+                  <span class="rk-pdp-fit-badge">FIT GUIDE</span>
+                  <span id="rk-pdp-fit-label" class="rk-pdp-fit-label" contenteditable="true">핏 · 레귤러</span>
+                </div>
+                <div id="rk-pdp-fit-text" class="rk-pdp-fit-text" contenteditable="true">가슴·허리·엉덩이·허벅지를 편안하게 재단한 클래식 핏입니다. 움직임이 자유롭고 실루엣이 살아 있으며, 다른 레이어와 편안하게 레이어링할 수 있습니다.</div>
+              </div>
+
+              <!-- Official Feature Groups (주요 특성, 구조, 소매, 후드, 포켓, 지속가능성, 지퍼 등) -->
+              <div id="rk-pdp-groups-wrap" class="rk-pdp-groups-wrap">
+                <div class="rk-pdp-groups-title">기능 및 구조적 사양 (Specifications)</div>
+                <dl id="rk-pdp-groups-dl" class="rk-pdp-groups-dl">
+                  <!-- Dynamically generated rows -->
+                </dl>
+              </div>
+
+              <!-- Meta Grid: Material, Care, Origin -->
+              <div class="rk-pdp-meta-grid">
+                <div class="rk-pdp-meta-card">
+                  <div class="rk-pdp-meta-label"><i class="fa-solid fa-layer-group"></i> 소재 구성 (Material)</div>
+                  <div id="rk-pdp-material" class="rk-pdp-meta-value" contenteditable="true">N80d Most Rugged 3L GORE-TEX PRO</div>
+                </div>
+                <div class="rk-pdp-meta-card">
+                  <div class="rk-pdp-meta-label"><i class="fa-solid fa-soap"></i> 관리 및 세탁 (Care)</div>
+                  <div id="rk-pdp-care" class="rk-pdp-meta-value" contenteditable="true">세탁기 중간 온도, 건조기 일반·중간 온도, 표백 금지, 섬유유연제 사용 금지</div>
+                </div>
+                <div class="rk-pdp-meta-card">
+                  <div class="rk-pdp-meta-label"><i class="fa-solid fa-earth-americas"></i> 원산지 및 중량 (Origin & Weight)</div>
+                  <div id="rk-pdp-origin-wt" class="rk-pdp-meta-value" contenteditable="true">제조국: 캐나다/베트남 · 중량: 약 358g</div>
+                </div>
+              </div>
+
+              <!-- Official Source Verification Note -->
+              <div class="rk-pdp-source-note">
+                <div class="rk-pdp-source-left">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span id="rk-pdp-source-text">공식몰 표기를 한국어로 옮긴 내용입니다.</span>
+                </div>
+                <a id="rk-pdp-source-link" href="https://arcteryx.com/ca/en/" target="_blank" rel="noopener noreferrer" class="rk-pdp-source-link">
+                  공식몰 원문 확인 <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- SECTION 06: SIZE MEASUREMENT TABLE -->
+          <section id="sec-size-guide" class="rk-section">
+            <div class="rk-container">
+              
+              <div class="rk-tag-lead">MEASUREMENT GUIDE</div>
+              <h2 class="rk-heading-2" contenteditable="true">사이즈 실측 조견표</h2>
+              <p id="rk-size-subtext" class="rk-sub-text" contenteditable="true">브랜드 공식 가이드 치수이며, 보유하신 의류 치수와 대조해 보시기 바랍니다.</p>
+
+              <div class="rk-size-table-wrap">
+                <table class="rk-size-table">
+                  <thead id="rk-size-thead">
+                    <tr>
+                      <th contenteditable="true">사이즈 (SIZE)</th>
+                      <th contenteditable="true">가슴둘레 (Chest)</th>
+                      <th contenteditable="true">허리둘레 (Waist)</th>
+                      <th contenteditable="true">엉덩이둘레 (Hips)</th>
+                      <th contenteditable="true">소매길이 (Sleeve)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rk-size-tbody">
+                    <tr>
+                      <td contenteditable="true">S (95-100)</td>
+                      <td contenteditable="true">97 cm (38")</td>
+                      <td contenteditable="true">81 cm (32")</td>
+                      <td contenteditable="true">97 cm (38")</td>
+                      <td contenteditable="true">84 cm (33")</td>
+                    </tr>
+                    <tr>
+                      <td contenteditable="true">M (100-105)</td>
+                      <td contenteditable="true">102 cm (40")</td>
+                      <td contenteditable="true">86 cm (34")</td>
+                      <td contenteditable="true">102 cm (40")</td>
+                      <td contenteditable="true">86 cm (34")</td>
+                    </tr>
+                    <tr>
+                      <td contenteditable="true">L (105-110)</td>
+                      <td contenteditable="true">110 cm (43")</td>
+                      <td contenteditable="true">94 cm (37")</td>
+                      <td contenteditable="true">110 cm (43")</td>
+                      <td contenteditable="true">89 cm (35")</td>
+                    </tr>
+                    <tr>
+                      <td contenteditable="true">XL (110-115)</td>
+                      <td contenteditable="true">118 cm (46")</td>
+                      <td contenteditable="true">102 cm (40")</td>
+                      <td contenteditable="true">118 cm (46")</td>
+                      <td contenteditable="true">91 cm (36")</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="rk-size-notice" contenteditable="true">
+                * 해외 수입 브랜드 규격 특성상 국내 사이즈 대비 반 치수에서 한 치수 여유롭게 제작됩니다.
+              </div>
+
+            </div>
+          </section>
+        </div>
+
+        <!-- ==========================================
+             SLICE 05: CUSTOMS DDU, SHIPPING & CS
+             ========================================== -->
+        <div id="slice-5" class="rk-slice-wrap">
+          <!-- SECTION 07: CUSTOMS (DDU) & CANADIAN SHIPPING NOTICE -->
+          <section id="sec-customs-shipping" class="rk-section">
+            <div class="rk-container">
+
+              <div class="rk-tag-lead">SHIPPING & CUSTOMS</div>
+              <h2 class="rk-heading-2" contenteditable="true">배송 일정 및 관·부가세 안내</h2>
+              <p class="rk-sub-text" contenteditable="true">원칙에 기반한 투명한 통관 및 배송 일정 안내입니다.</p>
+
+              <div class="rk-policy-box">
+                
+                <!-- Customs DDU Notice -->
+                <div class="rk-policy-item">
+                  <div class="rk-policy-head">
+                    <i class="fa-solid fa-file-invoice-dollar" style="color: var(--rk-muted);"></i>
+                    <span contenteditable="true">관세·부가세 납부 안내 (DDU 방식)</span>
+                  </div>
+                  <div class="rk-policy-body" contenteditable="true">
+                    미화 150달러 이하(목록통관)는 관세와 부가세가 전액 면제됩니다. 미화 150달러를 초과하는 과세 대상 상품의 경우, 인천공항 세관 도착 시 관세사로부터 알림톡/문자가 발송되며 수취인께서 직접 납부해 주시면 통관이 신속하게 진행됩니다.
+                  </div>
+                </div>
+
+                <!-- PCCC Notice -->
+                <div class="rk-policy-item">
+                  <div class="rk-policy-head">
+                    <i class="fa-solid fa-id-card" style="color: var(--rk-muted);"></i>
+                    <span contenteditable="true">개인통관고유부호 일치 필수</span>
+                  </div>
+                  <div class="rk-policy-body" contenteditable="true">
+                    관세청 개인통관고유부호 검증 강화에 따라, <strong>수령인 성명 · 휴대폰 번호 · 통관부호 · 주소</strong>가 국세청 등록 정보와 정확히 일치해야 합니다. 불일치 시 통관이 보류될 수 있습니다.
+                  </div>
+                </div>
+
+                <!-- Shipping Timeline (5 Steps) -->
+                <div class="rk-policy-item">
+                  <div class="rk-policy-head">
+                    <i class="fa-solid fa-plane-departure" style="color: var(--rk-muted);"></i>
+                    <span contenteditable="true">캘거리 발 직행 항공 배송 프로세스</span>
+                  </div>
+                  <div class="rk-policy-body" contenteditable="true">
+                    주 3회 정기 출고 스케줄을 운영합니다. 캘거리 공식 매장 매입 후 <strong>영업일 기준 7~14일</strong> 이내에 안전하게 수령하실 수 있습니다.
+                  </div>
+
+                  <div class="rk-shipping-steps">
+                    <div class="rk-step-card">
+                      <div class="rk-step-num">STEP 01</div>
+                      <div class="rk-step-title" contenteditable="true">매장 매입</div>
+                      <div class="rk-step-desc" contenteditable="true">주문 즉시 캘거리 현지 공식 매장 매입</div>
+                    </div>
+                    <div class="rk-step-card">
+                      <div class="rk-step-num">STEP 02</div>
+                      <div class="rk-step-title" contenteditable="true">정밀 검수</div>
+                      <div class="rk-step-desc" contenteditable="true">실물 택, 시리얼, 봉제 검수 사진 기록</div>
+                    </div>
+                    <div class="rk-step-card">
+                      <div class="rk-step-num">STEP 03</div>
+                      <div class="rk-step-title" contenteditable="true">항공 특송</div>
+                      <div class="rk-step-desc" contenteditable="true">캘거리 발 밴쿠버 경유 인천 직행 탑재</div>
+                    </div>
+                    <div class="rk-step-card">
+                      <div class="rk-step-num">STEP 04</div>
+                      <div class="rk-step-title" contenteditable="true">세관 통관</div>
+                      <div class="rk-step-desc" contenteditable="true">인천세관 정식 수입 통관 및 검사</div>
+                    </div>
+                    <div class="rk-step-card">
+                      <div class="rk-step-num">STEP 05</div>
+                      <div class="rk-step-title" contenteditable="true">국내 배송</div>
+                      <div class="rk-step-desc" contenteditable="true">우체국/CJ대한통운 고객 자택 안심 배송</div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Wash & Care Guide Notice -->
+                <div class="rk-policy-item">
+                  <div class="rk-policy-head">
+                    <i class="fa-solid fa-shirt" style="color: var(--rk-muted);"></i>
+                    <span contenteditable="true">원단 소재 및 세탁 관리 가이드 (Wash & Care)</span>
+                  </div>
+                  <div id="rk-care-guide-text" class="rk-policy-body" contenteditable="true">
+                    세탁 시 의류 내부 케어라벨을 확인하시고, 중성세제를 사용하여 미온수 또는 찬물 단독 세탁을 권장합니다. 형태 변형을 방지하기 위해 직사광선을 피해 통풍이 잘되는 그늘에서 건조해 주시기 바랍니다.
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          </section>
+
+          <!-- SECTION 08: STATUTORY DISCLOSURE & CS -->
+          <section id="sec-legal-cs" class="rk-section">
+            <div class="rk-footer-notice">
+              <div class="rk-footer-title" contenteditable="true">판매자 법적 지위 및 배송 책임 고지</div>
+              <p contenteditable="true">
+                RICKY는 캐나다 현지 공식 매장에서 상품을 직접 매입해 판매하는 독립 소매 사업자입니다. 각 브랜드의 공식 수입사·총판·대리점이 아니며, 브랜드와 직접적인 제휴 관계는 없습니다. 국제 배송 중 발생한 파손·분실에 대한 1차 책임은 RICKY가 집니다.
+              </p>
+              <div class="rk-cs-row">
+                <span contenteditable="true">고객센터: 평일 오전 10시 ~ 오후 4시 (한국 시간 기준 운영)</span>
+                <span contenteditable="true">상담 채널: 네이버 톡톡 1:1 실시간 문의</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+      <!-- END #smartstore-canvas -->
+
+
+    </main>
+
+  </div>
+
+  <!-- FLOATING VIEWPORT ZOOM CONTROLS -->
+  <div class="canvas-floating-controls">
+    <button id="zoom-out" class="zoom-btn" title="축소"><i class="fa-solid fa-minus"></i></button>
+    <span id="zoom-text" class="zoom-level-text">100%</span>
+    <button id="zoom-in" class="zoom-btn" title="확대"><i class="fa-solid fa-plus"></i></button>
+    <button id="zoom-reset" class="zoom-btn" title="100% 초기화" style="margin-left: 2px;"><i class="fa-solid fa-rotate-left"></i></button>
+    <div class="canvas-width-indicator">860px 표준</div>
+  </div>
+
+  <!-- QUICK REGISTER PRODUCT MODAL -->
+  <div id="register-modal" class="studio-modal-backdrop">
+    <div class="studio-modal-box">
+      <div class="studio-modal-header">
+        <div class="studio-modal-title">새 상품 직접 등록 및 상세페이지 바로 생성</div>
+        <button id="register-modal-close" class="studio-modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="studio-modal-body">
+        
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="form-label">브랜드</label>
+            <select id="reg-brand" class="form-select">
+              <option value="아크테릭스">아크테릭스 (Arc'teryx)</option>
+              <option value="폴로">폴로 랄프로렌 (Polo Ralph Lauren)</option>
+              <option value="캐나다구스">캐나다구스 (Canada Goose)</option>
+              <option value="노비스">노비스 (Nobis)</option>
+              <option value="룰루레몬">룰루레몬 (Lululemon)</option>
+              <option value="코치">코치 (Coach)</option>
+              <option value="투미">투미 (Tumi)</option>
+              <option value="기타">직접 입력</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">카테고리</label>
+            <input type="text" id="reg-cat" class="form-input" placeholder="예: 아웃도어 고어텍스 재킷" value="아웃도어 재킷">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label">상품명 (한글 / 공식명)</label>
+          <input type="text" id="reg-name" class="form-input" placeholder="예: 아크테릭스 베타 AR 남성 재킷">
+        </div>
+
+        <div class="form-row">
+          <label class="form-label">상품 사진 업로드 (여러 장 드래그앤드롭 가능)</label>
+          <div id="reg-dropzone" class="file-drop-area">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 24px; color: #9CA3AF; margin-bottom: 8px;"></i>
+            <div style="font-size: 13px; font-weight: 600; color: #FFFFFF;">사진 파일을 여기에 끌어다 놓아 주시기 바랍니다.</div>
+            <div style="font-size: 11px; color: #9CA3AF;">대표컷, 룩북컷, 디테일 접사컷 등</div>
+          </div>
+          <input type="file" id="reg-file-input" multiple accept="image/*" style="display: none;">
+          <div id="reg-preview-count" style="font-size: 11.5px; color: #9CA3AF; margin-top: 6px;">선택된 사진: 0장</div>
+        </div>
+
+        <button id="btn-submit-register" class="btn-studio btn-primary" style="width: 100%; justify-content: center; padding: 12px; margin-top: 10px; font-size: 13px;">
+          상세페이지 바로 생성 및 적용
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT PROGRESS MODAL -->
+  <div id="export-modal" class="studio-modal-backdrop">
+    <div class="studio-modal-box">
+      <div class="studio-modal-header">
+        <div id="export-modal-title" class="studio-modal-title">네이버 스마트스토어 규격 이미지 생성 중</div>
+        <button id="export-modal-close" class="studio-modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="studio-modal-body">
+        <p id="export-modal-status" style="font-size: 13px; color: #D1D5DB; margin-bottom: 10px;">
+          고해상도(Retina 2x) 그래픽 변환 중...
+        </p>
+        <div class="export-progress-bar">
+          <div id="export-progress-fill" class="export-progress-fill"></div>
+        </div>
+      </div>
+      <div style="font-size: 11.5px; color: #9CA3AF; text-align: center;">
+        * 860px 표준 규격으로 스마트폰 화면에서도 글자가 선명하게 출력됩니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="studio-toast" class="studio-toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-msg">작업 내용이 적용되었습니다.</span>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="js/parent-catalog-data.js?v=2.2"></script>
+  <script src="js/products-data.js?v=2.2"></script>
+  <script src="js/studio.js?v=2.2"></script>
+</body>
+</html>
+

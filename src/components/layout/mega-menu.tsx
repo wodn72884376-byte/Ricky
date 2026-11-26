@@ -20,6 +20,9 @@ import { cn } from '@/lib/utils/cn';
  */
 export type GenderMenus = Record<Gender, MenuBrand[]>;
 
+/** 메뉴 밖으로 나간 뒤 패널을 닫기까지 기다리는 시간. 위 hoverOpen 주석 참고 */
+const CLOSE_GRACE_MS = 300;
+
 export function MegaMenu({
   activeKey,
   menus,
@@ -51,20 +54,42 @@ export function MegaMenu({
     };
   }, [openKey]);
 
-  // 호버로 열되 잠깐의 유예를 둔다. 마우스가 항목 사이를 지나갈 때 깜빡이지 않게.
+  /*
+   * 호버로 열되 닫을 때 유예를 둔다.
+   *
+   * 패널은 헤더 **맨 아래**(3행 브랜드 줄 밑)에 열린다. 그래서 `Men's` 에서 패널로 가려면
+   * 브랜드 줄(약 80px)을 지나야 하고, 그동안 마우스는 이 메뉴 밖에 있다. 유예가 80ms 였을 때는
+   * 사람 손으로 그 줄을 건너기 전에 패널이 닫혔다 (2026-11-07 운영자 지적).
+   * 300ms 면 보통 속도로 내려가도 닿는다. 패널에 들어가면 닫기가 취소된다.
+   */
   function hoverOpen(key: string) {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     setOpenKey(key);
   }
   function hoverClose() {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setOpenKey(null), 80);
+    closeTimer.current = setTimeout(() => setOpenKey(null), CLOSE_GRACE_MS);
+  }
+
+  /*
+   * 메뉴 밖으로 나갔어도 **아직 헤더 안이면 닫지 않는다.** 패널로 가는 길(브랜드 줄)이
+   * 헤더 안이라, 천천히 내려가는 사람도 패널에 닿는다. 헤더를 벗어나면 그때 닫는다.
+   * 다른 메뉴 항목(BEST 등)에 올라가면 그 항목이 닫거나 바꾼다.
+   */
+  function onWrapLeave(e: React.MouseEvent) {
+    const header = wrapRef.current?.closest('header');
+    const to = e.relatedTarget;
+    if (header && to instanceof Node && header.contains(to)) {
+      header.addEventListener('mouseleave', hoverClose, { once: true });
+      return;
+    }
+    hoverClose();
   }
 
   const openEntry = PRIMARY_NAV.find((n) => n.key === openKey && n.hasMenu);
 
   return (
-    <div ref={wrapRef} onMouseLeave={hoverClose} className="static">
+    <div ref={wrapRef} onMouseLeave={onWrapLeave} className="static">
       <nav aria-label="카테고리" className={cn('flex items-center', condensed ? 'gap-5' : 'gap-7')}>
         {PRIMARY_NAV.map((entry) => {
           const active = activeKey === entry.key;

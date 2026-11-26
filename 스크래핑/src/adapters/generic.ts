@@ -21,6 +21,19 @@ const currencyFor = (region: Region): 'CAD' | 'KRW' => (region === 'CA' ? 'CAD' 
 /** 사이트맵에서 읽어들일 상품 URL 상한. 최대 카탈로그(아크테릭스 45k)를 덮는다. */
 const SITEMAP_SCAN_CAP = 60_000;
 
+/**
+ * JSON-LD 에 가격이 없을 때 — 랄프로렌 한국 공식몰은 상품명만 싣고 가격은 숨은 입력값에 둔다
+ * (`<input class="js-product-normal-prices" type="hidden" value="369000.0 - 369000.0">`, 실측 2026-11-16).
+ * **정상가**(normal)다 — 세일가가 아니다. 범위면 높은 쪽을 쓴다. 원화만 받는다.
+ */
+export function hiddenNormalPrice(html: string, currency: string): number | null {
+  if (currency !== 'KRW') return null;
+  const m = /class="js-product-normal-prices"[^>]*value="([\d.]+)(?:\s*-\s*([\d.]+))?"/.exec(html);
+  if (!m) return null;
+  const v = Math.round(Math.max(Number(m[1]), Number(m[2] ?? m[1])));
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
 /** transport 설정에 따라 HTTP 또는 브라우저로 HTML 을 가져온다. */
 async function getHtml(
   site: SiteConfig,
@@ -122,7 +135,8 @@ export function createGenericAdapter(cfg: BrandConfig): BrandAdapter {
           rawName: og.name,
           category: cfg.defaultCategory,
           currency: expected,
-          priceMinor: og.priceMinor,
+          // 랄프로렌 한국은 JSON-LD 도 og:price 도 없이 숨은 입력값에만 정상가를 둔다
+          priceMinor: og.priceMinor ?? hiddenNormalPrice(got.html, expected),
           listPriceMinor: null,
           onSale: false,
           availability: 'unknown',
@@ -152,7 +166,7 @@ export function createGenericAdapter(cfg: BrandConfig): BrandAdapter {
         rawName: product.name,
         category: product.category ?? cfg.defaultCategory,
         currency: expected,
-        priceMinor: product.priceMinor,
+        priceMinor: product.priceMinor ?? hiddenNormalPrice(got.html, expected),
         listPriceMinor: listPrice,
         onSale: listPrice !== null && product.priceMinor !== null && listPrice > product.priceMinor,
         availability: product.availability,

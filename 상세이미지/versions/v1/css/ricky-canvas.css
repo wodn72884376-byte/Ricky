@@ -1,0 +1,1066 @@
+/* ========================================================
+   RICKY DESIGN SYSTEM - NAVER SMARTSTORE CANVAS (860px)
+   Bootstrapped from 29CM & RICKY DESIGN.md / docs/PDP-TEMPLATE.md
+   Color Palette: Pure #ffffff, Pure #000000, Muted #5d5d5d
+   Typography: Pretendard Variable (400, 700, 800)
+   Tone: Quiet · Curated · Evidential (조용하다 · 골라낸다 · 증거를 내민다)
+   NOTE: Prices REMOVED as per SmartStore fashion practice & user request.
+   ======================================================== */
+
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+
+:root {
+  --rk-width: 860px;
+  --rk-paper: #FFFFFF;
+  --rk-ink: #000000;
+  --rk-muted: #5D5D5D;
+  --rk-decor: rgba(93, 93, 93, 0.64);
+  --rk-line: #E5E5E5;
+  --rk-line-strong: #949494;
+  --rk-bg-subtle: #FAFAFA;
+  --rk-font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+#smartstore-canvas {
+  width: var(--rk-width);
+  min-width: var(--rk-width);
+  max-width: var(--rk-width);
+  margin: 0 auto;
+  background-color: var(--rk-paper);
+  color: var(--rk-ink);
+  font-family: var(--rk-font);
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+  position: relative;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+#smartstore-canvas *,
+#smartstore-canvas *::before,
+#smartstore-canvas *::after {
+  box-sizing: border-box;
+}
+
+/* Sections */
+.rk-section {
+  width: 100%;
+  position: relative;
+  background-color: var(--rk-paper);
+  border-bottom: 1px solid var(--rk-line);
+}
+
+.rk-container {
+  width: 100%;
+  padding: 64px 48px;
+}
+
+.rk-container.compact {
+  padding: 44px 48px;
+}
+
+/* Common Typography */
+.rk-tag-lead {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--rk-muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.rk-heading-2 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--rk-ink);
+  letter-spacing: -0.025em;
+  margin: 0 0 10px;
+  word-break: keep-all;
+}
+
+.rk-sub-text {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--rk-muted);
+  word-break: keep-all;
+}
+
+/* Chips & Badges */
+.rk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--rk-ink);
+  color: var(--rk-paper);
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 2px;
+  padding: 3px 8px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.rk-chip.quiet {
+  background: transparent;
+  color: var(--rk-muted);
+  border: 1px solid var(--rk-line);
+  font-weight: 500;
+}
+
+/* ========================================================
+   SECTION 01: BRAND IDENTITY & HERO
+   ======================================================== */
+.rk-brand-header {
+  padding: 48px 48px 28px;
+  border-bottom: 1px solid var(--rk-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.rk-brand-meta-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.rk-brand-name-latin {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--rk-ink);
+  line-height: 1.1;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.rk-brand-origin-badge {
+  font-size: 13px;
+  color: var(--rk-muted);
+  font-weight: 500;
+}
+
+.rk-retailer-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--rk-muted);
+  border: 1px solid var(--rk-line);
+  padding: 5px 12px;
+  border-radius: 2px;
+}
+
+/* Sourcing Notice Block */
+.rk-sourcing-banner {
+  background: var(--rk-bg-subtle);
+  border-bottom: 1px solid var(--rk-line);
+  padding: 26px 48px;
+}
+
+.rk-sourcing-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rk-sourcing-desc {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--rk-muted);
+  word-break: keep-all;
+}
+
+/* Hero Content (PRICE REMOVED) */
+.rk-hero-content {
+  padding: 44px 48px 36px;
+}
+
+.rk-hero-titles {
+  margin-bottom: 24px;
+}
+
+.rk-hero-category {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--rk-muted);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.rk-hero-title-en {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--rk-ink);
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+
+.rk-hero-title-kr {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--rk-muted);
+  line-height: 1.4;
+  margin-bottom: 20px;
+}
+
+.rk-hero-photo-wrap {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* ========================================================
+   SECTION 02: COLORWAYS & REAL COLOR CUTS
+   ======================================================== */
+.rk-color-section {
+  padding: 48px 48px;
+  border-bottom: 1px solid var(--rk-line);
+}
+
+.rk-color-header {
+  margin-bottom: 24px;
+}
+
+.rk-colorways-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.rk-color-item {
+  border: 1px solid var(--rk-line);
+  padding: 10px 12px;
+  background: var(--rk-paper);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.rk-color-item:hover {
+  border-color: #888888;
+  background: #fafafa;
+}
+
+.rk-color-item.active {
+  border-color: var(--rk-ink);
+  background: #f7f7f7;
+  box-shadow: inset 0 0 0 1px var(--rk-ink);
+}
+
+.rk-color-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  background: #f3f4f6;
+  flex-shrink: 0;
+  border: 1px solid var(--rk-line);
+  display: block;
+}
+
+.rk-color-text-wrap {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.rk-color-name-en {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rk-color-name-kr {
+  font-size: 11px;
+  color: var(--rk-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Real Color Cuts Showcase Gallery */
+.rk-color-showcase-wrap {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--rk-line);
+}
+
+.rk-color-showcase-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.rk-color-showcase-lead {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  letter-spacing: -0.01em;
+}
+
+.rk-color-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.rk-color-card {
+  border: 1px solid var(--rk-line);
+  background: var(--rk-paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.rk-color-card-img-wrap {
+  width: 100%;
+  aspect-ratio: 4/5;
+  background: #f9fafb;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rk-color-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.rk-color-card:hover .rk-color-card-img {
+  transform: scale(1.02);
+}
+
+.rk-color-card-info {
+  padding: 14px 16px;
+  border-top: 1px solid var(--rk-line);
+  background: var(--rk-paper);
+}
+
+.rk-color-card-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--rk-muted);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.rk-color-card-name-kr {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  margin-bottom: 2px;
+  line-height: 1.3;
+}
+
+.rk-color-card-name-en {
+  font-size: 12px;
+  color: var(--rk-muted);
+  line-height: 1.3;
+}
+
+/* ========================================================
+   SECTION 03: ACTION & MODEL LOOKBOOK
+   ======================================================== */
+.rk-lookbook-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.rk-lookbook-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.rk-styling-tip-banner {
+  margin-top: 24px;
+  border: 1px solid var(--rk-line);
+  background: var(--rk-bg-subtle);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rk-styling-tip-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--rk-ink);
+  white-space: nowrap;
+}
+
+.rk-styling-tip-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--rk-muted);
+}
+
+/* ========================================================
+   SECTION 04: 4 PROMISES & EVIDENTIAL INSPECTION
+   ======================================================== */
+.rk-promises-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.rk-promise-card {
+  border: 1px solid var(--rk-line);
+  padding: 26px 24px;
+  background: var(--rk-paper);
+}
+
+.rk-promise-num {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--rk-muted);
+  margin-bottom: 8px;
+}
+
+.rk-promise-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  margin-bottom: 6px;
+}
+
+.rk-promise-body {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--rk-muted);
+  word-break: keep-all;
+}
+
+.rk-inspection-banner {
+  margin-top: 36px;
+  background: var(--rk-bg-subtle);
+  border: 1px solid var(--rk-line);
+  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rk-inspection-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  margin-bottom: 4px;
+}
+
+.rk-inspection-desc {
+  font-size: 12.5px;
+  color: var(--rk-muted);
+  line-height: 1.5;
+}
+
+/* ========================================================
+   SECTION 05: TECHNICAL SPEC & MACRO DETAILS
+   ======================================================== */
+.rk-macro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.rk-macro-card {
+  border: 1px solid var(--rk-line);
+}
+
+.rk-macro-info {
+  padding: 18px 20px;
+}
+
+.rk-macro-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  margin-bottom: 4px;
+}
+
+.rk-macro-desc {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--rk-muted);
+}
+
+.rk-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 36px;
+}
+
+.rk-spec-table th {
+  width: 180px;
+  background: var(--rk-bg-subtle);
+  border: 1px solid var(--rk-line);
+  padding: 14px 20px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--rk-ink);
+}
+
+.rk-spec-table td {
+  border: 1px solid var(--rk-line);
+  padding: 14px 20px;
+  color: var(--rk-muted);
+  background: var(--rk-paper);
+}
+
+/* ========================================================
+   SECTION 06: SIZE MEASUREMENT TABLE
+   ======================================================== */
+.rk-size-table-wrap {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.rk-size-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 13px;
+}
+
+.rk-size-table th {
+  background: var(--rk-ink);
+  color: var(--rk-paper);
+  padding: 13px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #222222;
+}
+
+.rk-size-table td {
+  padding: 14px 14px;
+  border: 1px solid var(--rk-line);
+  color: var(--rk-ink);
+  font-variant-numeric: tabular-nums;
+  background: var(--rk-paper);
+}
+
+.rk-size-table tr:nth-child(even) td {
+  background: var(--rk-bg-subtle);
+}
+
+.rk-size-table td:first-child {
+  font-weight: 700;
+  background: #F4F4F4;
+}
+
+.rk-size-notice {
+  font-size: 12px;
+  color: var(--rk-muted);
+  margin-top: 12px;
+  text-align: right;
+}
+
+/* ========================================================
+   SECTION 07: CUSTOMS (DDU) & CANADIAN SHIPPING NOTICE
+   ======================================================== */
+.rk-policy-box {
+  border: 1px solid var(--rk-line);
+  padding: 36px 40px;
+  margin-top: 30px;
+  background: var(--rk-paper);
+}
+
+.rk-policy-item {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rk-line);
+}
+
+.rk-policy-item:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.rk-policy-head {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rk-policy-body {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--rk-muted);
+  word-break: keep-all;
+}
+
+.rk-shipping-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 28px;
+  text-align: center;
+}
+
+.rk-step-card {
+  border: 1px solid var(--rk-line);
+  padding: 18px 10px;
+  background: var(--rk-bg-subtle);
+}
+
+.rk-step-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--rk-muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.08em;
+}
+
+.rk-step-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  margin-bottom: 4px;
+}
+
+.rk-step-desc {
+  font-size: 11px;
+  color: var(--rk-muted);
+  line-height: 1.35;
+}
+
+/* ========================================================
+   SECTION 08: STATUTORY DISCLOSURE & CS
+   ======================================================== */
+.rk-footer-notice {
+  background: var(--rk-bg-subtle);
+  border-top: 1px solid var(--rk-line);
+  padding: 44px 48px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--rk-muted);
+  text-align: left;
+}
+
+.rk-footer-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--rk-ink);
+  margin-bottom: 10px;
+}
+
+.rk-cs-row {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rk-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--rk-ink);
+  font-weight: 600;
+}
+
+/* ========================================================
+   PHOTO SLOTS & DRAG AND DROP
+   ======================================================== */
+.rk-photo-slot {
+  position: relative;
+  width: 100%;
+  background: #F4F4F4;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rk-line);
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.rk-photo-slot:hover {
+  border-color: var(--rk-ink);
+}
+
+.rk-photo-slot.has-image {
+  background: var(--rk-paper);
+}
+
+.rk-photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rk-dropzone-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  color: #777777;
+}
+
+.rk-dropzone-placeholder i {
+  font-size: 26px;
+  color: #999999;
+  margin-bottom: 8px;
+}
+
+.rk-photo-slot:hover .rk-dropzone-placeholder i {
+  color: var(--rk-ink);
+}
+
+.rk-dropzone-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--rk-ink);
+}
+
+.rk-dropzone-hint {
+  font-size: 11px;
+  color: var(--rk-muted);
+}
+
+/* Action hover buttons on slots */
+.rk-photo-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: none;
+  gap: 6px;
+  z-index: 10;
+}
+
+.rk-photo-slot:hover .rk-photo-actions {
+  display: flex;
+}
+
+.rk-photo-btn {
+  background: rgba(0, 0, 0, 0.85);
+  color: #FFFFFF;
+  border: none;
+  padding: 5px 9px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rk-photo-btn:hover {
+  background: #000000;
+}
+
+/* Aspect ratios */
+.rk-aspect-hero {
+  aspect-ratio: 4 / 5;
+  min-height: 780px;
+}
+
+.rk-aspect-lookbook {
+  aspect-ratio: 3 / 4;
+  min-height: 650px;
+}
+
+.rk-aspect-lookbook-half {
+  aspect-ratio: 4 / 5;
+  min-height: 480px;
+}
+
+.rk-aspect-macro {
+  aspect-ratio: 4 / 3;
+}
+
+/* ========================================================
+   DIRECT INLINE EDITABILITY (User requested: 직접 문구 수정)
+   ======================================================== */
+[contenteditable="true"] {
+  outline: none;
+  border-radius: 2px;
+  padding: 1px 3px;
+  margin: -1px -3px;
+  transition: all 0.15s ease;
+  cursor: text;
+}
+
+[contenteditable="true"]:hover {
+  background-color: rgba(59, 130, 246, 0.05);
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5);
+}
+
+[contenteditable="true"]:focus {
+  background-color: rgba(37, 99, 235, 0.08);
+  box-shadow: 0 0 0 2px #2563EB;
+}
+
+/* Pristine Clean State during High-Res html2canvas Export */
+#smartstore-canvas.exporting [contenteditable="true"] {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: default !important;
+}
+
+#smartstore-canvas.exporting .rk-photo-actions {
+  display: none !important;
+}
+
+#smartstore-canvas.exporting .rk-dropzone-placeholder {
+  opacity: 0.8;
+}
+
+/* ========================================================
+   SECTION: OFFICIAL PRODUCT DETAILS (공식몰 제품 상세)
+   29CM Editorial Spec Layout
+   ======================================================== */
+#sec-product-details {
+  background-color: var(--rk-paper);
+}
+
+.rk-pdp-description {
+  margin-top: 24px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--rk-ink);
+  letter-spacing: -0.015em;
+  word-break: keep-all;
+}
+
+.rk-pdp-description p {
+  margin-bottom: 16px;
+}
+.rk-pdp-description p:last-child {
+  margin-bottom: 0;
+}
+
+/* Product Tip - Quotation style */
+.rk-pdp-tip-box {
+  margin-top: 22px;
+  padding: 16px 20px;
+  background-color: var(--rk-bg-subtle);
+  border-left: 3px solid var(--rk-ink);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: 0 4px 4px 0;
+}
+
+.rk-pdp-tip-icon {
+  font-size: 15px;
+  color: var(--rk-muted);
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.rk-pdp-tip-text {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--rk-muted);
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+
+/* Fit Guide */
+.rk-pdp-fit-box {
+  margin-top: 26px;
+  padding: 20px 24px;
+  background-color: var(--rk-paper);
+  border: 1px solid var(--rk-line);
+  border-radius: 4px;
+}
+
+.rk-pdp-fit-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.rk-pdp-fit-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  background-color: var(--rk-ink);
+  color: #FFFFFF;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+.rk-pdp-fit-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--rk-ink);
+}
+
+.rk-pdp-fit-text {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #374151;
+  word-break: keep-all;
+}
+
+/* Groups Wrap */
+.rk-pdp-groups-wrap {
+  margin-top: 34px;
+  border-top: 1px solid var(--rk-line-strong);
+}
+
+.rk-pdp-groups-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--rk-muted);
+  text-transform: uppercase;
+  padding-top: 16px;
+  margin-bottom: 8px;
+}
+
+.rk-pdp-groups-dl {
+  margin: 0;
+  padding: 0;
+}
+
+.rk-pdp-group-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rk-line);
+  align-items: baseline;
+}
+
+.rk-pdp-group-dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rk-muted);
+  letter-spacing: -0.01em;
+}
+
+.rk-pdp-group-dd {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--rk-ink);
+  word-break: keep-all;
+}
+
+.rk-pdp-group-dd ul {
+  margin: 0;
+  padding-left: 18px;
+  list-style-type: disc;
+}
+
+.rk-pdp-group-dd li {
+  margin-bottom: 4px;
+}
+.rk-pdp-group-dd li:last-child {
+  margin-bottom: 0;
+}
+
+/* Meta Grid: Material, Care, Origin */
+.rk-pdp-meta-grid {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.rk-pdp-meta-card {
+  padding: 18px;
+  background-color: var(--rk-bg-subtle);
+  border: 1px solid var(--rk-line);
+  border-radius: 4px;
+}
+
+.rk-pdp-meta-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--rk-muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+}
+
+.rk-pdp-meta-label i {
+  font-size: 12px;
+  color: var(--rk-ink);
+}
+
+.rk-pdp-meta-value {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--rk-ink);
+  word-break: keep-all;
+}
+
+/* Source Note */
+.rk-pdp-source-note {
+  margin-top: 24px;
+  padding: 14px 18px;
+  background-color: #FFFFFF;
+  border: 1px dashed var(--rk-line-strong);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--rk-muted);
+}
+
+.rk-pdp-source-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rk-pdp-source-left i {
+  color: #10B981;
+}
+
+.rk-pdp-source-link {
+  color: var(--rk-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rk-pdp-source-link:hover {
+  color: #2563EB;
+}
+
+

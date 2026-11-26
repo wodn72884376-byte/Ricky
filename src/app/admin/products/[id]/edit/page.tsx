@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation';
+import { ColourPriceTable } from '@/components/admin/colour-price-table';
+import type { AdminProductRow } from '@/lib/admin/product-row';
 import { ButtonLink } from '@/components/ui/button';
 import { hasSupabaseEnv } from '@/lib/env';
 import { BRAND_COLUMNS } from '@/lib/nav';
@@ -68,7 +70,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
 
   const supabase = await createClient();
 
-  const [{ data: product }, { data: variants }] = await Promise.all([
+  const [{ data: product }, { data: variants }, { data: priced }] = await Promise.all([
     supabase
       .from('products')
       // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 문자열 리터럴을 잃고
@@ -79,6 +81,12 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
     supabase
       .from('product_variants')
       .select('size, color, price_krw, weight_g, length_mm, width_mm, height_mm, stock_type, active')
+      .eq('product_id', id)
+      .order('created_at', { ascending: true }),
+    // 색상별 가격 표 — 원가·공식몰 세일까지 (관리자 전용)
+    supabase
+      .from('product_variants')
+      .select('color, price_krw, cost_cad_cents, active, smartstore_url, supplier_listings(active, on_sale, list_price_cad_cents, current_price_cad_cents), products!inner(price_manual)')
       .eq('product_id', id)
       .order('created_at', { ascending: true }),
   ]);
@@ -134,17 +142,33 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
 
   const brands = BRAND_COLUMNS.map((b) => ({ value: b.slug, label: b.label }));
 
+  const pricedRows = (priced ?? []) as unknown as (NonNullable<AdminProductRow['product_variants']>[number] & {
+    products: { price_manual: boolean } | { price_manual: boolean }[] | null;
+  })[];
+  const pm = pricedRows[0]?.products;
+  const priceManual = (Array.isArray(pm) ? pm[0]?.price_manual : pm?.price_manual) === true;
+
   return (
-    <ProductForm
-      mode="edit"
-      brands={brands}
-      action={updateProduct.bind(null, id)}
-      defaults={defaults}
-      current={{
-        priceKrw: first?.price_krw ?? 0,
-        variantCount: live.length,
-        slug: product.slug ?? '',
-      }}
-    />
+    <>
+      <ProductForm
+        mode="edit"
+        brands={brands}
+        action={updateProduct.bind(null, id)}
+        defaults={defaults}
+        current={{
+          priceKrw: first?.price_krw ?? 0,
+          variantCount: live.length,
+          slug: product.slug ?? '',
+        }}
+      />
+      <ColourPriceTable
+        productId={id}
+        category={product.category ?? ''}
+        brandSlug={brandSlug}
+        shippingKrw={product.shipping_krw ?? null}
+        priceManual={priceManual}
+        variants={pricedRows}
+      />
+    </>
   );
 }

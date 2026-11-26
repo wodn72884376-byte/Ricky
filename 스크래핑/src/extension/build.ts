@@ -14,6 +14,7 @@
  * 회차가 길어지고 사용자 브라우저로 남의 사이트를 괜히 두드리게 된다.
  * 정 필요하면 `--all` 로 전부 넣을 수 있다.
  */
+import { judgeNewProduct, urlSelectsColour, type KnownProduct } from '../details/dedupe.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -60,13 +61,50 @@ export type ExtensionTarget = {
 export const WISHLIST_FILE = '신규상품.txt';
 
 /**
+ * 한 회차에 여는 **신규 상품** 페이지 수의 브랜드별 상한. 재고 페이지에는 상한이 없다.
+ *
+ * 요청 간격은 문제가 아니다(한 탭씩, 사이에 지연). 막으려는 것은 **봇 차단**이다 —
+ * 한 사이트를 연달아 수십 페이지 열다 차단되면 확장은 그 페이지를 하루 쉬고
+ * (extract/authwall.ts), 같은 브랜드 재고 페이지도 그 세션에서 못 읽는다.
+ * 앞에서부터 이만큼만 싣고, 등록이 끝난 주소는 목록에서 빠지므로 다음 회차에 다음 몫이 온다.
+ *
+ * 관리자 화면이 대기 순번을 보여 줄 때 같은 숫자를 쓴다 (src/lib/admin/intake.ts EXTENSION_NEW_PER_BRAND).
+ */
+export const NEW_PER_BRAND = 20;
+
+/**
+ * 브랜드별로 더 낮춘 상한. 관리자 화면 숫자(EXTENSION_NEW_PER_BRAND_OVERRIDE)와 같아야 한다.
+ *
+ * 룰루레몬: 실측(2026-11-15 22:17 · 11-16 01:30) — 재고 4페이지 뒤 신규 상품을 12개·10개 열자
+ * 나머지가 전부 **Access Denied** 였다. 연달아 13~16페이지가 한계로 보인다. 신규는 회차당 6.
+ * 재고 페이지가 16개로 늘어 재고만으로 한계를 넘는다 — 그래서 확장은 '오래 못 읽은 것부터' 연다
+ * (background.ts oldestFirst). 신규 상품이 앞에 오고, 막힌 재고 페이지는 다음 회차에 앞으로 온다.
+ * 차단을 뚫지 않는다(CLAUDE.md 규칙 8) — 덜 두드린다.
+ */
+export const NEW_PER_BRAND_OVERRIDE: Record<string, number> = { lululemon: 6 };
+
+export const newShareOf = (brand: string) => NEW_PER_BRAND_OVERRIDE[brand] ?? NEW_PER_BRAND;
+
+/** 이 브랜드의 이번 회차 몫이 남았는가. 남았으면 한 칸 쓰고 true */
+export function withinBrandShare(used: Map<string, number>, brand: string, limit = newShareOf(brand)): boolean {
+  const n = used.get(brand) ?? 0;
+  if (n >= limit) return false;
+  used.set(brand, n + 1);
+  return true;
+}
+
+/**
  * `신규상품.txt` 를 읽고, **이미 카탈로그에 있는 주소는 버린다.**
  *
  * 등록이 끝난 상품을 계속 담아 두면 매 회차 이미지를 다시 걷는다. 사람이 줄을
  * 지워야만 멈추는 목록은 결국 안 지워진다 — 카탈로그가 답을 들고 있으므로
  * 그것을 보고 스스로 빠지게 한다.
  */
-export function pendingIntakeUrls(lines: string[], known: Iterable<string>): string[] {
+export function pendingIntakeUrls(
+  lines: string[],
+  known: Iterable<string>,
+  products: readonly KnownProduct[] = [],
+): string[] {
   const seen = new Set<string>();
   for (const u of known) {
     const k = urlKey(u);
@@ -80,6 +118,13 @@ export function pendingIntakeUrls(lines: string[], known: Iterable<string>): str
     const k = urlKey(line);
     if (!k || seen.has(k)) continue;
     seen.add(k);
+    /*
+     * 주소가 달라도 **코드가 같으면** 이미 있는 상품이다(본몰/아울렛, 다른 슬러그).
+     * 다만 주소가 색상을 고르면(캐나다구스 `?variant=`) 같은 코드의 새 색상일 수 있어 남긴다 —
+     * 그 경우는 받아 적는 단계가 기존 폴더에 색상으로 더한다.
+     */
+    const v = judgeNewProduct(products, { url: line });
+    if (v.existing && (v.existing.by === 'url' || !urlSelectsColour(line))) continue;
     out.push(line);
   }
   return out;
@@ -118,6 +163,22 @@ export type BuildResult = {
   manual: string[];
 };
 
+/**
+ * 화면의 "제품 상세"가 아직 빈 상품. 고시가 다 찼어도 이것 때문에 구획을 다시 걷는다.
+ *
+ * - 아크테릭스는 별도 상세 수집이 있고, 코치는 색상별 사양(specs)이 그 자리를 맡는다 — 대상이 아니다.
+ * - 폴로·캐나다구스는 공식몰에 디테일 목록이 늘 있으므로, 소개 문단만 있고 목록이 없어도 빈 것으로 본다.
+ *   다른 브랜드는 목록이 없는 상품(룰루레몬 헤어클립)도 있어서 그 기준이면 회차마다 헛걸음한다.
+ */
+export function missingDetailText(p: {
+  brandSlug: string;
+  details?: { description: string | null; groups: unknown[] } | null;
+}): boolean {
+  if (p.brandSlug === 'arcteryx' || p.brandSlug === 'coach') return false;
+  if (!p.details) return true;
+  return (p.brandSlug === 'polo' || p.brandSlug === 'canada-goose') && p.details.groups.length === 0;
+}
+
 /** 확장이 열 페이지 목록을 계산한다. 빌드와 targets.json 갱신이 같이 쓴다. */
 async function computeTargets(
   opts: { fresh?: boolean; all?: boolean } = {},
@@ -135,7 +196,9 @@ async function computeTargets(
    * 원산지는 실물 라벨 기준이라(규칙 5) 카탈로그에 있으면 그것이 답이고, 덮지 않는다.
    */
   const incomplete = new Set(
-    catalogProducts().filter((p) => !p.material || !p.care || !p.originCountry).map((p) => p.slug),
+    catalogProducts()
+      .filter((p) => !p.material || !p.care || !p.originCountry || missingDetailText(p))
+      .map((p) => p.slug),
   );
 
   const targets: ExtensionTarget[] = [];
@@ -171,7 +234,8 @@ async function computeTargets(
    * 상품이 등록된 뒤에도 목록에 남아, 영영 빠지지 않는다.
    */
   const known = all.flatMap((t) => t.urls);
-  for (const url of pendingIntakeUrls(wishlist, known)) {
+  const perBrand = new Map<string, number>();
+  for (const url of pendingIntakeUrls(wishlist, known, catalogProducts())) {
     /*
      * 확장이 못 여는 브랜드는 새 상품이어도 넣지 않는다 — 회차마다 열고
      * 회차마다 실패할 뿐이다(실측: ca.tumi.com 3건 전부 '읽기 실패').
@@ -181,6 +245,7 @@ async function computeTargets(
       if (!manual.includes(BRANDS[brand].labelKo)) manual.push(BRANDS[brand].labelKo);
       continue;
     }
+    if (!withinBrandShare(perBrand, brand ?? '')) continue; // 다음 회차 몫
     targets.push({
       slug: '',
       url,

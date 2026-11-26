@@ -4,7 +4,7 @@ import { COLLECTOR_TAIL } from '../extension/collector.ts';
 import { collectorSource } from '../stock/bookmarklet.ts';
 import { manifest } from '../extension/manifest.ts';
 import { POPUP_JS } from '../extension/popup.ts';
-import { pendingIntakeUrls, splitByAutomation } from '../extension/build.ts';
+import { pendingIntakeUrls, splitByAutomation, withinBrandShare } from '../extension/build.ts';
 import { targetsFingerprint } from '../stock/bookmarklet.ts';
 import { BRANDS } from '../config/brands.ts';
 
@@ -87,6 +87,25 @@ describe('확장 산출물', () => {
   it('배경 스크립트가 실행 가능한 JS 다', () => {
     const js = ['const TARGETS=[];', 'const CAPTURE_VERSION=2;', 'const CATALOG_FP="x";', BACKGROUND_SOURCE].join('\n');
     expect(() => new Function(js)).not.toThrow();
+  });
+
+  it('탭은 항상 창을 지정해 연다 — 창 없는 크롬에서 No current window 로 죽지 않게', () => {
+    const creates = BACKGROUND_SOURCE.match(/chrome\.tabs\.create\(\{[^}]*\}/g) ?? [];
+    expect(creates.length).toBeGreaterThan(0);
+    for (const c of creates) expect(c).toContain('windowId: await workWindowId()');
+  });
+
+  it('실패한 회차는 재시도를 예약하고, 끝까지 돈 회차는 재시도를 지운다', () => {
+    expect(BACKGROUND_SOURCE).toMatch(/log\('실패', e\);\s*await scheduleRetry\(/);
+    expect(BACKGROUND_SOURCE).toContain('await clearRetry();');
+    expect(BACKGROUND_SOURCE).toContain("a.name === RETRY_ALARM) runOnce('재시도')");
+  });
+
+  it('재시도는 5·15·30분 뒤 세 번까지 — 그다음은 주기 알람에 맡긴다', () => {
+    const retryDelayMinutes = extract<(n: number) => number | null>('retryDelayMinutes');
+    expect([0, 1, 2].map(retryDelayMinutes)).toEqual([5, 15, 30]);
+    expect(retryDelayMinutes(3)).toBeNull();
+    expect(retryDelayMinutes(-1)).toBeNull();
   });
 
   it('호스트 권한은 준 것만 적는다 — <all_urls> 를 요구하지 않는다', () => {
@@ -861,5 +880,14 @@ describe('ldHasSizes — 색상을 눌러 볼 필요가 있나', () => {
 
   it('이름에 슬래시가 있어도 끝이 사이즈가 아니면 거짓', () => {
     expect(ldHasSizes(group([{ name: 'Tote - Brass / Black', offers: {} }]))).toBe(false);
+  });
+});
+
+describe('withinBrandShare — 신규 상품은 브랜드별로 회차마다 정해진 몫만 연다', () => {
+  it('브랜드마다 따로 센다', () => {
+    const used = new Map<string, number>();
+    const take = (b: string) => withinBrandShare(used, b, 2);
+    expect([take('lululemon'), take('lululemon'), take('lululemon')]).toEqual([true, true, false]);
+    expect(take('polo')).toBe(true);
   });
 });

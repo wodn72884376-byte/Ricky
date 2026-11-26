@@ -1,6 +1,6 @@
 import type { CatalogProduct } from '@/lib/catalog';
 import { countryLabel } from '@/lib/customs/country';
-import { AS_CONTACT, PURCHASE_ROUTE } from '@/lib/disclosure';
+import { AS_CONTACT, originNoteFor, PURCHASE_ROUTE } from '@/lib/disclosure';
 import { cn } from '@/lib/utils/cn';
 
 /**
@@ -30,7 +30,12 @@ export function ProductDisclosureTable({ product }: { product: CatalogProduct })
     { label: '크기', value: product.sizes.join(', ') },
     { label: '제조자', value: product.manufacturer },
     // 원산지는 실물 라벨 또는 그 상품의 공식몰 표기다. 브랜드 국적으로 추정하지 않는다 (PROJECT.md §3.3)
-    { label: '제조국', value: countryLabel(product.originCountry), note: '라벨·공식몰 확인 후 표기' },
+    // 모르면 브랜드 단위 나열 표기(폴로·룰루레몬)를 쓴다 — 표시만 한다, 관세 계산은 코드만 본다 (규칙 5)
+    {
+      label: '제조국',
+      value: countryLabel(product.originCountry) ?? product.originNote ?? originNoteFor(product.brandSlug, product.originCountry),
+      note: '라벨·공식몰 확인 후 표기',
+    },
     { label: '취급 시 주의사항', value: product.care },
     { label: '품질보증기준', value: '관련 법 및 소비자분쟁해결기준에 따름' },
     { label: '판매자', value: 'RICKY — 캐나다 알버타 소재 독립 사업자' },

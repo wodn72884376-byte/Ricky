@@ -20,6 +20,20 @@ import {
 const CDN = 'https://images.arcteryx.com/details/1350x1710';
 
 describe('genderDirOf', () => {
+  it('캐나다구스 새 주소는 스타일 코드 접미 글자로 읽는다 — 주소에 성별 경로가 없다 (2026-11-09)', () => {
+    const cg = (path: string) => genderDirOf(`https://www.canadagoose.com/en-ca/products/${path}?variant=1`);
+    expect(cg('murray-parka-1741m')).toBe('남성');
+    expect(cg('chilliwack-fleece-bomber-black-disc-7220mb')).toBe('남성');
+    expect(cg('mystique-parka-3035w')).toBe('여성');
+    expect(cg('louise-parka-black-disc-1720wb')).toBe('여성');
+    expect(cg('freestyle-vest-2836l')).toBe('여성');
+    expect(cg('crofton-hoodie-5460k')).toBe('KIDS(2~7years)');
+    expect(cg('youth-juniper-parka-4559y')).toBe('KIDS(6+years)');
+    expect(genderDirOf('https://www.canadagoose.com/ca/en/pr/shelburne-parka-tonal-disc-3802WT.html')).toBe('여성');
+  });
+  it('캐나다구스가 아니면 접미 글자를 보지 않는다', () => {
+    expect(genderDirOf('https://nobis.com/products/kato-1234m')).toBeNull();
+  });
   it('URL 의 성별 경로를 폴더명으로 읽는다', () => {
     expect(genderDirOf('https://outlet.arcteryx.com/ca/en/shop/mens/beta-ar-jacket-9906')).toBe('남성');
     expect(genderDirOf('https://arcteryx.com/ca/en/shop/womens/atom-jacket-9855')).toBe('여성');
@@ -301,5 +315,23 @@ describe('캐나다구스 디스크', () => {
 
   it('상품명 안쪽의 말은 건드리지 않는다 — 끝에 붙은 표기만 뗀다', () => {
     expect(stripDisc('Freestyle Crew Vest')).toBe('Freestyle Crew Vest');
+  });
+});
+
+describe('isFlatProductDir — 기존 상품 폴더 모양을 따른다', () => {
+  it('색상 폴더가 바로 있으면 디스크 층 없는 상품이다 (Murray Parka/Military Tan)', async () => {
+    const { mkdtemp, mkdir } = await import('node:fs/promises');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const { isFlatProductDir } = await import('../details/intake.ts');
+    const root = await mkdtemp(join(tmpdir(), 'flat-'));
+    await mkdir(join(root, 'flat', 'Military Tan'), { recursive: true });
+    await mkdir(join(root, 'disc', 'Classic Disc', 'Black'), { recursive: true });
+    await mkdir(join(root, 'disc', 'Black Disc'), { recursive: true });
+    await mkdir(join(root, 'spelled', 'Disk Classic'), { recursive: true });
+    expect(await isFlatProductDir(join(root, 'flat'))).toBe(true);
+    expect(await isFlatProductDir(join(root, 'disc'))).toBe(false);
+    expect(await isFlatProductDir(join(root, 'spelled'))).toBe(false);
+    expect(await isFlatProductDir(join(root, 'missing'))).toBe(false);
   });
 });

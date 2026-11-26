@@ -1,0 +1,14 @@
+Matched: 77 / 89
+Unmatched: 12
+('아크테릭스', '아크테릭스 ACC_Verro 20 백팩', 'ACC_Verro 20 Backpack')
+('아크테릭스', '아크테릭스 ACC_Bird Word 비니', 'ACC_Bird Word Toque')
+('아크테릭스', '아크테릭스 ACC_Axios 10 백팩', 'ACC_Axios 10 Backpack')
+('폴로', '폴로 랄프로렌 슬림핏 스트라이프 옥스포드 셔츠 여성', 'Slim Fit Striped Oxford Shirt')
+('폴로', '폴로 랄프로렌 Stretch 슬림핏 스트라이프 옥스포드 셔츠 여성', 'Stretch Slim Fit Striped Oxford Shirt')
+('노비스', '노비스 Milo  퍼포먼스 숏 다운 파카 남성', "Milo Men's Performance Short Parka")
+('노비스', '노비스 Alta  퍼포먼스 쉘 재킷 남성', "Alta Men's Performance Shell Jacket")
+('노비스', '노비스 Ronin  퍼포먼스 유틸리티 재킷 남성', "Ronin Men's Performance Utility Jacket")
+('노비스', '노비스 Heritage Furless  Parka 남성', "Heritage Furless Men's Parka")
+('코치', '코치 페이 미니 드로스트링 백', 'Faye Mini Drawstring Bag')
+('코치', '코치 로렐 스몰 숄더백', 'Laurel Small Shoulder Bag')
+('코치', '코치 로렐 숄더백', 'Laurel Shoulder Bag')

@@ -8,7 +8,7 @@ import { BrandMarquee } from '@/components/store/brand-marquee';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { BrandBento } from '@/components/store/brand-bento';
 import { HOME_BRAND_TILES } from '@/lib/home-bento';
-import { allProducts, bestSellers, categoryTabs, toCardProps } from '@/lib/catalog';
+import { allProducts, bestSellers, categoryTabs, mixedByBrand, toCardProps } from '@/lib/catalog';
 
 /**
  * 홈 (docs/wireframes/01-home.md).
@@ -85,7 +85,8 @@ const PROMISES: PromiseCard[] = [
 ];
 
 export default function Home() {
-  const products = allProducts().map(toCardProps);
+  // 브랜드를 번갈아 놓는다 — 카탈로그 순서 그대로면 첫 화면이 아크테릭스뿐이다
+  const products = mixedByBrand(allProducts()).map(toCardProps);
   const best = bestSellers(6).map(toCardProps);
   const tabs = categoryTabs(allProducts());
 

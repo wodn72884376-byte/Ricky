@@ -300,7 +300,9 @@ describe('captureToStock — 화면에서 읽은 사이즈', () => {
      */
     const s = captureToStock(withDom([['1', true], ['S', true], ['M', true]]));
     const gt = s.rows.filter((r) => r.colour === 'Garden Trail Heather');
-    expect(gt.map((r) => r.size.label).sort()).toEqual(['M', 'S']);
+    expect(gt.map((r) => r.size.label)).not.toContain('1');
+    // XS 는 같은 페이지의 다른 색상이 판 사이즈다 — 이 색상 목록에 없으니 품절로 채워진다
+    expect(gt.filter((r) => r.availability === 'in_stock').map((r) => r.size.label).sort()).toEqual(['M', 'S']);
   });
 
   it('화면의 품절 상태가 JSON-LD 의 InStock 을 이긴다', () => {
@@ -325,12 +327,40 @@ describe('captureToStock — 화면에서 읽은 사이즈', () => {
     expect(s.rows.find((r) => r.size.label === 'XXL')?.availability).toBe('in_stock');
   });
 
-  it('화면에 안 뜬 다른 색상은 건드리지 않는다', () => {
-    // 선택되지 않은 색상은 알 수 없다. 지우거나 덮으면 없는 정보를 지어내는 것이다.
+  it('화면에 안 뜬 다른 색상에 재고를 만들지 않는다', () => {
+    // 선택되지 않은 색상의 재고는 사이트가 적은 것뿐이다. 나머지 사이즈는 품절로만 채운다.
     const s = captureToStock(withDom([['S', true]]));
     const black = s.rows.filter((r) => r.colour === 'Polo Black');
-    expect(black).toHaveLength(1);
-    expect(black[0]?.size.label).toBe('XS');
+    expect(black.filter((r) => r.availability === 'in_stock').map((r) => r.size.label)).toEqual(['XS']);
+    expect(black.filter((r) => r.availability !== 'out_of_stock').length).toBe(1);
+  });
+
+  it('사이트 목록에 없는 사이즈는 화면이 "있음"이어도 품절이다 — 랄프로렌', () => {
+    /*
+     * 실측(100058394 Collection Camel Melange, 2026-11-14 운영자 화면):
+     * JSON-LD 에는 XXS·XS·L·XXL 만 있었고 화면에서 S·M·XL 에 줄이 그어져 있었다.
+     * 화면 읽기는 줄 그은 사이즈를 못 알아보고 전부 '있음'으로 읽었다.
+     */
+    const offer = { '@type': 'Offer', priceCurrency: 'CAD', price: 299.99, availability: 'https://schema.org/InStock' };
+    const colour = 'Collection Camel Melange';
+    const c = capture({
+      url: 'https://www.ralphlauren.ca/women-clothing-sweaters/cable-knit-wool-cashmere-polo-sweater/100058394.html',
+      jsonld: [
+        JSON.stringify({
+          '@type': 'ProductGroup',
+          name: 'Cable-Knit Wool-Cashmere Polo Sweater',
+          hasVariant: ['XXS', 'XS', 'L', 'XXL'].map((size) => ({ '@type': 'Product', color: colour, size, offers: offer })),
+        }),
+      ],
+      dom: {
+        selectedColour: colour,
+        sizes: ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'].map((label) => ({ label, available: true, selected: false })),
+      },
+    });
+    const rows = captureToStock(c).rows;
+    const avail = (l: string) => rows.find((r) => r.size.label === l)?.availability;
+    expect(['XXS', 'XS', 'L', 'XXL'].map(avail)).toEqual(['in_stock', 'in_stock', 'in_stock', 'in_stock']);
+    expect(['S', 'M', 'XL'].map(avail)).toEqual(['out_of_stock', 'out_of_stock', 'out_of_stock']);
   });
 
   it('가격은 기존 variant 값을 이어받는다', () => {
@@ -343,7 +373,12 @@ describe('captureToStock — 화면에서 읽은 사이즈', () => {
     // 어느 줄에 덮을지 모르는 상태에서 덮으면 엉뚱한 색상이 오염된다
     const c = withDom([['XL', true]]);
     const s = captureToStock({ ...c, dom: { selectedColour: null, sizes: c.dom!.sizes } });
-    expect(s.rows.map((r) => r.size.label).sort()).toEqual(['M', 'S', 'XS']);
+    expect(s.rows.map((r) => r.size.label)).not.toContain('XL');
+    expect(s.rows.filter((r) => r.availability === 'in_stock').map((r) => `${r.colour}|${r.size.label}`).sort()).toEqual([
+      'Garden Trail Heather|M',
+      'Garden Trail Heather|S',
+      'Polo Black|XS',
+    ]);
   });
 });
 
@@ -1301,5 +1336,34 @@ describe('coverage — 수집 실패는 사라지지 않는다', () => {
   it('카탈로그에 없는 페이지의 실패는 남기지 않는다 — 목록에서 주워 온 남의 상품이다', () => {
     const cov = coverage([failedStock('https://www.canadagoose.com/ca/en/pr/other-9999M.html')], [target]);
     expect(cov.failed).toHaveLength(0);
+  });
+});
+
+describe('화면 취소선 정가 → 세일 (2026-11-16)', () => {
+  const lulu = (listPriceCents: number | null) =>
+    capture({
+      url: 'https://shop.lululemon.com/en-ca/p/flow-y-bra-nulu/dyg89zdqvr?color=31382',
+      title: 'Flow Y Bra Nulu',
+      dom: { selectedColour: 'True Navy', sizes: [], listPriceCents },
+      jsonld: [
+        JSON.stringify({
+          '@type': 'ProductGroup',
+          name: 'Flow Y Bra Nulu',
+          hasVariant: [
+            { '@type': 'Product', sku: '1', color: 'True Navy', size: '4', offers: { '@type': 'Offer', priceCurrency: 'CAD', price: 29, availability: 'https://schema.org/InStock' } },
+            { '@type': 'Product', sku: '2', color: 'Black', size: '4', offers: { '@type': 'Offer', priceCurrency: 'CAD', price: 54, availability: 'https://schema.org/InStock' } },
+          ],
+        }),
+      ],
+    });
+
+  it('정가보다 싼 색상만 세일이다', () => {
+    const rows = captureToStock(lulu(5400)).rows;
+    expect(rows.find((r) => r.colour === 'True Navy')).toMatchObject({ onSale: true, listPriceCents: 5400 });
+    expect(rows.find((r) => r.colour === 'Black')?.onSale).toBe(false);
+  });
+
+  it('화면에 정가가 없으면 색상별 가격 차이로 세일을 지어내지 않는다', () => {
+    expect(captureToStock(lulu(null)).rows.every((r) => !r.onSale)).toBe(true);
   });
 });
