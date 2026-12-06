@@ -1,0 +1,14 @@
+# 공식몰에서 읽은 판매가(CAD). 「가격표 비교.xlsx」에 행이 있으면 그것이 이긴다.
+# 색상마다 값이 다르면 `색상: 448CAD` 로 적는다.
+Stratus: 380CAD
+Mongoose / Bracken: 380CAD
+Headwaters: 380CAD
+Aquaculture: 380CAD
+Larch: 380CAD
+Fluidity / Blk Sapphire: 380CAD
+Solitude: 380CAD
+Black: 380CAD
+Spotlight: 380CAD
+Black Sapphire: 380CAD
+Stone Red: 380CAD
+Cloud / Black: 380CAD

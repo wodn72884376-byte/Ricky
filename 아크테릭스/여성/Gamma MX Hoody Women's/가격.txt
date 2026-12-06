@@ -1,0 +1,8 @@
+# 공식몰에서 읽은 판매가(CAD). 「가격표 비교.xlsx」에 행이 있으면 그것이 이긴다.
+# 색상마다 값이 다르면 `색상: 448CAD` 로 적는다.
+Arctic Silk: 520CAD
+Renegade / Rocket: 520CAD
+Black: 520CAD
+Alpine Rose: 520CAD
+Mongoose: 520CAD
+Blurple: 520CAD
