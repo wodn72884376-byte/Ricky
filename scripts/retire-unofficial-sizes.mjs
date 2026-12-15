@@ -18,8 +18,18 @@
  * ## 판단 기준
  * 남기는 사이즈 = 그 상품의 공식몰 최신 스냅숏 사이즈 (scripts/official-sizes.mjs).
  * 공식몰 관측이 없는 상품은 **건드리지 않는다** — 근거 없이 끄지 않는다.
- * 아동(`gender: kids`)은 건드리지 않는다 — 화면은 나이 표기(`XS (6)`)인데 DB 옵션은 `XS` 라 글자로 비교하면
- * 진짜 옵션이 전부 꺼진다.
+ *
+ * 아동(`gender: kids`)은 **괄호 앞 글자로** 비교한다(2026-12-15). DB 는 나이를 붙인 표기(`S (8)`·`XS (6)`),
+ * 공식몰 수집은 `S` 라 글자 그대로 비교하면 진짜 옵션이 전부 꺼진다 — 그래서 예전엔 아동을 통째로
+ * 건너뛰었고, 폴로 아동 카탈로그를 처음 만들 때 넣은 자리표시 사이즈(사이즈 가이드 전체 2T~7)가
+ * DB 에 남아 관리자 목록 판매가에 범위를 만들었다(실측: The Gorham Down Vest 2T~7 ₩172,700 · S~XL ₩221,500).
+ * 양쪽 다 괄호를 떼고 비교하면 `S (8)` 은 남고 `2T` 는 꺼진다.
+ *
+ * **품절 사이즈를 페이지에서 빼는 브랜드(랄프로렌)는 척도가 다른 사이즈만 끈다.** 그 사이트에서
+ * "안 보인다"는 "안 판다"가 아니라 "지금 품절"일 수 있다 — 실측: 폴로 베이비는 대부분 3M~24M 이 다
+ * 보이는데 Hooded Barn Jacket 은 18M·24M 만 보였다. 보이는 사이즈와 같은 척도(개월 · 유아 숫자 · 문자)면
+ * 남기고, 다른 척도(문자 S~XL 만 보이는 페이지의 2T~7)만 끈다. 기준은 스크래핑/src/config/brands.ts
+ * 의 `omitsSoldOut`. 캐나다구스는 품절도 품절로 싣으므로 그대로 비교한다.
  */
 import { ROOT, adminClient, dbUnreachable, loadEnv } from './db-env.mjs';
 
@@ -32,12 +42,28 @@ const { officialSizes } = await import('./official-sizes.mjs');
 const COMMIT = process.argv.includes('--commit');
 const db = adminClient();
 
+/** 아동 사이즈 비교 키 — 나이 괄호를 뗀다 (`S (8)` → `S`, `XS (6)` → `XS`). 그 밖의 표기는 그대로 */
+const kidsKey = (label) => canonicalSize(label).replace(/\s*\([^)]*\)\s*$/, '');
+
+/** 품절 사이즈를 페이지에서 빼는 브랜드 (스크래핑/src/config/brands.ts `omitsSoldOut`) */
+const OMITS_SOLD_OUT = new Set(['polo']);
+
+/** 사이즈 척도 — 개월(`3M`) · 유아 숫자(`2T`·`4`·`6X`) · 문자(`S`·`XL`) · 그 밖 */
+const scaleOf = (key) =>
+  /^\d+M$/i.test(key) ? 'month' : /^\d+[TX]?$/i.test(key) ? 'toddler' : /^X*[SML]$|^X+L$/i.test(key) ? 'alpha' : 'other';
+
 const official = await officialSizes(ROOT);
+/** slug → 보이는 사이즈의 척도들. 품절을 빼는 브랜드에서만 쓴다 */
+const seenScales = new Map();
 const keep = new Map();
+const isKids = new Set();
 for (const p of CATALOG) {
   const fromSite = official.get(p.slug);
-  if (!fromSite || p.gender === 'kids') continue; // 관측 없음 · 아동 → 판단하지 않는다
-  keep.set(p.slug, new Set(fromSite.map(canonicalSize)));
+  if (!fromSite) continue; // 관측 없음 → 판단하지 않는다
+  if (p.gender === 'kids') isKids.add(p.slug);
+  const key = p.gender === 'kids' ? kidsKey : canonicalSize;
+  keep.set(p.slug, new Set(fromSite.map(key)));
+  if (OMITS_SOLD_OUT.has(p.brandSlug)) seenScales.set(p.slug, new Set(fromSite.map((x) => scaleOf(key(x)))));
 }
 
 /** 모든 옵션 (1000행씩) */
@@ -57,7 +83,12 @@ const targets = variants.filter((v) => {
   const k = keep.get(v.products?.slug);
   if (!k) return false;
   const s = canonicalSize(v.size);
-  return s !== NO_SIZE && !k.has(s);
+  if (s === NO_SIZE) return false;
+  const key = isKids.has(v.products?.slug) ? kidsKey(v.size) : s;
+  if (k.has(key)) return false;
+  // 품절을 빼는 사이트: 같은 척도면 지금 품절일 수 있다 — 끄지 않는다
+  const scales = seenScales.get(v.products?.slug);
+  return !scales || !scales.has(scaleOf(key));
 });
 
 /** 고객·주문 기록이 붙은 옵션 수 — 끄는 데는 지장 없지만 알고 끈다 */

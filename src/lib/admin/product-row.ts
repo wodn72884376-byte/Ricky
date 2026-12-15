@@ -97,6 +97,27 @@ export function saleSummary(variants: readonly VariantLike[]): SaleSummary | nul
   return onSale.size === 0 ? null : { colours: onSale.size, total: all.size, maxPct, listCad };
 }
 
+/**
+ * 값이 갈린 이유 — 색상끼리만 다르면 `colour`, 한 색상 안에서도(사이즈마다) 다르면 `option`.
+ * 관리자 목록이 "색상별로 고치기"라고 쓸지 정한다. 사이즈 때문에 갈린 범위에 "색상별"이라고 쓰면
+ * 원인을 잘못 짚게 된다(실측 2026-12-15: 색상 하나뿐인 Gorham Down Vest 가 "색상별로 고치기"였다).
+ */
+export function rangeCause<T extends { color?: string | null }>(
+  variants: readonly T[],
+  pick: (v: T) => number | null | undefined,
+): 'colour' | 'option' {
+  const byColour = new Map<string, Set<number>>();
+  for (const v of variants) {
+    const x = pick(v);
+    if (typeof x !== 'number') continue;
+    const k = v.color ?? '';
+    const set = byColour.get(k) ?? new Set<number>();
+    set.add(x);
+    byColour.set(k, set);
+  }
+  return [...byColour.values()].some((s) => s.size > 1) ? 'option' : 'colour';
+}
+
 /** 값이 하나면 그 값, 여럿이면 범위 */
 export function uniformOrRange(values: readonly (number | null | undefined)[]): {
   one: number | null;

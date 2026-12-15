@@ -5,7 +5,7 @@ import { InvertedChip } from '@/components/ui/states';
 import { STATUS_LABEL } from '@/app/admin/products/state';
 import { BULK_FORM_ID } from '@/app/admin/products/bulk-state';
 import { cn } from '@/lib/utils/cn';
-import { publishBlockers, saleSummary, uniformOrRange, type AdminProductRow, type BrandRef } from '@/lib/admin/product-row';
+import { publishBlockers, rangeCause, saleSummary, uniformOrRange, type AdminProductRow, type BrandRef } from '@/lib/admin/product-row';
 
 /**
  * 관리자 상품 표 (DESIGN.md §9 "대시보드 상품 테이블").
@@ -92,8 +92,10 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
               brandSlug: brand?.slug ?? '',
               priceKrw: price.one,
               priceRange: price.range,
+              priceRangeBy: rangeCause(variants, (v) => v.price_krw),
               costCadCents: cost.one,
               costRange: cost.range,
+              costRangeBy: rangeCause(variants, (v) => v.cost_cad_cents),
               shippingKrw: row.shipping_krw,
               priceManual: row.price_manual === true,
               sale: saleSummary(variants),

@@ -96,8 +96,11 @@ export type FinanceRow = {
   /** 판매 중 옵션의 판매가. 색상마다 다르면 null 이고 range 가 찬다 */
   priceKrw: number | null;
   priceRange: [number, number] | null;
+  /** 범위가 색상끼리만 다른지, 사이즈마다도 다른지 (rangeCause) */
+  priceRangeBy?: 'colour' | 'option';
   costCadCents: number | null;
   costRange: [number, number] | null;
+  costRangeBy?: 'colour' | 'option';
   shippingKrw: number | null;
   priceManual: boolean;
   /** 공식몰이 직접 세일이라고 한 색상 수와 최대 할인율. 없으면 null */
@@ -145,7 +148,7 @@ export function FinanceCells({ row }: { row: FinanceRow }) {
     <>
       <td className="px-4 py-4 text-right">
         {row.priceRange ? (
-          <Range lo={row.priceRange[0]} hi={row.priceRange[1]} unit="krw" href={`/admin/products/${row.id}/edit#colour-prices`} />
+          <Range lo={row.priceRange[0]} hi={row.priceRange[1]} unit="krw" by={row.priceRangeBy} href={`/admin/products/${row.id}/edit#colour-prices`} />
         ) : (
           <>
             <input
@@ -168,7 +171,7 @@ export function FinanceCells({ row }: { row: FinanceRow }) {
       <td className="px-4 py-4 text-right">
         {row.sale && <SaleNote sale={row.sale} />}
         {row.costRange ? (
-          <Range lo={row.costRange[0]} hi={row.costRange[1]} unit="cad" href={`/admin/products/${row.id}/edit#colour-prices`} />
+          <Range lo={row.costRange[0]} hi={row.costRange[1]} unit="cad" by={row.costRangeBy} href={`/admin/products/${row.id}/edit#colour-prices`} />
         ) : (
           <>
             <div className="flex items-center justify-end gap-1">
@@ -229,7 +232,9 @@ export function FinanceCells({ row }: { row: FinanceRow }) {
             </p>
           </>
         ) : (
-          <span className="text-muted-text">{row.priceRange || row.costRange ? '색상별' : '—'}</span>
+          <span className="text-muted-text">{row.priceRange || row.costRange
+            ? row.priceRangeBy === 'option' || row.costRangeBy === 'option' ? '옵션별' : '색상별'
+            : '—'}</span>
         )}
       </td>
     </>
@@ -253,8 +258,11 @@ function SaleNote({ sale }: { sale: NonNullable<FinanceRow['sale']> }) {
   );
 }
 
-/** 색상마다 값이 다른 상품. 한 칸으로 고치면 세일 색상까지 덮이므로 수정 화면으로 보낸다 */
-function Range({ lo, hi, unit, href }: { lo: number; hi: number; unit: 'krw' | 'cad'; href: string }) {
+/**
+ * 옵션마다 값이 다른 상품. 한 칸으로 고치면 세일 색상까지 덮이므로 수정 화면으로 보낸다.
+ * 색상끼리만 다르면 "색상별", 한 색상 안에서 사이즈마다 다르면 "옵션별"이라고 쓴다(rangeCause).
+ */
+function Range({ lo, hi, unit, by = 'colour', href }: { lo: number; hi: number; unit: 'krw' | 'cad'; by?: 'colour' | 'option'; href: string }) {
   const f = (n: number) => (unit === 'krw' ? formatKrw(n) : `CA$${(n / 100).toLocaleString('en-CA')}`);
   return (
     <>
@@ -262,7 +270,7 @@ function Range({ lo, hi, unit, href }: { lo: number; hi: number; unit: 'krw' | '
         {f(lo)}~{f(hi)}
       </p>
       <a href={href} className="mt-1 inline-block text-meta text-muted-text underline underline-offset-4 hover:text-ink">
-        색상별로 고치기
+        {by === 'option' ? '옵션별로 고치기' : '색상별로 고치기'}
       </a>
     </>
   );
