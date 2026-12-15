@@ -5,6 +5,8 @@
  * 금액은 전부 정수다 — CAD 는 cent, KRW 는 원 (규칙 2).
  */
 
+import { STORE_PRICING, isShippingInclusive, targetMarginRate } from '@/lib/pricing';
+
 // ── 금액 입력 ────────────────────────────────────────────────────────────────
 
 /**
@@ -161,24 +163,45 @@ export type ReportOrder = {
   status: string;
   total_krw: number;
   shipping_krw: number;
-  /** 주문 시점 시장환율 스냅샷. 없으면 그 주문의 마진은 계산하지 않는다 */
+  /** 주문 시점 시장환율 스냅샷. 없으면 그 주문의 순이익은 계산하지 않는다 */
   fx_cad_krw: number | null;
-  items: { qty: number; unit_price_krw: number; cost_snapshot_cad_cents: number | null }[];
+  /** 이 주문에 기록된 국제 운임 합계(CAD cent). 출고 전이거나 아직 적지 않았으면 null */
+  freight_cad_cents: number | null;
+  items: {
+    qty: number;
+    unit_price_krw: number;
+    cost_snapshot_cad_cents: number | null;
+    /** 목표 마진을 정한다 — 아우터 10% · 그 외 15% */
+    category: string | null;
+    /** 캐나다구스·코치는 배송비 포함 5% */
+    brand_slug: string | null;
+  }[];
 };
 
 export type MonthReport = {
   /** `2026-09` (KST 기준) */
   month: string;
   orders: number;
+  /** 고객이 낸 돈 전부(상품 + 배송비 − 할인) */
   revenueKrw: number;
   /** 상품 매출(배송비 제외) */
   goodsKrw: number;
-  /** 원가 환산액. 원가·환율이 다 있는 품목만 더한다 */
+  /** 순이익을 계산한 주문(원가·환율이 다 있는 주문)의 매출. 순마진율의 분모 */
+  costedRevenueKrw: number;
+  /** 판매 수수료 (스마트스토어 6%, 배송비 포함 금액에 매긴다) */
+  feeKrw: number;
+  /** 상품 원가 + 배대지 수수료, 주문 시점 환율로 환산 */
   costKrw: number;
-  /** 원가를 알 수 있는 품목의 상품 매출. 마진율의 분모 */
-  costedGoodsKrw: number;
-  /** 원가나 환율이 빠져 마진에서 제외된 품목 수 */
-  uncostedItems: number;
+  /** 기록된 국제 운임, 주문 시점 환율로 환산 */
+  freightKrw: number;
+  /** 매출 − 수수료 − 원가 − 운임 */
+  netKrw: number;
+  /** 판매가 공식의 목표 마진대로 팔았다면 남았을 순이익 */
+  targetNetKrw: number;
+  /** 원가나 환율이 빠져 순이익에서 제외된 주문 수 */
+  uncostedOrders: number;
+  /** 순이익에 넣었지만 운임이 아직 기록되지 않은 주문 수 — 그만큼 순이익이 크게 잡힌다 */
+  unfreightedOrders: number;
 };
 
 /** KST 기준 `YYYY-MM`. 서버가 UTC라 그대로 자르면 9시 전 주문이 전달로 간다 */
@@ -188,40 +211,83 @@ export function kstMonth(iso: string): string {
 }
 
 /**
- * 월별 매출·마진. **환율은 주문에 저장된 스냅샷만 쓴다** — 오늘 환율로 지난달 마진을 다시
- * 계산하면 숫자가 매일 바뀐다(규칙 7). 스냅샷이 없는 주문은 매출에는 넣고 마진에서는 뺀다.
- * 최신 달이 위.
+ * 월별 매출·순이익. **환율은 주문에 저장된 스냅샷만 쓴다** — 오늘 환율로 지난달 마진을 다시
+ * 계산하면 숫자가 매일 바뀐다(규칙 7).
+ *
+ *   순이익 = 매출 − 판매 수수료 − (원가 + 배대지) × 주문 환율 − 운임 × 주문 환율
+ *
+ * 수수료율·배대지는 판매가 공식과 같은 값(`STORE_PRICING`)이다. 판매가는 그 값으로 정하고
+ * 리포트는 다른 값으로 재면 두 숫자를 비교할 수 없다.
+ *
+ * 원가나 환율이 하나라도 빠진 주문은 매출에는 넣고 순이익에서는 **주문째** 뺀다 — 품목 일부만
+ * 넣으면 수수료·운임을 어디까지 빼야 할지 정할 수 없다. 몇 건 빠졌는지 밝힌다. 최신 달이 위.
  */
-export function monthlyReport(orders: ReportOrder[]): MonthReport[] {
+export function monthlyReport(orders: ReportOrder[], cfg = STORE_PRICING): MonthReport[] {
   const map = new Map<string, MonthReport>();
   for (const o of orders) {
     if ((NON_REVENUE_STATUSES as readonly string[]).includes(o.status)) continue;
     const month = kstMonth(o.placed_at);
     const m = map.get(month) ?? {
-      month, orders: 0, revenueKrw: 0, goodsKrw: 0, costKrw: 0, costedGoodsKrw: 0, uncostedItems: 0,
+      month, orders: 0, revenueKrw: 0, goodsKrw: 0, costedRevenueKrw: 0, feeKrw: 0, costKrw: 0,
+      freightKrw: 0, netKrw: 0, targetNetKrw: 0, uncostedOrders: 0, unfreightedOrders: 0,
     };
+    map.set(month, m);
     m.orders += 1;
     m.revenueKrw += o.total_krw;
-    for (const it of o.items) {
-      const goods = it.unit_price_krw * it.qty;
-      m.goodsKrw += goods;
-      if (it.cost_snapshot_cad_cents == null || o.fx_cad_krw == null) {
-        m.uncostedItems += 1;
-        continue;
-      }
-      // cent × 수량을 먼저 정수로 모은 뒤 한 번만 환산한다 — 품목마다 반올림하면 오차가 쌓인다
-      m.costKrw += Math.round(((it.cost_snapshot_cad_cents * it.qty) / 100) * o.fx_cad_krw);
-      m.costedGoodsKrw += goods;
+    const goodsOf = (it: ReportOrder['items'][number]) => it.unit_price_krw * it.qty;
+    const goods = o.items.reduce((a, it) => a + goodsOf(it), 0);
+    m.goodsKrw += goods;
+
+    const fx = o.fx_cad_krw;
+    if (fx == null || o.items.length === 0 || o.items.some((it) => it.cost_snapshot_cad_cents == null)) {
+      m.uncostedOrders += 1;
+      continue;
     }
-    map.set(month, m);
+
+    // cent × 수량을 먼저 정수로 모은 뒤 한 번만 환산한다 — 품목마다 반올림하면 오차가 쌓인다
+    const costCents = o.items.reduce(
+      (a, it) => a + (it.cost_snapshot_cad_cents! + Math.round(cfg.handlingCad * 100)) * it.qty,
+      0,
+    );
+    const cost = Math.round((costCents / 100) * fx);
+    const fee = Math.round(o.total_krw * cfg.feeRate);
+    let freight = 0;
+    if (o.freight_cad_cents == null) m.unfreightedOrders += 1;
+    else freight = Math.round((o.freight_cad_cents / 100) * fx);
+
+    /*
+     * 목표 순이익 — 판매가 공식이 노린 값. 배송비는 상품 금액 비율로 나눠 붙인다.
+     * 배송비 포함 브랜드는 (판매가 + 배송비)에, 나머지는 판매가에 목표율을 곱한다(computeStorePrice).
+     */
+    let target = 0;
+    for (const it of o.items) {
+      const g = goodsOf(it);
+      const share = goods > 0 ? (o.shipping_krw * g) / goods : 0;
+      const brand = it.brand_slug ?? '';
+      const base = isShippingInclusive(brand, cfg) ? g + share : g;
+      target += base * targetMarginRate(it.unit_price_krw, it.category ?? '', brand, cfg);
+    }
+
+    m.costedRevenueKrw += o.total_krw;
+    m.feeKrw += fee;
+    m.costKrw += cost;
+    m.freightKrw += freight;
+    m.netKrw += o.total_krw - fee - cost - freight;
+    m.targetNetKrw += Math.round(target);
   }
   return [...map.values()].sort((a, b) => b.month.localeCompare(a.month));
 }
 
-/** 마진율(0~1). 원가를 아는 매출이 0이면 null — 0%로 보이게 두지 않는다 */
-export function marginRate(m: Pick<MonthReport, 'costKrw' | 'costedGoodsKrw'>): number | null {
-  if (m.costedGoodsKrw <= 0) return null;
-  return (m.costedGoodsKrw - m.costKrw) / m.costedGoodsKrw;
+/** 순마진율(0~1). 순이익을 계산한 매출이 0이면 null — 0%로 보이게 두지 않는다 */
+export function netMarginRate(m: Pick<MonthReport, 'netKrw' | 'costedRevenueKrw'>): number | null {
+  if (m.costedRevenueKrw <= 0) return null;
+  return m.netKrw / m.costedRevenueKrw;
+}
+
+/** 목표 순마진율 — 같은 주문을 공식대로 팔았을 때. 분모가 같아 순마진율과 바로 비교된다 */
+export function targetNetMarginRate(m: Pick<MonthReport, 'targetNetKrw' | 'costedRevenueKrw'>): number | null {
+  if (m.costedRevenueKrw <= 0) return null;
+  return m.targetNetKrw / m.costedRevenueKrw;
 }
 
 /** 월별 매입 지출(cent). 최신 달이 위 */

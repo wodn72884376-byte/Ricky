@@ -119,17 +119,14 @@ const shared = {
 
 export const CreateSchema = z.object({
   ...shared,
+  // 판매가는 공식(computeStorePrice)이 정한다 — 환율·마진율은 받지 않는다 (2026-12-14)
   unitCostCad: numeric('매입가').positive('매입가는 0보다 커야 합니다.'),
-  cadKrwRate: numeric('환율').positive('환율은 0보다 커야 합니다.'),
-  marginPercent: numeric('마진율').min(0, '마진율은 0 이상이어야 합니다.'),
   publish: z.enum(['draft', 'active']),
 });
 
 export const UpdateSchema = z.object({
   ...shared,
   unitCostCad: z.union([z.literal(''), numeric('매입가').positive()]).optional(),
-  cadKrwRate: z.union([z.literal(''), numeric('환율').positive()]).optional(),
-  marginPercent: optionalNumeric('마진율'),
   publish: z.enum(STATUSES),
 });
 

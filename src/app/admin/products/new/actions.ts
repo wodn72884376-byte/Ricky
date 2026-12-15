@@ -5,7 +5,7 @@ import { hasSupabaseEnv } from '@/lib/env';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { originNoteFor } from '@/lib/disclosure';
 import { createClient } from '@/lib/supabase/server';
-import { computeSalePrice } from '@/lib/pricing';
+import { computeStorePrice } from '@/lib/pricing';
 import type { ProductCategory, ProductGender, StockType } from '@/lib/supabase/types';
 import {
   CreateSchema,
@@ -67,12 +67,10 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
   const colors = splitList(input.colors);
 
   // 판매가는 여기서 산출한다. 화면이 보낸 값을 쓰지 않는다.
+  // 재고 적재(price-sync)와 같은 공식이다 — 다르면 다음 적재 때 판매가가 조용히 바뀐다.
   const unitCostCadCents = Math.round(input.unitCostCad * 100);
-  const { priceKrw } = computeSalePrice({
-    unitCostCadCents,
-    cadKrwRate: input.cadKrwRate,
-    marginRate: input.marginPercent / 100,
-  });
+  const formula = computeStorePrice(unitCostCadCents, input.category, input.brandSlug);
+  const { priceKrw } = formula;
 
   const supabase = await createClient();
 
@@ -112,8 +110,9 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
       as_contact: input.asContact || null,
       kr_retail_krw: input.krRetailKrw ? Number(input.krRetailKrw) : null,
       // `=== ''`로 판단한다. `!input.shippingKrw`면 0(무료배송)이 null로 새어 계산값으로 덮인다.
+      // 비어 있으면 공식의 배송비를 저장한다 — 캐나다구스·코치는 판매가와 배송비가 한 쌍이다.
       shipping_krw: input.shippingKrw === '' || input.shippingKrw === undefined
-        ? null
+        ? formula.shippingKrw
         : Number(input.shippingKrw),
       smartstore_url: input.smartstoreUrl || null,
       official_url: input.officialUrl || null,

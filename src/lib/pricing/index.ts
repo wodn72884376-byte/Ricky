@@ -223,6 +223,23 @@ export function computeStorePrice(cadCents: number, category: string, brandSlug 
   return { costKrw, marginRate, ...r };
 }
 
+/** 배송비 포함 마진으로 파는 브랜드인가 (캐나다구스·코치) */
+export function isShippingInclusive(brandSlug: string, cfg = STORE_PRICING): boolean {
+  return cfg.shippingInclusiveMargin[brandSlug] !== undefined;
+}
+
+/**
+ * 이 상품의 목표 순마진율 — computeStorePrice 가 판매가를 정할 때 쓰는 값과 같다.
+ * 배송비 포함 브랜드는 (판매가 + 배송비)에, 나머지는 판매가에 곱하는 비율이다.
+ * 캐나다구스 할증 구간은 판매가(5% 로 계산한 값)로 판정하므로 여기서도 판매가를 받는다.
+ */
+export function targetMarginRate(priceKrw: number, category: string, brandSlug: string, cfg = STORE_PRICING): number {
+  const inclusive = cfg.shippingInclusiveMargin[brandSlug];
+  if (inclusive === undefined) return cfg.marginByCategory[category] ?? cfg.defaultMarginRate;
+  const tier = cfg.premiumTier[brandSlug];
+  return tier && priceKrw >= tier.fromKrw ? tier.margin : inclusive;
+}
+
 export type StoreMargin = {
   /** (CAD + 배대지) × 고정 환율 */
   costKrw: number;
@@ -256,16 +273,15 @@ export function storeMargin(
       costKrw,
       netKrw,
       rate: input.priceKrw > 0 ? netKrw / input.priceKrw : 0,
-      targetRate: cfg.marginByCategory[input.category] ?? cfg.defaultMarginRate,
+      targetRate: targetMarginRate(input.priceKrw, input.category, input.brandSlug, cfg),
     };
   }
   const revenue = input.priceKrw + input.shippingKrw;
   const netKrw = Math.round(revenue * keep - costKrw - (cfg.estimatedShipCostKrw[input.brandSlug] ?? 0));
-  const tier = cfg.premiumTier[input.brandSlug];
   return {
     costKrw,
     netKrw,
     rate: revenue > 0 ? netKrw / revenue : 0,
-    targetRate: tier && input.priceKrw >= tier.fromKrw ? tier.margin : inclusive,
+    targetRate: targetMarginRate(input.priceKrw, input.category, input.brandSlug, cfg),
   };
 }

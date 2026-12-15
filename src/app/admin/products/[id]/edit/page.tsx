@@ -117,10 +117,8 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
     stockType: first?.stock_type ?? 'on_demand',
     description: product.description ?? '',
     featuredRank: str(product.featured_rank),
-    // 원가·환율·마진율은 되돌리지 않는다. 비어 있는 것이 "가격 그대로"라는 뜻이다.
+    // 매입가는 되돌리지 않는다. 비어 있는 것이 "가격 그대로"라는 뜻이다.
     unitCostCad: '',
-    cadKrwRate: '',
-    marginPercent: '',
     krRetailKrw: str(product.kr_retail_krw),
     shippingKrw: str(product.shipping_krw),
     smartstoreUrl: product.smartstore_url ?? '',
@@ -159,6 +157,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
           priceKrw: first?.price_krw ?? 0,
           variantCount: live.length,
           slug: product.slug ?? '',
+          priceManual,
         }}
       />
       <ColourPriceTable

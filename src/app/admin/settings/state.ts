@@ -7,18 +7,12 @@ export const IDLE: FormState = { status: 'idle' };
  */
 export const SETTING_LABELS: Record<string, { title: string; lead: string; fields: Record<string, string> }> = {
   pricing: {
-    title: '판매가 산출',
-    lead: '원가에서 판매가를 계산할 때 쓰는 비율과 수수료.',
+    title: '매입',
+    lead:
+      '매입 기록에 쓰는 값. 판매가 공식(환율 1,000원 고정 · 수수료 6% · 목표 마진)은 코드(src/lib/pricing STORE_PRICING)에 있어 여기서 바뀌지 않습니다.',
     fields: {
-      default_margin_rate: '기본 마진율 (0.28 = 28%)',
-      min_margin_rate: '최저 마진율 — 밑돌면 판매 중지·승인 요청',
-      fx_buffer_rate: '환율 변동 버퍼',
-      stripe_fee_rate: '카드 수수료율',
-      stripe_fee_fixed_krw: '카드 수수료 고정액 (원)',
-      stripe_fx_fee_rate: '정산 환전 수수료율',
-      gst_rate: 'GST (알버타 0.05)',
-      handling_fee_cad_cents: '배대지 수수료 (cent, 600 = CA$6)',
-      round_to_krw: '판매가 올림 단위 (원)',
+      gst_rate: 'GST (알버타 0.05) — 매입 GST 자동 계산',
+      handling_fee_cad_cents: '배대지 수수료 기본값 (cent, 600 = CA$6)',
     },
   },
   customs: {

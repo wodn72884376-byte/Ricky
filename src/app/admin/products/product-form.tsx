@@ -8,7 +8,7 @@ import { AlertLine } from '@/components/ui/states';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { estimateCustoms } from '@/lib/customs';
 import { formatCad, formatKrw } from '@/lib/money';
-import { DEFAULT_PRICING_CONFIG, computeNetMargin, computeSalePrice } from '@/lib/pricing';
+import { STORE_PRICING, computeStorePrice, storeMargin } from '@/lib/pricing';
 import { quoteShipping } from '@/lib/shipping';
 import { INITIAL_STATE, STATUS_LABEL, type FormState } from './state';
 
@@ -17,6 +17,10 @@ import { INITIAL_STATE, STATUS_LABEL, type FormState } from './state';
  *
  * 원가 → 판매가 → 배송비 → 예상 세액을 입력하는 동안 계속 다시 계산해서 보여준다.
  * 운영자가 저장하고 나서야 마진을 알게 되면 이미 늦다.
+ *
+ * **판매가는 판매가 공식 하나로만 정한다** (`computeStorePrice`, 2026-12-14). 재고 적재(price-sync)·
+ * 카탈로그 시드가 쓰는 공식과 같다 — 폼만 다른 공식을 쓰면 등록한 가격이 다음 적재 때 조용히
+ * 덮어써진다. 그래서 환율·마진율 입력칸이 없다. 공식몰가만 넣는다.
  *
  * **여기 보이는 원가·마진율·환율은 관리자 전용이다.** 같은 값을 고객 화면에
  * 옮기지 않는다 (PROJECT.md §3.1 — 고객에게는 통합 단일 원화가 하나뿐이다).
@@ -69,8 +73,6 @@ export type FormDefaults = {
   description: string;
   featuredRank: string;
   unitCostCad: string;
-  cadKrwRate: string;
-  marginPercent: string;
   krRetailKrw: string;
   shippingKrw: string;
   smartstoreUrl: string;
@@ -101,8 +103,6 @@ export const EMPTY_DEFAULTS: FormDefaults = {
   description: '',
   featuredRank: '',
   unitCostCad: '',
-  cadKrwRate: '1000',
-  marginPercent: pct(DEFAULT_PRICING_CONFIG.defaultMarginRate),
   krRetailKrw: '',
   shippingKrw: '',
   smartstoreUrl: '',
@@ -168,7 +168,7 @@ export function ProductForm({
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   defaults?: FormDefaults;
   /** 수정 화면에서만. 지금 저장돼 있는 값 — 폼이 되돌릴 수 없는 것들을 대신 보여준다 */
-  current?: { priceKrw: number; variantCount: number; slug: string };
+  current?: { priceKrw: number; variantCount: number; slug: string; priceManual?: boolean };
 }) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const [calc, setCalc] = useState<FormDefaults>(defaults);
@@ -181,28 +181,28 @@ export function ProductForm({
 
   // ── 실시간 산출 ───────────────────────────────────────────────
   const cadCents = Math.round(num(calc.unitCostCad) * 100);
-  const rate = num(calc.cadKrwRate);
-  const repricing = cadCents > 0 && rate > 0;
+  const repricing = cadCents > 0;
+  const store = computeStorePrice(Math.max(cadCents, 0), calc.category, calc.brandSlug);
 
-  const sale = computeSalePrice({
-    unitCostCadCents: Math.max(cadCents, 0),
-    cadKrwRate: Math.max(rate, 1),
-    marginRate: num(calc.marginPercent) / 100,
-  });
-
-  // 수정 중에 원가를 비워 두면 판매가는 지금 값 그대로다 — 마진 계산도 그 값을 쓴다.
-  const priceKrw = repricing ? sale.priceKrw : (current?.priceKrw ?? 0);
+  // 수정 중에 매입가를 비워 두면 판매가는 지금 값 그대로다.
+  const priceKrw = repricing ? store.priceKrw : (current?.priceKrw ?? 0);
 
   const dims =
     num(calc.lengthMm) > 0 && num(calc.widthMm) > 0 && num(calc.heightMm) > 0
       ? { lengthMm: num(calc.lengthMm), widthMm: num(calc.widthMm), heightMm: num(calc.heightMm) }
       : undefined;
   const autoShip = quoteShipping(Math.max(num(calc.weightG), 0), dims);
-  // 입력값이 있으면 그게 배송비다. 계산값은 참고용으로만 남는다.
+  /*
+   * 배송비: 입력값이 있으면 그것. 비어 있으면 판매가를 다시 계산할 때는 공식의 배송비다 —
+   * 캐나다구스·코치는 판매가와 배송비를 한 쌍으로 풀기 때문에(배송비 포함 마진) 둘을 따로 정하면
+   * 마진이 깨진다. 판매가를 그대로 두는 수정에서는 예전처럼 무게 기준 계산값을 쓴다.
+   */
   const shippingOverridden = calc.shippingKrw.trim() !== '';
-  const ship = shippingOverridden
-    ? { ...autoShip, shippingKrw: Math.max(num(calc.shippingKrw), 0) }
-    : autoShip;
+  const formulaShippingKrw = repricing ? store.shippingKrw : autoShip.shippingKrw;
+  const ship = {
+    ...autoShip,
+    shippingKrw: shippingOverridden ? Math.max(num(calc.shippingKrw), 0) : formulaShippingKrw,
+  };
 
   const customs = estimateCustoms({
     goodsValueKrw: priceKrw,
@@ -212,11 +212,12 @@ export function ProductForm({
     ckftaEligible: calc.originCountry.trim().toUpperCase() === 'CA',
   });
 
-  const margin = computeNetMargin({
+  const margin = storeMargin({
     priceKrw,
-    costKrw: sale.costKrw,
-    shippingCostKrw: ship.shippingKrw,
-    shippingChargedKrw: ship.shippingKrw,
+    shippingKrw: ship.shippingKrw,
+    cadCents: Math.max(cadCents, 0),
+    category: calc.category,
+    brandSlug: calc.brandSlug,
   });
 
   const variantCount = countList(calc.sizes) * countList(calc.colors);
@@ -280,7 +281,8 @@ export function ProductForm({
               name="brandSlug"
               required
               options={brands}
-              defaultValue={defaults.brandSlug || undefined}
+              value={calc.brandSlug}
+              onChange={set('brandSlug')}
               error={err('brandSlug')}
             />
             <SelectField
@@ -395,52 +397,29 @@ export function ProductForm({
           title="원가와 가격"
           note={
             editing
-              ? '환율과 마진율은 저장하지 않아서 되돌려 놓을 수가 없습니다. 비워 두면 지금 판매가를 그대로 둡니다.'
+              ? '매입가를 다시 넣으면 판매가 공식으로 다시 계산합니다. 비워 두면 지금 판매가를 그대로 둡니다.'
               : '이 값들은 관리자 전용입니다. 고객 화면에는 판매가 하나만 나갑니다.'
           }
         >
           {editing && current && (
             <p className="text-body text-muted-text">
               지금 판매가는 <span data-numeric className="font-bold text-ink">{formatKrw(current.priceKrw)}</span>
-              입니다. 아래 셋을 모두 채우면 다시 계산해서 옵션 {current.variantCount}개에 같이 적용합니다.
+              입니다. 매입가를 넣으면 다시 계산해서 옵션 {current.variantCount}개에 같이 적용합니다.
+              {current.priceManual && ' 직접 정한 판매가가 공식 판매가로 바뀌고, 이후 재고 적재 때 공식몰 가격을 따라갑니다.'}
             </p>
           )}
           <Row>
             <Field
-              label="매입가 (CAD, 세전)"
+              label="매입가 (CAD, 공식몰 정가 · 세전)"
               name="unitCostCad"
               type="number"
               step="0.01"
               required={!editing}
               placeholder="450.00"
-              hint={`알버타는 PST가 없어 GST ${pct(DEFAULT_PRICING_CONFIG.gstRate)}%만 붙습니다.`}
+              hint={`세일 중이어도 정가를 넣습니다. GST는 환급받으므로 넣지 않습니다. 환율 ${STORE_PRICING.cadKrwRate.toLocaleString('ko-KR')}원 · 수수료 ${pct(STORE_PRICING.feeRate)}% · 목표 마진으로 판매가가 정해집니다.`}
               value={calc.unitCostCad}
               onChange={set('unitCostCad')}
               error={err('unitCostCad')}
-            />
-            <Field
-              label="적용 환율 (CAD/KRW)"
-              name="cadKrwRate"
-              type="number"
-              step="0.1"
-              required={!editing}
-              hint={`환율 버퍼 ${pct(DEFAULT_PRICING_CONFIG.fxBufferRate)}%가 자동으로 더해집니다.`}
-              value={calc.cadKrwRate}
-              onChange={set('cadKrwRate')}
-              error={err('cadKrwRate')}
-            />
-          </Row>
-          <Row>
-            <Field
-              label="마진율 (%)"
-              name="marginPercent"
-              type="number"
-              step="1"
-              required={!editing}
-              hint={`최소 ${pct(DEFAULT_PRICING_CONFIG.minMarginRate)}% 아래로 내려가면 경보가 뜹니다.`}
-              value={calc.marginPercent}
-              onChange={set('marginPercent')}
-              error={err('marginPercent')}
             />
             <Field
               label="한국 정발가 (원)"
@@ -484,11 +463,11 @@ export function ProductForm({
               label="배송비 (원)"
               name="shippingKrw"
               type="number"
-              placeholder={String(autoShip.shippingKrw)}
+              placeholder={String(formulaShippingKrw)}
               hint={
                 shippingOverridden
-                  ? `무게 기준 계산값은 ${formatKrw(autoShip.shippingKrw)}입니다.`
-                  : `비워 두면 무게 기준 계산값 ${formatKrw(autoShip.shippingKrw)}을 씁니다. 0을 넣으면 무료배송입니다.`
+                  ? `${repricing ? '판매가 공식' : '무게 기준'} 계산값은 ${formatKrw(formulaShippingKrw)}입니다.`
+                  : `비워 두면 ${repricing ? '판매가 공식' : '무게 기준'} 계산값 ${formatKrw(formulaShippingKrw)}을 씁니다. 0을 넣으면 무료배송입니다.`
               }
               value={calc.shippingKrw}
               onChange={set('shippingKrw')}
@@ -627,14 +606,15 @@ export function ProductForm({
           <h2 className="text-label font-bold text-ink">산출 결과</h2>
 
           {priceKrw <= 0 ? (
-            <p className="mt-4 text-body text-muted-text">매입가와 환율을 넣으면 계산해 드립니다.</p>
+            <p className="mt-4 text-body text-muted-text">매입가를 넣으면 계산해 드립니다.</p>
           ) : (
             <>
               <dl className="mt-4">
                 {repricing ? (
                   <>
-                    <Line label="매입원가 (GST·핸들링 포함)" value={formatCad(sale.landedCostCadCents)} />
-                    <Line label="원화 원가 (환율 버퍼 포함)" value={formatKrw(sale.costKrw)} />
+                    <Line label="매입가 + 배대지" value={formatCad(cadCents + STORE_PRICING.handlingCad * 100)} />
+                    <Line label={`원화 원가 (환율 ${STORE_PRICING.cadKrwRate.toLocaleString('ko-KR')}원)`} value={formatKrw(store.costKrw)} />
+                    <Line label="목표 순마진" value={`${pct(store.marginRate)}%`} />
                   </>
                 ) : (
                   <Line label="원가" value="입력 안 함" />
@@ -663,17 +643,13 @@ export function ProductForm({
                 <>
                   <h3 className="mt-8 text-label font-bold text-ink">순마진</h3>
                   <dl className="mt-2">
-                    <Line label="Stripe 수수료" value={formatKrw(margin.stripeFeeKrw)} />
-                    <Line label="순이익" value={formatKrw(margin.netProfitKrw)} strong />
-                    <Line label="순마진율" value={`${(margin.netMarginRate * 100).toFixed(1)}%`} />
+                    <Line label="순이익" value={formatKrw(margin.netKrw)} strong />
+                    <Line label="순마진율" value={`${(margin.rate * 100).toFixed(1)}%`} />
                   </dl>
 
-                  {margin.belowMinMargin && (
+                  {margin.rate < margin.targetRate && (
                     <div className="mt-4">
-                      <AlertLine
-                        message="최소 마진율 미달"
-                        detail={`기준 ${pct(DEFAULT_PRICING_CONFIG.minMarginRate)}%`}
-                      />
+                      <AlertLine message="목표 순마진 미달" detail={`목표 ${pct(margin.targetRate)}%`} />
                     </div>
                   )}
                 </>

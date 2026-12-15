@@ -5,7 +5,7 @@ import { hasSupabaseEnv } from '@/lib/env';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { originNoteFor } from '@/lib/disclosure';
 import { createClient } from '@/lib/supabase/server';
-import { computeSalePrice } from '@/lib/pricing';
+import { computeStorePrice } from '@/lib/pricing';
 import type { ProductCategory, ProductGender, ProductStatus, StockType } from '@/lib/supabase/types';
 import {
   UpdateSchema,
@@ -21,10 +21,9 @@ import type { FormState } from '../../state';
  *
  * 등록과 다른 점은 둘이다.
  *
- * 1. **가격은 원가를 다시 넣었을 때만 바뀐다.** 환율과 마진율은 저장하지 않으므로
- *    수정 화면이 지금 값을 되돌려 놓을 수가 없다. 되돌릴 수 없는 값을 기본값으로
- *    채워 두면 저장할 때마다 판매가가 조용히 움직인다 — 그래서 비워 두고,
- *    비어 있으면 지금 판매가를 그대로 둔다.
+ * 1. **가격은 매입가를 다시 넣었을 때만 바뀐다.** 넣으면 판매가 공식(computeStorePrice)으로
+ *    다시 계산하고 `price_manual` 을 끈다 — 공식 판매가가 됐으므로 이후 재고 적재가 따라간다.
+ *    비어 있으면 지금 판매가를 그대로 둔다(직접 정한 판매가도 그대로).
  *
  * 2. **옵션은 지우지 않는다.** `order_items.variant_id`가 `on delete restrict`라
  *    한 번이라도 팔린 옵션은 삭제되지 않는다. 목록에서 빠진 조합은 `active = false`로
@@ -60,24 +59,7 @@ export async function updateProduct(
     }
   }
 
-  // 셋 중 하나만 채우면 무엇을 의도한 건지 알 수 없다. 조용히 기본값으로 메우지 않는다.
-  const priceInputs = [input.unitCostCad, input.cadKrwRate, input.marginPercent];
-  const filled = priceInputs.filter((v) => v !== '' && v !== undefined).length;
-  const repricing = filled === 3;
-
-  if (filled > 0 && !repricing) {
-    const blank = (v: unknown) => v === '' || v === undefined;
-    return {
-      status: 'error',
-      message:
-        '가격을 다시 계산하려면 매입가·환율·마진율을 모두 채워 주십시오. 셋 다 비우면 지금 가격을 그대로 둡니다.',
-      fieldErrors: {
-        ...(blank(input.unitCostCad) ? { unitCostCad: '매입가가 비어 있습니다.' } : {}),
-        ...(blank(input.cadKrwRate) ? { cadKrwRate: '환율이 비어 있습니다.' } : {}),
-        ...(blank(input.marginPercent) ? { marginPercent: '마진율이 비어 있습니다.' } : {}),
-      },
-    };
-  }
+  const repricing = input.unitCostCad !== '' && input.unitCostCad !== undefined;
 
   if (!hasSupabaseEnv()) {
     return {
@@ -116,11 +98,7 @@ export async function updateProduct(
   }
 
   const priced = repricing
-    ? computeSalePrice({
-        unitCostCadCents: Math.round(Number(input.unitCostCad) * 100),
-        cadKrwRate: Number(input.cadKrwRate),
-        marginRate: Number(input.marginPercent) / 100,
-      })
+    ? computeStorePrice(Math.round(Number(input.unitCostCad) * 100), input.category, input.brandSlug)
     : null;
 
   // 새로 생기는 조합이 물려받을 값. 다시 계산하지 않는다면 기존 옵션의 값을 따른다.
@@ -152,10 +130,12 @@ export async function updateProduct(
       as_contact: input.asContact || null,
       kr_retail_krw: input.krRetailKrw ? Number(input.krRetailKrw) : null,
       // `=== ''`로 판단한다. `!input.shippingKrw`면 0(무료배송)이 null로 새어 계산값으로 덮인다.
+      // 비어 있을 때: 판매가를 다시 계산하면 공식의 배송비(판매가와 한 쌍), 아니면 예전처럼 null(무게 기준).
       shipping_krw:
         input.shippingKrw === '' || input.shippingKrw === undefined
-          ? null
+          ? (priced?.shippingKrw ?? null)
           : Number(input.shippingKrw),
+      ...(priced ? { price_manual: false } : {}),
       smartstore_url: input.smartstoreUrl || null,
       official_url: input.officialUrl || null,
       status,

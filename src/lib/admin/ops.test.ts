@@ -7,7 +7,8 @@ import {
   kstMonth,
   listingFreshness,
   pipelineStalled,
-  marginRate,
+  netMarginRate,
+  targetNetMarginRate,
   monthlyPurchaseSpend,
   monthlyReport,
   parseCadToCents,
@@ -15,6 +16,7 @@ import {
   purchaseTotalCents,
   supplierSellability,
   summarizeByBrand,
+  type ReportOrder,
 } from '@/lib/admin/ops';
 
 describe('CAD 입력 → cent', () => {
@@ -82,31 +84,79 @@ describe('월별 매출·마진', () => {
     expect(kstMonth('2026-09-30T14:59:00Z')).toBe('2026-09');
   });
 
-  const base = { shipping_krw: 9500, fx_cad_krw: 1000 };
+  // 아크테릭스 상의: CA$100 → 원가 (100 + 6) × 1,000 = 106,000 · 목표 15%
+  const item = (over: Partial<ReportOrder['items'][number]> = {}): ReportOrder['items'][number] => ({
+    qty: 1, unit_price_krw: 200_000, cost_snapshot_cad_cents: 10_000, category: 'top', brand_slug: 'arcteryx', ...over,
+  });
+  const order = (over: Partial<ReportOrder> = {}): ReportOrder => ({
+    placed_at: '2026-09-10T00:00:00Z', status: 'paid', total_krw: 220_000, shipping_krw: 20_000,
+    fx_cad_krw: 1000, freight_cad_cents: 1_500, items: [item()], ...over,
+  });
+
+  it('순이익 = 매출 − 수수료 6% − (원가 + 배대지) − 운임', () => {
+    const [m] = monthlyReport([order()]);
+    // 220,000 − 13,200 − 106,000 − 15,000 = 85,800
+    expect(m).toMatchObject({
+      orders: 1, revenueKrw: 220_000, goodsKrw: 200_000, costedRevenueKrw: 220_000,
+      feeKrw: 13_200, costKrw: 106_000, freightKrw: 15_000, netKrw: 85_800,
+      targetNetKrw: 30_000, uncostedOrders: 0, unfreightedOrders: 0,
+    });
+    expect(netMarginRate(m)).toBeCloseTo(0.39);
+    expect(targetNetMarginRate(m)).toBeCloseTo(30_000 / 220_000);
+  });
+
   it('결제 전·취소·환불은 매출에서 뺀다', () => {
     const r = monthlyReport([
-      { ...base, placed_at: '2026-09-10T00:00:00Z', status: 'paid', total_krw: 109500, items: [{ qty: 1, unit_price_krw: 100000, cost_snapshot_cad_cents: 6000 }] },
-      { ...base, placed_at: '2026-09-11T00:00:00Z', status: 'cancelled', total_krw: 50000, items: [] },
-      { ...base, placed_at: '2026-09-12T00:00:00Z', status: 'pending_payment', total_krw: 50000, items: [] },
+      order(),
+      order({ status: 'cancelled' }),
+      order({ status: 'pending_payment' }),
+      order({ status: 'refunded' }),
     ]);
     expect(r).toHaveLength(1);
-    expect(r[0]).toMatchObject({ month: '2026-09', orders: 1, revenueKrw: 109500, goodsKrw: 100000, costKrw: 60000 });
-    expect(marginRate(r[0])).toBeCloseTo(0.4);
+    expect(r[0]!.orders).toBe(1);
   });
-  it('환율 스냅샷이나 원가가 없으면 마진에서만 뺀다', () => {
+
+  it('원가나 환율이 하나라도 없으면 주문째 순이익에서 뺀다 — 매출에는 넣는다', () => {
     const [m] = monthlyReport([
-      { ...base, fx_cad_krw: null, placed_at: '2026-09-10T00:00:00Z', status: 'delivered', total_krw: 100000, items: [{ qty: 2, unit_price_krw: 50000, cost_snapshot_cad_cents: 3000 }] },
-      { ...base, placed_at: '2026-09-11T00:00:00Z', status: 'shipped', total_krw: 80000, items: [{ qty: 1, unit_price_krw: 80000, cost_snapshot_cad_cents: null }] },
+      order({ fx_cad_krw: null }),
+      order({ items: [item(), item({ cost_snapshot_cad_cents: null })] }),
     ]);
-    expect(m).toMatchObject({ revenueKrw: 180000, goodsKrw: 180000, costKrw: 0, costedGoodsKrw: 0, uncostedItems: 2 });
-    expect(marginRate(m)).toBeNull();
+    expect(m).toMatchObject({ orders: 2, revenueKrw: 440_000, costedRevenueKrw: 0, netKrw: 0, uncostedOrders: 2 });
+    expect(netMarginRate(m)).toBeNull();
   });
+
+  it('운임이 아직 없으면 0 으로 두고 몇 건인지 센다', () => {
+    const [m] = monthlyReport([order({ freight_cad_cents: null })]);
+    expect(m).toMatchObject({ freightKrw: 0, netKrw: 100_800, unfreightedOrders: 1 });
+  });
+
+  it('목표 마진은 판매가 공식과 같다 — 아우터 10%', () => {
+    const [m] = monthlyReport([order({ items: [item({ category: 'outerwear' })] })]);
+    expect(m.targetNetKrw).toBe(20_000);
+  });
+
+  it('캐나다구스·코치는 (판매가 + 배송비)에 5%', () => {
+    const [m] = monthlyReport([order({ items: [item({ brand_slug: 'canada-goose', category: 'outerwear' })] })]);
+    expect(m.targetNetKrw).toBe(11_000); // 220,000 × 5%
+  });
+
+  it('배송비는 상품 금액 비율로 나눠 붙인다', () => {
+    const [m] = monthlyReport([
+      order({
+        total_krw: 320_000,
+        items: [item({ brand_slug: 'coach', category: 'bag' }), item({ unit_price_krw: 100_000 })],
+      }),
+    ]);
+    // 코치 (200,000 + 배송비 2/3 13,333.3) × 5% = 10,666.7 · 아크테릭스 100,000 × 15% = 15,000
+    expect(m.targetNetKrw).toBe(25_667);
+  });
+
   it('수량을 먼저 곱하고 한 번만 환산한다', () => {
-    const [m] = monthlyReport([
-      { ...base, fx_cad_krw: 1001.5, placed_at: '2026-09-10T00:00:00Z', status: 'paid', total_krw: 0, items: [{ qty: 3, unit_price_krw: 1, cost_snapshot_cad_cents: 333 }] },
-    ]);
-    expect(m.costKrw).toBe(Math.round(9.99 * 1001.5));
+    const [m] = monthlyReport([order({ fx_cad_krw: 1001.5, items: [item({ qty: 3, cost_snapshot_cad_cents: 333 })] })]);
+    // (3.33 + 6) × 3 = 27.99 CAD
+    expect(m.costKrw).toBe(Math.round(27.99 * 1001.5));
   });
+
   it('매입 지출을 달별로 모은다', () => {
     const r = monthlyPurchaseSpend([
       { purchased_at: '2026-09-01T00:00:00Z', unit_cost_cad_cents: 10000, qty: 2, gst_cad_cents: 1000, handling_fee_cad_cents: 600 },
