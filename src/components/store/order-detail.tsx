@@ -200,12 +200,12 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       <section className="mt-12">
         <h2 className="text-editorial font-bold">검수 기록</h2>
         <p className="mt-3 max-w-[var(--measure-prose)] text-body text-ink">
-          출고 전에 실물 택과 시리얼, 사이즈 라벨, 봉제를 촬영해 남깁니다. 매입 영수증과 인보이스는
+          출고 전에 실물 택과 시리얼, 사이즈 라벨, 봉제를 촬영해 남깁니다. 구매 인보이스는
           상자에 함께 넣습니다.
         </p>
         {/* TODO(data): inspection_photos에서 이 주문의 사진을 읽는다. is_public과 무관하게 주문 소유자는 볼 수 있다 */}
         <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {['실물 택과 시리얼', '사이즈 라벨', '봉제 상태', '매입 영수증'].map((label) => (
+          {['실물 택과 시리얼', '사이즈 라벨', '봉제 상태', '구매 인보이스'].map((label) => (
             <figure key={label}>
               <div className="flex aspect-square items-center justify-center bg-skeleton">
                 <span className="text-meta text-muted-text">출고 전 촬영</span>

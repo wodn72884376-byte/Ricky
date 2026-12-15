@@ -181,7 +181,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
             {product.variants.length > 1 && ` 색상은 ${product.variants.map((v) => v.colorKo).join(', ')} 중에 고를 수 있습니다.`}
           </p>
           <p className="mt-4">
-            출고 전에 실물 택과 시리얼, 사이즈 라벨, 봉제를 촬영해서 남기고, 매입 영수증과
+            출고 전에 실물 택과 시리얼, 사이즈 라벨, 봉제를 촬영해서 남기고, 구매
             인보이스를 상자에 함께 넣습니다.
           </p>
         </div>

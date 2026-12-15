@@ -26,6 +26,27 @@ const SITEMAP_SCAN_CAP = 60_000;
  * (`<input class="js-product-normal-prices" type="hidden" value="369000.0 - 369000.0">`, 실측 2026-11-16).
  * **정상가**(normal)다 — 세일가가 아니다. 범위면 높은 쪽을 쓴다. 원화만 받는다.
  */
+/**
+ * 페이지 데이터에 함께 실린 정가·할인가 쌍에서 정가를 찾는다 (CAD 센트).
+ *
+ * 실측(2026-12-15 아크테릭스 Atom Hoody 9556): JSON-LD 는 할인가 `price: 304` 하나만 싣고,
+ * 페이지의 `__NEXT_DATA__` 에는 옵션마다 `"price":380,"discountPrice":304` 가 있다.
+ * JSON-LD 만 읽어서 세일을 몰랐고, 판매가 연동이 304 를 원가로 삼아 40개 옵션의 판매가를 20% 내렸다.
+ *
+ * 할인가가 정가보다 **낮은** 쌍만 근거로 삼는다 (같으면 세일이 아니다). 정가가 여럿이면 가장 높은 값 —
+ * 옵션별 세일 여부는 check.ts 가 옵션 가격과 비교해 따로 판정한다.
+ */
+export function embeddedListPrice(html: string): number | null {
+  const re = /\\?"price\\?":\s*(\d+(?:\.\d{1,2})?),\s*\\?"discountPrice\\?":\s*(\d+(?:\.\d{1,2})?)/g;
+  let best: number | null = null;
+  for (const m of html.matchAll(re)) {
+    const list = Math.round(Number(m[1]) * 100);
+    const sale = Math.round(Number(m[2]) * 100);
+    if (sale > 0 && sale < list && (best === null || list > best)) best = list;
+  }
+  return best;
+}
+
 export function hiddenNormalPrice(html: string, currency: string): number | null {
   if (currency !== 'KRW') return null;
   const m = /class="js-product-normal-prices"[^>]*value="([\d.]+)(?:\s*-\s*([\d.]+))?"/.exec(html);
@@ -156,7 +177,10 @@ export function createGenericAdapter(cfg: BrandConfig): BrandAdapter {
         return null;
       }
 
-      const listPrice = product.listPriceMinor;
+      const embedded = expected === 'CAD' ? embeddedListPrice(got.html) : null;
+      const listPrice =
+        product.listPriceMinor ??
+        (embedded !== null && product.priceMinor !== null && embedded > product.priceMinor ? embedded : null);
       return {
         brand: cfg.key,
         region,

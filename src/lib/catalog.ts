@@ -32,26 +32,6 @@ const CATALOG: (CatalogProduct & { nameEn: string })[] = GENERATED.map(({ cadCen
 })) as (CatalogProduct & { nameEn: string })[];
 
 /**
- * 목록 카드 대표를 우리 착용 컷으로 세울 상품 (운영자 2026-12-15).
- *
- * 착용 컷이 있는 상품을 전부 착용 컷으로 세우면 목록이 셀카로만 채워진다("모델컷을 좀 섞어서").
- * 브랜드마다 착용 컷이 있는 상품을 카탈로그 순서로 세어 **번갈아** 고른다 — 나머지 반은 공식 모델
- * 사진이 대표이고, 호버하면 착용 컷이 나온다. 위치가 아니라 상품으로 정하므로 정렬을 바꿔도
- * 같은 상품은 같은 사진이다.
- */
-const MODEL_LEAD = (() => {
-  const out = new Set<string>();
-  const seen = new Map<string, number>();
-  for (const p of CATALOG) {
-    if (!p.variants.some((v) => v.modelCardImage)) continue;
-    const n = seen.get(p.brandSlug) ?? 0;
-    seen.set(p.brandSlug, n + 1);
-    if (n % 2 === 0) out.add(p.slug);
-  }
-  return out;
-})();
-
-/**
  * 색상별 판매가. 코치는 소재가 다르면 값이 다르므로 상품 하나에 가격 하나가 아니다.
  * 색상별 값이 없으면 상품 대표가를 쓴다.
  */
@@ -93,6 +73,19 @@ export function shippingKrwOf(p: CatalogProduct): number {
   return p.shippingKrw ?? quoteShipping(weightGOf(p)).shippingKrw;
 }
 
+/** 대표로 뽑힌 컷을 뺀 나머지 착용 컷 — 같은 색상 먼저, 각 묶음 안은 무작위 */
+function hoverModels(
+  pool: { v: CatalogVariant; src: string }[],
+  lead: { v: CatalogVariant; src: string },
+): string[] {
+  const rest = pool.filter((x) => x.src !== lead.src);
+  const shuffle = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+  return [
+    ...shuffle(rest.filter((x) => x.v === lead.v)),
+    ...shuffle(rest.filter((x) => x.v !== lead.v)),
+  ].map((x) => x.src);
+}
+
 /**
  * 상품 카드 props로 변환. 카드는 첫 색상의 대표 이미지를 쓴다.
  *
@@ -103,12 +96,15 @@ export function toCardProps(p: CatalogProduct): ProductCardProps & {
   id: string; category: string; arrivedAt: string; brandSlug: string;
 } {
   /*
-    우리 모델 착용 컷이 있는 상품은 그 색상으로 카드를 세운다. 첫 색상에 없고 다른 색상에만 있어도
-    그 색상이다 — 컬러칩은 어차피 전 색상을 보여 준다. 대표가 착용 컷인지는 MODEL_LEAD 가 정한다.
+    우리 모델 착용 컷이 있으면 그것이 카드 대표다 (운영자 2026-12-15). 한 장만 고정하지 않고
+    뒷모습·클로즈업을 뺀 후보(modelCardImages, 전 색상) 중 **무작위로** 고른다 — 목록·브랜드 화면은
+    요청마다 그려지므로 들어올 때마다 다른 컷이 나온다. 고른 컷의 색상으로 카드를 세운다
+    (호버가 같은 색상의 공식 사진이 되게). 컬러칩은 어차피 전 색상을 보여 준다.
   */
-  const v = p.variants[0]!.modelCardImage ? p.variants[0]! : (p.variants.find((x) => x.modelCardImage) ?? p.variants[0]!);
-  const own = MODEL_LEAD.has(p.slug) ? v.modelCardImage : undefined;
-  const lead = own ?? v.cardImage;
+  const pool = p.variants.flatMap((x) => (x.modelCardImages ?? []).map((src) => ({ v: x, src })));
+  const pickd = pool.length ? pool[Math.floor(Math.random() * pool.length)]! : null;
+  const v = pickd?.v ?? p.variants[0]!;
+  const lead = pickd?.src ?? v.cardImage;
   return {
     id: p.slug,
     href: `/products/${p.slug}`,
@@ -116,13 +112,10 @@ export function toCardProps(p: CatalogProduct): ProductCardProps & {
     /*
       카드에서 넘겨 볼 컷들. 첫 장은 4:5로 자른 카드 컷이고, 그 원본(detailImages[0])은
       같은 사진이라 건너뛴다 — 호버했는데 같은 사진이 나오면 안 바뀐 것처럼 보인다.
-      착용 컷이 대표면 호버는 같은 색상의 공식 카드 컷이고, 그 반대도 같다 (MODEL_LEAD).
+      착용 컷이 대표면 호버도 우리 착용 컷이다 (운영자 2026-12-15) — 같은 색상 먼저, 무작위 순서.
+      후보가 한 장뿐이면 그다음인 같은 색상의 공식 카드 컷이 호버가 된다.
     */
-    images: own
-      ? [own, v.cardImage, ...v.detailImages.slice(1)]
-      : v.modelCardImage
-        ? [v.cardImage, v.modelCardImage, ...v.detailImages.slice(1)] // 공식 사진 대표 → 호버가 착용 컷
-        : [v.cardImage, ...v.detailImages.slice(1)],
+    images: pickd ? [lead, ...hoverModels(pool, pickd), v.cardImage, ...v.detailImages.slice(1)] : [v.cardImage, ...v.detailImages.slice(1)],
     imageAlt: `${p.name} ${v.colorKo}`,
     brand: p.brand,
     brandSlug: p.brandSlug,
@@ -167,6 +160,29 @@ export function mixedByBrand<T extends { brandSlug: string }>(items: readonly T[
     for (const q of lists) if (i < q.length) out.push(q[i]!);
   }
   return out;
+}
+
+/**
+ * 브랜드 목록의 `전체` 는 성별을 번갈아 놓는다 (운영자 요청 2026-12-15).
+ * 카탈로그 순서대로 두면 아동 → 남성 → 여성이 덩어리로 나뉘어 첫 화면이 한 성별뿐이었다.
+ * `mixedByBrand` 와 같은 이유로 무작위가 아니라 교차다.
+ */
+export function mixedByGender<T extends { gender: string }>(items: readonly T[]): T[] {
+  const queues = new Map<string, T[]>();
+  for (const p of items) queues.set(p.gender, [...(queues.get(p.gender) ?? []), p]);
+  const out: T[] = [];
+  const lists = [...queues.values()];
+  for (let i = 0; out.length < items.length; i++) {
+    for (const q of lists) if (i < q.length) out.push(q[i]!);
+  }
+  return out;
+}
+
+/** 브랜드 안에 있는 쇼핑 축. 둘 이상일 때만 성별 줄을 그린다. unisex 는 남녀 양쪽에 센다. */
+export function genderTabs(products: readonly { gender: string }[]): Gender[] {
+  const has = (g: Gender) =>
+    products.some((p) => (g === 'kids' ? p.gender === 'kids' : p.gender === g || p.gender === 'unisex'));
+  return (['men', 'women', 'kids'] as const).filter(has);
 }
 
 export function byBrand(brandSlug: string) {

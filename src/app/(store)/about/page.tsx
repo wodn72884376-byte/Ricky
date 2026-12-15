@@ -43,8 +43,8 @@ export default function AboutPage() {
         <DocList
           items={[
             <>
-              <strong className="font-bold">100% 정품.</strong> 모든 상품을 캐나다 공식 매장에서 매입합니다. 증명은
-              선언이 아니라 문서로 합니다 — 매입 영수증과 인보이스를 함께 보내드립니다.
+              <strong className="font-bold">100% 정품.</strong> 모든 상품을 캐나다 공식 온라인 스토어에서 매입합니다. 증명은
+              선언이 아니라 문서로 합니다 — 구매 인보이스를 함께 보내드립니다.
             </>,
             <>
               <strong className="font-bold">검수 사진.</strong> 출고 전에 실물 택, 시리얼, 사이즈 라벨, 봉제를 촬영해

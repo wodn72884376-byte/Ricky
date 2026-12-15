@@ -213,7 +213,7 @@
     out.push({
       id: "source", type: "고민 호명 · 정품",
       kicker: "캐나다 공식 스토어 직접 매입",
-      sub: "정품 확인이 먼저라면, <b>매입 영수증 원본</b>을 상품과 함께 보내드립니다.",
+      sub: "정품 확인이 먼저라면, <b>구매 인보이스</b>를 상품과 함께 보내드립니다.",
     });
     out.push({
       id: "speed", type: "숫자 · 배송",
@@ -235,7 +235,7 @@
     const pool = [
       // 공식 패키지째 보내는 상품(캐나다구스)은 그 사실이 더 구체적인 칩이다
       p && p.packaging ? ["source", "공식 기프트 박스 포장"] : ["source", "캐나다 공식 스토어 매입"],
-      ["receipt", "영수증 원본 동봉"],
+      ["receipt", "인보이스 동봉"],
       ["speed", `${FACTS.cadence} 항공 출고`],
       ["returns", `수령 ${FACTS.returnDays}일 내 교환·반품`],
     ];
@@ -290,13 +290,13 @@
   <div class="eyebrow center">Why RICKY</div>
   <h2 class="h2 center">캐나다에서 사서<br>직접 보내드립니다</h2>
   <div class="stats">
-    <div class="stat"><strong>원본</strong><span>매입 영수증 동봉</span></div>
+    <div class="stat"><strong>동봉</strong><span>구매 인보이스</span></div>
     <div class="stat"><strong>${FACTS.cadence}</strong><span>캘거리 항공 출고</span></div>
     <div class="stat"><strong>${FACTS.leadDays}<small>일</small></strong><span>출고 후 도착 (영업일)</span></div>
     <div class="stat"><strong>${FACTS.returnDays}<small>일</small></strong><span>수령 후 교환·반품 신청</span></div>
   </div>
   <div class="facts">
-    <div class="fact"><h4>1. 캐나다 공식 스토어에서 직접 매입합니다</h4><p>현지 파트너나 도매상을 거치지 않습니다. 글로벌 워런티 접수에 필요한 매입 영수증(인보이스) 원본을 상품과 함께 동봉합니다.</p></div>
+    <div class="fact"><h4>1. 캐나다 공식 스토어에서 직접 매입합니다</h4><p>현지 파트너나 도매상을 거치지 않습니다. 글로벌 워런티 접수에 필요한 구매 인보이스를 상품과 함께 동봉합니다.</p></div>
     <div class="fact"><h4>2. 정기 항공 출고</h4><p>캘거리에서 밴쿠버를 거쳐 인천으로 갑니다. 단계별 일정은 아래 배송 안내에 적어 두었습니다.</p></div>
     <div class="fact"><h4>3. 예상 세액을 미리 알려드립니다</h4><p>판매가에 관세·부가세는 포함되어 있지 않습니다. 이 상품의 예상 세액은 아래 관세 안내에 적어 두었습니다.</p></div>
     <div class="fact"><h4>4. 수령 후 ${FACTS.returnDays}일 이내 교환·반품</h4><p>해외 배송 상품이어도 받습니다. 배송 중 파손·분실의 1차 책임은 RICKY가 집니다.</p></div>
@@ -554,7 +554,7 @@
           ? "이 상품은 미화 150달러 이하라 목록통관(면세)이 예상됩니다. 같은 날 도착하는 다른 상품과 합산되면 과세될 수 있습니다."
           : `판매가에 관세·부가세는 포함되어 있지 않습니다. 이 상품의 예상 세액은 ${taxText(p)}이며, 통관할 때 받으시는 분이 납부하십니다.`;
         const qa = [
-          ["정품 맞나요?", "캐나다 공식 스토어에서 RICKY가 직접 매입합니다. 매입 영수증(인보이스) 원본을 상품과 함께 보내드립니다."],
+          ["정품 맞나요?", "캐나다 공식 스토어에서 RICKY가 직접 매입합니다. 구매 인보이스를 상품과 함께 보내드립니다."],
           ["주문하면 언제 받나요?", `${FACTS.cadence} 캘거리에서 출고하며, 출고일 기준 영업일 ${FACTS.leadDays}일 안에 받으실 수 있습니다.`],
           ["관세는 얼마나 나오나요?", tax],
           ["사이즈가 안 맞으면 교환되나요?", `수령일로부터 ${FACTS.returnDays}일 이내에 같은 상품의 다른 사이즈·색상으로 교환하실 수 있습니다. 단순 변심이면 국제 배송비와 반송비가 실비로 발생합니다.`],

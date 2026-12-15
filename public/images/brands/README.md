@@ -14,6 +14,7 @@
 | `lululemon.svg` | Wikimedia Commons `Lululemon_Athletica_logo.svg` | 심볼. 빨강 원 → 검정 (흰 심볼 유지) |
 | `polo-ralph-lauren.svg` | Wikimedia Commons `Ralph_Lauren_logo.svg` | **`RALPH LAUREN` 워드마크다. `Polo` 표기 아님** |
 | `tommy-hilfiger.svg` | Wikimedia Commons `Tommy_hilfig_vectorlogo.svg` | 가로형. 남색·빨강 → 검정, 흰 칸 → 투명 |
+| `alo.svg` | aloyoga.com/en-ca 헤더 인라인 SVG (`alo-logo__svg`) | 2026-12-15 수집. 원본에 fill 없음(기본 검정) |
 | `tumi.png` | Wikimedia Commons `Tumi-Logo.png` | 흰 배경 → 투명, 빨강 → 검정. 원본이 400px 이라 해상도 낮음 |
 
 ## 공식몰에서 못 받은 곳

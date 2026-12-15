@@ -12,7 +12,7 @@
  */
 import { mkdir, writeFile, rm, readFile, rename, stat } from 'node:fs/promises';
 import { readdirSync, readFileSync, unlinkSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { colourKey, parseAll } from './parse-arcteryx.mjs';
@@ -724,9 +724,19 @@ const MANUFACTURER = {
  *   4:5보다 세로로 긴 원본(인물 전신 컷)  → 세로가 잘린다. 위를 고정해 얼굴을 남긴다.
  *   그 외(가방·액세서리 정사각 컷)        → 가로가 잘리거나 안 잘린다. 가운데가 맞다.
  */
-async function toCard(srcPath, destBase) {
-  const buf = await readFile(srcPath);
-  const { width, height } = await sharp(buf).metadata();
+async function toCard(srcPath, destBase, box = null) {
+  let buf = await readFile(srcPath);
+  let { width, height } = await sharp(buf).metadata();
+  // 비율 상자 [x0,y0,x1,y1] 가 오면 그 부분만 먼저 잘라 낸다 (착용 컷의 상의·하의 클로즈업)
+  if (box) {
+    const left = Math.round(box[0] * width);
+    const top = Math.round(box[1] * height);
+    const w = Math.min(width - left, Math.round((box[2] - box[0]) * width));
+    const h = Math.min(height - top, Math.round((box[3] - box[1]) * height));
+    buf = await sharp(buf).extract({ left, top, width: w, height: h }).toBuffer();
+    width = w;
+    height = h;
+  }
   const position = width / height < 4 / 5 ? 'north' : 'centre';
 
   await sharp(buf)
@@ -1197,9 +1207,24 @@ for (const p of others) {
   } catch {
     // 연결표가 없으면 이름이 정확히 맞는 것만 붙는다
   }
+  const noCard = new Set(Array.isArray(aliases._noCard) ? aliases._noCard : []);
+  // 카드 자르기 상자 (scripts/model-crops.py 가 몸 관절 위치로 만든다). 없으면 원본 그대로 자른다
+  let crops = {};
+  try {
+    crops = JSON.parse(await readFile(join(ROOT, 'scripts/model-crops.json'), 'utf8'));
+  } catch {
+    // 상자 파일이 없으면 예전처럼 전신으로 자른다
+  }
+  // 상의면 상의, 하의면 하의가 크게 보이게 (운영자 2026-12-15). 가방·액세서리는 전신 그대로
+  const CROP_KIND = { top: 'top', outerwear: 'outer', bottom: 'bottom' };
   const byBase = new Map();
+  const categoryOf = new Map();
   for (const p of catalog) {
-    for (const v of p.variants) byBase.set(v.cardImage.replace('/images/products/', '').replace(/-card\.webp$/, ''), v);
+    for (const v of p.variants) {
+      const b = v.cardImage.replace('/images/products/', '').replace(/-card\.webp$/, '');
+      byBase.set(b, v);
+      categoryOf.set(b, p.category);
+    }
   }
   const shots = new Map(); // base → [{ n, file }]
   const unmatched = [];
@@ -1227,10 +1252,17 @@ for (const p of others) {
     list.sort((a, b) => a.n - b.n);
     const v = byBase.get(base);
     v.modelImages = [];
-    // 목록 카드의 대표 사진도 우리 착용 컷 첫 장으로 (운영자 2026-12-15). 카드 비율(4:5)로 따로 자른다
-    await toCard(list[0].file, join(STAGE_IMG, `${base}-model-1`));
-    v.modelCardImage = `/images/products/${base}-model-1-card.webp`;
-    converted++;
+    // 목록 카드 대표 후보 (운영자 2026-12-15): 뒷모습·얼굴 없는 클로즈업(_noCard)을 뺀 착용 컷 전부를
+    // 카드 비율(4:5)로 따로 자른다. 어느 장을 쓸지는 화면이 무작위로 고른다(catalog.ts toCardProps)
+    v.modelCardImages = [];
+    for (const [i, s] of list.entries()) {
+      if (noCard.has(basename(s.file))) continue;
+      const box = crops[basename(s.file)]?.[CROP_KIND[categoryOf.get(base)]] ?? null;
+      await toCard(s.file, join(STAGE_IMG, `${base}-model-${i + 1}`), box);
+      v.modelCardImages.push(`/images/products/${base}-model-${i + 1}-card.webp`);
+      converted++;
+    }
+    if (!v.modelCardImages.length) delete v.modelCardImages;
     for (const [i, s] of list.entries()) {
       const out = `${base}-model-${i + 1}`;
       await toDetail(s.file, join(STAGE_IMG, out));
@@ -1305,8 +1337,8 @@ const types = `export type CatalogVariant = {
   detailImages: string[];
   /** 우리 모델 착용 컷. 상세 스튜디오가 대표·착용 컷으로 쓴다. 웹 상품 상세 갤러리는 공식 사진 유지 */
   modelImages?: string[];
-  /** 착용 컷 첫 장을 카드 비율로 자른 것. 목록 카드의 대표 사진이 된다 */
-  modelCardImage?: string;
+  /** 카드 비율로 자른 착용 컷 (뒷모습·클로즈업 제외). 목록 카드가 이 중 하나를 무작위로 대표로 쓴다 */
+  modelCardImages?: string[];
   /**
    * 이 색상의 공식몰 페이지. 색상마다 PDP 가 다른 브랜드(캐나다구스)에서만 채워진다.
    * null 이면 상품 단위 officialUrl 로 떨어진다 — 그 판단은 읽는 쪽이 한다.

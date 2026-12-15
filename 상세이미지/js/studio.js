@@ -321,7 +321,7 @@
     else add("pass", "종결 톤 ~합니다로 통일");
 
     // 5. 같은 약속 반복 (copywriting: 같은 약속을 두 번 넘게 쓰지 않는다)
-    const watch = ["주 3회", "7~14", "매입 영수증", "1차 책임", "공식 스토어"];
+    const watch = ["주 3회", "7~14", "인보이스", "1차 책임", "공식 스토어"];
     const rep = watch.map((w) => [w, text.split(w).length - 1]).filter(([, n]) => n > 4);
     if (rep.length) add("warn", "같은 약속이 여러 번 나옴", rep.map(([w, n]) => `'${w}' ${n}회`).join(", ") + " — 요약·FAQ 반복은 의도한 것인지 확인");
     else add("pass", "같은 약속 반복 4회 이하");

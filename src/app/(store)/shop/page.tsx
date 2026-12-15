@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { Container } from '@/components/layout/container';
 import { LinkedFilterBar } from '@/components/store/linked-filter-bar';
-import { ProductCard } from '@/components/store/product-card';
+import { PagedProductGrid } from '@/components/store/paged-product-grid';
 import type { SortKey } from '@/components/store/product-filter-bar';
 import { ButtonLink } from '@/components/ui/button';
 import { EmptyResult, EmptyState } from '@/components/ui/states';
@@ -122,11 +122,7 @@ export default async function ShopPage({ searchParams }: PageProps<'/shop'>) {
               </ButtonLink>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-              {visible.map((product, i) => (
-                <ProductCard key={product.id} {...product} priority={i < 6} />
-              ))}
-            </div>
+            <PagedProductGrid key={`${gender}-${category}-${sort}`} products={visible} />
           )}
         </>
       )}

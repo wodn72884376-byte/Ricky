@@ -18,26 +18,26 @@ import type { BentoTile } from '@/components/store/brand-bento';
  * `public/images/gateways/ATTRIBUTION.md`.
  */
 /*
- * Editor's Picks — 우리 모델 착용컷(2026-12-14 운영자 요청). 이전 생성 이미지 타일(알파 재킷 남성·
+ * Editor's Picks — 우리 모델 착용컷(2026-12-14 운영자 요청, 2026-12-15 알로 어콜레이드 쿼터집·폴로 케이블 폴로 스웨터로 교체). 이전 생성 이미지 타일(알파 재킷 남성·
  * 케이블 니트 가디건 남성)은 여성 모델컷이 없는 상품이라 같은 브랜드의 여성 상품으로 바꿨다.
  * 원본: 운영자 PC `Downloads/모델착용/여자`, 4:5 로 잘라 webp 로 줄였다.
  */
 export const HOME_BRAND_TILES: BentoTile[] = [
   {
-    href: '/products/arcteryx-kyanite-jacket-women',
-    imageUrl: '/images/gateways/pick-arcteryx-kyanite-women.webp',
-    imageAlt: '창가 방에서 연보라색 아크테릭스 카이아나이트 재킷에 회색 바지를 입고 거울 셀카를 찍는 여자',
-    label: "Arc'teryx Kyanite Jacket",
-    count: '폴라텍 파워 스트레치 미드레이어',
-    cta: '카이아나이트 재킷 보기',
+    href: '/products/alo-accolade-1-4-zip-pullover-women',
+    imageUrl: '/images/gateways/pick-alo-accolade-quarter-zip-women.webp',
+    imageAlt: '거리의 베이지 벽에 기대어 회색 알로 어콜레이드 쿼터집 풀오버에 검은 레깅스를 입고 웃는 여자',
+    label: 'Alo Accolade 1/4 Zip',
+    count: '스탠드칼라 쿼터집 풀오버',
+    cta: '어콜레이드 보기',
     feature: true,
   },
   {
-    href: '/products/polo-cable-knit-cotton-crewneck-cardigan-women',
-    imageUrl: '/images/gateways/pick-polo-cable-cardigan-women.webp',
-    imageAlt: '창가 방에서 분홍색 폴로 랄프 로렌 케이블 니트 가디건에 회색 바지를 입고 거울 셀카를 찍는 여자',
-    label: 'Polo Cable-Knit',
-    count: '시그니처 코튼 가디건',
-    cta: '케이블 니트 보기',
+    href: '/products/polo-cable-knit-wool-cashmere-polo-sweater-women',
+    imageUrl: '/images/gateways/pick-polo-cable-polo-sweater-women.webp',
+    imageAlt: '창가 방에서 크림색 폴로 랄프 로렌 케이블 니트 폴로 스웨터를 입은 여자',
+    label: 'Polo Cable-Knit Polo',
+    count: '울 캐시미어 폴로 스웨터',
+    cta: '폴로 스웨터 보기',
   },
 ];

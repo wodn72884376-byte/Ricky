@@ -1091,6 +1091,97 @@ const LINE_KO = {
     "안쪽 포켓 3개: 지퍼 보안 포켓 1개, 메시 드롭인 포켓 2개",
   "Adjustable straps":
     "조절식 스트랩",
+  // 폴로 아동 — 확장 수집분 (2026-12-15)
+  "A cable-knit pattern along with our signature embroidered Pony lend classic Polo style.":
+    "케이블 니트 패턴과 시그니처 포니 자수가 클래식한 폴로 스타일을 완성합니다.",
+  "A removable hood adds protection from rainy weather.":
+    "탈착식 후드가 비 오는 날씨를 막아 줍니다.",
+  "A teddy fleece collar adds an extra-cute finish.":
+    "테디 플리스 칼라로 한층 귀엽게 마무리했습니다.",
+  "An icon sporting an icon, our Polo Bear from 1992 wears the Ralph Lauren American flag sweater on this cotton layer.":
+    "아이콘이 아이콘을 입었습니다. 1992년에 탄생한 폴로 베어가 랄프 로렌의 성조기 스웨터를 입은 모습을 담은 코튼 니트입니다.",
+  "At the chest, our iconic embroidered Pony adds a signature Polo finish.":
+    "가슴의 포니 자수로 폴로다운 마무리를 더했습니다.",
+  "At the left chest, it is intricately embroidered with our signature Pony.":
+    "왼쪽 가슴에 시그니처 포니를 정교하게 수놓았습니다.",
+  "Designed for chilly, rainy weather, this parka is developed with water-resistant fabric and 650-fill-power down.":
+    "쌀쌀하고 비 오는 날씨를 위해 방수 원단과 650 필파워 다운으로 만든 파카입니다.",
+  "Developed with a packable design, it comes with a drawstring pouch for on-the-go storage.":
+    "작게 접어 넣을 수 있는 패커블 디자인이며, 휴대용 드로스트링 파우치가 함께 제공됩니다.",
+  "Embroidered with the iconic Polo Pony, this cable-knit sweater is a classic Ralph Lauren layer.":
+    "폴로 포니 자수를 넣은 케이블 니트 스웨터로, 랄프 로렌의 클래식한 레이어드 아이템입니다.",
+  "Great for blustery days, this vest is designed with a water-repellent fabric and 650-fill-power down fill.":
+    "바람 부는 날에 좋은 베스트로, 발수 원단과 650 필파워 다운 충전재로 만들었습니다.",
+  "It is detailed with 13 embroidered stars inspired by early American flags.":
+    "초기 미국 국기에서 영감을 얻은 별 13개를 수놓았습니다.",
+  "It packs into its own pocket for easy storage and transport.":
+    "자체 포켓에 접어 넣을 수 있어 보관과 휴대가 간편합니다.",
+  "Knit with medium-weight cotton, this cardigan features a mini-cable pattern and our beloved Polo Bear in a signature Ralph Lauren look.":
+    "미디엄 웨이트 코튼으로 짠 카디건으로, 미니 케이블 패턴과 폴로 베어가 랄프 로렌다운 멋을 냅니다.",
+  "Knit with soft cotton yarns, The Iconic Flag Sweater reflects Ralph Lauren's long-standing love of American style.":
+    "부드러운 코튼 원사로 짠 아이코닉 플래그 스웨터는 아메리칸 스타일에 대한 랄프 로렌의 오랜 애정을 담고 있습니다.",
+  'Made with a water-repellent cotton-blend twill, it can either be worn on its own or zipped onto a "P-Layer 2" piece (sold separately) for added insulation.':
+    '발수 코튼 혼방 트윌로 만들었으며, 단독으로 입거나 "P-Layer 2"(별도 판매)에 지퍼로 연결해 보온성을 높일 수 있습니다.',
+  "Made with medium-weight combed cotton, this cardigan is a cute season-spanning layer.":
+    "미디엄 웨이트 코밍 코튼으로 만든 카디건으로, 사계절 내내 귀엽게 걸치기 좋습니다.",
+  "Made with water-repellent fabric, this quilted jacket features an insulating fill and a removable drawstring hood.":
+    "발수 원단으로 만든 퀼티드 재킷으로, 보온 충전재와 드로스트링이 달린 탈착식 후드를 갖췄습니다.",
+  "Our embroidered Pony adds a signature Polo finish.":
+    "포니 자수로 폴로다운 마무리를 더했습니다.",
+  "Our embroidered Pony adds a signature finish.":
+    "시그니처 포니 자수로 마무리했습니다.",
+  "Perfect for when temperatures dip, this cable-knit sweater is made with soft combed cotton and embroidered with our signature Pony.":
+    "기온이 떨어질 때 입기 좋은 케이블 니트 스웨터로, 부드러운 코밍 코튼에 시그니처 포니 자수를 넣었습니다.",
+  "Soft combed cotton and our iconic embroidered Pony make this cardigan a smart layer for any season.":
+    "부드러운 코밍 코튼과 포니 자수로 어느 계절에나 단정하게 걸치기 좋은 카디건입니다.",
+  "Soft cotton yarn and our iconic embroidered Pony make this cardigan a great layer for any season.":
+    "부드러운 코튼 원사와 포니 자수로 어느 계절에나 걸치기 좋은 카디건입니다.",
+  "Teddy fleece lining at the upper body and hood makes it extra cozy.":
+    "상체와 후드 안쪽의 테디 플리스 안감이 한층 포근합니다.",
+  "This V-neck sweater is made with combed cotton and then washed for added softness.":
+    "코밍 코튼으로 만든 뒤 워싱해 더욱 부드러운 브이넥 스웨터입니다.",
+  "This cable-knit cardigan is crafted with combed cotton yarn and finished with our iconic embroidered Pony for cute Polo style.":
+    "코밍 코튼 원사로 짜고 포니 자수로 마무리해 귀여운 폴로 스타일을 살린 케이블 니트 카디건입니다.",
+  "This cable-knit full-zip sweater features the iconic Polo Bear and our logo embroidered at the left chest for a signature look.":
+    "폴로 베어와 왼쪽 가슴의 로고 자수로 시그니처 룩을 완성한 케이블 니트 풀집 스웨터입니다.",
+  "This cardigan achieves an adorable heritage-inspired look with its shawl-collar silhouette, braided faux-leather buttons, and our signature cable-knit pattern.":
+    "숄 칼라 실루엣, 꼰 인조 가죽 단추, 시그니처 케이블 니트 패턴으로 헤리티지 감성의 사랑스러운 룩을 완성한 카디건입니다.",
+  "This cotton-blend hoodie is made with ultrasoft and lightweight fleece and then washed for even greater comfort.":
+    "아주 부드럽고 가벼운 플리스로 만든 뒤 워싱해 한층 편안한 코튼 혼방 후디입니다.",
+  "This crewneck sweater is cable-knit with medium-weight combed cotton and finished with our signature embroidered Pony.":
+    "미디엄 웨이트 코밍 코튼을 케이블 니트로 짜고 시그니처 포니 자수로 마무리한 크루넥 스웨터입니다.",
+  "This crewneck sweater utilizes more than 20 different yarns to depict our beloved Polo Bear dressed for a day of fishing.":
+    "20가지가 넘는 원사로 낚시하러 나선 폴로 베어를 표현한 크루넥 스웨터입니다.",
+  "This jacket features water-repellent ripstop fabric, 650-fill-power down, and a removable hood for added protection.":
+    "발수 립스톱 원단, 650 필파워 다운, 보호력을 더하는 탈착식 후드를 갖춘 재킷입니다.",
+  "This jacket is developed with 650-fill-power down and wide-wale cotton corduroy that's treated to repel water.":
+    "650 필파워 다운과 발수 처리한 와이드 웨일 코튼 코듀로이로 만든 재킷입니다.",
+  "This layering piece gets a Polo upgrade with combed cotton yarn and our signature embroidered Pony.":
+    "코밍 코튼 원사와 시그니처 포니 자수로 폴로답게 완성한 레이어드 아이템입니다.",
+  "This maritime-inspired set includes a sailor-collar sweater and skirt that are made with medium-weight combed cotton knit in a classic cable pattern.":
+    "마린 무드의 세트로, 미디엄 웨이트 코밍 코튼을 클래식 케이블 패턴으로 짠 세일러 칼라 스웨터와 스커트로 구성됩니다.",
+  "This mockneck jacket is crafted from a water-repellent fabric and insulated with a down-alternative fill.":
+    "발수 원단으로 만들고 대체 다운 충전재를 넣은 모크넥 재킷입니다.",
+  "This modern interpretation of the classic toggle coat is crafted from a knit fabric that is felted for exceptional softness.":
+    "클래식한 토글 코트를 현대적으로 재해석한 제품으로, 펠트 가공한 니트 원단이 남다르게 부드럽습니다.",
+  "This sweater combines the silhouette of our iconic Polo shirt with combed cotton yarns and our signature cable-knit pattern.":
+    "상징적인 폴로 셔츠 실루엣에 코밍 코튼 원사와 시그니처 케이블 니트 패턴을 더한 스웨터입니다.",
+  "This sweater reimagines our iconic Polo shirt with medium-weight combed cotton in a mini cable-knit pattern.":
+    "상징적인 폴로 셔츠를 미디엄 웨이트 코밍 코튼의 미니 케이블 니트로 재해석한 스웨터입니다.",
+  "This sweatshirt is made with cotton-blend fleece and washed for enhanced softness.":
+    "코튼 혼방 플리스로 만든 뒤 워싱해 더욱 부드러운 스웨트셔츠입니다.",
+  "This ultrasoft cardigan is accented with seed-stitched trim for a textural twist on a classic.":
+    "아주 부드러운 카디건으로, 씨드 스티치 트림이 클래식한 디자인에 질감을 더합니다.",
+  "This unisex jacket is part of our versatile P-Layer system, which allows for customization of warmth between seasons in pure Polo style.":
+    "다양하게 활용하는 P-Layer 시스템의 남녀공용 재킷으로, 계절에 따라 보온을 조절하며 폴로다운 스타일을 즐길 수 있습니다.",
+  "This version of our iconic cable-knit sweater is made with combed cotton yarn and washed for added softness.":
+    "상징적인 케이블 니트 스웨터를 코밍 코튼 원사로 만들고 워싱해 더욱 부드럽게 완성했습니다.",
+  "This version of our iconic cable-knit sweater is made with medium-weight combed cotton and washed for added softness.":
+    "상징적인 케이블 니트 스웨터를 미디엄 웨이트 코밍 코튼으로 만들고 워싱해 더욱 부드럽게 완성했습니다.",
+  "With its corduroy details and roomy pockets, this layer combines the look of our signature barn jacket with water-repellent fabric and lightweight, down-alternative fill.":
+    "코듀로이 디테일과 넉넉한 포켓으로 시그니처 반 재킷의 멋을 살리고, 발수 원단과 가벼운 대체 다운 충전재를 더했습니다.",
+  "With its corduroy details and roomy pockets, this version of our signature barn jacket is crafted with water-repellent shell fabric and insulated with down-alternative fill.":
+    "코듀로이 디테일과 넉넉한 포켓을 갖춘 시그니처 반 재킷으로, 발수 겉감에 대체 다운 충전재를 넣었습니다.",
 };
 
 const FIT_KO = {

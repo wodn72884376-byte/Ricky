@@ -79,3 +79,19 @@ describe('mixedByBrand — 홈 전체 상품은 브랜드를 번갈아 놓는다
     expect(mixedByBrand(items).map((p) => p.id)).toEqual(['a1', 'b1', 'c1', 'a2', 'c2', 'a3']);
   });
 });
+
+describe('mixedByGender · genderTabs — 브랜드 목록 성별 섞기', () => {
+  it('성별 덩어리를 번갈아 놓는다', async () => {
+    const { mixedByGender } = await import('@/lib/catalog');
+    const items = [
+      { id: 'k1', gender: 'kids' }, { id: 'k2', gender: 'kids' },
+      { id: 'm1', gender: 'men' }, { id: 'w1', gender: 'women' }, { id: 'w2', gender: 'women' },
+    ];
+    expect(mixedByGender(items).map((p) => p.id)).toEqual(['k1', 'm1', 'w1', 'k2', 'w2']);
+  });
+  it('unisex 는 남녀 양쪽 축을 만든다', async () => {
+    const { genderTabs } = await import('@/lib/catalog');
+    expect(genderTabs([{ gender: 'unisex' }])).toEqual(['men', 'women']);
+    expect(genderTabs([{ gender: 'kids' }, { gender: 'women' }])).toEqual(['women', 'kids']);
+  });
+});

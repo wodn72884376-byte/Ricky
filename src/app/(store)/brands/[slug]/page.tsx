@@ -2,13 +2,13 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Container } from '@/components/layout/container';
-import { ProductCard } from '@/components/store/product-card';
+import { PagedProductGrid } from '@/components/store/paged-product-grid';
 import { LinkedFilterBar } from '@/components/store/linked-filter-bar';
 import { EmptyResult, EmptyState } from '@/components/ui/states';
 import { ButtonLink } from '@/components/ui/button';
 import { brandLogo } from '@/lib/brand-logos';
 import { BRAND_COLUMNS, GENDER_LABEL, parseGender } from '@/lib/nav';
-import { byBrand, categoryTabs, filterGender, toCardProps } from '@/lib/catalog';
+import { byBrand, categoryTabs, filterGender, genderTabs, mixedByGender, toCardProps } from '@/lib/catalog';
 import type { SortKey } from '@/components/store/product-filter-bar';
 
 /**
@@ -62,7 +62,9 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
   const gender = parseGender(sp.gender);
 
   const logo = brandLogo(slug);
-  const brandProducts = filterGender(byBrand(slug), gender);
+  const allInBrand = byBrand(slug);
+  // `전체` 에서는 성별을 번갈아 놓는다 — 카탈로그 순서는 성별 덩어리다 (2026-12-15)
+  const brandProducts = gender ? filterGender(allInBrand, gender) : mixedByGender(allInBrand);
   const inBrand = brandProducts.map(toCardProps);
   const filtered = category ? inBrand.filter((p) => p.category === category) : inBrand;
   const visible = sortProducts(filtered, sort);
@@ -133,7 +135,11 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
           <>
             {/* useSearchParams를 쓰므로 Suspense가 필요하다 (Next 16 정적 렌더 규칙) */}
             <Suspense fallback={<div className="mb-10 h-12 border-y border-outline" />}>
-              <LinkedFilterBar tabs={categoryTabs(brandProducts)} basePath={`/brands/${slug}`} />
+              <LinkedFilterBar
+                tabs={categoryTabs(brandProducts)}
+                basePath={`/brands/${slug}`}
+                genders={genderTabs(allInBrand)}
+              />
             </Suspense>
 
             {visible.length === 0 ? (
@@ -144,11 +150,8 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
                 </ButtonLink>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-                {visible.map((product, i) => (
-                  <ProductCard key={product.id} {...product} priority={i < 6} />
-                ))}
-              </div>
+              // key 가 바뀌면 필터·정렬을 바꾼 것이다 — 다시 처음 18개부터
+              <PagedProductGrid key={`${gender}-${category}-${sort}`} products={visible} />
             )}
           </>
         )}

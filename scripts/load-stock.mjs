@@ -222,6 +222,21 @@ const variantId = new Map(
   dbVariants.map((v) => [`${v.products.slug}|${v.color}|${canonicalSize(v.size)}`, v.id]),
 );
 const dbVariantById = new Map(dbVariants.map((v) => [v.id, v]));
+/*
+ * 공식몰이 괄호 없이 적는 사이즈. 실측(2026-12-15 랄프로렌 아동): 페이지는 `S·M·L·XL` 만 보여 주고
+ * DB 옵션은 공식 사이즈 표대로 `S (8)`·`M (10/12)` 이라 145행이 '못 붙음'이었다.
+ * 정확히 맞는 옵션이 없을 때만, 괄호를 뗀 값이 그 상품·색상 안에서 **하나뿐일** 때 붙인다.
+ * 둘 이상이면(어느 쪽인지 모른다) 붙이지 않는다.
+ */
+const bareSize = (s) => s.replace(/\s*\([^)]*\)\s*$/, '').trim();
+const looseVariantId = new Map();
+for (const v of dbVariants) {
+  const size = canonicalSize(v.size);
+  const bare = bareSize(size);
+  if (bare === size) continue;
+  const key = `${v.products.slug}|${v.color}|${bare}`;
+  looseVariantId.set(key, looseVariantId.has(key) ? null : v.id);
+}
 
 // ── 적재 ─────────────────────────────────────────────────────────
 const listings = [];
@@ -229,7 +244,10 @@ const missing = [];
 
 for (const r of rows) {
   // listingRows 가 이미 canonicalSize 를 태웠다. 여기서 또 하지 않는다.
-  const id = variantId.get(`${r.product_slug}|${r.color}|${r.size}`);
+  const id =
+    variantId.get(`${r.product_slug}|${r.color}|${r.size}`) ??
+    looseVariantId.get(`${r.product_slug}|${r.color}|${r.size}`) ??
+    null;
   if (!id) {
     missing.push(`${r.product_slug} | ${r.color} | ${r.size}`);
     continue;

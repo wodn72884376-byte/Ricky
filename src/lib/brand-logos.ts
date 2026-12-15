@@ -25,6 +25,7 @@ export const BRAND_LOGOS: BrandLogo[] = [
   { slug: 'tommy', name: 'Tommy Hilfiger', src: '/images/brands/tommy-hilfiger.svg', width: 567, height: 32, h: 14 },
   { slug: 'canada-goose', name: 'Canada Goose', src: '/images/brands/canada-goose.svg', width: 244, height: 20, h: 17 },
   { slug: 'nobis', name: 'Nobis', src: '/images/brands/nobis.png', width: 899, height: 316, h: 28 },
+  { slug: 'alo', name: 'Alo Yoga', src: '/images/brands/alo.svg', width: 71, height: 48, h: 30 },
   { slug: 'tumi', name: 'TUMI', src: '/images/brands/tumi.png', width: 338, height: 89, h: 22 },
 ];
 
