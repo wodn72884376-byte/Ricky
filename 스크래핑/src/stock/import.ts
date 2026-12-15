@@ -556,12 +556,13 @@ export function mergeProductStock(parts: ProductStock[]): ProductStock {
    * 남겼고, 12월 캡처는 같은 색상의 사이즈 6~7개를 읽었다. 새 캡처 안에서는 `-` 가 지워졌지만 옛 캡처의
    * `-` 는 키가 달라 덮이지 않고 살아남았다 — 적재에서 ONE SIZE 로 읽혀 매 회차 '못 붙음' 21행이 됐고,
    * 리포트에서는 재고 한 칸으로 세어졌다.
+   *
+   * 색상도 모르는 `-`(상품 단위 자리표시, 634135·100058394)는 상품에 사이즈 줄이 하나라도 있으면 지운다.
    */
-  const sizedColours = new Set(
-    [...byKey.values()].filter((r) => r.size.label !== '-').map((r) => r.colour),
-  );
+  const sized = [...byKey.values()].filter((r) => r.size.label !== '-');
+  const sizedColours = new Set(sized.map((r) => r.colour));
   const rows = [...byKey.values()]
-    .filter((r) => r.size.label !== '-' || !sizedColours.has(r.colour))
+    .filter((r) => r.size.label !== '-' || (r.colour === null ? sized.length === 0 : !sizedColours.has(r.colour)))
     .sort(
       (a, b) =>
         (a.colour ?? '').localeCompare(b.colour ?? '') || compareSizes(a.size.label, b.size.label),

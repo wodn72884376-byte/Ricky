@@ -90,3 +90,24 @@ describe('빈 캡처·차단 캡처의 이름 (실측 2026-11-20 룰루레몬)',
     expect(mergeProductStock([denied, good]).productName).toBe('Insulated Flannel Jacket');
   });
 });
+
+describe("옛 캡처의 '-' 자리표시 (실측 2026-12-15 랄프로렌 625239)", () => {
+  const RL = 'https://www.ralphlauren.ca/en/custom-fit-mesh-polo-shirt-625239.html';
+  const r = (colour: string, label: string, at: string) =>
+    ({ colour, size: { label }, availability: 'in_stock', checkedAt: at }) as unknown as StockRow;
+  const base = { brand: 'ralphlauren', productUrl: RL, productName: 'Custom Fit Mesh Polo', productCode: '625239', error: null } as const;
+  const old: ProductStock = { ...base, rows: [r('Navy', '-', '2026-10-20T00:00:00Z'), r('Red', '-', '2026-10-20T00:00:00Z')], checkedAt: '2026-10-20T00:00:00Z' } as unknown as ProductStock;
+  const fresh: ProductStock = { ...base, rows: [r('Navy', 'S', '2026-12-15T00:00:00Z'), r('Navy', 'M', '2026-12-15T00:00:00Z')], checkedAt: '2026-12-15T00:00:00Z' } as unknown as ProductStock;
+
+  it("사이즈를 알아낸 색상의 '-' 는 지우고, 사이즈를 모르는 색상의 '-' 는 남긴다", () => {
+    const merged = mergeProductStock([old, fresh]);
+    const keys = merged.rows.map((x) => `${x.colour}/${x.size.label}`).sort();
+    expect(keys).toEqual(['Navy/M', 'Navy/S', 'Red/-']);
+  });
+
+  it("색상도 모르는 '-' 는 상품에 사이즈 줄이 있으면 지운다", () => {
+    const placeholder = { ...fresh, rows: [r(null as unknown as string, '-', '2026-12-15T01:00:00Z')], checkedAt: '2026-12-15T01:00:00Z' } as ProductStock;
+    expect(mergeProductStock([fresh, placeholder]).rows.some((x) => x.size.label === '-')).toBe(false);
+    expect(mergeProductStock([placeholder]).rows).toHaveLength(1);
+  });
+});

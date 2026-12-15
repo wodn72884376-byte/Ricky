@@ -20,8 +20,10 @@ export type CatalogVariant = {
   sku: string;
   cardImage: string;
   detailImages: string[];
-  /** 모델 착용 컷. 상품 상세 갤러리에서 공식 사진(detailImages)보다 앞에 온다. 카드에는 쓰지 않는다 */
+  /** 우리 모델 착용 컷. 상세 스튜디오가 대표·착용 컷으로 쓴다. 웹 상품 상세 갤러리는 공식 사진 유지 */
   modelImages?: string[];
+  /** 착용 컷 첫 장을 카드 비율로 자른 것. 목록 카드의 대표 사진이 된다 */
+  modelCardImage?: string;
   /**
    * 이 색상의 공식몰 페이지. 색상마다 PDP 가 다른 브랜드(캐나다구스)에서만 채워진다.
    * null 이면 상품 단위 officialUrl 로 떨어진다 — 그 판단은 읽는 쪽이 한다.
@@ -382,7 +384,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-alpha-sl-jacket-men-euphoria-black-model-2.webp",
           "/images/products/arcteryx-alpha-sl-jacket-men-euphoria-black-model-3.webp",
           "/images/products/arcteryx-alpha-sl-jacket-men-euphoria-black-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-alpha-sl-jacket-men-euphoria-black-model-1-card.webp"
       }
     ]
   },
@@ -3930,7 +3933,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-altira-cropped-jacket-women-black-model-2.webp",
           "/images/products/arcteryx-altira-cropped-jacket-women-black-model-3.webp",
           "/images/products/arcteryx-altira-cropped-jacket-women-black-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-altira-cropped-jacket-women-black-model-1-card.webp"
       },
       {
         "color": "Kasumi",
@@ -4544,7 +4548,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/arcteryx-atom-hoody-women-black-model-1.webp",
           "/images/products/arcteryx-atom-hoody-women-black-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-atom-hoody-women-black-model-1-card.webp"
       },
       {
         "color": "Bracken",
@@ -4916,7 +4921,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-model-3.webp",
           "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-model-4.webp",
           "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-model-1-card.webp"
       }
     ]
   },
@@ -5092,7 +5098,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-atom-sv-hoody-women-black-model-2.webp",
           "/images/products/arcteryx-atom-sv-hoody-women-black-model-3.webp",
           "/images/products/arcteryx-atom-sv-hoody-women-black-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-atom-sv-hoody-women-black-model-1-card.webp"
       },
       {
         "color": "Mongoose",
@@ -5785,7 +5792,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-clarkia-ar-insulated-hoody-women-black-model-1.webp",
           "/images/products/arcteryx-clarkia-ar-insulated-hoody-women-black-model-2.webp",
           "/images/products/arcteryx-clarkia-ar-insulated-hoody-women-black-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-clarkia-ar-insulated-hoody-women-black-model-1-card.webp"
       },
       {
         "color": "Lt Renegade",
@@ -6274,7 +6282,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-gamma-hoody-women-kasumi-model-1.webp",
           "/images/products/arcteryx-gamma-hoody-women-kasumi-model-2.webp",
           "/images/products/arcteryx-gamma-hoody-women-kasumi-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-gamma-hoody-women-kasumi-model-1-card.webp"
       },
       {
         "color": "Lt Renegade",
@@ -6598,7 +6607,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/arcteryx-gamma-mx-hoody-women-arctic-silk-model-1.webp",
           "/images/products/arcteryx-gamma-mx-hoody-women-arctic-silk-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-gamma-mx-hoody-women-arctic-silk-model-1-card.webp"
       },
       {
         "color": "Black",
@@ -6623,7 +6633,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-gamma-mx-hoody-women-black-model-1.webp",
           "/images/products/arcteryx-gamma-mx-hoody-women-black-model-2.webp",
           "/images/products/arcteryx-gamma-mx-hoody-women-black-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-gamma-mx-hoody-women-black-model-1-card.webp"
       },
       {
         "color": "Blurple",
@@ -6846,7 +6857,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-kyanite-jacket-women-kasumi-model-3.webp",
           "/images/products/arcteryx-kyanite-jacket-women-kasumi-model-4.webp",
           "/images/products/arcteryx-kyanite-jacket-women-kasumi-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-kyanite-jacket-women-kasumi-model-1-card.webp"
       },
       {
         "color": "Lt Renegade Renegade",
@@ -6980,7 +6992,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-naya-cropped-jacket-women-black-model-2.webp",
           "/images/products/arcteryx-naya-cropped-jacket-women-black-model-3.webp",
           "/images/products/arcteryx-naya-cropped-jacket-women-black-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-naya-cropped-jacket-women-black-model-1-card.webp"
       }
     ]
   },
@@ -7418,7 +7431,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-model-3.webp",
           "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-model-4.webp",
           "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-model-1-card.webp"
       }
     ]
   },
@@ -7601,7 +7615,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-thorium-jacket-women-kasumi-model-1.webp",
           "/images/products/arcteryx-thorium-jacket-women-kasumi-model-2.webp",
           "/images/products/arcteryx-thorium-jacket-women-kasumi-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/arcteryx-thorium-jacket-women-kasumi-model-1-card.webp"
       },
       {
         "color": "Sea Salt",
@@ -9896,8 +9911,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7950,
     "costKrw": 85500,
@@ -9956,8 +9971,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5099,
     "costKrw": 56990,
@@ -9985,8 +10000,7 @@ export const CATALOG: CatalogProduct[] = [
       "6M",
       "9M",
       "12M",
-      "18M",
-      "24M"
+      "18M"
     ],
     "variants": [
       {
@@ -10016,8 +10030,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7500,
     "costKrw": 81000,
@@ -10076,8 +10090,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5599,
     "costKrw": 61990,
@@ -10136,8 +10150,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5950,
     "costKrw": 65500,
@@ -10197,8 +10211,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감 및 fill: 100% 폴리에스터 (리사이클). Trim: 100% 면. 안감: 100% 나일론.",
+    "care": "기계 세탁 가능. 기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 10899,
     "costKrw": 114990,
@@ -10223,10 +10237,6 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-baby/hooded-barn-jacket/100028015.html?cgid=kids-baby",
     "sizes": [
-      "3M",
-      "6M",
-      "9M",
-      "12M",
       "18M",
       "24M"
     ],
@@ -10260,8 +10270,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 100% 면 (장식 제외).",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 8950,
     "costKrw": 95500,
@@ -10320,8 +10330,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 17500,
     "costKrw": 181000,
@@ -10341,16 +10351,16 @@ export const CATALOG: CatalogProduct[] = [
           ]
         }
       ],
-      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/100108713.html?cgid=kids-baby"
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/399277.html?cgid=kids-baby"
     },
-    "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/100108713.html?cgid=kids-baby",
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/399277.html?cgid=kids-baby",
     "sizes": [
       "3M",
       "6M",
       "9M",
-      "12M",
       "18M",
-      "24M"
+      "24M",
+      "12M"
     ],
     "variants": [
       {
@@ -10395,8 +10405,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 100% 면. Decoration: 90% 면, 8% 울, 1% 캐시미어, 1% other fibers.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 18500,
     "costKrw": 191000,
@@ -10420,11 +10430,6 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-sweater/100093643.html?cgid=kids-baby",
     "sizes": [
-      "3M",
-      "6M",
-      "9M",
-      "12M",
-      "18M",
       "24M"
     ],
     "variants": [
@@ -10455,8 +10460,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감 및 안감: 100% 나일론. Fill: 100% 폴리에스터.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 10899,
     "costKrw": 114990,
@@ -10481,8 +10486,6 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-baby/the-colden-packable-quilted-jacket/100096547.html?cgid=kids-baby",
     "sizes": [
-      "3M",
-      "6M",
       "9M",
       "12M",
       "18M",
@@ -10518,8 +10521,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감 및 hood fill: 100% 폴리에스터 (리사이클). 안감: 100% 나일론. 겉감 fill 및 sleeve fill: 75% duck down, 25% duck feathers.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 14599,
     "costKrw": 151990,
@@ -10544,8 +10547,6 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-baby/the-gorham-down-hooded-jacket/100045159.html?cgid=kids-baby",
     "sizes": [
-      "3M",
-      "6M",
       "9M",
       "12M",
       "18M",
@@ -10580,8 +10581,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
     "costKrw": 101000,
@@ -10605,16 +10606,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-polo-sweater/100047108.html?dwvar100047108_colorname=Clubhouse%20Cream&cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -10644,8 +10639,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7399,
     "costKrw": 79990,
@@ -10669,16 +10664,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-quarter-zip-sweater/628600.html?cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -10710,8 +10699,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
     "costKrw": 101000,
@@ -10735,16 +10724,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -10946,8 +10929,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7950,
     "costKrw": 85500,
@@ -10971,16 +10954,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater-vest/571232.html?cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11009,8 +10986,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7099,
     "costKrw": 76990,
@@ -11034,16 +11011,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-v-neck-cardigan/652399.html?dwvar652399_colorname=Cruise%20Olive&cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11075,7 +11046,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
+    "material": "겉감 및 hood fill: 100% 폴리에스터 / 충전재: 겉감 fill 및 sleeve fill: 75% duck down, 25% duck feathers",
     "care": null,
     "manufacturer": "Ralph Lauren",
     "cadCents": 24399,
@@ -11101,16 +11072,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/down-parka/100085589.html?cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11140,8 +11105,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "84% 면, 16% 폴리에스터.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5399,
     "costKrw": 59990,
@@ -11166,16 +11131,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/fleece-collared-sweatshirt/100031253.html?cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11207,8 +11166,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감 및 fill: 100% 폴리에스터. Trim: 100% 면. 안감: 100% 나일론.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 13899,
     "costKrw": 144990,
@@ -11233,16 +11192,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/hooded-barn-jacket/100027907.html?cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11276,8 +11229,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 100% 면 (장식 제외).",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 11000,
     "costKrw": 116000,
@@ -11301,16 +11254,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/polo-bear-cable-cotton-full-zip-sweater/100099149.html?cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11342,8 +11289,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9850,
     "costKrw": 104500,
@@ -11367,16 +11314,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/striped-cable-knit-cotton-sweater/100108636.html?cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11420,8 +11361,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감 및 안감: 100% 나일론. Fill: 100% 폴리에스터.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 13899,
     "costKrw": 144990,
@@ -11446,16 +11387,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-colden-packable-quilted-jacket/100085381.html?cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11486,8 +11421,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 100% 폴리에스터. 안감: 100% 나일론. Fill: 75% duck down, 25% duck feathers.",
+    "care": "기계 세탁 가능.650 fill power.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 13899,
     "costKrw": 144990,
@@ -11512,16 +11447,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-gorham-down-vest/100045157.html?dwvar100045157_colorname=Newport%20Navy&cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11554,8 +11483,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 16500,
     "costKrw": 171000,
@@ -11580,16 +11509,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-iconic-flag-sweater/444545.html?cgid=kids-boys",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "7",
-      "S (8)",
-      "M (10/12)",
-      "L (14/16)",
-      "XL (18/20)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11621,8 +11544,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 19000,
     "costKrw": 196000,
@@ -11646,16 +11569,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-cotton-sweater-and-skirt/100108547.html?cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11684,8 +11601,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
     "costKrw": 101000,
@@ -11709,16 +11626,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-sweater/652138.html?dwvar652138_colorname=Warm%20White&cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11750,8 +11661,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
     "costKrw": 101000,
@@ -11776,16 +11687,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-v-neck-sweater/100080074.html?cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11814,8 +11719,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 100% 면. Top collar: 70% 폴리에스터, 30% 아크릴. 안감: 100% 나일론. Fill: 75% duck down, 25% duck feathers.",
+    "care": "기계 세탁 가능.650 fill power.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 24399,
     "costKrw": 249990,
@@ -11840,16 +11745,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-girls/cotton-corduroy-down-jacket/100058800.html?cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11882,8 +11781,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "60% 면, 40% 폴리에스터.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 8950,
     "costKrw": 95500,
@@ -11908,16 +11807,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-girls/fleece-full-zip-hoodie/100062851.html?cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -11946,8 +11839,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 52% 폴리에스터, 23% 울, 14% 면, 11% 비스코스. 안감: 100% 폴리에스터.",
+    "care": "드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 43000,
     "costKrw": 436000,
@@ -11971,16 +11864,11 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-girls/knit-hooded-toggle-coat/100109399.html?cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -12009,8 +11897,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 8950,
     "costKrw": 95500,
@@ -12030,20 +11918,14 @@ export const CATALOG: CatalogProduct[] = [
           ]
         }
       ],
-      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls"
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/411539.html?dwvar411539_colorname=Polo%20Black&cgid=kids-girls"
     },
-    "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls",
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/411539.html?dwvar411539_colorname=Polo%20Black&cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -12091,8 +11973,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5399,
     "costKrw": 59990,
@@ -12116,16 +11998,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-polo-sweater/662094.html?dwvar662094_colorname=Carson%20Blue&cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -12154,8 +12030,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 64% 면, 36% 나일론. 안감: 100% 나일론.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 23500,
     "costKrw": 241000,
@@ -12180,16 +12056,10 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-girls/p-layer-1-utility-jacket/628601.html?cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -12227,8 +12097,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 면.",
+    "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
     "costKrw": 101000,
@@ -12248,20 +12118,14 @@ export const CATALOG: CatalogProduct[] = [
           ]
         }
       ],
-      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/656158.html?cgid=kids-girls"
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/100099513.html?cgid=kids-girls"
     },
-    "officialUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/656158.html?cgid=kids-girls",
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/100099513.html?cgid=kids-girls",
     "sizes": [
-      "2T",
-      "3T",
-      "4",
-      "5",
-      "6",
-      "6X",
-      "S (7)",
-      "M (8/10)",
-      "L (12/14)",
-      "XL (16)"
+      "S",
+      "M",
+      "L",
+      "XL"
     ],
     "variants": [
       {
@@ -14145,7 +14009,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-relaxed-fit-cable-knit-sweater-jacket-men-dark-granite-heather-model-1.webp",
           "/images/products/polo-relaxed-fit-cable-knit-sweater-jacket-men-dark-granite-heather-model-2.webp",
           "/images/products/polo-relaxed-fit-cable-knit-sweater-jacket-men-dark-granite-heather-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-relaxed-fit-cable-knit-sweater-jacket-men-dark-granite-heather-model-1-card.webp"
       }
     ]
   },
@@ -14722,7 +14587,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-2.webp",
           "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-3.webp",
           "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-1-card.webp"
       }
     ]
   },
@@ -14877,7 +14743,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-carmel-pink-model-1.webp",
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-carmel-pink-model-2.webp",
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-carmel-pink-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-carmel-pink-model-1-card.webp"
       },
       {
         "color": "Hunter Navy",
@@ -14919,7 +14786,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-new-litchfield-blue-model-1.webp",
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-new-litchfield-blue-model-2.webp",
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-new-litchfield-blue-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-new-litchfield-blue-model-1-card.webp"
       },
       {
         "color": "Polo Black",
@@ -15083,7 +14951,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-knit-cotton-crewneck-sweater-women-hunter-navy-model-1.webp",
           "/images/products/polo-cable-knit-cotton-crewneck-sweater-women-hunter-navy-model-2.webp",
           "/images/products/polo-cable-knit-cotton-crewneck-sweater-women-hunter-navy-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-cotton-crewneck-sweater-women-hunter-navy-model-1-card.webp"
       },
       {
         "color": "New Litchfield Blue",
@@ -15248,7 +15117,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-3.webp",
           "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-4.webp",
           "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-1-card.webp"
       },
       {
         "color": "White",
@@ -15474,7 +15344,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-2.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-3.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-1-card.webp"
       },
       {
         "color": "Cedar Heather",
@@ -15499,7 +15370,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-3.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-4.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-1-card.webp"
       },
       {
         "color": "Collection Camel Melange",
@@ -15525,7 +15397,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-3.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-4.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-1-card.webp"
       },
       {
         "color": "College Green",
@@ -15602,7 +15475,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-flannel-grey-heather-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-flannel-grey-heather-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-flannel-grey-heather-model-1-card.webp"
       },
       {
         "color": "Hunter Navy",
@@ -15749,7 +15623,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-authentic-cream-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-authentic-cream-model-2.webp",
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-authentic-cream-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-authentic-cream-model-1-card.webp"
       },
       {
         "color": "Collection Camel Melange",
@@ -15790,7 +15665,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-flannel-grey-heather-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-flannel-grey-heather-model-2.webp",
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-flannel-grey-heather-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-flannel-grey-heather-model-1-card.webp"
       }
     ]
   },
@@ -16061,7 +15937,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/polo-cable-knit-wool-cashmere-v-neck-sweater-women-cream-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-v-neck-sweater-women-cream-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-cable-knit-wool-cashmere-v-neck-sweater-women-cream-model-1-card.webp"
       },
       {
         "color": "Hunter Navy",
@@ -16314,7 +16191,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-2.webp",
           "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-3.webp",
           "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-1-card.webp"
       }
     ]
   },
@@ -17008,7 +16886,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-2.webp",
           "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-3.webp",
           "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-1-card.webp"
       },
       {
         "color": "Sheer Oak",
@@ -17210,7 +17089,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-2.webp",
           "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-3.webp",
           "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-1-card.webp"
       }
     ]
   },
@@ -17295,7 +17175,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-2.webp",
           "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-3.webp",
           "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-1-card.webp"
       },
       {
         "color": "Cherry Ember Mirror Silver Mirror Silver",
@@ -17749,7 +17630,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-define-cropped-jacket-nulu-light-ivory-gold-gold-model-1.webp",
           "/images/products/lululemon-define-cropped-jacket-nulu-light-ivory-gold-gold-model-2.webp",
           "/images/products/lululemon-define-cropped-jacket-nulu-light-ivory-gold-gold-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-define-cropped-jacket-nulu-light-ivory-gold-gold-model-1-card.webp"
       },
       {
         "color": "Mahogany Muse",
@@ -18159,7 +18041,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-define-jacket-nulu-black-model-1.webp",
           "/images/products/lululemon-define-jacket-nulu-black-model-2.webp",
           "/images/products/lululemon-define-jacket-nulu-black-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-define-jacket-nulu-black-model-1-card.webp"
       },
       {
         "color": "Black Gold Gold",
@@ -18654,7 +18537,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-define-jacket-nulu-white-model-1.webp",
           "/images/products/lululemon-define-jacket-nulu-white-model-2.webp",
           "/images/products/lululemon-define-jacket-nulu-white-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-define-jacket-nulu-white-model-1-card.webp"
       }
     ]
   },
@@ -20860,7 +20744,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-black-model-1.webp",
           "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-black-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-black-model-1-card.webp"
       },
       {
         "color": "Burgundy Bay",
@@ -20960,7 +20845,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-mahogany-muse-model-1.webp",
           "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-mahogany-muse-model-2.webp",
           "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-mahogany-muse-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-mahogany-muse-model-1-card.webp"
       },
       {
         "color": "Moonlit Green",
@@ -21226,7 +21112,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-2.webp",
           "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-3.webp",
           "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-1-card.webp"
       },
       {
         "color": "Heathered Vapor",
@@ -21265,128 +21152,6 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 8800,
         "costKrw": 94000,
         "priceKrw": 119000
-      }
-    ]
-  },
-  {
-    "slug": "lululemon-jumbo-claw-clip-women",
-    "brand": "lululemon",
-    "brandSlug": "lululemon",
-    "name": "Jumbo Claw Clip",
-    "gender": "women",
-    "category": "accessory",
-    "originCountry": null,
-    "originNote": null,
-    "material": "전체: 70% 리사이클 폴리메틸메타크릴레이트(PMMA), 30% 폴리메틸메타크릴레이트(PMMA)",
-    "care": "젖은 천으로 닦기",
-    "manufacturer": "lululemon athletica",
-    "cadCents": 3000,
-    "costKrw": 36000,
-    "priceKrw": 45600,
-    "krRetailKrw": null,
-    "shippingKrw": 15000,
-    "smartstoreUrl": null,
-    "details": {
-      "description": "숱이 많은 머리도 단단히 고정합니다. 집게 날이 특히 길어 두껍고 풍성한 머리를 제자리에 잡아 줍니다.",
-      "productTip": null,
-      "fit": null,
-      "groups": [],
-      "sourceUrl": "https://shop.lululemon.com/en-ca/p/hair-accessories/Jumbo-Claw-Clip/_/prod11870457"
-    },
-    "officialUrl": "https://shop.lululemon.com/en-ca/p/hair-accessories/Jumbo-Claw-Clip/_/prod11870457",
-    "sizes": [
-      "ONE SIZE"
-    ],
-    "variants": [
-      {
-        "color": "Flamingo Fun",
-        "colorKo": "플라밍고 펀",
-        "sku": "LULULEMON-FLAMINGO-FUN",
-        "cardImage": "/images/products/lululemon-jumbo-claw-clip-women-flamingo-fun-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-jumbo-claw-clip-women-flamingo-fun.webp",
-          "/images/products/lululemon-jumbo-claw-clip-women-flamingo-fun-2.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 3000,
-        "costKrw": 36000,
-        "priceKrw": 45600
-      },
-      {
-        "color": "French Press / Burnt Caramel",
-        "colorKo": "프렌치 프레스 / 번트 카라멜",
-        "sku": "LULULEMON-FRENCH-PRESS-BURNT-CARAMEL",
-        "cardImage": "/images/products/lululemon-jumbo-claw-clip-women-french-press-burnt-caramel-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-jumbo-claw-clip-women-french-press-burnt-caramel.webp",
-          "/images/products/lululemon-jumbo-claw-clip-women-french-press-burnt-caramel-2.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 3000,
-        "costKrw": 36000,
-        "priceKrw": 45600
-      },
-      {
-        "color": "Light Ivory / Black",
-        "colorKo": "라이트 아이보리 / 블랙",
-        "sku": "LULULEMON-LIGHT-IVORY-BLACK",
-        "cardImage": "/images/products/lululemon-jumbo-claw-clip-women-light-ivory-black-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-jumbo-claw-clip-women-light-ivory-black.webp",
-          "/images/products/lululemon-jumbo-claw-clip-women-light-ivory-black-2.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 3000,
-        "costKrw": 36000,
-        "priceKrw": 45600
-      },
-      {
-        "color": "Light Ivory / White",
-        "colorKo": "라이트 아이보리 / 화이트",
-        "sku": "LULULEMON-LIGHT-IVORY-WHITE",
-        "cardImage": "/images/products/lululemon-jumbo-claw-clip-women-light-ivory-white-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-jumbo-claw-clip-women-light-ivory-white.webp",
-          "/images/products/lululemon-jumbo-claw-clip-women-light-ivory-white-2.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 3000,
-        "costKrw": 36000,
-        "priceKrw": 45600
-      },
-      {
-        "color": "Pink Parfait / Pink Peony",
-        "colorKo": "핑크 파르페 / 핑크 피오니",
-        "sku": "LULULEMON-PINK-PARFAIT-PINK-PEONY",
-        "cardImage": "/images/products/lululemon-jumbo-claw-clip-women-pink-parfait-pink-peony-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-jumbo-claw-clip-women-pink-parfait-pink-peony.webp",
-          "/images/products/lululemon-jumbo-claw-clip-women-pink-parfait-pink-peony-2.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 3000,
-        "costKrw": 36000,
-        "priceKrw": 45600
-      },
-      {
-        "color": "Sweet Sorbet / Pink Pearl",
-        "colorKo": "스위트 소르베 / 핑크 펄",
-        "sku": "LULULEMON-SWEET-SORBET-PINK-PEARL",
-        "cardImage": "/images/products/lululemon-jumbo-claw-clip-women-sweet-sorbet-pink-pearl-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-jumbo-claw-clip-women-sweet-sorbet-pink-pearl.webp",
-          "/images/products/lululemon-jumbo-claw-clip-women-sweet-sorbet-pink-pearl-2.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 3000,
-        "costKrw": 36000,
-        "priceKrw": 45600
       }
     ]
   },
@@ -22074,131 +21839,6 @@ export const CATALOG: CatalogProduct[] = [
     ]
   },
   {
-    "slug": "lululemon-fast-and-free-trail-running-vest-men",
-    "brand": "lululemon",
-    "brandSlug": "lululemon",
-    "name": "Fast and Free Trail Running Vest",
-    "gender": "men",
-    "category": "accessory",
-    "originCountry": null,
-    "originNote": null,
-    "material": "밑단 밴드: 78% 폴리아미드, 22% 엘라스테인, 포켓: 86% 폴리에스터 (리사이클), 14% 라이크라 엘라스테인, 안감: 52% 폴리에스터 (리사이클), 48% 엘라스토멀티에스터, 앞면 메시 패널: 82% 폴리에스터, 18% Xtra Life 라이크라 엘라스테인, 뒷면 메시 패널: 100% 폴리에스터 (리사이클), 뒷면 패브릭: 100% 나일론 (리사이클), 겉감: 100% 나일론",
-    "care": "찬물 세탁 약하게, 표백 금지, 뉘어서 건조, 다림질 금지, 드라이클리닝 금지, 단독 세탁",
-    "manufacturer": "lululemon athletica",
-    "cadCents": 15800,
-    "costKrw": 164000,
-    "priceKrw": 207600,
-    "krRetailKrw": null,
-    "shippingKrw": 30000,
-    "smartstoreUrl": null,
-    "details": {
-      "description": null,
-      "productTip": null,
-      "fit": null,
-      "groups": [
-        {
-          "label": "원단",
-          "values": [
-            "움직임과 체온 유지를 고려해 부위별로 원단 배치"
-          ]
-        },
-        {
-          "label": "가슴둘레",
-          "values": [
-            "XS/S: 88.9cm-96.5cm (35\"-38\")",
-            "M/L: 99.1cm-106.7cm (39\"-42\")",
-            "XL/XXL: 109.2cm-121.9cm (43\"-48\")"
-          ]
-        },
-        {
-          "label": "특징",
-          "values": [
-            "조절 가능한 신축성 가슴 스트랩 — 달리는 동안 몸에 밀착, 떼어 내 머리끈으로도 사용 가능",
-            "반사 디자인 요소",
-            "하이킹 폴, 물병, 하이드레이션 백, 휴대폰, 자전거 라이트는 포함되지 않음",
-            "어깨 위 스트랩으로 하이드레이션 호스 고정",
-            "앞 포켓에 호루라기",
-            "500ml 물병이 들어가는 앞 오픈 포켓, 고무 루프로 물병 고정",
-            "휴대폰이 들어가는 지퍼 포켓",
-            "러닝 소지품용 오픈 포켓",
-            "1.5L 하이드레이션 백이 들어가는 등판 수납",
-            "허리 뒤쪽 루프에 자전거 라이트 부착 가능",
-            "조절 가능한 쇼크코드로 허리 뒤쪽에 하이킹 폴 고정"
-          ]
-        }
-      ],
-      "sourceUrl": "https://shop.lululemon.com/en-ca/p/equipment/Mens-Fast-and-Free-Trail-Running-Vest/_/prod11890040"
-    },
-    "officialUrl": "https://shop.lululemon.com/en-ca/p/equipment/Mens-Fast-and-Free-Trail-Running-Vest/_/prod11890040",
-    "sizes": [
-      "XS/S",
-      "M/L",
-      "XL/XXL"
-    ],
-    "variants": [
-      {
-        "color": "Beach Ball Blue",
-        "colorKo": "비치볼 블루",
-        "sku": "LULULEMON-BEACH-BALL-BLUE",
-        "cardImage": "/images/products/lululemon-fast-and-free-trail-running-vest-men-beach-ball-blue-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-beach-ball-blue.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-beach-ball-blue-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-beach-ball-blue-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-beach-ball-blue-4.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-beach-ball-blue-5.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-beach-ball-blue-6.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-beach-ball-blue-7.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
-      },
-      {
-        "color": "Sassy Sage / Cypress Forest",
-        "colorKo": "새시 세이지 / 사이프러스 포레스트",
-        "sku": "LULULEMON-SASSY-SAGE-CYPRESS-FOREST",
-        "cardImage": "/images/products/lululemon-fast-and-free-trail-running-vest-men-sassy-sage-cypress-forest-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-sassy-sage-cypress-forest.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-sassy-sage-cypress-forest-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-sassy-sage-cypress-forest-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-sassy-sage-cypress-forest-4.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-sassy-sage-cypress-forest-5.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-sassy-sage-cypress-forest-6.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-sassy-sage-cypress-forest-7.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
-      },
-      {
-        "color": "black",
-        "colorKo": "블랙",
-        "sku": "LULULEMON-BLACK",
-        "cardImage": "/images/products/lululemon-fast-and-free-trail-running-vest-men-black-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-black.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-black-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-black-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-black-4.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-black-5.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-black-6.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-men-black-7.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
-      }
-    ]
-  },
-  {
     "slug": "lululemon-mist-over-windbreaker",
     "brand": "lululemon",
     "brandSlug": "lululemon",
@@ -22500,7 +22140,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-polartec-200-series-fleece-half-zip-heathered-bleu-nuit-model-1.webp",
           "/images/products/lululemon-polartec-200-series-fleece-half-zip-heathered-bleu-nuit-model-2.webp",
           "/images/products/lululemon-polartec-200-series-fleece-half-zip-heathered-bleu-nuit-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-polartec-200-series-fleece-half-zip-heathered-bleu-nuit-model-1-card.webp"
       },
       {
         "color": "Heathered Graphite Grey",
@@ -22762,7 +22403,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/lululemon-scuba-cropped-funnel-neck-half-zip-waffle-heathered-warm-ash-grey-model-1.webp",
           "/images/products/lululemon-scuba-cropped-funnel-neck-half-zip-waffle-heathered-warm-ash-grey-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-scuba-cropped-funnel-neck-half-zip-waffle-heathered-warm-ash-grey-model-1-card.webp"
       }
     ]
   },
@@ -23291,7 +22933,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-2.webp",
           "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-3.webp",
           "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-1-card.webp"
       },
       {
         "color": "True Navy",
@@ -23860,7 +23503,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-2.webp",
           "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-3.webp",
           "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-1-card.webp"
       },
       {
         "color": "Moonlit Green Moonlit Green",
@@ -24209,7 +23853,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-big-cozy-half-zip-women-pinecone-model-1.webp",
           "/images/products/lululemon-big-cozy-half-zip-women-pinecone-model-2.webp",
           "/images/products/lululemon-big-cozy-half-zip-women-pinecone-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-big-cozy-half-zip-women-pinecone-model-1-card.webp"
       },
       {
         "color": "Sand Dollar",
@@ -24510,7 +24155,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-cross-chill-performance-jacket-women-light-ivory-model-1.webp",
           "/images/products/lululemon-cross-chill-performance-jacket-women-light-ivory-model-2.webp",
           "/images/products/lululemon-cross-chill-performance-jacket-women-light-ivory-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-cross-chill-performance-jacket-women-light-ivory-model-1-card.webp"
       },
       {
         "color": "Remixed Marine",
@@ -24553,197 +24199,6 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 14900,
         "costKrw": 155000,
         "priceKrw": 184600
-      }
-    ]
-  },
-  {
-    "slug": "lululemon-fast-and-free-trail-running-vest-women",
-    "brand": "lululemon",
-    "brandSlug": "lululemon",
-    "name": "Fast and Free Trail Running Vest",
-    "gender": "women",
-    "category": "accessory",
-    "originCountry": null,
-    "originNote": null,
-    "material": "앞면 메시 패널: 82% 폴리에스터, 18% Xtra Life 라이크라 엘라스테인, 겉감: 100% 나일론, 안감: 52% 폴리에스터 (리사이클), 48% 엘라스토멀티에스터, 밑단 밴드: 78% 폴리아미드, 22% 엘라스테인, 포켓: 86% 폴리에스터 (리사이클), 14% 라이크라 엘라스테인, 뒷면 패널: 100% 나일론 (리사이클), 뒷면 메시 패널: 100% 폴리에스터 (리사이클)",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 같은 색끼리 세탁",
-    "manufacturer": "lululemon athletica",
-    "cadCents": 15800,
-    "costKrw": 164000,
-    "priceKrw": 207600,
-    "krRetailKrw": null,
-    "shippingKrw": 30000,
-    "smartstoreUrl": null,
-    "details": {
-      "description": "트레일 러닝용으로 디자인했습니다.",
-      "productTip": null,
-      "fit": null,
-      "groups": [
-        {
-          "label": "원단",
-          "values": [
-            "움직임과 체온 유지를 고려해 부위별로 원단 배치"
-          ]
-        },
-        {
-          "label": "가슴둘레",
-          "values": [
-            "XXS/XS: 76.2cm-81.3cm (30\"-32\")",
-            "S/M: 83.8cm-91.4cm (33\"-36\")",
-            "L/XL: 94cm-106.7cm (37\"-42\")"
-          ]
-        },
-        {
-          "label": "특징",
-          "values": [
-            "조절 가능한 신축성 가슴 스트랩 — 달리는 동안 몸에 밀착, 떼어 내 머리끈으로도 사용 가능",
-            "반사 디자인 요소",
-            "하이킹 폴, 물병, 하이드레이션 백, 휴대폰, 자전거 라이트는 포함되지 않음",
-            "어깨 위 스트랩으로 하이드레이션 호스 고정",
-            "앞 포켓에 호루라기",
-            "500ml 물병이 들어가는 앞 오픈 포켓, 고무 루프로 물병 고정",
-            "휴대폰이 들어가는 지퍼 포켓",
-            "러닝 소지품용 오픈 포켓",
-            "1.5L 하이드레이션 백이 들어가는 등판 수납",
-            "허리 뒤쪽 루프에 자전거 라이트 부착 가능",
-            "조절 가능한 쇼크코드로 허리 뒤쪽에 하이킹 폴 고정"
-          ]
-        }
-      ],
-      "sourceUrl": "https://shop.lululemon.com/en-ca/p/equipment/Womens-Fast-and-Free-Trail-Running-Vest/_/prod11890062"
-    },
-    "officialUrl": "https://shop.lululemon.com/en-ca/p/equipment/Womens-Fast-and-Free-Trail-Running-Vest/_/prod11890062",
-    "sizes": [
-      "XXS/XS",
-      "S/M",
-      "L/XL"
-    ],
-    "variants": [
-      {
-        "color": "Candy Cloud",
-        "colorKo": "캔디 클라우드",
-        "sku": "LULULEMON-CANDY-CLOUD",
-        "cardImage": "/images/products/lululemon-fast-and-free-trail-running-vest-women-candy-cloud-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-candy-cloud.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-candy-cloud-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-candy-cloud-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-candy-cloud-4.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-candy-cloud-5.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-candy-cloud-6.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-candy-cloud-7.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
-      },
-      {
-        "color": "Foam Cloud",
-        "colorKo": "폼 클라우드",
-        "sku": "LULULEMON-FOAM-CLOUD",
-        "cardImage": "/images/products/lululemon-fast-and-free-trail-running-vest-women-foam-cloud-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-foam-cloud.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-foam-cloud-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-foam-cloud-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-foam-cloud-4.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-foam-cloud-5.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-foam-cloud-6.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-foam-cloud-7.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
-      },
-      {
-        "color": "Lilac Play",
-        "colorKo": "릴락 플레이",
-        "sku": "LULULEMON-LILAC-PLAY",
-        "cardImage": "/images/products/lululemon-fast-and-free-trail-running-vest-women-lilac-play-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-lilac-play.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-lilac-play-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-lilac-play-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-lilac-play-4.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-lilac-play-5.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-lilac-play-6.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-lilac-play-7.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
-      },
-      {
-        "color": "Pink Flare",
-        "colorKo": "핑크 플레어",
-        "sku": "LULULEMON-PINK-FLARE",
-        "cardImage": "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-flare-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-flare.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-flare-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-flare-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-flare-4.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-flare-5.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-flare-6.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-flare-7.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
-      },
-      {
-        "color": "Pink Pearl",
-        "colorKo": "핑크 펄",
-        "sku": "LULULEMON-PINK-PEARL",
-        "cardImage": "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-pearl-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-pearl.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-pearl-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-pearl-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-pearl-4.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-pearl-5.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-pearl-6.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-pink-pearl-7.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
-      },
-      {
-        "color": "black",
-        "colorKo": "블랙",
-        "sku": "LULULEMON-BLACK",
-        "cardImage": "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-card.webp",
-        "detailImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-4.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-5.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-6.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-7.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600,
-        "modelImages": [
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-model-1.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-model-2.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-model-3.webp",
-          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-model-4.webp"
-        ]
       }
     ]
   },
@@ -24968,7 +24423,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-2.webp",
           "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-3.webp",
           "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-1-card.webp"
       }
     ]
   },
@@ -25092,7 +24548,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-dusty-diamond-model-1.webp",
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-dusty-diamond-model-2.webp",
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-dusty-diamond-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-dusty-diamond-model-1-card.webp"
       },
       {
         "color": "Mahogany Muse",
@@ -25116,7 +24573,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-mahogany-muse-model-1.webp",
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-mahogany-muse-model-2.webp",
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-mahogany-muse-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-mahogany-muse-model-1-card.webp"
       },
       {
         "color": "Moonlit Green",
@@ -27700,7 +27158,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/lululemon-lululemon-align-no-line-high-rise-short-6-true-navy-model-1.webp",
           "/images/products/lululemon-lululemon-align-no-line-high-rise-short-6-true-navy-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-lululemon-align-no-line-high-rise-short-6-true-navy-model-1-card.webp"
       },
       {
         "color": "White",
@@ -29755,7 +29214,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve-black-model-1.webp",
           "/images/products/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve-black-model-2.webp",
           "/images/products/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve-black-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve-black-model-1-card.webp"
       },
       {
         "color": "Bleu Nuit",
@@ -32362,7 +31822,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/canada-goose-freestyle-crew-vest-men-classic-disc-black-model-1.webp",
           "/images/products/canada-goose-freestyle-crew-vest-men-classic-disc-black-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-freestyle-crew-vest-men-classic-disc-black-model-1-card.webp"
       },
       {
         "color": "Classic Disc / Graphite",
@@ -32701,7 +32162,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-2.webp",
           "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-3.webp",
           "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-1-card.webp"
       },
       {
         "color": "Classic Disc / Oxford Navy",
@@ -34167,7 +33629,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-aethera-jacket-women-black-model-3.webp",
           "/images/products/canada-goose-aethera-jacket-women-black-model-4.webp",
           "/images/products/canada-goose-aethera-jacket-women-black-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-aethera-jacket-women-black-model-1-card.webp"
       }
     ]
   },
@@ -35238,7 +34701,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-2.webp",
           "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-3.webp",
           "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-1-card.webp"
       }
     ]
   },
@@ -35345,7 +34809,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-montgomery-jacket-women-limestone-model-2.webp",
           "/images/products/canada-goose-montgomery-jacket-women-limestone-model-3.webp",
           "/images/products/canada-goose-montgomery-jacket-women-limestone-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-montgomery-jacket-women-limestone-model-1-card.webp"
       },
       {
         "color": "Lunar Frost",
@@ -35501,7 +34966,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-mystique-parka-women-black-model-2.webp",
           "/images/products/canada-goose-mystique-parka-women-black-model-3.webp",
           "/images/products/canada-goose-mystique-parka-women-black-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-mystique-parka-women-black-model-1-card.webp"
       }
     ]
   },
@@ -35762,7 +35228,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-model-1.webp",
           "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-model-1-card.webp"
       },
       {
         "color": "Classic Disc / Atlantic Nvy",
@@ -35786,7 +35253,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-2.webp",
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-3.webp",
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-1-card.webp"
       },
       {
         "color": "Classic Disc / Black",
@@ -35834,7 +35302,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-2.webp",
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-3.webp",
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-1-card.webp"
       },
       {
         "color": "Tonal Disc / Taupe Grey",
@@ -35926,7 +35395,8 @@ export const CATALOG: CatalogProduct[] = [
         "modelImages": [
           "/images/products/canada-goose-simcoe-zip-up-fleece-jacket-women-bloom-pink-model-1.webp",
           "/images/products/canada-goose-simcoe-zip-up-fleece-jacket-women-bloom-pink-model-2.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/canada-goose-simcoe-zip-up-fleece-jacket-women-bloom-pink-model-1-card.webp"
       },
       {
         "color": "Silverbirch Heather",
@@ -36194,8 +35664,7 @@ export const CATALOG: CatalogProduct[] = [
       "M",
       "L",
       "XL",
-      "XXL",
-      "3XL"
+      "XXL"
     ],
     "variants": [
       {
@@ -36282,8 +35751,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "100% 폴리에스터 Crosshatch 겉감",
+    "care": "기계 세탁 가능",
     "manufacturer": "Nobis",
     "cadCents": 76700,
     "costKrw": 773000,
@@ -36306,7 +35775,7 @@ export const CATALOG: CatalogProduct[] = [
       "L",
       "XL",
       "XXL",
-      "3XL"
+      "XXXL"
     ],
     "variants": [
       {
@@ -36744,7 +36213,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-3.webp",
           "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-4.webp",
           "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-1-card.webp"
       },
       {
         "color": "Bamboo Green",
@@ -37213,7 +36683,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-2.webp",
           "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-3.webp",
           "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-1-card.webp"
       },
       {
         "color": "Rich Bordeaux",
@@ -37521,7 +36992,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-3.webp",
           "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-4.webp",
           "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-1-card.webp"
       },
       {
         "color": "Espresso",
@@ -37709,7 +37181,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-3.webp",
           "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-4.webp",
           "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-1-card.webp"
       },
       {
         "color": "Black",
@@ -37788,7 +37261,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-2.webp",
           "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-3.webp",
           "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-1-card.webp"
       },
       {
         "color": "Midnight Green",
@@ -37974,7 +37448,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-3.webp",
           "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-4.webp",
           "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-1-card.webp"
       },
       {
         "color": "Espresso",
@@ -38218,7 +37693,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-3.webp",
           "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-4.webp",
           "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-1-card.webp"
       },
       {
         "color": "Black",
@@ -38407,7 +37883,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-3.webp",
           "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-4.webp",
           "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-1-card.webp"
       },
       {
         "color": "Deep Gravel",
@@ -38716,7 +38193,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-3.webp",
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-4.webp",
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-1-card.webp"
       },
       {
         "color": "Light Provence Blue",
@@ -38778,7 +38256,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-3.webp",
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-4.webp",
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-1-card.webp"
       }
     ]
   },
@@ -39047,7 +38526,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-airlift-intrigue-bra-women-black-model-2.webp",
           "/images/products/alo-airlift-intrigue-bra-women-black-model-3.webp",
           "/images/products/alo-airlift-intrigue-bra-women-black-model-4.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-airlift-intrigue-bra-women-black-model-1-card.webp"
       },
       {
         "color": "Candy Heart Pink",
@@ -39501,7 +38981,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-3.webp",
           "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-4.webp",
           "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-1-card.webp"
       }
     ]
   },
@@ -39575,7 +39056,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-altitude-full-zip-jacket-women-black-model-3.webp",
           "/images/products/alo-altitude-full-zip-jacket-women-black-model-4.webp",
           "/images/products/alo-altitude-full-zip-jacket-women-black-model-5.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-altitude-full-zip-jacket-women-black-model-1-card.webp"
       },
       {
         "color": "Ivory",
@@ -39703,7 +39185,8 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-model-1.webp",
           "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-model-2.webp",
           "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-model-3.webp"
-        ]
+        ],
+        "modelCardImage": "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-model-1-card.webp"
       }
     ]
   },

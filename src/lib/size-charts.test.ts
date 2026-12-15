@@ -84,7 +84,7 @@ describe('어느 상품에 어떤 표가 붙나', () => {
     expect(sizeChartFor(bySlug('lululemon-scuba-evolve-oversized-jogger-regular'))!.title).toMatch(/하의/);
     const bra = sizeChartFor(bySlug('lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve'))!;
     expect(bra.rows.find((r) => r.size === 'M')!.cells.map(formatCell)).toEqual(['10', '34/36', '78']);
-    expect(sizeChartFor(bySlug('lululemon-jumbo-claw-clip-women'))).toBeNull();
+    expect(sizeChartFor(bySlug('lululemon-extra-large-claw-hair-clip-women'))).toBeNull();
   });
   it('모든 표에 공식 출처 주소가 있다', () => {
     for (const p of CATALOG as unknown as CatalogProduct[]) {

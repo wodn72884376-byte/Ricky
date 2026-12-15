@@ -114,7 +114,7 @@ const WORD_KO: Record<string, string> = {
   rib: '립', ribbed: '립드', waffle: '와플', textured: '텍스처드', striped: '스트라이프',
   stripe: '스트라이프', quilted: '퀼티드', quilting: '퀼팅', snapped: '스냅', piped: '파이핑',
   panelled: '패널드', strappy: '스트래피', racerback: '레이서백', longline: '롱라인',
-  cropped: '크롭', hooded: '후디드', packable: '패커블', water: '워터', resistant: '레지스턴트', insulated: '인슐레이티드', lightweight: '라이트웨이트',
+  cropped: '크롭', hooded: '후디드', packable: '패커블', shawl: '숄', barn: '반', colden: '콜든', gorham: '고럼', collared: '칼라드', sweatshirt: '스웨트셔츠', iconic: '아이코닉', flag: '플래그', '&': '&', skirt: '스커트', toggle: '토글', layer: '레이어', water: '워터', resistant: '레지스턴트', insulated: '인슐레이티드', lightweight: '라이트웨이트',
   oversized: '오버사이즈', relaxed: '릴렉스드', slim: '슬림', fit: '핏', stretch: '스트레치',
   regular: '레귤러', classic: '클래식', updated: '업데이티드', design: '디자인', extra: '엑스트라',
   large: '라지', mini: '미니', medium: '미디엄', light: '라이트', support: '서포트', cup: '컵',

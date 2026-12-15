@@ -110,6 +110,14 @@ describe('normalizeColour', () => {
     expect(normalizeColour('   ')).toBeNull();
     expect(normalizeColour(null)).toBeNull();
   });
+
+  it('품절 스와치의 안내 문구는 색상이 아니다 (실측 2026-12-13 랄프로렌)', () => {
+    expect(
+      normalizeColour('Unavailable We can notify you if this color becomes available, or shop similar items available now'),
+    ).toBeNull();
+    expect(normalizeColour('Sold Out')).toBeNull();
+    expect(normalizeColour('Fawn Grey Heather')).toBe('Fawn Grey Heather');
+  });
 });
 
 describe('compareSizes', () => {

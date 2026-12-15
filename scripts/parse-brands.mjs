@@ -45,7 +45,9 @@ const isImage = (f) => /\.(webp|avif|jpe?g|png)$/i.test(f) && !f.includes(':');
 
 async function dirs(path) {
   try {
-    return (await readdir(path, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
+    return (await readdir(path, { withFileTypes: true }))
+      .filter((d) => d.isDirectory() && !d.name.startsWith('_'))
+      .map((d) => d.name);
   } catch {
     return [];
   }
@@ -146,9 +148,13 @@ export function sortCanadaGoose(files) {
   });
 }
 
-function sortPolo(files) {
-  // alternate1 → alternate10 순으로 두고 lifestyle(모델 착용)은 뒤로 보낸다
-  const rank = (f) => (/lifestyle/i.test(f) ? 1 : 0);
+function sortPolo(files, kids = false) {
+  /*
+   * 성인: alternate1(앞면) → alternate10 순으로 두고 lifestyle(모델 착용)은 뒤로 보낸다.
+   * 아동은 이름 규칙이 다르다 — lifestyle 이 **앞면** 단독 컷이고 alternate1 이 뒷면이다.
+   * 성인 규칙을 그대로 쓰면 목록 메인이 옷 뒷면이 된다(실측 2026-12-15).
+   */
+  const rank = (f) => (/lifestyle/i.test(f) ? (kids ? -1 : 1) : 0);
   return [...files].sort((a, b) => rank(a) - rank(b) || trailingNum(a) - trailingNum(b));
 }
 
@@ -291,7 +297,7 @@ export async function parsePolo() {
           priceCad,
           styleNo: styleNoOf(details),
           dir: colorDir,
-          images: sortPolo(files),
+          images: sortPolo(files, Boolean(kidsSizes)),
         });
       }
 

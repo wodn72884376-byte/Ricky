@@ -1185,8 +1185,8 @@ for (const p of others) {
  */
 /*
  * 모델 착용 컷 (운영자 2026-12-14). 원본은 `모델착용/{남자,여자}/<상품>-<색상>-{m|w}-<번호>.{jpg,png}`.
- * 상품 상세 갤러리에서 **모델 컷 먼저, 공식 사진 다음**이다. 카드(목록)는 공식 사진 그대로 —
- * 그래서 detailImages 에 섞지 않고 modelImages 로 따로 둔다(카드 호버가 detailImages[1] 을 쓴다).
+ * 상세 스튜디오(스마트스토어·웹 상품 상세 아래)와 목록 카드 대표 사진에 쓴다. 웹 상품 상세 갤러리는
+ * 공식 사진 그대로라 detailImages 에 섞지 않고 modelImages 로 따로 둔다.
  * 이름이 카탈로그와 다른 파일은 scripts/model-shots.json 에서 잇는다. 못 이으면 경고만 낸다.
  */
 {
@@ -1227,6 +1227,10 @@ for (const p of others) {
     list.sort((a, b) => a.n - b.n);
     const v = byBase.get(base);
     v.modelImages = [];
+    // 목록 카드의 대표 사진도 우리 착용 컷 첫 장으로 (운영자 2026-12-15). 카드 비율(4:5)로 따로 자른다
+    await toCard(list[0].file, join(STAGE_IMG, `${base}-model-1`));
+    v.modelCardImage = `/images/products/${base}-model-1-card.webp`;
+    converted++;
     for (const [i, s] of list.entries()) {
       const out = `${base}-model-${i + 1}`;
       await toDetail(s.file, join(STAGE_IMG, out));
@@ -1299,8 +1303,10 @@ const types = `export type CatalogVariant = {
   sku: string;
   cardImage: string;
   detailImages: string[];
-  /** 우리 모델 착용 컷. 상세 스튜디오가 대표·착용 컷으로 쓴다. 웹 갤러리·카드에는 쓰지 않는다(공식 사진 유지) */
+  /** 우리 모델 착용 컷. 상세 스튜디오가 대표·착용 컷으로 쓴다. 웹 상품 상세 갤러리는 공식 사진 유지 */
   modelImages?: string[];
+  /** 착용 컷 첫 장을 카드 비율로 자른 것. 목록 카드의 대표 사진이 된다 */
+  modelCardImage?: string;
   /**
    * 이 색상의 공식몰 페이지. 색상마다 PDP 가 다른 브랜드(캐나다구스)에서만 채워진다.
    * null 이면 상품 단위 officialUrl 로 떨어진다 — 그 판단은 읽는 쪽이 한다.

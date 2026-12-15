@@ -121,9 +121,18 @@ export function extractColourCode(brand: BrandKey, sku: string | null): string |
 }
 
 /** 색상명 표시 정규화 — 공백 정리만 한다. 색상명 자체는 브랜드 표기를 존중한다. */
+/*
+ * 색상 이름이 아니라 사이트 안내 문구인 것. 실측(2026-12-13 랄프로렌 634135·100103922):
+ * 품절 색상 스와치의 라벨이 "Unavailable We can notify you if this color becomes available, …"
+ * 이었고 그게 색상명으로 재고에 실렸다 — DB 옵션과 안 맞아 '못 붙음'이 됐다.
+ * 진짜 색상을 알 수 없으므로 '모름'(null)으로 둔다. 색상 모름인 화면 읽기는 합치지 않는다.
+ */
+const NOT_A_COLOUR = /\b(unavailable|notify me|notify you|sold out|out of stock)\b|품절|재입고/i;
+
 export function normalizeColour(colour: string | null): string | null {
   const c = colour?.replace(/\s+/g, ' ').trim();
-  return c || null;
+  if (!c || NOT_A_COLOUR.test(c)) return null;
+  return c;
 }
 
 /**
