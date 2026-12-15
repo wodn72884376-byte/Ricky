@@ -305,6 +305,24 @@ describe('captureToStock — 화면에서 읽은 사이즈', () => {
     expect(gt.filter((r) => r.availability === 'in_stock').map((r) => r.size.label).sort()).toEqual(['M', 'S']);
   });
 
+  it('룰루레몬은 사이트가 적은 사이즈만 받는다 — 화면의 다른 숫자 버튼은 사이즈가 아니다', () => {
+    // 실측(2026-12-14): 0–14 로 파는 Define Jacket 에 화면 읽기가 `11` 을 사이즈로 주워 왔다.
+    const offer = (size: string) => ({ '@type': 'Product', color: 'Black', size,
+      offers: { '@type': 'Offer', priceCurrency: 'CAD', price: 148, availability: 'https://schema.org/InStock' } });
+    const s = captureToStock(
+      capture({
+        url: 'https://shop.lululemon.com/en-ca/p/define-jacket-nulu/prod11800020',
+        jsonld: [JSON.stringify({ '@type': 'ProductGroup', name: 'Define Jacket', hasVariant: ['0', '2', '4'].map(offer) })],
+        dom: {
+          selectedColour: 'Black',
+          sizes: [['0', true], ['2', true], ['4', true], ['11', true], ['7', true]].map(([label, available]) => ({
+            label: label as string, available: available as boolean, selected: false })),
+        },
+      }),
+    );
+    expect(s.rows.map((r) => r.size.label)).toEqual(['0', '2', '4']);
+  });
+
   it('화면의 품절 상태가 JSON-LD 의 InStock 을 이긴다', () => {
     const s = captureToStock(withDom([['S', true], ['M', false]]));
     const m = s.rows.find((r) => r.colour === 'Garden Trail Heather' && r.size.label === 'M');

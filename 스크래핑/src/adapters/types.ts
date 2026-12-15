@@ -25,7 +25,20 @@ export type BrandAdapter = {
    * 상품 상세 1건을 수집한다.
    * 통화가 지역 통화와 다르면 null 을 돌려준다 (PROJECT.md §6.3 4번).
    */
-  fetchListing(url: string, region: Region, opts?: { fresh?: boolean; lastModified?: string | null }): Promise<Listing | null>;
+  fetchListing(
+    url: string,
+    region: Region,
+    opts?: {
+      fresh?: boolean;
+      lastModified?: string | null;
+      /**
+       * 공식몰이 그 주소에 **404** 를 돌려줬을 때 부른다(그래도 반환값은 null 이다).
+       * 차단(429·403)·시간 초과와 달리 '페이지가 없다'는 확정 응답이라 재고 적재가 단종으로 적는다.
+       * 지원하는 어댑터만 부른다 — 안 부르면 지금처럼 '수집 실패'로 남는다.
+       */
+      onGone?: () => void;
+    },
+  ): Promise<Listing | null>;
 
   /** 한국 공식몰에서 이름으로 상품을 찾는다. 지원하지 않으면 null. */
   searchKr?(query: string, opts?: { fresh?: boolean }): Promise<Listing | null>;

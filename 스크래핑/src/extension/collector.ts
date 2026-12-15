@@ -151,4 +151,20 @@ window.__rickyCollect = function (want, wantImages) {
   });
   }
 };
+
+/**
+ * 패시브 수집용 읽기 전용 함수.
+ *
+ * 사람이 직접 열어 보고 있는 탭에서 호출된다. 화면을 건드리면 안 된다 —
+ * 색상 클릭·아코디언 펼치기·추가 색상 페이지 요청을 일절 하지 않고,
+ * 이미 렌더된 문서의 JSON-LD 와 현재 화면 상태만 그대로 읽는다.
+ */
+window.__rickyCollectPassive = function () {
+  var r = readDoc(document, window);
+  return {
+    title: document.title,
+    jsonld: r.jsonld,
+    dom: r.dom,
+  };
+};
 `;

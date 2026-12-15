@@ -41,7 +41,8 @@ export function urlsOf(results: IntakeResult[]): UrlFile {
     for (const c of r.colours) {
       // 이미지를 한 장도 못 받은 색상은 폴더가 비어 임포터가 건너뛴다. 적어 둘 이유가 없다.
       if (c.files.length === 0) continue;
-      out[asKey(r.dir, c.label)] = { url: r.url };
+      // 색상마다 주소가 따로인 경우(캐나다구스 `?variant=`) 그 색상의 주소를 적는다
+      out[asKey(r.dir, c.label)] = { url: c.url ?? r.url };
     }
   }
   return out;

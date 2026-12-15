@@ -7,7 +7,9 @@
  */
 import { getAdapter } from '../adapters/index.ts';
 import { BRANDS, belongsToSite } from '../config/brands.ts';
+import { withCacheScope } from '../core/cache.ts';
 import { log } from '../core/logger.ts';
+import { runtime } from '../config/runtime.ts';
 import type { BrandKey } from '../core/types.ts';
 import { byNewest } from '../extract/sitemap.ts';
 import {
@@ -17,6 +19,7 @@ import {
   normalizeColour,
   normalizeSize,
 } from './normalize.ts';
+import { PAGE_GONE_REASON } from './import.ts';
 import type { ProductStock, StockRow } from './types.ts';
 
 export type CheckOptions = {
@@ -34,12 +37,19 @@ export async function checkProduct(
   url: string,
   opts: { fresh?: boolean } = {},
 ): Promise<ProductStock> {
-  const checkedAt = new Date().toISOString();
+  const startedAt = Date.now();
+  // 캐시에서 읽었으면 아래에서 그 파일 시각으로 바꾼다 — 받은 시각이 곧 확인 시각이다
+  let checkedAt = new Date(startedAt).toISOString();
   const adapter = getAdapter(brand);
 
   let listing;
+  let gone = false;
   try {
-    listing = await adapter.fetchListing(url, 'CA', { fresh: opts.fresh });
+    const { result, oldestHitMs } = await withCacheScope(runtime.stockCacheMaxMs, () =>
+      adapter.fetchListing(url, 'CA', { fresh: opts.fresh, onGone: () => { gone = true; } }),
+    );
+    listing = result;
+    if (oldestHitMs !== null && oldestHitMs < startedAt) checkedAt = new Date(oldestHitMs).toISOString();
   } catch (err) {
     return {
       brand,
@@ -60,8 +70,10 @@ export async function checkProduct(
       productCode: null,
       rows: [],
       // 차단·파싱 실패를 "재고 없음"으로 오해하면 안 된다. §6.5 에 따라 판매 차단 사유가 된다.
-      error: '상품 데이터를 얻지 못했다 (차단 또는 마크업 변경)',
+      // 404 만은 확정 응답이다 — 공식몰이 그 주소를 내렸다. 적재가 단종으로 적는다.
+      error: gone ? PAGE_GONE_REASON : '상품 데이터를 얻지 못했다 (차단 또는 마크업 변경)',
       checkedAt,
+      ...(gone ? { gone: true } : {}),
     };
   }
 

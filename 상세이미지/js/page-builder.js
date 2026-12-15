@@ -139,20 +139,38 @@
 
   /** 사진 배정: 대표 컷 · 소개 컷 · 디테일 컷이 서로 겹치지 않게 */
   function photoPlan(p, state) {
-    const v = (p.variants && p.variants[state.colorIdx || 0]) || (p.variants || [])[0] || { detailImages: [] };
+    // 색을 따로 고르지 않았으면 모델 착용 컷이 있는 색상을 대표로 쓴다 — 없으면 첫 색상
+    const withModel = (p.variants || []).findIndex((x) => x.modelImages && x.modelImages.length);
+    const idx = state.colorIdx != null ? state.colorIdx : Math.max(0, withModel);
+    const v = (p.variants && p.variants[idx]) || (p.variants || [])[0] || { detailImages: [] };
     const imgs = (v.detailImages || []).slice();
     if (!imgs.length && v.cardImage) imgs.push(v.cardImage);
     const pick = (re) => {
       const i = imgs.findIndex((s) => re.test(imgName(s)));
       return i >= 0 ? imgs.splice(i, 1)[0] : null;
     };
-    const hero = state.override.hero || pick(/-front-view$/) || imgs.shift() || null;
-    const intro = state.override.intro || pick(/-full-body$/) || pick(/-hover$/) || imgs.shift() || null;
-    // 디테일은 이름 있는 컷을 먼저
+    // 모델 착용 컷이 있으면 먼저 쓴다 — 고른 색상의 컷, 그다음 다른 색상의 컷 (운영자 2026-12-14:
+    // "우리 모델컷이 최대한 많이"). 한 색상만 쓰면 다른 색상에 찍어 둔 컷이 통째로 빠졌다.
+    const own = (v.modelImages || []).map((src) => ({ src, color: v.colorKo || "" }));
+    const others = (p.variants || []).filter((x) => x !== v)
+      .flatMap((x) => (x.modelImages || []).map((src) => ({ src, color: x.colorKo || "" })));
+    const modelShots = own.concat(others);
+    // 여러 색상의 착용 컷이 섞이면 어느 색인지 캡션으로 밝힌다
+    const multiColor = new Set(modelShots.map((m) => m.color)).size > 1;
+    const caps = {};
+    if (multiColor) modelShots.forEach((m) => { if (m.color) caps[m.src] = `${m.color} 착용`; });
+    const models = modelShots.map((m) => m.src);
+    const modelSet = new Set(models);
+    const hero = state.override.hero || models.shift() || pick(/-front-view$/) || imgs.shift() || null;
+    // 제품 소개 섹션은 공식몰 설명이 있을 때만 생긴다. 없으면 그 자리 사진을 디테일로 넘긴다 —
+    // 안 그러면 소개용으로 뽑힌 착용 컷이 화면에 안 나오고 사라진다
+    const introOk = descParagraphs(p).length > 0;
+    const intro = introOk ? (state.override.intro || models.shift() || pick(/-full-body$/) || pick(/-hover$/) || imgs.shift() || null) : null;
+    // 디테일은 남은 모델 컷 전부 → 이름 있는 공식 컷 → 나머지. 모델 컷은 6장 상한에 걸리지 않는다
     const named = imgs.filter((s) => captionFor(s));
     const rest = imgs.filter((s) => !captionFor(s));
-    const details = named.concat(rest).slice(0, 6);
-    return { hero, intro, details };
+    const details = models.concat(named, rest).slice(0, Math.max(6, models.length));
+    return { hero, intro, details, caps, modelSet };
   }
 
   // ------------------------------------------------------------------
@@ -352,14 +370,23 @@
       id: "details", title: "디테일 컷", role: "증거",
       need: (p, s, plan) => (plan.details.length >= 2 ? "" : "남는 사진 2장 미만"),
       build(p, s, plan) {
-        const list = plan.details.length % 2 ? plan.details.slice(0, plan.details.length - 1) : plan.details;
+        // 2열 격자라 홀수면 한 칸이 빈다. 공식 컷을 하나 빼서 맞추고, 전부 우리 착용 컷이면 빼지 않고
+        // 마지막 한 장을 가로로 넓힌다 (우리 컷은 버리지 않는다)
+        let list = plan.details.slice();
+        let wideLast = false;
+        if (list.length % 2) {
+          const ms = plan.modelSet || new Set();
+          let j = -1;
+          for (let k = list.length - 1; k >= 0; k--) if (!ms.has(list[k])) { j = k; break; }
+          if (j >= 0) list.splice(j, 1); else wideLast = true;
+        }
         return `
 <section id="sec-details">
   <div class="eyebrow">Details</div>
   <h2 class="h2">가까이에서 본<br>디테일</h2>
   <div class="grid2">${list.map((src, i) => {
-    const cap = captionFor(src);
-    return `<figure><div class="pic"><img src="${esc(src)}" alt="${esc(p.name)} ${esc(cap || "디테일")}" data-replace="detail-${i}"></div>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>`;
+    const cap = (plan.caps && plan.caps[src]) || captionFor(src);
+    return `<figure${wideLast && i === list.length - 1 ? ' class="wide"' : ""}><div class="pic"><img src="${esc(src)}" alt="${esc(p.name)} ${esc(cap || "디테일")}" data-replace="detail-${i}"></div>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>`;
   }).join("")}</div>
 </section>`;
       },

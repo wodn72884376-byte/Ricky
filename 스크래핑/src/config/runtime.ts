@@ -13,6 +13,12 @@ export const runtime = {
   concurrency: int(process.env.CRAWL_CONCURRENCY, 2),
   maxRetry: int(process.env.CRAWL_MAX_RETRY, 3),
   cacheTtlMs: int(process.env.CACHE_TTL_MIN, 360) * 60_000,
+  /**
+   * 재고 조회가 쓸 수 있는 캐시의 최대 나이 (src/core/cache.ts withCacheScope).
+   * 확인 시각은 캐시 파일 시각으로 적히므로, 이 값 + 회차 간격(약 2h)이 신선도 게이트(6h)보다
+   * 작아야 판매가 끊기지 않는다. 60분이면 최악 약 3시간이다.
+   */
+  stockCacheMaxMs: int(process.env.STOCK_CACHE_MAX_MIN, 60) * 60_000,
   requestTimeoutMs: 30_000,
   browserTimeoutMs: 45_000,
 

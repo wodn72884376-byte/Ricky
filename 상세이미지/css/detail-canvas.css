@@ -113,6 +113,7 @@
 /* ---------- 06 디테일 컷 ---------- */
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
 .grid2 figure, .colors figure { margin: 0; }
+.grid2 figure.wide { grid-column: 1 / -1; }
 .grid2 figcaption { margin-top: 8px; font-size: 14px; line-height: 1.45; font-weight: 700; }
 .pic { background: #f2f2f2; overflow: hidden; }
 .pic img { aspect-ratio: 4 / 5; object-fit: cover; }

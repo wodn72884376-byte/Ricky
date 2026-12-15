@@ -13,7 +13,8 @@ export type BrandKey =
   | 'lululemon'
   | 'coach'
   | 'tumi'
-  | 'nobis';
+  | 'nobis'
+  | 'alo';
 
 export type Region = 'CA' | 'KR';
 

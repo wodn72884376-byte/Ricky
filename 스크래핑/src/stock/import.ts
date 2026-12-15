@@ -104,7 +104,7 @@ export function captureToStock(capture: StockCapture): ProductStock {
 
   if (looksLikeNotFound(capture.title)) {
     // 제목이 상품명이 아니다 — 리포트에 '404 Not Found' 라는 상품이 생기지 않게 주소로 이름을 단다
-    return { ...base, brand, productName: productDisplayName(null, null, capture.url), error: PAGE_GONE_REASON };
+    return { ...base, brand, productName: productDisplayName(null, null, capture.url), error: PAGE_GONE_REASON, gone: true };
   }
 
   // 북마클릿이 담아 온 원문을 파싱한다. 깨진 블록 하나가 전체를 막지 않는다.
@@ -349,9 +349,16 @@ function applyDomTruth(
     siteListed: listed && listedColours ? { pairs: listed, colours: listedColours } : null,
   };
 
+  // 사이트가 사이즈 축을 다 싣는 브랜드면 그 축에 없는 화면 라벨은 버린다 (siteListsAllSizes)
+  const siteAxis = BRANDS[brand].ca.siteListsAllSizes
+    ? new Set(rows.map((r) => r.size.label).filter((l) => l !== '-'))
+    : null;
+  const keep = (o: DomOption) => !siteAxis || siteAxis.size === 0 || siteAxis.has(o.label.trim());
+
   let out = rows;
   for (const pass of passes) {
-    if (pass.sizes?.length) out = mergeColourSizes(out, pass.colour, pass.sizes, ctx);
+    const sizes = (pass.sizes ?? []).filter(keep);
+    if (sizes.length) out = mergeColourSizes(out, pass.colour, sizes, ctx);
   }
   return out;
 }
@@ -542,10 +549,23 @@ export function mergeProductStock(parts: ProductStock[]): ProductStock {
     }
   }
 
-  const rows = [...byKey.values()].sort(
-    (a, b) =>
-      (a.colour ?? '').localeCompare(b.colour ?? '') || compareSizes(a.size.label, b.size.label),
+  /*
+   * 캡처를 합친 뒤에도 "사이즈를 알아냈으면 `-` 자리표시는 지운다"(mergeColourSizes)를 지킨다.
+   *
+   * 실측(2026-12-15 랄프로렌 625239·638616·638619): 11월 캡처는 사이즈를 못 읽어 색상마다 `-` 한 줄만
+   * 남겼고, 12월 캡처는 같은 색상의 사이즈 6~7개를 읽었다. 새 캡처 안에서는 `-` 가 지워졌지만 옛 캡처의
+   * `-` 는 키가 달라 덮이지 않고 살아남았다 — 적재에서 ONE SIZE 로 읽혀 매 회차 '못 붙음' 21행이 됐고,
+   * 리포트에서는 재고 한 칸으로 세어졌다.
+   */
+  const sizedColours = new Set(
+    [...byKey.values()].filter((r) => r.size.label !== '-').map((r) => r.colour),
   );
+  const rows = [...byKey.values()]
+    .filter((r) => r.size.label !== '-' || !sizedColours.has(r.colour))
+    .sort(
+      (a, b) =>
+        (a.colour ?? '').localeCompare(b.colour ?? '') || compareSizes(a.size.label, b.size.label),
+    );
 
   /*
    * 이름·코드는 **재고가 읽힌** 마지막 캡처에서 가져온다. 확장은 한 회차에 일부만 열어서

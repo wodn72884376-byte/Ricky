@@ -82,6 +82,11 @@ export type SupabasePayload = {
   /** 카탈로그에 있는데 이번에 재고를 못 받은 variant. 스토어에서 "확인 중"이 된다 */
   unlinked: { slug: string; brand: string; sku: string; color: string }[];
   priceAlerts: PriceAlert[];
+  /**
+   * 공식몰이 404 를 돌려준 주소와 그 시각. 적재가 이 주소의 리스팅을 단종으로 적는다.
+   * 옛 연동 파일에는 없다 — 받는 쪽은 없으면 빈 목록으로 본다.
+   */
+  goneUrls?: { url: string; checkedAt: string }[];
 };
 
 /**
@@ -166,7 +171,12 @@ function priceAlerts(variants: VariantStock[]): PriceAlert[] {
 
 export function toSupabasePayload(
   rows: StockRow[],
-  meta: { snapshot: string; generatedAt?: string; catalog?: PricedCatalog },
+  meta: {
+    snapshot: string;
+    generatedAt?: string;
+    catalog?: PricedCatalog;
+    gone?: { url: string; checkedAt: string }[];
+  },
 ): SupabasePayload {
   const catalog = meta.catalog ?? (catalogProducts() as PricedCatalog);
   const { linked, unlinked, orphanRows } = linkStock(rows, catalog as CatalogLike);
@@ -209,6 +219,7 @@ export function toSupabasePayload(
     variants,
     unlinked,
     priceAlerts: priceAlerts(variants),
+    goneUrls: meta.gone ?? [],
   };
 }
 

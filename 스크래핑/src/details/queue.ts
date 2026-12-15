@@ -106,8 +106,13 @@ export async function processIntakeQueue(
      * 같은 코드라도 새 색상일 수 있어 그대로 받는다 — 받아 적는 단계가 기존 폴더에 색상으로 더하고,
      * 이미 있는 색상은 건너뛴다.
      */
+    /*
+     * 색상을 고르는 주소는 주소가 같아도 받으러 간다(2026-12-13). 받아 적는 단계가 이제 그 페이지의
+     * **다른 색상까지** 만들고(캐나다구스 JSON-LD), 폴더가 없어진 상품은 다시 받는다 — 여기서 주소만 보고
+     * 끝내면 둘 다 못 한다. 새로 생긴 것이 없으면 아래 nothingNew 가 '이미 등록된 상품' 으로 닫는다.
+     */
     const v = judgeNewProduct(known, { url: req.url });
-    if (v.existing && (v.existing.by === 'url' || !urlSelectsColour(req.url))) {
+    if (v.existing && !urlSelectsColour(req.url)) {
       await deps.alreadyRegistered(req.id, v.existing.product.slug, v.existing.product.name);
       deps.log(`이미 등록된 상품이라 받지 않음: ${req.url} → ${v.existing.product.slug}`);
       finished.push(req.url);
@@ -157,7 +162,7 @@ export async function processIntakeQueue(
   const stillWaiting: IntakeRequest[] = [];
   for (const req of pending) {
     const v = judgeNewProduct(known, { url: req.url });
-    if (v.existing && (v.existing.by === 'url' || !urlSelectsColour(req.url))) {
+    if (v.existing && !urlSelectsColour(req.url)) {
       await deps.alreadyRegistered(req.id, v.existing.product.slug, v.existing.product.name);
       deps.log(`기다리던 요청이 이미 등록된 상품이라 연결함: ${req.url} → ${v.existing.product.slug}`);
       finished.push(req.url);

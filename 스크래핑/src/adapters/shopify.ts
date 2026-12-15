@@ -14,7 +14,8 @@
  */
 import type { BrandConfig, SiteConfig } from '../config/brands.ts';
 import { runtime } from '../config/runtime.ts';
-import { tryFetchJson } from '../core/fetcher.ts';
+import { fetchJson, tryFetchJson } from '../core/fetcher.ts';
+import { HttpStatusError } from '../core/politeness.ts';
 import { log } from '../core/logger.ts';
 import type { Availability, Listing, Region, Variant } from '../core/types.ts';
 import { collectFromSitemap, byNewest, isRecent } from '../extract/sitemap.ts';
@@ -94,7 +95,14 @@ export function productJsonUrl(url: string): string | null {
 
 export function toListing(
   p: ShopifyProduct,
-  ctx: { brand: BrandConfig['key']; region: Region; url: string; lastModified: string | null },
+  ctx: {
+    brand: BrandConfig['key'];
+    region: Region;
+    url: string;
+    lastModified: string | null;
+    /** 주소에서 읽은 브랜드 스타일 코드 (`SiteConfig.productCodeFromUrl`). 있으면 Shopify id 대신 쓴다. */
+    styleCode?: string | null;
+  },
 ): Listing {
   const names = optionNames(p);
   const axis = axisIndexes(names);
@@ -120,9 +128,13 @@ export function toListing(
     brand: ctx.brand,
     region: ctx.region,
     url: ctx.url,
-    // Shopify 상품 id 는 상점 안에서 유일하다. 브랜드 상품코드가 따로 없으면 이게 그 자리다.
-    productCode: String(p.id),
-    name: p.title,
+    /*
+     * Shopify 상품 id 는 상점 안에서 유일하다. 브랜드 상품코드가 따로 없으면(노비스) 이게 그 자리다.
+     * 주소에 스타일 코드가 있으면(알로 `w4380r-…`) 그게 정본이다 — 알로는 색상마다 상품이 따로라
+     * id 로 두면 같은 스타일의 색상들이 서로 다른 상품으로 갈린다.
+     */
+    productCode: ctx.styleCode || String(p.id),
+    name: stripColourSuffix(p.title, variants),
     rawName: p.title,
     category: p.type?.trim() || null,
     currency: ctx.region === 'CA' ? 'CAD' : 'KRW',
@@ -139,6 +151,18 @@ export function toListing(
     fetchedAt: new Date().toISOString(),
     fetchMode: 'http',
   };
+}
+
+/**
+ * 제목 끝의 색상을 뗀다. 색상마다 상품이 따로인 상점(알로)은 제목이 `Gold Rush Puffer - Burgundy` 다.
+ * 그대로 두면 색상마다 상품 폴더가 따로 생긴다. **모든 옵션이 한 색상이고 제목이 정확히
+ * ` - {그 색상}` 으로 끝날 때만** 뗀다 — 노비스처럼 색상이 여럿인 상품은 건드리지 않는다.
+ */
+export function stripColourSuffix(title: string, variants: Pick<Variant, 'color'>[]): string {
+  const colours = [...new Set(variants.map((v) => v.color?.trim()).filter((c): c is string => !!c))];
+  if (colours.length !== 1) return title;
+  const tail = ` - ${colours[0]}`;
+  return title.toLowerCase().endsWith(tail.toLowerCase()) ? title.slice(0, -tail.length).trim() : title;
 }
 
 /**
@@ -221,7 +245,18 @@ export function imagesByColour(p: ShopifyProduct): Map<string, string[]> {
     const src = absoluteImage(v.featured_image?.src);
     if (src && !heroes.has(colour)) heroes.set(colour, src);
   }
-  if (heroes.size === 0 && all.length > 0) heroes.set('기본', all[0]!);
+  if (heroes.size === 0 && all.length > 0) {
+    /*
+     * 옵션마다 대표 이미지가 없는 상점이 있다(알로 — `featured_image: null`). 대신 상품이 색상
+     * 하나뿐이면(색상마다 상품이 따로인 상점) 갤러리 전체가 그 색상이다. 줄기로 고르지 않는다 —
+     * 알로 컷은 `W4380R_06465_b1_s1_a3_m18` 처럼 뷰마다 줄기가 달라 대표 한 장만 남는다.
+     */
+    const colours = new Set(
+      (p.variants ?? []).map((v) => (axis.colour === null ? '' : v.options?.[axis.colour]?.trim() ?? '')).filter(Boolean),
+    );
+    if (colours.size === 1) return new Map([[[...colours][0]!, all]]);
+    heroes.set('기본', all[0]!);
+  }
 
   const heroStems = new Set([...heroes.values()].map(imageStem));
   const claimed = new Set<string>();
@@ -284,7 +319,18 @@ export function createShopifyAdapter(cfg: BrandConfig): BrandAdapter {
       const jsonUrl = productJsonUrl(url);
       if (!jsonUrl) return null;
 
-      const p = await tryFetchJson<ShopifyProduct>(jsonUrl, { fresh: opts.fresh });
+      /*
+       * 404 는 따로 알린다 (2026-12-14). 알로는 색상마다 상품 주소가 따로라, 색상 하나를 내리면
+       * 그 주소만 404 가 된다(실측: Airlift Legging Dune Grass · Sway Bootcut Java Brown).
+       * 실패로만 남기면 리포트 '수집 실패'에 영영 쌓인다. 429 등은 여전히 그냥 실패다.
+       */
+      let p: ShopifyProduct | null = null;
+      try {
+        p = await fetchJson<ShopifyProduct>(jsonUrl, { fresh: opts.fresh });
+      } catch (err) {
+        if (err instanceof HttpStatusError && err.status === 404) opts.onGone?.();
+        log.warn(`JSON fetch 실패 ${jsonUrl}`, err instanceof Error ? err.message : err);
+      }
       if (!p?.variants?.length) {
         log.warn(`  Shopify 상품 JSON 을 읽지 못했다: ${jsonUrl}`);
         return null;
@@ -294,6 +340,7 @@ export function createShopifyAdapter(cfg: BrandConfig): BrandAdapter {
         region,
         url,
         lastModified: opts.lastModified ?? null,
+        styleCode: cfg.ca.productCodeFromUrl?.(url) ?? null,
       });
     },
   };

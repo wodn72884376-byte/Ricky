@@ -492,6 +492,35 @@
   }
 
   // ------------------------------------------------------------------
+  // 편집본 저장 — scripts/export.py --html 이 읽는 파일.
+  // 브라우저 내보내기(html2canvas)는 화면을 다시 그려 글꼴·줄바꿈이 어긋날 수 있어서,
+  // 고친 상태 그대로 실제 크롬으로 찍을 수 있게 캔버스만 떼어 저장한다.
+  // ------------------------------------------------------------------
+  function saveEditedHtml() {
+    const p = current();
+    if (!p) return;
+    if (document.activeElement) document.activeElement.blur();
+    const clone = page.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.classList.add("exporting");
+    $$("[data-off], .slot-empty, .studio-hint, [data-export='skip']", clone).forEach((n) => n.remove());
+    $$("[contenteditable]", clone).forEach((n) => { n.removeAttribute("contenteditable"); n.removeAttribute("spellcheck"); });
+    const meta = { slug: p.slug, priceKrw: p.priceKrw || null, dataDate: DATA_DATE, audit: $("#audit-sum").textContent, savedAt: new Date().toISOString() };
+    const doc = `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8">
+<meta name="ricky-export" content="${JSON.stringify(meta).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">
+<title>${p.brand} ${p.name} 편집본</title></head>
+<body>${clone.outerHTML}</body></html>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+    a.download = `RICKY_${p.slug}_편집본.html`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    toast("편집본을 저장했습니다. export.py --html <파일> 로 JPG를 만드십시오.");
+  }
+
+  // ------------------------------------------------------------------
   // 새 상품 직접 등록 (데이터에 없는 상품 — 받은 값만으로 섹션을 만든다)
   // ------------------------------------------------------------------
   let newFiles = [];
@@ -557,6 +586,7 @@
   $("#sec-toggles").addEventListener("change", (e) => { const id = e.target.dataset.sec; if (id) toggleSection(id, e.target.checked); });
   $("#platform").addEventListener("change", runAudit);
   $("#max-h").addEventListener("change", runAudit);
+  $("#btn-save-html").addEventListener("click", saveEditedHtml);
   $("#btn-export-full").addEventListener("click", () => doExport(false));
   $("#btn-export-split").addEventListener("click", () => doExport(true));
   window.addEventListener("beforeunload", (e) => { if (st.dirty) { e.preventDefault(); e.returnValue = ""; } });

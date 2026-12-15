@@ -75,6 +75,8 @@ export type ProductStock = {
   /** 조회 자체가 실패한 경우의 사유. 성공이면 null. */
   error: string | null;
   checkedAt: string;
+  /** 공식몰이 404 를 돌려줬다 — 단종됐거나 주소가 바뀌었다. 적재가 이 주소의 리스팅을 단종으로 적는다 */
+  gone?: boolean;
 };
 
 /**

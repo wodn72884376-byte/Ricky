@@ -586,7 +586,11 @@ async function stock(args: Args): Promise<void> {
    */
   let linkPaths: { json: string; csv: string } | null = null;
   if (args.catalog) {
-    const payload = toSupabasePayload(rows, { snapshot: tag, generatedAt: startedAt });
+    const payload = toSupabasePayload(rows, {
+      snapshot: tag,
+      generatedAt: startedAt,
+      gone: results.filter((r) => r.gone).map((r) => ({ url: r.productUrl, checkedAt: r.checkedAt })),
+    });
     const linkJson = join(DATA_DIR, `연동-${tag}.json`);
     const linkCsv = join(DATA_DIR, `연동-${tag}.csv`);
     await writeFile(linkJson, JSON.stringify(payload, null, 2), 'utf8');
@@ -1107,9 +1111,11 @@ async function intake(args: Args): Promise<void> {
 
   log.step(`상품 폴더 받아 오기 (${urls.length}건)`);
   let failed = 0;
+  const done: Awaited<ReturnType<typeof intakeProduct>>[] = [];
 
   for (const url of urls) {
     const r = await intakeProduct(url, { into: args.into ?? undefined, dryRun: args.dryRun });
+    done.push(r);
     if (r.error) {
       log.warn(`${url}\n    ${r.error}`);
       failed += 1;
@@ -1128,6 +1134,11 @@ async function intake(args: Args): Promise<void> {
     console.log('\n    --dry 라 아무것도 쓰지 않았다.');
     return;
   }
+  /*
+   * 색상별 공식몰 주소를 남긴다 — 캡처 경로만 적고 있었다. 알로처럼 색상마다 페이지가 다른 브랜드는
+   * 이게 없으면 새 색상이 전부 첫 색상 페이지의 재고를 읽는다 (2026-12-14).
+   */
+  await writeIntakeUrls(done);
   if (failed > 0) process.exitCode = 1;
   console.log(
     '\n    상위 프로젝트에서 반영:\n' +

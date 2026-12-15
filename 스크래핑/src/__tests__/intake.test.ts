@@ -7,6 +7,7 @@ import {
   candidateUrls,
   genderDirOf,
   imageBaseOf,
+  canadaGooseColourShots,
   discFromUrl,
   imageRenditions,
   looksTruncated,
@@ -26,6 +27,9 @@ describe('genderDirOf', () => {
     expect(cg('chilliwack-fleece-bomber-black-disc-7220mb')).toBe('남성');
     expect(cg('mystique-parka-3035w')).toBe('여성');
     expect(cg('louise-parka-black-disc-1720wb')).toBe('여성');
+    // 끝에 숫자가 붙는 코드 (실측 2026-12-14)
+    expect(cg('fallon-fleece-puffer-vest-1754w1')).toBe('여성');
+    expect(cg('langford-wool-parka-2062m1')).toBe('남성');
     expect(cg('freestyle-vest-2836l')).toBe('여성');
     expect(cg('crofton-hoodie-5460k')).toBe('KIDS(2~7years)');
     expect(cg('youth-juniper-parka-4559y')).toBe('KIDS(6+years)');
@@ -41,6 +45,14 @@ describe('genderDirOf', () => {
 
   it('모르면 null 이다 — 이름으로 추측하지 않는다', () => {
     expect(genderDirOf('https://arcteryx.com/ca/en/shop/axios-10-backpack-0707')).toBeNull();
+  });
+  it('폴로 아동은 공식몰 분류(남아·여아·베이비)로 폴더를 고른다 — 상품명에 성별이 없다', () => {
+    const RL = 'https://www.ralphlauren.ca';
+    expect(genderDirOf(`${RL}/kids-boys/down-parka/100085589.html?cgid=kids-boys`, 'Down Parka')).toBe('KIDS(boys)');
+    expect(genderDirOf(`${RL}/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls`, 'Mini-Cable Cotton Cardigan')).toBe('KIDS(girls)');
+    expect(genderDirOf(`${RL}/kids-baby/polo-bear-sweater/100093643.html?cgid=kids-baby`, 'Polo Bear Sweater')).toBe('KIDS(baby)');
+    // 성인 폴로는 그대로
+    expect(genderDirOf(`${RL}/men-clothing-sweaters/cable-knit-cotton-sweater/1.html`, 'Cable-Knit Cotton Sweater')).toBe('남성');
   });
 });
 
@@ -307,6 +319,16 @@ describe('캐나다구스 디스크', () => {
     expect(discFromUrl(`${pr}/freestyle-vest-2836L.html`)).toBe('Classic Disc');
   });
 
+  it('Shopify 주소는 디스크 말이 없으면 스타일 코드 꼬리로 읽는다', () => {
+    const p = 'https://www.canadagoose.com/en-ca/products';
+    expect(discFromUrl(`${p}/mystique-puffer-3044wt?variant=53273934528736`)).toBe('Tonal Disc');
+    expect(discFromUrl(`${p}/murray-parka-black-disc-1741mb?variant=1`)).toBe('Black Disc');
+    expect(discFromUrl(`${p}/simcoe-zip-up-fleece-jacket-white-disc-1101ww`)).toBe('White Disc');
+    expect(discFromUrl(`${p}/murray-parka-1741m?variant=53274590150880`)).toBe('Classic Disc');
+    expect(discFromUrl(`${p}/freestyle-vest-2836l?variant=1`)).toBe('Classic Disc');
+    expect(discFromUrl(`${p}/kids-vanier-vest-4554k?variant=1`)).toBe('Classic Disc');
+  });
+
   it('상품명에서 디스크를 떼면 두 SKU 가 같은 상품이 된다', () => {
     expect(stripDisc('Shelburne Parka Tonal Disc')).toBe('Shelburne Parka');
     expect(stripDisc('Shelburne Parka Black Disc')).toBe('Shelburne Parka');
@@ -333,5 +355,61 @@ describe('isFlatProductDir — 기존 상품 폴더 모양을 따른다', () => 
     expect(await isFlatProductDir(join(root, 'disc'))).toBe(false);
     expect(await isFlatProductDir(join(root, 'spelled'))).toBe(false);
     expect(await isFlatProductDir(join(root, 'missing'))).toBe(false);
+  });
+});
+
+describe('캐나다구스 Shopify — 한 주소에서 색상 전부', () => {
+  const variant = (colour: string, no: string, size: string, id: number, stock: boolean) => ({
+    '@type': 'Product',
+    name: `Grandview Cropped Jacket - ${colour} ${no} / ${size}`,
+    image: `https://www.canadagoose.com/cdn/shop/files/2266WT_${no}_on_front_01.jpg?v=1&width=1920`,
+    offers: {
+      '@type': 'Offer',
+      availability: stock ? 'http://schema.org/InStock' : 'http://schema.org/OutOfStock',
+      price: '1225.00',
+      priceCurrency: 'CAD',
+      url: `https://www.canadagoose.com/en-ca/products/grandview-cropped-jacket-tonal-disc-2266wt?variant=${id}`,
+    },
+  });
+  const ld = [
+    JSON.stringify({
+      '@type': 'ProductGroup',
+      hasVariant: [
+        variant('Carmine Red', '9839', 'XS', 1, true),
+        variant('Burnt Vermillion', '9601', 'XS', 2, false),
+        variant('Burnt Vermillion', '9601', 'S', 3, true),
+        variant('Sold Out', '9000', 'XS', 4, false),
+      ],
+    }),
+  ];
+  const page = [
+    {
+      colour: 'Burnt Vermillion',
+      images: [
+        'https://www.canadagoose.com/cdn/shop/files/2266WT_9601_on_front_01.jpg?v=1794557145&width=1280',
+        'https://www.canadagoose.com/cdn/shop/files/2266WT_9601_on_back_01.jpg?v=1794557144&width=1280',
+        'https://www.canadagoose.com/cdn/shop/files/legal_guarantee_en.png',
+      ],
+    },
+  ];
+
+  it('재고 있는 색상마다 한 벌 — 품절뿐인 색상은 뺀다', () => {
+    const shots = canadaGooseColourShots(ld, '2266WT', page);
+    expect(shots.map((s) => s.colour)).toEqual(['Carmine Red', 'Burnt Vermillion']);
+  });
+
+  it('다른 색상의 사진은 열린 색상 파일명에서 번호만 바꾼다', () => {
+    const red = canadaGooseColourShots(ld, '2266WT', page).find((s) => s.colour === 'Carmine Red')!;
+    expect(red.images.map((u) => u.split('/').pop())).toEqual([
+      '2266WT_9839_on_front_01.jpg?width=1280',
+      '2266WT_9839_on_back_01.jpg?width=1280',
+    ]);
+    expect(red.images.some((u) => u.includes('legal_guarantee'))).toBe(false);
+  });
+
+  it('색상마다 그 색상의 재고 있는 주소를 쓴다', () => {
+    const shots = canadaGooseColourShots(ld, '2266WT', page);
+    expect(shots.find((s) => s.colour === 'Burnt Vermillion')!.url).toMatch(/variant=3$/);
+    expect(shots.find((s) => s.colour === 'Carmine Red')!.url).toMatch(/variant=1$/);
   });
 });

@@ -102,6 +102,7 @@ const out = CATALOG.map((p) => {
       colorKo: v.colorKo,
       cardImage: img(v.cardImage),
       detailImages: v.detailImages.map(img),
+      modelImages: (v.modelImages ?? []).map(img),
       specs: v.specs ?? null,
       priceKrw: v.priceKrw ?? p.priceKrw,
       /** 색상별 값이 다르면(코치) 그 값으로 계산한 예상 세액 */

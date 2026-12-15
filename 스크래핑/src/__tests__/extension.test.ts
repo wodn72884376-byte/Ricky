@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AUTH_WALL_SOURCE } from '../extract/authwall.ts';
 import { BACKGROUND_SOURCE } from '../extension/background.ts';
 import { COLLECTOR_TAIL } from '../extension/collector.ts';
 import { collectorSource } from '../stock/bookmarklet.ts';
@@ -889,5 +890,307 @@ describe('withinBrandShare — 신규 상품은 브랜드별로 회차마다 정
     const take = (b: string) => withinBrandShare(used, b, 2);
     expect([take('lululemon'), take('lululemon'), take('lululemon')]).toEqual([true, true, false]);
     expect(take('polo')).toBe(true);
+  });
+});
+
+describe('사이트별 한도 — 룰루레몬을 연달아 열지 않는다 (2026-12-14)', () => {
+  type T = { url: string };
+  const host = (u: string) => new URL(u).host;
+  const capPerHost = extract<(l: T[], lim: Record<string, { maxPerRun: number }>, h: typeof host) => T[]>('capPerHost');
+  const interleaveByHost = extract<(l: T[], h: typeof host) => T[]>('interleaveByHost');
+  const lulu = (i: number) => ({ url: `https://shop.lululemon.com/p/${i}` });
+  const cg = (i: number) => ({ url: `https://www.canadagoose.com/p/${i}` });
+
+  it('한도를 넘는 것은 뒤쪽(최근에 읽은 것)부터 뺀다', () => {
+    const list = [lulu(1), cg(1), lulu(2), lulu(3), cg(2)];
+    const out = capPerHost(list, { 'shop.lululemon.com': { maxPerRun: 2 } }, host);
+    expect(out.map((t) => t.url)).toEqual([lulu(1), cg(1), lulu(2), cg(2)].map((t) => t.url));
+  });
+
+  it('한도가 없는 사이트는 건드리지 않는다', () => {
+    const list = [cg(1), cg(2), cg(3)];
+    expect(capPerHost(list, {}, host)).toEqual(list);
+  });
+
+  it('사이트를 번갈아 세우고, 사이트 안의 순서는 지킨다', () => {
+    const out = interleaveByHost([lulu(1), lulu(2), lulu(3), cg(1), cg(2)], host);
+    expect(out.map((t) => t.url)).toEqual([lulu(1), cg(1), lulu(2), cg(2), lulu(3)].map((t) => t.url));
+  });
+
+  it('룰루레몬 한도가 배경 스크립트에 실제로 걸려 있다', () => {
+    expect(BACKGROUND_SOURCE).toMatch(/'shop\.lululemon\.com': \{ maxPerRun: 30, minGapMs: 45000 \}/);
+    expect(BACKGROUND_SOURCE).toContain('interleaveByHost(capped, hostOf)');
+  });
+});
+
+describe('패시브 수집 모드 — 직접 연 공식몰 상품 페이지 자동 수집', () => {
+  const isPassiveUrl = new Function(
+    `${AUTH_WALL_SOURCE}\n${BACKGROUND_SOURCE.slice(BACKGROUND_SOURCE.indexOf('function isPassiveUrl('), BACKGROUND_SOURCE.indexOf('\n/** JSON-LD 블록'))}\nreturn isPassiveUrl;`,
+  )() as (url: string) => boolean;
+  const hasProductJsonld = extract<(j: string[]) => boolean>('hasProductJsonld');
+  const upsertPassiveBuffer = new Function(
+    `${BACKGROUND_SOURCE.slice(BACKGROUND_SOURCE.indexOf('function canonicalPathKey('), BACKGROUND_SOURCE.indexOf('\nasync function isPassiveEnabled('))}\nreturn upsertPassiveBuffer;`,
+  )() as <T extends { url: string; dom?: { selectedColour?: string | null } }>(buf: T[], item: T) => T[];
+
+  it('공식몰 상품 상세 경로만 통과시키고, 카테고리·로그인·결제·외부 사이트는 걸러 낸다', () => {
+    expect(isPassiveUrl('https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=71917')).toBe(true);
+    expect(isPassiveUrl('https://www.ralphlauren.ca/women-clothing/cable-knit/100058330.html')).toBe(true);
+    expect(isPassiveUrl('https://www.canadagoose.com/en-ca/products/langford-parka-2052m?variant=123')).toBe(true);
+    expect(isPassiveUrl('https://ca.tumi.com/en/p/brief-pack-01173471041/')).toBe(true);
+    // 카테고리·검색·로그인·결제·외부 사이트는 차단 (규칙 8)
+    expect(isPassiveUrl('https://shop.lululemon.com/en-ca/c/womens-leggings')).toBe(false);
+    expect(isPassiveUrl('https://shop.lululemon.com/en-ca/checkout')).toBe(false);
+    expect(isPassiveUrl('https://shop.lululemon.com/en-ca/p/login/prod123')).toBe(false);
+    expect(isPassiveUrl('https://www.google.com/search?q=lululemon')).toBe(false);
+    expect(isPassiveUrl('chrome://extensions')).toBe(false);
+  });
+
+  it('Product 또는 ProductGroup JSON-LD 가 있을 때만 유효한 상품 페이지로 인정한다', () => {
+    expect(hasProductJsonld([JSON.stringify({ '@type': 'Product', name: 'Define Jacket' })])).toBe(true);
+    expect(hasProductJsonld([JSON.stringify({ '@graph': [{ '@type': 'ProductGroup', name: 'Align' }] })])).toBe(true);
+    expect(hasProductJsonld([JSON.stringify({ '@type': 'Organization', name: 'lululemon' })])).toBe(false);
+    expect(hasProductJsonld([])).toBe(false);
+    expect(hasProductJsonld(['{broken'])).toBe(false);
+  });
+
+  it('같은 상품이라도 색상을 바꿔 열면 둘 다 남기고, 같은 색상은 최신 값으로 덮어쓴다', () => {
+    const a = { url: 'https://shop.lululemon.com/en-ca/p/define/prod1?color=0001', title: 'v1', dom: { selectedColour: 'Black' } };
+    const b = { url: 'https://shop.lululemon.com/en-ca/p/define/prod1?color=0002', title: 'v1', dom: { selectedColour: 'Navy' } };
+    const a2 = { url: 'https://shop.lululemon.com/en-ca/p/define/prod1?color=0001', title: 'v2', dom: { selectedColour: 'Black' } };
+    const s1 = upsertPassiveBuffer([], a);
+    const s2 = upsertPassiveBuffer(s1, b);
+    const s3 = upsertPassiveBuffer(s2, a2);
+    expect(s3).toHaveLength(2);
+    expect(s3[0]!.title).toBe('v2');
+    expect(s3[1]!.dom?.selectedColour).toBe('Navy');
+  });
+
+  it('패시브 수집기는 읽기 전용 함수(__rickyCollectPassive)를 제공한다', () => {
+    const js = `${collectorSource()}\n${COLLECTOR_TAIL}`;
+    expect(js).toContain('window.__rickyCollectPassive');
+    // 패시브 함수 본문 안에는 색상 클릭(readColours)·아코디언 펼치기(expandSections)가 없다
+    const passiveBody = COLLECTOR_TAIL.slice(COLLECTOR_TAIL.indexOf('window.__rickyCollectPassive'));
+    expect(passiveBody).not.toContain('readColours');
+    expect(passiveBody).not.toContain('expandSections');
+    expect(passiveBody).not.toContain('readColourPages');
+  });
+
+  it('직접 연 탭을 패시브로 모아 저장하면 확장 봉투 형식으로 내려받고 배지·lastRead 를 갱신한다', async () => {
+    const url = 'https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=71917';
+    const store: Record<string, unknown> = {};
+    const badges: string[] = [];
+    const alarms: string[] = [];
+    const saved: Array<{ source: string; targetsFp: string; codeFp: string; batch: Array<{ url: string; slug: string }> }> = [];
+
+    const chrome = {
+      runtime: {
+        getURL: (p: string) => `chrome-extension://ricky/${p}`,
+        onInstalled: { addListener() {} }, onStartup: { addListener() {} }, onMessage: { addListener() {} },
+      },
+      alarms: {
+        onAlarm: { addListener() {} },
+        create: (name: string) => { alarms.push(name); },
+        clear: async () => true,
+      },
+      action: {
+        setBadgeText: async (o: { text: string }) => { badges.push(o.text); },
+        setBadgeBackgroundColor: async () => {},
+      },
+      windows: { getAll: async () => [{ id: 1, focused: true }], get: async () => ({ id: 1 }), create: async () => ({ id: 2 }), remove: async () => {} },
+      permissions: { contains: async () => true },
+      storage: {
+        local: {
+          get: async (k: string) => ({ [k]: store[k] }),
+          set: async (o: Record<string, unknown>) => { Object.assign(store, o); },
+          remove: async (k: string) => { delete store[k]; },
+        },
+      },
+      downloads: {
+        download: async (o: { url: string }) => {
+          saved.push(JSON.parse(decodeURIComponent(o.url.split(',').slice(1).join(','))));
+          return 1;
+        },
+      },
+      tabs: {
+        create: async () => ({ id: 99 }),
+        get: async () => ({ id: 42, url }),
+        remove: async () => {},
+        onUpdated: { addListener() {}, removeListener() {} },
+      },
+      scripting: {
+        executeScript: async (o: { files?: string[] }) => {
+          if (o.files) return [{ result: undefined }];
+          return [{
+            result: {
+              title: 'Define Jacket *Nulu | lululemon Canada',
+              jsonld: [JSON.stringify({ '@type': 'Product', name: 'Define Jacket *Nulu' })],
+              dom: { selectedColour: 'Black', sizes: [{ label: '4', available: true, selected: false }] },
+            },
+          }];
+        },
+      },
+    };
+    const fetchStub = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ fp: 'tfp-1', targets: [{ url, slug: 'lululemon-define-jacket-nulu' }] }),
+    });
+    const api = new Function(
+      'chrome', 'fetch',
+      `${AUTH_WALL_SOURCE}\nconst TARGETS=[];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='cfp-1';\n${BACKGROUND_SOURCE}\nreturn { capturePassiveTab, flushPassive };`,
+    )(chrome, fetchStub) as {
+      capturePassiveTab: (tabId: number, expectedUrl: string) => Promise<void>;
+      flushPassive: (why: string) => Promise<{ ok: boolean; count: number }>;
+    };
+
+    await api.capturePassiveTab(42, url);
+    expect(badges.at(-1)).toBe('1');
+    expect(alarms).toContain('ricky-passive-flush');
+    expect((store.lastRead as Record<string, number>)[url]).toBeGreaterThan(0);
+
+    const flushed = await api.flushPassive('수동');
+    expect(flushed).toEqual({ ok: true, count: 1 });
+    expect(badges.at(-1)).toBe('');
+    expect(saved).toHaveLength(1);
+    expect(saved[0]!.source).toBe('extension');
+    expect(saved[0]!.targetsFp).toBe('tfp-1');
+    expect(saved[0]!.codeFp).toBe('cfp-1');
+    expect(saved[0]!.batch[0]!.slug).toBe('lululemon-define-jacket-nulu');
+  });
+
+  it('팝업에 패시브 토글과 즉시 저장 버튼이 있다', () => {
+    expect(POPUP_JS).toContain("type: 'passiveToggle'");
+    expect(POPUP_JS).toContain("type: 'passiveFlush'");
+  });
+
+  it('실패 상품은 직접 열기 큐에 쌓이고 알림을 띄우며, 패시브 수집되면 자동으로 빠진다', async () => {
+    const urlA = 'https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=71917';
+    const urlB = 'https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705';
+    const store: Record<string, unknown> = {};
+    const badges: Array<{ text: string; color?: string }> = [];
+    const notifications: Array<{ id: string; title: string; message: string; iconUrl: string }> = [];
+    const openedUserTabs: string[] = [];
+    let notifyClickHandler: ((id: string) => Promise<void>) | null = null;
+    let currentTabUrl = urlA;
+    let tabCounter = 10;
+
+    const chrome = {
+      runtime: {
+        getURL: (p: string) => `chrome-extension://ricky/${p}`,
+        onInstalled: { addListener() {} }, onStartup: { addListener() {} }, onMessage: { addListener() {} },
+      },
+      alarms: { onAlarm: { addListener() {} }, create() {}, clear: async () => true },
+      action: {
+        setBadgeText: async (o: { text: string }) => { badges.push({ text: o.text }); },
+        setBadgeBackgroundColor: async (o: { color: string }) => {
+          if (badges.length) badges[badges.length - 1]!.color = o.color;
+        },
+      },
+      notifications: {
+        create: async (id: string, opts: { title: string; message: string; iconUrl: string }) => {
+          notifications.push({ id, ...opts });
+        },
+        clear: async () => true,
+        onClicked: { addListener(fn: (id: string) => Promise<void>) { notifyClickHandler = fn; } },
+      },
+      windows: {
+        getAll: async () => [{ id: 1, focused: true }],
+        get: async () => ({ id: 1 }),
+        create: async () => ({ id: 2 }),
+        update: async () => {},
+        remove: async () => {},
+      },
+      permissions: { contains: async () => true },
+      storage: {
+        local: {
+          get: async (k: string) => ({ [k]: store[k] }),
+          set: async (o: Record<string, unknown>) => { Object.assign(store, o); },
+          remove: async (k: string) => { delete store[k]; },
+        },
+      },
+      downloads: { download: async () => 1 },
+      tabs: {
+        create: async (o: { url: string; active: boolean }) => {
+          if (o.active) openedUserTabs.push(o.url);
+          currentTabUrl = o.url;
+          tabCounter += 1;
+          return { id: tabCounter };
+        },
+        get: async () => ({ id: tabCounter, url: currentTabUrl }),
+        remove: async () => {},
+        onUpdated: { addListener() {}, removeListener() {} },
+      },
+      scripting: {
+        executeScript: async (o: { files?: string[]; func?: () => unknown }) => {
+          if (o.files) return [{ result: undefined }];
+          // runOnce 에서는 Access Denied 를 돌려주고, 패시브 수집에서는 정상 상품을 돌려준다
+          const fnSrc = String(o.func || '');
+          if (fnSrc.includes('__rickyCollectPassive')) {
+            return [{
+              result: {
+                title: 'Define Jacket *Nulu | lululemon Canada',
+                jsonld: [JSON.stringify({ '@type': 'Product', name: 'Define Jacket *Nulu' })],
+                dom: { selectedColour: 'Black', sizes: [] },
+              },
+            }];
+          }
+          return [{ result: { title: 'Access Denied', jsonld: [], dom: { sizes: [] } } }];
+        },
+      },
+    };
+    const fetchStub = async (u: string) => {
+      if (u.endsWith('targets.json')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            fp: 'tfp-2',
+            targets: [
+              { url: urlA, slug: 'define', brand: 'lululemon', name: 'Define Jacket' },
+              { url: urlB, slug: 'align', brand: 'lululemon', name: 'Align Pant' },
+            ],
+          }),
+        };
+      }
+      return { ok: false, status: 404, text: async () => '' };
+    };
+    const src = BACKGROUND_SOURCE
+      .replace('const RENDER_MS = 7000;', 'const RENDER_MS = 1;')
+      .replace('const GAP_MS = 4000;', 'const GAP_MS = 1;')
+      .replace('minGapMs: 45000', 'minGapMs: 1');
+    const api = new Function(
+      'chrome', 'fetch',
+      `${AUTH_WALL_SOURCE}\nconst TARGETS=[];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='cfp-2';\n${src}\nreturn { runOnce, capturePassiveTab };`,
+    )(chrome, fetchStub) as {
+      runOnce: (why: string) => Promise<void>;
+      capturePassiveTab: (tabId: number, expectedUrl: string) => Promise<void>;
+    };
+
+    // 1) 자동 수집이 Access Denied 로 막히면 두 상품 모두 직접 열기 큐에 들어가고 알림이 뜬다
+    await api.runOnce('시험');
+    const q1 = store.manualQueue as Array<{ url: string; name: string }>;
+    expect(q1.map((x) => x.url)).toEqual([urlA, urlB]);
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0]!.message).toContain('룰루레몬 2건');
+    expect(notifications[0]!.iconUrl).toBe('chrome-extension://ricky/icon-128.png');
+    expect(badges.at(-1)).toEqual({ text: '2', color: '#e8005d' });
+
+    // 2) 데스크톱 알림을 클릭하면 첫 실패 상품이 활성 탭으로 열린다
+    expect(notifyClickHandler).not.toBeNull();
+    await notifyClickHandler!('ricky-manual-needed');
+    expect(openedUserTabs).toEqual([urlA]);
+
+    // 3) 열린 탭에서 패시브 수집이 성공하면 첫 상품은 실패 큐에서 자동으로 빠진다
+    currentTabUrl = urlA;
+    await api.capturePassiveTab(999, urlA);
+    const q2 = store.manualQueue as Array<{ url: string }>;
+    expect(q2.map((x) => x.url)).toEqual([urlB]);
+  });
+
+  it('팝업에 직접 열기 목록과 알림 권한이 들어 있다', () => {
+    expect(POPUP_JS).toContain("type: 'openManualUrl'");
+    expect(POPUP_JS).toContain("type: 'clearManualQueue'");
+    const m = JSON.parse(manifest({ hosts: ['https://shop.lululemon.com/*'], version: '1.0.0.0' }));
+    expect(m.permissions).toContain('notifications');
   });
 });

@@ -141,3 +141,35 @@ describe('pendingIntakeUrls — 신규상품.txt', () => {
     expect(pendingIntakeUrls([`${url}?q=abc&start=1`], [url])).toEqual([]);
   });
 });
+
+describe('폴로 아동 — 같은 이름이 남아·여아·베이비에 다 있다', () => {
+  const girls: KnownProduct = {
+    slug: 'polo-cable-knit-cotton-sweater-kids-girls',
+    brandSlug: 'polo',
+    name: 'Cable-Knit Cotton Sweater',
+    gender: 'kids',
+    officialUrl: 'https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-sweater/652138.html',
+    variants: [{ sku: 'POLO-652138-WARM-WHITE', color: 'Warm White' }],
+  };
+
+  it('남아 상품을 여아 상품과 이름 충돌로 막지 않는다', () => {
+    const v = judgeNewProduct([girls], {
+      url: 'https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html',
+      code: '616515',
+      name: 'Cable-Knit Cotton Sweater',
+      gender: 'kids-boys',
+    });
+    expect(v.clash).toBeFalsy();
+    expect(v.existing).toBeFalsy();
+  });
+
+  it('같은 코드면 그 상품으로 알아본다', () => {
+    const v = judgeNewProduct([girls], {
+      url: 'https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-sweater/652138.html?cgid=kids-girls',
+      code: '652138',
+      name: 'Cable-Knit Cotton Sweater',
+      gender: 'kids-girls',
+    });
+    expect(v.existing?.product.slug).toBe(girls.slug);
+  });
+});

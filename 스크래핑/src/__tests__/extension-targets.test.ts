@@ -56,7 +56,9 @@ function harness(opts: { targetsJson?: unknown; deny?: string[]; store?: Record<
     }
     return { status: 404, ok: false, text: async () => '' }; // robots.txt 없음
   };
-  const src = BACKGROUND_SOURCE.replace('const RENDER_MS = 7000;', 'const RENDER_MS = 1;').replace('const GAP_MS = 4000;', 'const GAP_MS = 1;');
+  const src = BACKGROUND_SOURCE.replace('const RENDER_MS = 7000;', 'const RENDER_MS = 1;').replace('const GAP_MS = 4000;', 'const GAP_MS = 1;')
+    // 사이트별 간격(룰루레몬 45초)도 시험에선 줄인다 — 순서만 본다
+    .replace('minGapMs: 45000', 'minGapMs: 1');
   const runOnce = new Function(
     'chrome', 'fetch',
     `${AUTH_WALL_SOURCE}\nconst TARGETS=[{url:${JSON.stringify(BAKED)},slug:'langford'}];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='c';\n${src}\nreturn runOnce;`,

@@ -48,9 +48,28 @@ const MAX_PER_RUN_CEILING = 400;
 
 /** 실패·중단된 회차를 다시 시도하는 일회성 알람. 주기 알람(ALARM)과 따로 둔다. */
 const RETRY_ALARM = 'ricky-retry';
+/** 패시브 수집 버퍼를 파일로 내려받는 지연 알람. 열람이 끝난 뒤 한 번에 묶어 저장한다. */
+const PASSIVE_FLUSH_ALARM = 'ricky-passive-flush';
+/** 패시브 수집 켜짐 여부 저장 키. 값이 없으면 기본 켜짐(true)이다. */
+const PASSIVE_ENABLED_KEY = 'passiveEnabled';
+/** 패시브 수집 대기 버퍼 저장 키. MV3 서비스워커 종료에도 잃지 않도록 storage 에 둔다. */
+const PASSIVE_BUFFER_KEY = 'passiveBuffer';
+/** 자동 수집에서 실패해 직접 열기가 필요한 상품 목록 저장 키. */
+const MANUAL_QUEUE_KEY = 'manualQueue';
+/** 직접 열기 필요 데스크톱 알림 ID. */
+const MANUAL_NOTIFY_ID = 'ricky-manual-needed';
+/** 사람이 연 페이지의 SPA 하이드레이션을 기다리는 시간(ms). */
+const PASSIVE_SETTLE_MS = 2500;
+/** 마지막 패시브 수집 뒤 자동 저장까지 기다리는 시간(분). */
+const PASSIVE_FLUSH_DELAY_MIN = 1;
+/** 대기 버퍼가 이 수에 차면 알람을 기다리지 않고 바로 저장한다. */
+const PASSIVE_FLUSH_THRESHOLD = 10;
 /** 사이트가 봇 차단 페이지(Access Denied)를 돌려줬다. 리포트 '수집 실패' 표에 실린다. */
 const DENIED_REASON = '사이트가 접속을 막았다 (Access Denied)';
 const DEAD_RUN = '회차가 중단됐다 (탭이 닫혔거나 확장이 재시작됨)';
+
+/** 확장이 자동 회차·robots 확인용으로 직접 연 탭 ID. 패시브 수집이 이 탭을 건드리지 않게 가른다. */
+const ownTabIds = new Set();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log('[RICKY]', ...a);
@@ -169,6 +188,7 @@ function pathMatches(pattern, path) {
  */
 async function robotsViaTab(origin) {
   const tab = await chrome.tabs.create({ windowId: await workWindowId(), url: origin + '/robots.txt', active: false });
+  ownTabIds.add(tab.id);
   try {
     await sleep(RENDER_MS);
     const [res] = await chrome.scripting.executeScript({
@@ -185,6 +205,7 @@ async function robotsViaTab(origin) {
   } catch (e) {
     return null;
   } finally {
+    ownTabIds.delete(tab.id);
     try { await chrome.tabs.remove(tab.id); } catch (e) {}
   }
 }
@@ -272,6 +293,59 @@ function oldestFirst(list, lastRead) {
   return list.slice().sort((a, b) => (lastRead[a.url] || 0) - (lastRead[b.url] || 0));
 }
 
+/*
+ * 사이트별 한도 (2026-12-14).
+ *
+ * 실측: 룰루레몬 53페이지를 약 11초 간격으로 연달아 열면 23~27번째에서 Access Denied 가 왔고,
+ * 그 회차의 나머지(약 28개)는 열지 못했다 — 8회 연속 같은 모양. 재고 절반이 매번 낡았다.
+ * 차단을 뚫지 않는다(규칙 8). **덜 자주, 띄엄띄엄** 연다:
+ *   - maxPerRun: 한 회차에 여는 수. 넘는 것은 오래 못 읽은 순이라 다음 회차 앞으로 온다.
+ *     53개를 30개씩이면 상품마다 두 회차에 한 번 — 주기를 2시간으로 둬야 4시간마다 읽혀
+ *     신선도 게이트(6h)를 지킨다. 3시간이면 6시간마다라 경계에 걸린다.
+ *   - minGapMs: 같은 사이트를 다시 열기 전 최소 간격. 사이트를 번갈아 열기 때문에
+ *     대부분은 다른 브랜드를 읽는 동안 이미 지나가 있다.
+ */
+const HOST_LIMITS = {
+  'shop.lululemon.com': { maxPerRun: 30, minGapMs: 45000 },
+};
+
+function hostOf(url) {
+  try { return new URL(url).host; } catch (e) { return ''; }
+}
+
+/** 사이트별 한도를 넘는 것을 이번 회차에서 뺀다. 순서는 그대로 — 앞의 것(오래 못 읽은 것)이 남는다. */
+function capPerHost(list, limits, host) {
+  const seen = {};
+  return list.filter((t) => {
+    const h = host(t.url);
+    seen[h] = (seen[h] || 0) + 1;
+    const lim = limits[h];
+    return !lim || seen[h] <= lim.maxPerRun;
+  });
+}
+
+/**
+ * 사이트를 번갈아 늘어세운다. 사이트 안의 순서(오래 못 읽은 순)는 지킨다.
+ * 한 사이트를 연달아 두드리면 차단이 빨리 온다 — 사람도 여러 쇼핑몰을 오가며 본다.
+ */
+function interleaveByHost(list, host) {
+  const queues = new Map();
+  for (const t of list) {
+    const h = host(t.url);
+    if (!queues.has(h)) queues.set(h, []);
+    queues.get(h).push(t);
+  }
+  const out = [];
+  let left = true;
+  while (left) {
+    left = false;
+    for (const q of queues.values()) {
+      if (q.length) { out.push(q.shift()); left = true; }
+    }
+  }
+  return out;
+}
+
 // ── 한 상품 읽기 ────────────────────────────────────────────────
 /**
  * 수집기를 넣은 **뒤에** 탭이 다른 문서로 넘어가는지 지켜본다.
@@ -325,6 +399,7 @@ async function tabUrl(tabId) {
  */
 async function readOne(target) {
   const tab = await chrome.tabs.create({ windowId: await workWindowId(), url: target.url, active: false });
+  ownTabIds.add(tab.id);
   let timer = null;
   const deadline = new Promise((resolve) => {
     timer = setTimeout(() => resolve({ timedOut: true }), READ_TIMEOUT_MS);
@@ -401,6 +476,7 @@ async function readOne(target) {
   } finally {
     clearTimeout(timer);
     if (watch) watch.stop();
+    ownTabIds.delete(tab.id);
     try { await chrome.tabs.remove(tab.id); } catch (e) {}
   }
 }
@@ -455,6 +531,8 @@ async function runOnce(reason) {
 
   const out = [];
   const skipped = { robots: 0, unknown: 0 };
+  const runFailed = [];
+  const runSucceededUrls = [];
   /*
    * 신규 상품 이미지는 **한 번만** 걷는다. 그래서 한 번 실패하면 다음 회차에도
    * 같은 자리에서 실패하는데, 세지 않으면 아무 표시가 없다 —
@@ -467,7 +545,15 @@ async function runOnce(reason) {
     const walls = await loadWalls();
     const lastRead = await loadLastRead();
     const deniedHosts = new Set();
-    for (const t of oldestFirst(targets, lastRead).slice(0, maxPerRun)) {
+    const ordered = oldestFirst(targets, lastRead);
+    const capped = capPerHost(ordered, HOST_LIMITS, hostOf);
+    // 한도로 미룬 것은 실패가 아니다 — 리포트에 싣지 않고 다음 회차 앞으로 보낸다
+    if (capped.length < ordered.length) {
+      skipped.deferred = ordered.length - capped.length;
+      log('사이트 한도로 다음 회차로 미룸', skipped.deferred, '건');
+    }
+    const lastVisit = {};
+    for (const t of interleaveByHost(capped, hostOf).slice(0, maxPerRun)) {
       if (cancelled) { log('정지 요청 — 여기까지'); break; }
       if (!(await permitted(t.url))) { skipped.noPermission = (skipped.noPermission || 0) + 1; continue; }
       const allowed = await robotsAllows(t.url);
@@ -487,10 +573,27 @@ async function runOnce(reason) {
       try { host = new URL(t.url).host; } catch (e) { /* 주소가 깨졌으면 아래 readOne 이 실패를 남긴다 */ }
       if (host && deniedHosts.has(host)) {
         // 이번 회차에 이미 막힌 사이트다 — 열지 않는다. 계속 두드리면 차단이 길어진다
-        out.push({ url: t.url, slug: t.slug, jsonld: [], error: DENIED_REASON + ' — 이번 회차는 이 사이트를 더 열지 않는다' });
+        const err = DENIED_REASON + ' — 이번 회차는 이 사이트를 더 열지 않는다';
+        out.push({ url: t.url, slug: t.slug, jsonld: [], error: err });
+        runFailed.push({
+          url: t.url,
+          name: t.name || t.url,
+          brand: t.brand || host,
+          reason: DENIED_REASON,
+          failedAt: new Date().toISOString(),
+        });
         skipped.denied = (skipped.denied || 0) + 1;
         continue;
       }
+
+      // 같은 사이트를 너무 빨리 다시 열지 않는다 (HOST_LIMITS.minGapMs)
+      const lim = HOST_LIMITS[host];
+      if (lim && lastVisit[host]) {
+        const wait = lastVisit[host] + lim.minGapMs - Date.now();
+        if (wait > 0) await sleep(wait);
+        if (cancelled) { log('정지 요청 — 여기까지'); break; }
+      }
+      if (host) lastVisit[host] = Date.now();
 
       const got = await readOne(t);
       /*
@@ -509,6 +612,15 @@ async function runOnce(reason) {
       if (!got.error) {
         lastRead[t.url] = Date.now();
         await saveLastRead(lastRead);
+        runSucceededUrls.push(t.url);
+      } else if (got.error !== AUTH_WALL_REASON) {
+        runFailed.push({
+          url: t.url,
+          name: t.name || t.url,
+          brand: t.brand || host || '',
+          reason: got.error,
+          failedAt: new Date().toISOString(),
+        });
       }
       out.push(got);
       if (t.needsImages === true) {
@@ -546,6 +658,16 @@ async function runOnce(reason) {
       await save(payload);
     }
 
+    // 자동 수집에서 성공한 상품은 실패 큐에서 빼고, 새로 실패한 상품은 직접 열기 목록에 올린다
+    let nextQueue = await loadManualQueue();
+    for (const okUrl of runSucceededUrls) nextQueue = removeFromManualQueue(nextQueue, okUrl);
+    if (runFailed.length > 0) nextQueue = upsertManualQueue(nextQueue, runFailed);
+    await saveManualQueue(nextQueue);
+    await refreshBadge();
+    if (runFailed.length > 0) {
+      await notifyManualNeeded(runFailed, nextQueue.length);
+    }
+
     await setState({
       running: false,
       finishedAt: new Date().toISOString(),
@@ -555,6 +677,7 @@ async function runOnce(reason) {
       skippedNoPermission: skipped.noPermission || 0,
       imagesWanted: images.want,
       imagesGot: images.got,
+      manualQueueCount: nextQueue.length,
       stopped: cancelled,
       lastError: null,
     });
@@ -604,14 +727,379 @@ async function save(payload) {
   }
 }
 
+// ── 패시브 수집 (직접 연 상품 페이지 자동 수집) ────────────────────
+/** 쿼리·해시를 뗀 정규화 주소(origin + pathname). 대상 매칭과 중복 제거에 쓴다. */
+function canonicalPathKey(url) {
+  try {
+    const u = new URL(url);
+    return (u.origin + u.pathname).toLowerCase();
+  } catch (e) {
+    return String(url || '').toLowerCase();
+  }
+}
+
+/**
+ * 패시브 수집 대상 상품 URL 인가.
+ *
+ * 로그인·결제·장바구니 경로(isAuthUrl)와 카테고리·검색 페이지는 절대 건드리지 않는다
+ * (CLAUDE.md 규칙 8). 등록된 공식몰의 상품 상세 경로만 통과시킨다.
+ */
+function isPassiveUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  let u;
+  try { u = new URL(url); } catch (e) { return false; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+  if (typeof isAuthUrl === 'function' && isAuthUrl(url)) return false;
+  const h = u.host.toLowerCase();
+  const p = u.pathname;
+  if (h === 'shop.lululemon.com') return p.includes('/p/');
+  if (h === 'www.ralphlauren.ca') return /[-/]\d{3,12}\.html/.test(p) || /-prod\d+\.html/.test(p);
+  if (h === 'www.canadagoose.com') {
+    return /\/ca\/en\/.+-\d{4}[A-Z]{0,2}\.html/.test(p) || p.includes('/ca/en/p/') || /\/products\/[a-z0-9-]+-\d{4}[a-z]{0,2}(?:[/?#]|$)/i.test(p);
+  }
+  if (h === 'ca.tumi.com' || h === 'www.tumi.ca') return /\/p\//.test(p) || /-\d{9,}\.html/.test(p);
+  if (h === 'arcteryx.com' || h === 'outlet.arcteryx.com') return p.includes('/ca/en/shop/');
+  if (h === 'ca.coach.com') return p.includes('/en/products/') && p.endsWith('.html');
+  if (h === 'nobis.com') return p.includes('/products/');
+  if (h === 'www.aloyoga.com') return /\/en-ca\/products\//.test(p);
+  return false;
+}
+
+/** JSON-LD 블록 중에 Product 또는 ProductGroup 노드가 하나라도 있는가. */
+function hasProductJsonld(jsonld) {
+  if (!Array.isArray(jsonld) || jsonld.length === 0) return false;
+  const isProdType = (t) => {
+    if (typeof t === 'string') return t === 'Product' || t === 'ProductGroup';
+    if (Array.isArray(t)) return t.some((x) => x === 'Product' || x === 'ProductGroup');
+    return false;
+  };
+  for (const raw of jsonld) {
+    try {
+      const parsed = JSON.parse(raw);
+      const list = Array.isArray(parsed) ? parsed : [parsed];
+      for (const n of list) {
+        if (!n || typeof n !== 'object') continue;
+        if (isProdType(n['@type'])) return true;
+        if (Array.isArray(n['@graph']) && n['@graph'].some((g) => g && typeof g === 'object' && isProdType(g['@type']))) {
+          return true;
+        }
+      }
+    } catch (e) {}
+  }
+  return false;
+}
+
+/** 패시브 버퍼 중복 판정 키. 같은 상품이라도 색상을 바꿔 보면 둘 다 남긴다. */
+function passiveEntryKey(item) {
+  const colour = (item && item.dom && item.dom.selectedColour ? String(item.dom.selectedColour) : '').trim().toLowerCase();
+  return canonicalPathKey(item && item.url) + '|' + colour;
+}
+
+/** 같은 상품·색상이 이미 대기 중이면 새 값으로 갈아 끼우고, 없으면 뒤에 붙인다. */
+function upsertPassiveBuffer(buf, item) {
+  const key = passiveEntryKey(item);
+  const out = [];
+  let replaced = false;
+  for (const existing of buf || []) {
+    if (passiveEntryKey(existing) === key) {
+      if (!replaced) { out.push(item); replaced = true; }
+    } else {
+      out.push(existing);
+    }
+  }
+  if (!replaced) out.push(item);
+  return out;
+}
+
+/** 자동 수집에서 실패한 상품들을 직접 열기 목록에 합친다. 같은 상품 주소는 최신 실패로 덮어쓴다. */
+function upsertManualQueue(queue, items) {
+  const out = (queue || []).slice();
+  for (const item of items || []) {
+    if (!item || !item.url) continue;
+    const key = canonicalPathKey(item.url);
+    const idx = out.findIndex((q) => canonicalPathKey(q.url) === key);
+    if (idx >= 0) out[idx] = item;
+    else out.push(item);
+  }
+  return out;
+}
+
+/** 직접 열기 목록에서 해당 상품 주소를 제거한다 (패시브 또는 자동 수집 성공 시). */
+function removeFromManualQueue(queue, url) {
+  if (!url) return (queue || []).slice();
+  const key = canonicalPathKey(url);
+  return (queue || []).filter((q) => canonicalPathKey(q.url) !== key);
+}
+
+/** 알림 문구용 브랜드별 실패 요약 ("룰루레몬 12건 · 폴로 2건"). */
+function summarizeQueueByBrand(items) {
+  const LABELS = {
+    lululemon: '룰루레몬',
+    polo: '폴로',
+    canadagoose: '캐나다구스',
+    tumi: '투미',
+    arcteryx: '아크테릭스',
+    coach: '코치',
+    nobis: '노비스',
+    alo: '알로',
+  };
+  const counts = new Map();
+  for (const it of items || []) {
+    const raw = String((it && it.brand) || '').toLowerCase();
+    const label = LABELS[raw] || (it && it.brand) || '기타';
+    counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([b, n]) => b + ' ' + n + '건')
+    .join(' · ');
+}
+
+async function isPassiveEnabled() {
+  try {
+    const got = await chrome.storage.local.get(PASSIVE_ENABLED_KEY);
+    return got && got[PASSIVE_ENABLED_KEY] === false ? false : true;
+  } catch (e) {
+    return true;
+  }
+}
+
+async function loadPassiveBuffer() {
+  try {
+    const got = await chrome.storage.local.get(PASSIVE_BUFFER_KEY);
+    return Array.isArray(got && got[PASSIVE_BUFFER_KEY]) ? got[PASSIVE_BUFFER_KEY] : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+async function savePassiveBuffer(buf) {
+  try { await chrome.storage.local.set({ [PASSIVE_BUFFER_KEY]: buf }); } catch (e) {}
+}
+
+async function loadManualQueue() {
+  try {
+    const got = await chrome.storage.local.get(MANUAL_QUEUE_KEY);
+    return Array.isArray(got && got[MANUAL_QUEUE_KEY]) ? got[MANUAL_QUEUE_KEY] : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+async function saveManualQueue(queue) {
+  try { await chrome.storage.local.set({ [MANUAL_QUEUE_KEY]: queue }); } catch (e) {}
+}
+
+async function updatePassiveBadge(count, manualCount) {
+  try {
+    if (!chrome.action || !chrome.action.setBadgeText) return;
+    if (count > 0) {
+      await chrome.action.setBadgeText({ text: String(count) });
+      if (chrome.action.setBadgeBackgroundColor) {
+        await chrome.action.setBadgeBackgroundColor({ color: '#111111' });
+      }
+    } else if (manualCount > 0) {
+      await chrome.action.setBadgeText({ text: String(manualCount) });
+      if (chrome.action.setBadgeBackgroundColor) {
+        await chrome.action.setBadgeBackgroundColor({ color: '#e8005d' });
+      }
+    } else {
+      await chrome.action.setBadgeText({ text: '' });
+    }
+  } catch (e) {}
+}
+
+async function refreshBadge() {
+  const buf = await loadPassiveBuffer();
+  const queue = await loadManualQueue();
+  await updatePassiveBadge(buf.length, queue.length);
+}
+
+async function notifyManualNeeded(runFailed, totalCount) {
+  try {
+    if (!chrome.notifications || !chrome.notifications.create) return;
+    const summary = summarizeQueueByBrand(runFailed);
+    const msg = summary + ' (대기 총 ' + totalCount + '건) — 클릭하면 첫 상품을 엽니다.';
+    await chrome.notifications.create(MANUAL_NOTIFY_ID, {
+      type: 'basic',
+      iconUrl: chrome.runtime.getURL('icon-128.png'),
+      title: 'RICKY 재고수집 — 직접 열기 필요',
+      message: msg,
+    });
+  } catch (e) {
+    log('알림 표시 실패', e);
+  }
+}
+
+async function openUserTab(url) {
+  if (!url) return;
+  // 사용자가 직접 열도록 요청한 탭이므로 ownTabIds 에 넣지 않는다 — 패시브 수집이 자동으로 읽는다.
+  const tab = await chrome.tabs.create({ windowId: await workWindowId(), url, active: true });
+  if (tab && tab.windowId != null) {
+    try { await chrome.windows.update(tab.windowId, { focused: true }); } catch (e) {}
+  }
+}
+
+if (chrome.notifications && chrome.notifications.onClicked) {
+  chrome.notifications.onClicked.addListener(async (id) => {
+    if (id !== MANUAL_NOTIFY_ID) return;
+    try { await chrome.notifications.clear(MANUAL_NOTIFY_ID); } catch (e) {}
+    const queue = await loadManualQueue();
+    if (queue.length > 0) await openUserTab(queue[0].url);
+  });
+}
+
+let flushingPassive = false;
+
+async function flushPassive(why) {
+  if (flushingPassive) return { ok: true, count: 0 };
+  flushingPassive = true;
+  try {
+    const buf = await loadPassiveBuffer();
+    if (buf.length === 0) {
+      await refreshBadge();
+      await setState({ passiveCount: 0 });
+      return { ok: true, count: 0 };
+    }
+    const { fp: targetsFp } = await loadTargets();
+    const capturedAt = new Date().toISOString();
+    const payload = {
+      v: CAPTURE_VERSION,
+      targetsFp,
+      codeFp: CODE_FP,
+      source: 'extension',
+      url: 'chrome-extension://ricky/passive',
+      title: 'RICKY 패시브 수집',
+      capturedAt,
+      jsonld: [],
+      batch: buf,
+    };
+    await save(payload);
+    await savePassiveBuffer([]);
+    try { await chrome.alarms.clear(PASSIVE_FLUSH_ALARM); } catch (e) {}
+    await refreshBadge();
+    await setState({
+      passiveCount: 0,
+      passiveLastSavedAt: capturedAt,
+      passiveLastSavedCount: buf.length,
+    });
+    log('패시브 저장(' + why + ')', buf.length, '건');
+    return { ok: true, count: buf.length };
+  } catch (e) {
+    log('패시브 저장 실패', e);
+    return { ok: false, count: 0 };
+  } finally {
+    flushingPassive = false;
+  }
+}
+
+const passiveTimers = new Map();
+
+function schedulePassiveCapture(tabId, url) {
+  if (ownTabIds.has(tabId)) return;
+  if (!isPassiveUrl(url)) return;
+  const prev = passiveTimers.get(tabId);
+  if (prev) clearTimeout(prev);
+  const timer = setTimeout(() => {
+    passiveTimers.delete(tabId);
+    capturePassiveTab(tabId, url);
+  }, PASSIVE_SETTLE_MS);
+  passiveTimers.set(tabId, timer);
+}
+
+async function capturePassiveTab(tabId, expectedUrl) {
+  if (ownTabIds.has(tabId)) return;
+  if (!(await isPassiveEnabled())) return;
+  if (!isPassiveUrl(expectedUrl)) return;
+  if (!(await permitted(expectedUrl))) return;
+
+  const nowUrl = await tabUrl(tabId);
+  if (!nowUrl || !isPassiveUrl(nowUrl)) return;
+
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      world: 'MAIN',
+      files: ['collector.js'],
+    });
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId },
+      world: 'MAIN',
+      func: () => (typeof window.__rickyCollectPassive === 'function' ? window.__rickyCollectPassive() : null),
+    });
+    const r = res && res.result;
+    if (!r) return;
+    if (/^\s*access denied\s*$/i.test(r.title || '')) return;
+    if (!hasProductJsonld(r.jsonld)) return;
+
+    const { list: targets } = await loadTargets();
+    const canon = canonicalPathKey(nowUrl);
+    const matched = targets.find((t) => canonicalPathKey(t.url) === canon);
+    const item = {
+      url: nowUrl,
+      slug: matched ? matched.slug : '',
+      title: r.title || '',
+      jsonld: r.jsonld,
+      dom: r.dom,
+    };
+
+    const buf = await loadPassiveBuffer();
+    const next = upsertPassiveBuffer(buf, item);
+    await savePassiveBuffer(next);
+
+    // 직접 본 상품도 최근 읽음 시각을 갱신해 다음 자동 회차에서 뒤로 보낸다.
+    const lastRead = await loadLastRead();
+    const nowMs = Date.now();
+    lastRead[nowUrl] = nowMs;
+    if (matched && matched.url) lastRead[matched.url] = nowMs;
+    await saveLastRead(lastRead);
+
+    // 실패 목록(직접 열기 큐)에 있던 상품이면 패시브 수집과 동시에 제거한다.
+    let queue = await loadManualQueue();
+    queue = removeFromManualQueue(queue, nowUrl);
+    if (matched && matched.url) queue = removeFromManualQueue(queue, matched.url);
+    await saveManualQueue(queue);
+
+    await updatePassiveBadge(next.length, queue.length);
+    await setState({
+      passiveCount: next.length,
+      passiveLastAt: new Date(nowMs).toISOString(),
+      passiveLastTitle: (r.title || '').slice(0, 80),
+      manualQueueCount: queue.length,
+    });
+    log('패시브 수집', nowUrl, '(대기 ' + next.length + '건)');
+
+    if (next.length >= PASSIVE_FLUSH_THRESHOLD) {
+      await flushPassive('자동(개수)');
+    } else {
+      chrome.alarms.create(PASSIVE_FLUSH_ALARM, { delayInMinutes: PASSIVE_FLUSH_DELAY_MIN });
+    }
+  } catch (e) {
+    // 탭이 닫혔거나 이동 중일 수 있다 — 조용히 넘긴다.
+  }
+}
+
+if (chrome.tabs && chrome.tabs.onUpdated) {
+  chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
+    if (ownTabIds.has(tabId)) return;
+    const url = (info && info.url) || (tab && tab.url) || '';
+    if (!url || !isPassiveUrl(url)) return;
+    if (info.status === 'complete' || info.url) {
+      schedulePassiveCapture(tabId, url);
+    }
+  });
+}
+
 // ── 타이머 ──────────────────────────────────────────────────────
 chrome.runtime.onInstalled.addListener(async () => {
   const { hours } = await chrome.storage.local.get('hours');
   await schedule(hours || DEFAULT_HOURS);
+  await refreshBadge();
 });
 chrome.runtime.onStartup.addListener(async () => {
   const { hours } = await chrome.storage.local.get('hours');
   await schedule(hours || DEFAULT_HOURS);
+  await refreshBadge();
 });
 
 async function schedule(hours) {
@@ -625,6 +1113,7 @@ async function schedule(hours) {
 chrome.alarms.onAlarm.addListener((a) => {
   if (a.name === ALARM) runOnce('타이머');
   else if (a.name === RETRY_ALARM) runOnce('재시도');
+  else if (a.name === PASSIVE_FLUSH_ALARM) flushPassive('자동');
 });
 
 /*
@@ -639,6 +1128,7 @@ chrome.storage.local.get('state').then(async (s) => {
     await setState({ running: false, stopped: true, lastError: DEAD_RUN });
     await scheduleRetry(DEAD_RUN);
   }
+  await refreshBadge();
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
@@ -656,6 +1146,38 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     }
   }
   else if (msg.type === 'schedule') { schedule(msg.hours).then(() => reply({ ok: true })); return true; }
+  else if (msg.type === 'passiveToggle') {
+    (async () => {
+      const enabled = !!msg.enabled;
+      await chrome.storage.local.set({ [PASSIVE_ENABLED_KEY]: enabled });
+      await setState({ passiveEnabled: enabled });
+      reply({ ok: true, enabled });
+    })();
+    return true;
+  }
+  else if (msg.type === 'passiveFlush') {
+    (async () => {
+      const r = await flushPassive('수동');
+      reply(r);
+    })();
+    return true;
+  }
+  else if (msg.type === 'openManualUrl') {
+    (async () => {
+      await openUserTab(msg.url);
+      reply({ ok: true });
+    })();
+    return true;
+  }
+  else if (msg.type === 'clearManualQueue') {
+    (async () => {
+      await saveManualQueue([]);
+      await setState({ manualQueueCount: 0 });
+      await refreshBadge();
+      reply({ ok: true });
+    })();
+    return true;
+  }
   else if (msg.type === 'state') {
     /*
      * 저장된 상태와 메모리를 맞춘다.
@@ -665,16 +1187,26 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
      * 수집 중 탭을 닫았더니 16/29 에서 멈춘 채 정지도 수집도 안 됐다.
      * 저장된 값이 "도는 중"인데 실제로 도는 게 없으면 그 회차는 죽은 것이다.
      */
-    chrome.storage.local.get('state').then(async (s) => {
+    (async () => {
+      const s = await chrome.storage.local.get('state');
       const st = s.state || {};
+      const passiveEnabled = await isPassiveEnabled();
+      const buf = await loadPassiveBuffer();
+      const manualQueue = await loadManualQueue();
+      const passivePatch = {
+        passiveEnabled,
+        passiveCount: buf.length,
+        manualQueue,
+        manualQueueCount: manualQueue.length,
+      };
       if (st.running && !running) {
         const dead = { running: false, stopped: true, lastError: DEAD_RUN };
         await setState(dead);
-        reply({ ...st, ...dead });
+        reply({ ...st, ...dead, ...passivePatch });
         return;
       }
-      reply(st);
-    });
+      reply({ ...st, ...passivePatch });
+    })();
     return true;
   }
   else if (msg.type === 'pending') {

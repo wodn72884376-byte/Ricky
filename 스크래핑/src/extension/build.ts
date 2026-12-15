@@ -14,6 +14,7 @@
  * 회차가 길어지고 사용자 브라우저로 남의 사이트를 괜히 두드리게 된다.
  * 정 필요하면 `--all` 로 전부 넣을 수 있다.
  */
+import { deflateSync } from 'node:zlib';
 import { judgeNewProduct, urlSelectsColour, type KnownProduct } from '../details/dedupe.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -336,6 +337,8 @@ export async function buildExtension(
   );
   await writeFile(join(dir, 'popup.html'), POPUP_HTML, 'utf8');
   await writeFile(join(dir, 'popup.js'), POPUP_JS, 'utf8');
+  // 데스크톱 알림(chrome.notifications)용 실제 128x128 PNG 아이콘 파일 생성
+  await writeFile(join(dir, 'icon-128.png'), makeNotificationIconPng(128));
 
   const needDetails = new Set(targets.filter((t) => t.needsDetails && t.slug).map((t) => t.slug)).size;
   const needImages = targets.filter((t) => t.needsImages).length;
@@ -382,4 +385,55 @@ export function splitByAutomation<T extends { brand: BrandKey }>(
 function buildVersion(): string {
   const d = new Date();
   return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}.${d.getHours() * 60 + d.getMinutes()}`;
+}
+
+/**
+ * 데스크톱 알림용 순흑+흰 테두리 PNG 아이콘을 외부 의존성 없이 생성한다.
+ * chrome.notifications 는 실제 이미지 파일이 없으면 실패한다.
+ */
+function makeNotificationIconPng(size: number): Buffer {
+  const raw = Buffer.alloc(size * (1 + size * 3));
+  const pad = Math.floor(size * 0.14);
+  const stroke = Math.max(4, Math.floor(size * 0.08));
+  for (let y = 0; y < size; y++) {
+    const rowStart = y * (1 + size * 3);
+    raw[rowStart] = 0; // filter: None
+    for (let x = 0; x < size; x++) {
+      const inOuter = x >= pad && x < size - pad && y >= pad && y < size - pad;
+      const inInner = x >= pad + stroke && x < size - pad - stroke && y >= pad + stroke && y < size - pad - stroke;
+      const white = inOuter && !inInner;
+      const c = white ? 255 : 17;
+      const off = rowStart + 1 + x * 3;
+      raw[off] = c;
+      raw[off + 1] = c;
+      raw[off + 2] = c;
+    }
+  }
+  const crcTable = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    crcTable[n] = c >>> 0;
+  }
+  const crc32 = (buf: Buffer): number => {
+    let c = 0xffffffff;
+    for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]!) & 0xff]! ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const t = Buffer.from(type, 'ascii');
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length, 0);
+    const body = Buffer.concat([t, data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body), 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(size, 0);
+  ihdr.writeUInt32BE(size, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 2; // RGB
+  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  return Buffer.concat([sig, chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }

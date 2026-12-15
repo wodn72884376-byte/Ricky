@@ -28,6 +28,7 @@ import { getAdapter } from '../adapters/index.ts';
 import { fetchShopifyProduct, imagesByColour } from '../adapters/shopify.ts';
 import { BRANDS } from '../config/brands.ts';
 import { runtime } from '../config/runtime.ts';
+import { tryFetchText } from '../core/fetcher.ts';
 import { log } from '../core/logger.ts';
 import { isAllowed, withPoliteness } from '../core/politeness.ts';
 import type { BrandKey, Listing } from '../core/types.ts';
@@ -67,6 +68,8 @@ export const LAYOUT: Partial<
 > = {
   arcteryx: { root: '아크테릭스', shape: 'flat' },
   nobis: { root: '노비스', shape: 'byColour' },
+  // 색상마다 핸들이 따로다 — 주소 하나에 색상 하나. 성별은 노비스처럼 남성·여성 폴더 층이다.
+  alo: { root: '알로', shape: 'byColour' },
   /*
    * 파일명을 CDN 것 그대로 둔다. 캐나다구스 파서는 **이미지 파일명에서 스타일 코드를
    * 읽는다**("이미지 파일명이 정본이다" — parse-brands.mjs). `1.jpg` 로 바꿔 두면
@@ -118,8 +121,28 @@ export const VIEW_SUFFIXES = [
  * (`alta-mens-performance-shell-jacket`). 둘 다 없으면 상품명을 본다.
  * 그래도 모르면 null 이다 — 성별을 넘겨짚으면 남성 목록에 여성복이 뜬다.
  */
-/** 성별 폴더 이름. 아동은 캐나다구스에만 있고 나이 척도가 둘이다 (preferences #16). */
-export type GenderDir = '남성' | '여성' | 'KIDS(2~7years)' | 'KIDS(6+years)';
+/**
+ * 성별 폴더 이름. 캐나다구스 아동은 나이 척도가 둘이다 (preferences #16).
+ * 폴로 아동은 공식몰 분류(남아·여아·베이비)를 그대로 폴더로 쓴다 — 사이즈 척도가 셋 다 다르다.
+ */
+export type GenderDir =
+  | '남성'
+  | '여성'
+  | 'KIDS(2~7years)'
+  | 'KIDS(6+years)'
+  | 'KIDS(boys)'
+  | 'KIDS(girls)'
+  | 'KIDS(baby)';
+
+/**
+ * 폴로 아동 주소의 분류 — `/kids-boys/…` · `?cgid=kids-girls` · `/kids-baby/…`.
+ * 실측(2026-12-14): 아동 상품명에는 성별이 없어 받아 온 18건이 전부 '성별을 읽지 못했다' 로 떨어졌다.
+ */
+export function poloKidsGenderOf(url: string): GenderDir | null {
+  if (!/ralphlauren\./i.test(url)) return null;
+  const kind = url.match(/kids-(boys|girls|baby)\b/i)?.[1]?.toLowerCase();
+  return kind ? (`KIDS(${kind})` as GenderDir) : null;
+}
 
 /**
  * 캐나다구스 스타일 코드의 접미 글자 → 성별 폴더.
@@ -128,11 +151,12 @@ export type GenderDir = '남성' | '여성' | 'KIDS(2~7years)' | 'KIDS(6+years)'
  * 확장이 받아 온 18건이 전부 '성별을 읽지 못했다' 로 떨어졌는데, 그 실패가 등록 화면에
  * 안 보여 요청이 '수집 대기' 로 남았다. 접미 글자는 카탈로그 폴더와 그대로 맞는다 —
  * 1741M·2052MT 남성, 3035W·2836L·1720WB 여성, 4554K·5460K 2~7세, 4554Y·4559Y 6세 이상.
+ * 끝에 숫자가 붙는 코드도 있다 — 1754W1 여성, 2062M1 남성 (실측 2026-12-14).
  */
 export function canadaGooseGenderOf(url: string): GenderDir | null {
   const path = (url.split(/[?#]/)[0] ?? url).toLowerCase();
   if (!/canadagoose\.com/.test(path)) return null;
-  const letter = path.match(/-\d{4}([a-z])[a-z]?(?:\.html)?$/)?.[1];
+  const letter = path.match(/-\d{4}([a-z])[a-z]?\d?(?:\.html)?$/)?.[1];
   switch (letter) {
     case 'm': return '남성';
     case 'w':
@@ -143,9 +167,32 @@ export function canadaGooseGenderOf(url: string): GenderDir | null {
   }
 }
 
+/**
+ * 알로 핸들의 성별. 여성 목록에 올린 남성·공용 스타일은 핸들 끝에 `-womens` 가 붙는다
+ * (`m3290r-double-take-long-sleeve-1-4-zip-monument-womens`). 그다음은 스타일 코드 첫 글자 —
+ * W 여성 · M 남성. U(공용)·A(액세서리)는 여성으로 둔다(운영자 결정 2026-12-14).
+ */
+export function aloGenderOf(url: string): GenderDir | null {
+  const path = (url.split(/[?#]/)[0] ?? url).toLowerCase();
+  if (!/aloyoga\.com/.test(path)) return null;
+  if (/-womens\/?$/.test(path)) return '여성';
+  if (/-mens\/?$/.test(path)) return '남성';
+  const letter = path.match(/\/products\/([a-z])\d{4,5}[a-z]{0,2}-/)?.[1];
+  if (letter === 'm') return '남성';
+  /*
+   * 공용(U)·액세서리(A)는 여성으로 둔다 — 운영자 결정(2026-12-14): 알로는 여성 상품으로 들여온다.
+   * 남성 라인은 코드가 M 이거나 핸들이 `-mens` 로 끝나 위에서 갈린다.
+   */
+  return letter ? '여성' : null;
+}
+
 export function genderDirOf(url: string, name = ''): GenderDir | null {
   const cg = canadaGooseGenderOf(url);
   if (cg) return cg;
+  const alo = aloGenderOf(url);
+  if (alo) return alo;
+  const poloKids = poloKidsGenderOf(url);
+  if (poloKids) return poloKids;
   const hay = `${url} ${name}`;
   // `/men-clothing-sweaters/` (폴로) 처럼 경로 조각이 성별로 시작하는 경우도 본다
   if (/\/womens?[/-]|\bwomen'?s\b|-womens?-/i.test(hay)) return '여성';
@@ -262,7 +309,8 @@ export type IntakeResult = {
   dir: string;
   productName: string;
   productCode: string | null;
-  colours: { label: string; cad: number | null; files: string[] }[];
+  /** `url` 은 그 색상만의 공식몰 주소다(캐나다구스 `?variant=`). 없으면 위의 `url` 이다. */
+  colours: { label: string; cad: number | null; files: string[]; url?: string }[];
   skipped: string[];
   /**
    * 화면에서 본 **다른 색상의 주소**. 캐나다구스·TUMI 는 색상마다 페이지가 달라
@@ -323,7 +371,8 @@ export async function intakeProduct(url: string, opts: IntakeOptions = {}): Prom
 
   const prior = opts.into ? null : await existingFolder(url, listing, join(APP_DIR, layout.root, gender), gender);
   if (prior && typeof prior !== 'string') return prior;
-  const folder = opts.into ?? prior ?? listing.name;
+  // `7/8 Legging` · `1/4 Zip` — 상품명의 `/` 가 그대로 경로가 되면 폴더가 두 층으로 쪼개진다 (2026-12-14)
+  const folder = opts.into ?? prior ?? safeName(listing.name);
   const relDir = join(layout.root, gender, folder);
   const absDir = join(APP_DIR, relDir);
 
@@ -425,6 +474,96 @@ export function plainText(html: string | null | undefined): string {
 }
 
 /**
+ * 알로 PDP 의 FIT · FABRICATION. 상품 JSON(body_html)에는 설명만 있고, 이 둘은 페이지에
+ * 박힌 `attribs: {"fabrication": "…\\n…", "fit": "…"}` 객체에만 있다 (실측 2026-12-14, 22개 상품 모두).
+ */
+export function aloAttribsOf(html: string): { fit: string[]; fabrication: string[] } {
+  const empty = { fit: [], fabrication: [] };
+  const at = html.indexOf('attribs: {');
+  if (at < 0) return empty;
+  // 중괄호 짝을 세어 객체 하나만 잘라 낸다 (문자열 안의 괄호는 건너뛴다)
+  const start = html.indexOf('{', at);
+  let depth = 0;
+  let inStr = false;
+  let end = -1;
+  for (let i = start; i < html.length; i++) {
+    const ch = html[i];
+    if (inStr) {
+      if (ch === '\\') i++;
+      else if (ch === '"') inStr = false;
+    } else if (ch === '"') inStr = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) {
+      end = i;
+      break;
+    }
+  }
+  if (end < 0) return empty;
+  let obj: Record<string, unknown>;
+  try {
+    obj = JSON.parse(html.slice(start, end + 1)) as Record<string, unknown>;
+  } catch {
+    return empty;
+  }
+  const lines = (v: unknown) =>
+    typeof v === 'string'
+      ? v.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean)
+      : [];
+  return { fit: lines(obj.fit), fabrication: lines(obj.fabrication) };
+}
+
+/** 알로 PDP HTML. 한 번 받아 FIT·FABRICATION 과 색상 목록 둘 다에 쓴다 (같은 페이지를 두 번 받지 않는다). */
+const aloPages = new Map<string, Promise<string | null>>();
+function aloPage(url: string): Promise<string | null> {
+  const page = url.split(/[?#]/)[0]!;
+  let hit = aloPages.get(page);
+  if (!hit) {
+    hit = (async () => {
+      if (!(await isAllowed(page))) return null;
+      const res = await withPoliteness(page, () => tryFetchText(page, { fresh: true }));
+      return res?.body ?? null;
+    })();
+    aloPages.set(page, hit);
+  }
+  return hit;
+}
+
+async function aloFitFabrication(url: string): Promise<{ fit: string[]; fabrication: string[] }> {
+  const html = await aloPage(url);
+  return html ? aloAttribsOf(html) : { fit: [], fabrication: [] };
+}
+
+const kebab = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/**
+ * 알로는 **색상마다 상품(핸들)이 따로다** — `w5766r-7-8-high-waist-airlift-legging-black` 과
+ * `…-espresso` 는 서로 다른 Shopify 상품이고, 상품 JSON 에는 제 색상 하나만 있다.
+ * 주소 하나만 받으면 색상도 하나뿐이다 (실측 2026-12-14: 19색 중 1색).
+ * 다른 색 주소를 따로 등록하면 같은 상품으로 판정돼 '이미 등록됨' 으로 거절된다.
+ *
+ * 색상 선택 칸의 목록은 페이지에 `{"name":"Espresso","handle":"…","id":"gid://shopify/Product/…"}`
+ * 로 박혀 있다. 같은 줄기의 핸들만 남긴다 — 스타일 코드는 색상마다 다를 수 있다
+ * (Espresso·Navy 는 `w51314r-`). 줄기 = 핸들에서 스타일 코드와 색상 이름을 뗀 것.
+ * Length(7/8 · FULL) 는 다른 상품이라 여기 없다 — 길이가 다르면 따로 등록한다.
+ */
+export function aloSwatchesOf(html: string, currentUrl: string): { name: string; handle: string }[] {
+  const current = currentUrl.split(/[?#]/)[0]!.match(/\/products\/([a-z0-9-]+)/)?.[1];
+  if (!current) return [];
+  const all = new Map<string, string>();
+  for (const m of html.matchAll(/\{"name":"((?:[^"\\]|\\.)+)","handle":"([a-z0-9-]+)","id":"gid:/g)) {
+    if (!all.has(m[2]!)) all.set(m[2]!, JSON.parse(`"${m[1]}"`) as string);
+  }
+  const stem = (handle: string, name: string) =>
+    handle.replace(/^[a-z]\d{4,5}[a-z]{0,2}-/, '').replace(new RegExp(`-${kebab(name)}(?:-\\d+)?$`), '');
+  const mine = all.get(current);
+  if (!mine) return [];
+  const want = stem(current, mine);
+  return [...all]
+    .filter(([handle, name]) => stem(handle, name) === want)
+    .map(([handle, name]) => ({ name, handle }));
+}
+
+/**
  * 상품 폴더의 `details.txt`.
  *
  * 파서(`scripts/parse-brands.mjs`)가 읽는 것은 셋이다 — 설명, `Style Number`,
@@ -437,8 +576,13 @@ export function detailsFileText(p: {
   description: string;
   styleNo: string | null;
   cad: number | null;
+  /** 알로 PDP 의 FIT · FABRICATION 목록 (줄 단위). 없으면 빈 배열. */
+  fit?: string[];
+  fabrication?: string[];
 }): string {
   const parts = [p.description.trim()];
+  if (p.fit?.length) parts.push(`Fit\n${p.fit.join('\n')}`);
+  if (p.fabrication?.length) parts.push(`Fabrication\n${p.fabrication.join('\n')}`);
   if (p.styleNo) parts.push(`Style Number\n${p.styleNo}`);
   parts.push(
     '# 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5)\n' +
@@ -594,6 +738,81 @@ const LULULEMON_MAX_CUTS = 8;
  *
  * 가격은 색상마다 다르다(세일 색상 29~44 CAD, 정상 54 CAD) — 그 색상의 재고 옵션 가격 중 높은 값.
  */
+/**
+ * 캐나다구스(Shopify) — 주소 하나에서 **같은 디스크의 재고 있는 색상 전부**를 만든다.
+ *
+ * 색상은 `?variant=` 만 다르다. 확장은 열린 색상의 갤러리만 걷어 오므로, 그대로 두면 주소 하나에
+ * 색상 하나다 — 실측(2026-12-13): Grandview Tonal Disc 를 넣었더니 3색 중 Burnt Vermillion 만 왔다.
+ * 그런데 JSON-LD `hasVariant` 에 색상 전부가 있다(`Grandview Cropped Jacket - Carmine Red 9839 / XS`).
+ *
+ * 다른 색상의 사진은 **열린 색상의 파일명에서 색상 번호만 바꾼다** —
+ * `2266WT_9601_on_back_01.jpg` → `2266WT_9839_on_back_01.jpg` (CDN 실측 200). 그 색상에 없는 컷은
+ * 404 로 떨어지고 받지 않는다. JSON-LD 의 그 색상 대표 컷은 늘 넣는다.
+ *
+ * 품절뿐인 색상은 받지 않는다 — 팔 수 없는 색상을 올리지 않는다(룰루레몬과 같다).
+ */
+export function canadaGooseColourShots(
+  jsonld: readonly string[],
+  code: string,
+  page: readonly { colour: string | null; images: string[] }[],
+): { colour: string; images: string[]; cad: number | null; url: string | null }[] {
+  type Row = { colour: string; no: string; image: string | null; url: string | null; inStock: boolean; cad: number | null };
+  const rows: Row[] = [];
+  for (const raw of jsonld) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      continue;
+    }
+    const nodes = Array.isArray(parsed) ? parsed : [parsed];
+    for (const n of nodes as Array<Record<string, unknown>>) {
+      if (!/ProductGroup/.test(String(n?.['@type'] ?? ''))) continue;
+      for (const v of (n.hasVariant ?? []) as Array<Record<string, unknown>>) {
+        // `Grandview Cropped Jacket - Carmine Red 9839 / XS`
+        const m = String(v?.name ?? '').match(/ - (.+?) (\d{3,5}) \/ /);
+        if (!m) continue;
+        const offer = (Array.isArray(v.offers) ? v.offers[0] : v.offers) as Record<string, unknown> | undefined;
+        const price = Number(offer?.price);
+        rows.push({
+          colour: m[1]!.trim(),
+          no: m[2]!,
+          image: typeof v.image === 'string' ? v.image : null,
+          url: typeof offer?.url === 'string' ? offer.url : null,
+          inStock: /InStock|LimitedAvailability/i.test(String(offer?.availability ?? '')),
+          cad: String(offer?.priceCurrency ?? '').toUpperCase() === 'CAD' && Number.isFinite(price) && price > 0 ? price : null,
+        });
+      }
+    }
+  }
+  if (rows.length === 0) return [];
+
+  const prefix = `${code.toUpperCase()}_`;
+  const pageImages = page.flatMap((g) => g.images).filter((u) => (u.split('/').pop() ?? '').toUpperCase().startsWith(prefix));
+  const pageNo = pageImages.map((u) => (u.split('/').pop() ?? '').match(/^[A-Z0-9]+_(\d{3,5})_/i)?.[1]).find(Boolean) ?? null;
+
+  const out = new Map<string, { colour: string; images: string[]; cad: number | null; url: string | null }>();
+  for (const r of rows) {
+    const seen = out.get(r.no);
+    if (seen) {
+      if (r.inStock && !seen.url) seen.url = r.url;
+      continue;
+    }
+    if (!rows.some((x) => x.no === r.no && x.inStock)) continue;
+    const swapped = pageNo
+      ? pageImages.map((u) => u.replace(`${prefix}${pageNo}_`, `${prefix}${r.no}_`).replace(/([?&])v=\d+&?/, '$1'))
+      : [];
+    // 같은 컷이 두 주소로 올 수 있다(JSON-LD 대표 컷 · 바꾼 갤러리 첫 컷) — 파일명으로 한 장만 둔다
+    const fileOf = (u: string) => (u.split('/').pop() ?? '').split('?')[0]!.toUpperCase();
+    const merged = [...swapped, ...(r.image ? [r.image] : [])];
+    const images =
+      r.no === pageNo ? pageImages : merged.filter((u, i) => merged.findIndex((x) => fileOf(x) === fileOf(u)) === i);
+    const firstInStock = rows.find((x) => x.no === r.no && x.inStock);
+    out.set(r.no, { colour: r.colour, images, cad: firstInStock?.cad ?? r.cad, url: firstInStock?.url ?? r.url });
+  }
+  return [...out.values()];
+}
+
 export function lululemonColourShots(
   jsonld: readonly string[],
   pageImages: readonly string[] = [],
@@ -720,7 +939,10 @@ async function intakeByColour(ctx: {
     skipped: [],
   };
 
-  for (const [label, images] of gallery) {
+  /** 색상 하나를 받는다. `colourUrl` 은 색상마다 주소가 따로인 브랜드(알로)에서만 준다. */
+  const saveColour = async (colour: string, images: string[], cad: number | null, colourUrl?: string) => {
+    // `Emerald Isle/White` → `Emerald Isle,White` — `/` 가 하위 폴더를 만들지 않게 (코치와 같은 규칙)
+    const label = coachColourFolder(colour) || '기본';
     const colourDir = join(absDir, label);
     const files: string[] = [];
 
@@ -741,8 +963,15 @@ async function intakeByColour(ctx: {
       if (files.length === 0) result.skipped.push(`${label}: 이미지를 하나도 못 받았다`);
     }
 
-    result.colours.push({ label, cad: cadOf.get(label) ?? null, files });
+    result.colours.push({ label, cad, files, ...(colourUrl ? { url: colourUrl } : {}) });
+  };
+
+  const isAlo = /aloyoga\.com/.test(url);
+  for (const [colour, images] of gallery) {
+    await saveColour(colour, images, cadOf.get(colour) ?? null, isAlo ? url.split(/[?#]/)[0] : undefined);
   }
+
+  if (isAlo) await intakeAloSiblings(url, result, saveColour);
 
   /*
    * `details.txt` 는 **덮어쓰지 않는다.** 사람이 원산지·소재를 적어 넣는 파일이라,
@@ -758,6 +987,7 @@ async function intakeByColour(ctx: {
         description: plainText(product.description),
         styleNo: listing.productCode,
         cad: result.colours.find((c) => c.cad !== null)?.cad ?? null,
+        ...(/aloyoga\.com/.test(url) ? await aloFitFabrication(url) : {}),
       }),
     );
   } else if (exists) {
@@ -765,6 +995,51 @@ async function intakeByColour(ctx: {
   }
 
   return result;
+}
+
+/**
+ * 알로의 나머지 색상을 받는다 (aloSwatchesOf). 상품 폴더·details.txt 는 하나를 같이 쓰고,
+ * 색상 폴더마다 그 색상 페이지 주소를 남긴다 — 재고 수집이 색상마다 다른 페이지를 열어야 한다.
+ *
+ * **가격이 다른 색상은 받지 않는다.** 카탈로그는 알로 상품 하나에 가격 하나(details.txt)라,
+ * 비싼 색상을 섞으면 그 색상을 원가보다 싸게 판다. 건너뛴 사유는 결과에 남긴다.
+ */
+async function intakeAloSiblings(
+  url: string,
+  result: IntakeResult,
+  saveColour: (colour: string, images: string[], cad: number | null, colourUrl?: string) => Promise<void>,
+): Promise<void> {
+  const html = await aloPage(url);
+  if (!html) {
+    result.skipped.push('다른 색상: 페이지를 읽지 못해 이 색상만 받았다');
+    return;
+  }
+  const u = new URL(url);
+  const base = u.origin + (u.pathname.match(/^\/[a-z]{2}-[a-z]{2}\//)?.[0] ?? '/');
+  const current = u.pathname.match(/\/products\/([a-z0-9-]+)/)?.[1];
+  const mainCad = result.colours.find((c) => c.cad !== null)?.cad ?? null;
+  const have = new Set(result.colours.map((c) => c.label));
+  for (const { name, handle } of aloSwatchesOf(html, url)) {
+    if (handle === current) continue;
+    const colourUrl = `${base}products/${handle}`;
+    const product = await fetchShopifyProduct(colourUrl, { fresh: true });
+    if (!product) {
+      result.skipped.push(`${name}: 상품 JSON 을 읽지 못했다 (${colourUrl})`);
+      continue;
+    }
+    const cents = product.variants?.find((v) => typeof v.price === 'number')?.price ?? null;
+    const cad = cents === null ? null : cents / 100;
+    if (mainCad !== null && cad !== mainCad) {
+      result.skipped.push(`${name}: 가격이 달라 받지 않았다 (CA$${cad ?? '?'} ≠ CA$${mainCad}) — ${colourUrl}`);
+      continue;
+    }
+    for (const [colour, images] of imagesByColour(product)) {
+      const label = coachColourFolder(colour) || '기본';
+      if (have.has(label)) continue; // 같은 색상 이름이 두 핸들에 있으면 먼저 받은 것을 둔다
+      have.add(label);
+      await saveColour(colour, images, cad, colourUrl);
+    }
+  }
 }
 
 /**
@@ -975,6 +1250,15 @@ export function discFromUrl(url: string): string {
   if (/-black-dis[ck]-/i.test(url)) return 'Black Disc';
   // 실측(2026-11-09): Simcoe Zip Up Fleece Jacket White Disc(1101WW) 가 Classic Disc 로 분류됐다
   if (/-white-dis[ck]-/i.test(url)) return 'White Disc';
+  /*
+   * 주소에 디스크 말이 없으면 **스타일 코드 꼬리**를 본다 — 4자리 + 성별 + 디스크(T·B·W).
+   * 실측(2026-12-07, Shopify 주소): `mystique-puffer-3044wt` 는 주소에 `tonal-disc` 가 없어
+   * Classic Disc 폴더로 들어갔다. 3044WT 는 Tonal 이다.
+   */
+  const tail = (url.split(/[?#]/)[0] ?? url).match(/-\d{4}[a-z]([tbw])(?=\.html|\/?$)/i)?.[1]?.toUpperCase();
+  if (tail === 'T') return 'Tonal Disc';
+  if (tail === 'B') return 'Black Disc';
+  if (tail === 'W') return 'White Disc';
   return 'Classic Disc';
 }
 
@@ -1020,6 +1304,14 @@ const GENDER_CODE: Record<string, string> = {
   여성: 'women',
   'KIDS(2~7years)': 'kids',
   'KIDS(6+years)': 'kids',
+  /*
+   * 폴로 아동은 같은 이름이 남아·여아·베이비에 다 있고 코드만 다르다(Cable-Knit Cotton Sweater
+   * 616515 · 652138 · 603879). 'kids' 로 두면 두 번째부터 "같은 이름의 다른 상품" 으로 막힌다.
+   * 이름 비교에서 빼고 코드·주소로만 알아본다 — 폴로 주소에는 코드가 항상 있다.
+   */
+  'KIDS(boys)': 'kids-boys',
+  'KIDS(girls)': 'kids-girls',
+  'KIDS(baby)': 'kids-baby',
 };
 
 const normFolder = (s: string) =>
@@ -1039,8 +1331,26 @@ async function findProductDir(parent: string, productName: string): Promise<stri
   return dirs.find((d) => d.isDirectory() && normFolder(d.name) === want)?.name ?? null;
 }
 
+/** 상품 폴더 아래(디스크·색상 층 포함 세 층까지)에 사진이 한 장이라도 있는가 */
+async function hasPhotos(dir: string, depth = 3): Promise<boolean> {
+  const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+  if (entries.some((e) => e.isFile() && /\.(avif|webp|jpe?g|png)$/i.test(e.name))) return true;
+  if (depth === 0) return false;
+  for (const e of entries) if (e.isDirectory() && (await hasPhotos(join(dir, e.name), depth - 1))) return true;
+  return false;
+}
+
 /** 파일 이름으로 쓸 수 없는 글자를 뺀다. 폴더명이 되므로 색상 이름을 지어내진 않는다. */
-const safeName = (s: string) => s.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+/**
+ * 폴더명에 쓸 수 없는 문자를 뺀다. 숫자 사이 `/`(`7/8` · `1/4`)는 상품명의 일부라
+ * 모양이 같은 나눗셈 슬래시(U+2215 `∕`)로 바꿔 둔다 — 파서가 표시할 때 `/` 로 되돌린다.
+ */
+const safeName = (s: string) =>
+  s
+    .replace(/(\d)\s*\/\s*(\d)/g, '$1\u2215$2')
+    .replace(/[\\/:*?"<>|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 export async function intakeFromCaptures(opts: CaptureIntakeOptions): Promise<IntakeResult[]> {
   let files: string[];
@@ -1114,7 +1424,14 @@ async function intakeOneCapture(item: BatchItem, opts: CaptureIntakeOptions): Pr
    * 상품은 올라가는데 재고가 영영 안 붙는, 조용한 쪽의 사고다.
    * 규칙은 이미 어댑터가 들고 있다(`-3802WT.html` → 3802WT). 새로 만들지 않는다.
    */
-  const code = facts.code ?? BRANDS[brand].ca.productCodeFromUrl?.(url) ?? null;
+  const urlCode = BRANDS[brand].ca.productCodeFromUrl?.(url) ?? null;
+  /*
+   * Shopify 의 `productGroupID` 는 스타일 코드가 아니라 **내부 상품 번호**다(13~14자리 숫자).
+   * 실측(2026-12-07): 캐나다구스가 Shopify 로 옮긴 뒤 Grandview Tonal Disc 가 코드 9899199889632 로
+   * 읽혀, 같은 상품의 Classic(2266W)과 "이름만 같은 다른 상품" 으로 판정돼 등록이 막혔다.
+   * 주소에 스타일 코드가 있으면 그쪽이 정본이다.
+   */
+  const code = (urlCode && (!facts.code || /^\d{10,}$/.test(facts.code)) ? urlCode : facts.code) ?? urlCode;
 
   /*
    * 성별은 폴더 한 층이다. 못 읽으면 **묻는다** — 넘겨짚으면 남성 목록에 여성복이 뜬다.
@@ -1146,8 +1463,12 @@ async function intakeOneCapture(item: BatchItem, opts: CaptureIntakeOptions): Pr
   }
 
   let baseName = layout.discLevel ? stripDisc(facts.name) : facts.name;
+  /** 등록된 상품의 폴더가 실제로 있는가. 없으면 DB 에 색상이 있어도 다시 받는다 (아래 색상 건너뛰기) */
+  let priorFolder: string | null = null;
   if (verdict.existing) {
     const found = await findProductDir(join(APP_DIR, layout.root, ...(gender ? [gender] : [])), verdict.existing.product.name);
+    // 사진이 한 장도 없는 폴더(details.txt 만 남은 것)는 없는 것과 같다 — 카탈로그에 상품이 안 생긴다
+    priorFolder = found && (await hasPhotos(join(APP_DIR, layout.root, ...(gender ? [gender] : []), found))) ? found : null;
     if (found && normFolder(found) !== normFolder(baseName)) {
       log.info(`  이미 등록된 상품(${verdict.existing.by === 'code' ? `코드 ${code}` : '같은 주소'}) — 기존 폴더 '${found}' 에 더한다`);
       // 폴더 이름 그대로 쓴다 — 디스크 표기가 붙은 폴더(`Garson Vest Black Disc`)도 그 폴더다
@@ -1195,20 +1516,48 @@ async function intakeOneCapture(item: BatchItem, opts: CaptureIntakeOptions): Pr
   /*
    * 룰루레몬은 재고 있는 색상 전부를 JSON-LD 에서 만든다(lululemonColourShots). 못 읽으면 화면 컷으로 돈다.
    */
-  const pageShots = (item.gallery ?? []).map((g) => ({ colour: g.colour, images: g.images, cad: null as number | null }));
-  const jsonShots = layout.jsonldColours ? lululemonColourShots(item.jsonld ?? [], pageShots.flatMap((g) => g.images)) : [];
-  const shots = jsonShots.length ? jsonShots : pageShots;
+  const pageShots = (item.gallery ?? []).map((g) => ({
+    colour: g.colour,
+    images: g.images,
+    cad: null as number | null,
+    url: null as string | null,
+  }));
+  const jsonShots = layout.jsonldColours
+    ? lululemonColourShots(item.jsonld ?? [], pageShots.flatMap((g) => g.images)).map((g) => ({ ...g, url: null }))
+    : layout.discLevel && code
+      ? canadaGooseColourShots(item.jsonld ?? [], code, pageShots)
+      : [];
+  const shots: { colour: string | null; images: string[]; cad: number | null; url: string | null }[] = jsonShots.length
+    ? jsonShots
+    : pageShots;
 
   for (const shot of shots) {
     const label = safeName(stripColourBadge(shot.colour ?? '')) || '기본';
     // 같은 코드의 상품에 이 색상이 이미 있다 — 폴더 이름이 달라 사진 확인으로는 못 잡는 경우다
-    if (verdict.existing && judgeNewProduct([verdict.existing.product], { url, code, colour: shot.colour }).colourKnown) {
+    /*
+     * 폴더가 없으면 건너뛰지 않는다. 실측(2026-12-13): 사진이 섞여 폴더를 걷어 낸 Junction Parka 를
+     * 다시 요청했더니 DB 에 색상이 남아 있다고 "이미 등록된 상품" 으로 끝났다 — 폴더가 없으니
+     * 카탈로그에서는 상품이 사라진 채였다. 카탈로그는 폴더에서 만든다.
+     */
+    if (verdict.existing && priorFolder && judgeNewProduct([verdict.existing.product], { url, code, colour: shot.colour }).colourKnown) {
       result.skipped.push(`${label}: 이미 등록된 색상이다 (${verdict.existing.product.name})`);
       continue;
     }
     const files: string[] = [];
     const official = layout.jsonldGallery ? jsonldColourImages(item.jsonld ?? [], shot.colour) : [];
-    const picked = (official.length ? official : shot.images).filter((u) => !JUNK_IMAGE.test(u));
+    let picked = (official.length ? official : shot.images).filter((u) => !JUNK_IMAGE.test(u));
+    /*
+     * 캐나다구스 컷은 파일명이 스타일 코드로 시작한다(`3044WT_9858_on_front_01.jpg`).
+     * 다른 코드로 시작하는 컷은 메뉴·추천 상품 사진이다 — 실측(2026-12-07): Junction Parka 폴더에
+     * 다른 상품 컷 20여 장과 메뉴 배너가 들어가, 파서가 코드를 못 정해 DB 반영이 멈췄다.
+     */
+    if (layout.discLevel && code) {
+      const mine = picked.filter((u) => (u.split('/').pop() ?? '').toUpperCase().startsWith(`${code.toUpperCase()}_`));
+      if (mine.length !== picked.length) {
+        result.skipped.push(`${label}: 다른 상품 컷 ${picked.length - mine.length}장을 뺐다`);
+      }
+      picked = mine;
+    }
     const wanted = [
       ...new Set((layout.jsonldGallery && !official.length ? picked.flatMap(poloSiblingCuts) : picked).flatMap(imageRenditions)),
     ];
@@ -1253,7 +1602,7 @@ async function intakeOneCapture(item: BatchItem, opts: CaptureIntakeOptions): Pr
       }
       if (files.length === 0) result.skipped.push(`${label}: 이미지를 하나도 못 받았다`);
     }
-    result.colours.push({ label, cad: shot.cad ?? facts.cad, files });
+    result.colours.push({ label, cad: shot.cad ?? facts.cad, files, ...(shot.url ? { url: shot.url } : {}) });
   }
 
   /*

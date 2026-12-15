@@ -6,14 +6,25 @@
 export const POPUP_HTML = String.raw`<!doctype html>
 <meta charset="utf-8">
 <style>
-  body{font:13px/1.6 -apple-system,"Segoe UI","Malgun Gothic",sans-serif;width:280px;margin:0;padding:14px;color:#16181d}
+  body{font:13px/1.6 -apple-system,"Segoe UI","Malgun Gothic",sans-serif;width:340px;margin:0;padding:14px;color:#16181d}
   h1{font-size:14px;margin:0 0 10px}
-  .row{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}
+  [hidden]{display:none !important}
   .dim{color:#6b7280}
-  .warn{color:#d97706}
+  .warn{color:#e8005d}
   button{width:100%;padding:8px;margin-top:10px;border:1px solid #d1d5db;border-radius:6px;background:#111;color:#fff;font:inherit;cursor:pointer}
   button:disabled{background:#9ca3af;cursor:default}
+  button.ghost{background:#fff;color:#111}
+  button.link{width:auto;margin:0;padding:0;border:0;background:transparent;color:#6b7280;font-size:12px;text-decoration:underline}
   select{font:inherit;padding:2px}
+  .sep{margin:10px 0 8px;border-top:1px solid #e5e7eb;padding-top:8px}
+  .toggle{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .qlist{list-style:none;margin:8px 0 0;padding:0;max-height:180px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:6px}
+  .qitem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-bottom:1px solid #f3f4f6}
+  .qitem:last-child{border-bottom:0}
+  .qlink{flex:1;min-width:0;color:#111;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+  .qlink:hover{text-decoration:underline}
+  .qbrand{color:#6b7280;font-size:11px;margin-right:4px}
   .note{margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px}
 </style>
 <h1>RICKY 재고수집</h1>
@@ -27,12 +38,28 @@ export const POPUP_HTML = String.raw`<!doctype html>
 <div class="row" id="imgrow" hidden><span id="imglabel" class="dim">신규 상품 이미지</span><span id="imgs"></span></div>
 <div class="row"><span class="dim">주기</span>
   <select id="hours">
-    <option value="3">3시간</option><option value="6">6시간</option>
+    <option value="2">2시간</option><option value="3">3시간</option><option value="6">6시간</option>
     <option value="12">12시간</option><option value="24">24시간</option>
   </select>
 </div>
 <button id="run">지금 수집</button>
 <button id="stop" hidden>정지</button>
+<div class="sep">
+  <div class="row">
+    <label class="toggle"><input type="checkbox" id="passive"><span>패시브 수집</span></label>
+    <span class="dim" id="pcount">대기 0건</span>
+  </div>
+  <div class="row" id="plastrow" hidden><span class="dim">최근 열람</span><span id="plast"></span></div>
+  <button id="pflush" class="ghost" hidden>모은 결과 지금 저장</button>
+</div>
+<div class="sep" id="qbox" hidden>
+  <div class="row">
+    <b class="warn" id="qtitle">직접 열기 필요</b>
+    <button id="qclear" class="link" type="button">비우기</button>
+  </div>
+  <button id="qnext" type="button">다음 상품 열기</button>
+  <ul class="qlist" id="qlist"></ul>
+</div>
 <button id="save" hidden>저장하지 못한 결과 내려받기</button>
 <div class="note">받은 파일은 다운로드 폴더에 저장된다.<br>터미널에서 <code>npm run stock:all</code>.</div>
 <script src="popup.js"></script>
@@ -41,6 +68,43 @@ export const POPUP_HTML = String.raw`<!doctype html>
 export const POPUP_JS = String.raw`
 const $ = (id) => document.getElementById(id);
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('ko-KR', { hour12: false }) : '—');
+const BRAND_KO = {
+  lululemon: '룰루레몬', polo: '폴로', canadagoose: '캐나다구스',
+  tumi: '투미', arcteryx: '아크테릭스', coach: '코치', nobis: '노비스', alo: '알로',
+};
+let latestQueue = [];
+let renderedQueueKey = '';
+
+function renderQueue(queue) {
+  latestQueue = Array.isArray(queue) ? queue : [];
+  $('qbox').hidden = latestQueue.length === 0;
+  if (latestQueue.length === 0) { renderedQueueKey = ''; return; }
+  $('qtitle').textContent = '직접 열기 필요 (' + latestQueue.length + '건)';
+  const key = latestQueue.map((q) => q.url).join('\n');
+  if (key === renderedQueueKey) return;
+  renderedQueueKey = key;
+  const ul = $('qlist');
+  ul.textContent = '';
+  for (const item of latestQueue) {
+    const li = document.createElement('li');
+    li.className = 'qitem';
+    const a = document.createElement('a');
+    a.className = 'qlink';
+    a.href = item.url;
+    a.title = (item.name || item.url) + (item.reason ? ' — ' + item.reason : '');
+    const b = document.createElement('span');
+    b.className = 'qbrand';
+    b.textContent = BRAND_KO[item.brand] || item.brand || '';
+    a.appendChild(b);
+    a.appendChild(document.createTextNode(item.name || item.url));
+    a.addEventListener('click', async (e) => {
+      e.preventDefault();
+      await chrome.runtime.sendMessage({ type: 'openManualUrl', url: item.url });
+    });
+    li.appendChild(a);
+    ul.appendChild(li);
+  }
+}
 
 async function paint() {
   const s = await chrome.runtime.sendMessage({ type: 'state' });
@@ -78,6 +142,14 @@ async function paint() {
   $('run').disabled = !!s.running;
   $('save').hidden = !s.pendingSave;
   if (s.hours) $('hours').value = String(s.hours);
+  $('passive').checked = s.passiveEnabled !== false;
+  const pc = s.passiveCount || 0;
+  $('pcount').textContent = pc > 0 ? '대기 ' + pc + '건' : '대기 0건';
+  $('pflush').hidden = pc === 0;
+  $('pflush').textContent = '패시브 ' + pc + '건 지금 저장';
+  $('plastrow').hidden = !s.passiveLastAt;
+  $('plast').textContent = fmt(s.passiveLastAt);
+  renderQueue(s.manualQueue || []);
 }
 
 /*
@@ -114,6 +186,24 @@ $('stop').onclick = async () => {
 };
 $('hours').onchange = async (e) => {
   await chrome.runtime.sendMessage({ type: 'schedule', hours: Number(e.target.value) });
+  paint();
+};
+$('passive').onchange = async (e) => {
+  await chrome.runtime.sendMessage({ type: 'passiveToggle', enabled: e.target.checked });
+  paint();
+};
+$('pflush').onclick = async () => {
+  $('pflush').disabled = true;
+  await chrome.runtime.sendMessage({ type: 'passiveFlush' });
+  $('pflush').disabled = false;
+  paint();
+};
+$('qnext').onclick = async () => {
+  if (latestQueue.length === 0) return;
+  await chrome.runtime.sendMessage({ type: 'openManualUrl', url: latestQueue[0].url });
+};
+$('qclear').onclick = async () => {
+  await chrome.runtime.sendMessage({ type: 'clearManualQueue' });
   paint();
 };
 

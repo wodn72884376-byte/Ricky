@@ -90,6 +90,15 @@ export type SiteConfig = {
    * 모르는 것을 품절이라고 적으면 파는 물건이 안 팔린다. 화면(DOM)이 답이다.
    */
   omitsSoldOut?: boolean;
+  /**
+   * 사이트(JSON-LD)가 **사이즈 축을 빠짐없이** 싣는 브랜드. 켜면 화면에서 읽은 사이즈 중
+   * 사이트가 적지 않은 라벨은 버린다 — 화면 읽기가 사이즈가 아닌 숫자 버튼을 주워 온다.
+   *
+   * 실측(룰루레몬, 2026-12-14 연동 스냅숏): 0–14 로 파는 Define Jacket 에 `11`,
+   * Align Pant 에 `5`·`7`·`9`·`11`, 알파벳으로 파는 Daydrift Trouser 에 `7`·`11`·`13`,
+   * 머리끈에 `5`·`6`·`7` 이 사이즈로 들어왔다. 공식몰에 없는 사이즈다.
+   */
+  siteListsAllSizes?: boolean;
 };
 
 export type BrandConfig = {
@@ -220,6 +229,7 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
       searchUrl: (q) => `https://shop.lululemon.com/search?Ntt=${encodeURIComponent(q)}`,
       pdpWaitSelector: 'script[type="application/ld+json"]',
       productCodeFromUrl: (u) => u.match(/\/prod(\d+)/)?.[1] ?? null,
+      siteListsAllSizes: true,
     },
     kr: {
       origin: 'https://www.lululemon.co.kr',
@@ -601,6 +611,49 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
       'Shopify 라 `<상품 URL>.js` 가 색상·사이즈·재고·가격을 원본 그대로 내준다. ' +
       'JSON-LD 는 offer 만 있고 축이 없어 범용 어댑터로는 안 되므로 shopify 어댑터를 쓴다. ' +
       '국내 공식몰이 없다 — 한국 정발가 비교 대상이 아니다.',
+  },
+
+  // -------------------------------------------------------------------------
+  alo: {
+    key: 'alo',
+    label: 'Alo Yoga',
+    labelKo: '알로',
+    defaultCategory: '애슬레저',
+    ca: {
+      origin: 'https://www.aloyoga.com',
+      entry: 'https://www.aloyoga.com/en-ca/',
+      /*
+       * Shopify 스토어프론트다 (2026-12-13 실측). robots 는 장바구니·계정·결제·추천만 막고
+       * `/products/` 와 `products.json` 은 일반 요청에 200 을 준다 — 노비스와 같은 순한 쪽이다.
+       */
+      transport: 'http',
+      platform: 'shopify',
+      sitemapUrls: ['https://www.aloyoga.com/sitemap.xml'],
+      isProductUrl: (u) => /\/en-ca\/products\//.test(u),
+      followSitemap: (u) => /products/i.test(u) && !/\/(?:en-(?!ca)|fr|de|es|ja|ko|zh)[a-z-]*\//i.test(u),
+      searchUrl: (q) => `https://www.aloyoga.com/en-ca/search?q=${encodeURIComponent(q)}`,
+      /*
+       * **색상마다 상품(핸들)이 따로다.** 핸들 앞이 스타일 코드다 —
+       * `w4380r-gold-rush-puffer-burgundy` · `w4380r-gold-rush-puffer-winter-frost` 는 둘 다 W4380R.
+       * 앞 글자는 W(여성)·M(남성)·U(공용)·A(액세서리)다. SKU 도 `W4380R064650` 처럼 이 코드로 시작한다.
+       */
+      productCodeFromUrl: (u) =>
+        (u.split(/[?#]/)[0] ?? u).match(/\/products\/([a-z]\d{4,5}[a-z]{0,2})-/i)?.[1]?.toUpperCase() ?? null,
+    },
+    kr: null,
+    naverSeeds: ['알로 요가 레깅스', '알로요가', '알로 요가 후디'],
+    aliases: {
+      레깅스: 'Legging',
+      후디: 'Hoodie',
+      브라: 'Bra',
+      탱크: 'Tank',
+      재킷: 'Jacket',
+      자켓: 'Jacket',
+    },
+    notes:
+      'Shopify 라 `<상품 URL>.js` 가 색상·사이즈·재고·가격을 준다(노비스와 같은 shopify 어댑터). ' +
+      '색상마다 핸들이 따로라 주소 하나에 색상 하나다. 핸들 앞이 스타일 코드다. ' +
+      '국내 정발가 비교 대상은 아직 없다.',
   },
 };
 
