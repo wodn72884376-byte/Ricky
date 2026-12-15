@@ -273,6 +273,9 @@ const { changes: priceChanges, skipped: priceSkipped } = planPriceSync(
       costCadCents: v?.cost_cad_cents ?? null,
       priceKrw: v?.price_krw ?? null,
       observedCadCents: l.current_price_cad_cents,
+      // 공식몰 세일은 반영하지 않는다 — 세일 중이면 정가로 계산한다 (2026-12-14)
+      onSale: l.on_sale === true,
+      listCadCents: l.list_price_cad_cents,
       priceManual: v?.products?.price_manual === true,
     };
   }),

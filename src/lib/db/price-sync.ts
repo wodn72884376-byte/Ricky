@@ -11,6 +11,13 @@
  * 그래서 **원가가 그대로여도** 공식이 말하는 판매가와 다르면 바꾼다 — 공식이 바뀐 뒤 첫 적재에서
  * 전 상품이 새 공식으로 옮겨 간다.
  *
+ * ## 공식몰 세일은 반영하지 않는다 (2026-12-14 운영자 결정)
+ * 공식몰이 할인 중이면(`on_sale` · 정가 `list_price_cad_cents` 가 할인가보다 높다)
+ * **정가로** 판매가를 정한다. 할인가로 내렸다가 세일이 끝나면, 스마트스토어 가격을 고치기
+ * 전에 들어온 주문은 정가로 사서 할인가로 판 셈이 된다. 원가(cost_cad_cents)도 정가로 둔다 —
+ * 관리자 화면의 마진은 정가 기준 보수값이고, 세일 중에 사면 그만큼 더 남는다.
+ * 세일 표기 없이 한 색상만 싼 경우는 정가를 모르므로 관측가를 쓴다(수집 리포트가 경고한다).
+ *
  * ## 무엇은 건드리지 않는가
  * - 선매입(`preheld`): 이미 산 물건이다. 공식몰가가 바뀌어도 우리 원가는 그대로다.
  * - 관측가가 없는 것(수집 실패): 지어내지 않는다.
@@ -32,8 +39,12 @@ export type PriceSyncRow = {
   costCadCents: number | null;
   /** 지금 DB 의 판매가(원) */
   priceKrw: number | null;
-  /** 이번에 공식몰에서 본 가격(CAD cent) */
+  /** 이번에 공식몰에서 본 가격(CAD cent) — 세일 중이면 할인가 */
   observedCadCents: number | null;
+  /** 공식몰 세일 여부 (supplier_listings.on_sale) */
+  onSale?: boolean;
+  /** 세일 중일 때의 정가(CAD cent) (supplier_listings.list_price_cad_cents) */
+  listCadCents?: number | null;
   /** 관리자가 판매가를 직접 정한 상품(products.price_manual). 판매가는 두고 원가만 따라간다 */
   priceManual?: boolean;
 };
@@ -54,7 +65,7 @@ export function planPriceSync(
 
   for (const r of rows) {
     if (r.stockType !== 'on_demand') continue;
-    const observed = r.observedCadCents;
+    const observed = basisCadCents(r);
     if (observed == null || observed <= 0) continue;
 
     // 사람이 정한 판매가는 그대로 둔다 — 공식으로 되돌리면 고친 의미가 없다 (20261116000022)
@@ -77,6 +88,13 @@ export function planPriceSync(
     });
   }
   return { changes, skipped };
+}
+
+/** 판매가의 기준이 되는 공식몰가 — 세일 중이면 정가, 아니면 표시가 */
+export function basisCadCents(r: Pick<PriceSyncRow, 'observedCadCents' | 'onSale' | 'listCadCents'>): number | null {
+  const shown = r.observedCadCents;
+  if (r.onSale && r.listCadCents != null && (shown == null || r.listCadCents > shown)) return r.listCadCents;
+  return shown;
 }
 
 /**

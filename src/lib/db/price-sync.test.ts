@@ -24,10 +24,19 @@ describe('planPriceSync — 공식몰가로 판매가를 다시 계산한다', (
     expect(c.after.price_krw).toBe(769100);
   });
 
-  it('세일로 내리면 판매가도 내린다', () => {
+  it('공식몰 세일은 반영하지 않는다 — 정가로 판매가를 정한다 (2026-12-14)', () => {
+    expect(planPriceSync([row({ observedCadCents: 35840, onSale: true, listCadCents: 44800 })]).changes).toEqual([]);
+  });
+
+  it('세일 중에 정가가 오르면 정가를 따라 올린다', () => {
+    const { changes } = planPriceSync([row({ observedCadCents: 35840, onSale: true, listCadCents: 64000 })]);
+    expect(changes[0]!.after).toEqual({ cost_cad_cents: 64000, price_krw: 769100 });
+  });
+
+  it('세일 표기가 없으면 표시가를 쓴다 — 정가를 지어내지 않는다', () => {
     const { changes } = planPriceSync([row({ observedCadCents: 35840 })]);
     expect(changes[0]!.type).toBe('price_down');
-    expect(changes[0]!.after.price_krw).toBeLessThan(540500);
+    expect(changes[0]!.after.cost_cad_cents).toBe(35840);
   });
 
   it('원가가 같아도 옛 공식의 판매가면 새 공식으로 옮긴다', () => {
