@@ -110,3 +110,58 @@ describe('planListingCleanup', () => {
     expect(plan).toEqual({ discontinue: [], deactivate: [] });
   });
 });
+
+describe('planListingCleanup — 공식몰 404 (2026-12-14)', () => {
+  const ALO = 'https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-dune-grass';
+  const at404 = '2026-11-10T06:00:00.000Z';
+  const alo = (id: string, over: Partial<ActiveListing> = {}) =>
+    listing(id, `v-${id}`, 'Dune Grass', { product_url: ALO, last_success_at: '2026-11-10T05:00:00.000Z', ...over });
+
+  it('404 가 그 주소의 마지막 소식이면 그 시각으로 단종이다', () => {
+    const plan = planListingCleanup({
+      active: [alo('xs'), alo('s')],
+      observed: [],
+      collectedUrls: new Set(),
+      now: NOW,
+      gone: new Map([[ALO, at404]]),
+    });
+    expect(plan.discontinue).toEqual([
+      { id: 'xs', at: new Date(at404).toISOString(), why: 'gone' },
+      { id: 's', at: new Date(at404).toISOString(), why: 'gone' },
+    ]);
+    expect(plan.deactivate).toEqual([]);
+  });
+
+  it('404 뒤에 같은 주소가 다시 읽혔으면 404 는 지난 일이다 — 단종하지 않는다', () => {
+    const plan = planListingCleanup({
+      active: [alo('xs')],
+      observed: [seen('v-xs', { product_url: ALO, last_checked_at: '2026-11-10T07:00:00.000Z' })],
+      collectedUrls: new Set([ALO]),
+      now: NOW,
+      gone: new Map([[ALO, at404]]),
+    });
+    expect(plan.discontinue).toEqual([]);
+  });
+
+  it('404 보다 뒤에 성공한 리스팅은 건드리지 않는다', () => {
+    const plan = planListingCleanup({
+      active: [alo('xs', { last_success_at: '2026-11-10T07:30:00.000Z' })],
+      observed: [],
+      collectedUrls: new Set(),
+      now: NOW,
+      gone: new Map([[ALO, at404]]),
+    });
+    expect(plan.discontinue).toEqual([]);
+  });
+
+  it('404 목록에 없는 주소는 예전 규칙 그대로다', () => {
+    const plan = planListingCleanup({
+      active: [listing('a', 'v-a', 'Black', { last_success_at: '2026-11-10T05:00:00.000Z' })],
+      observed: [],
+      collectedUrls: new Set(),
+      now: NOW,
+      gone: new Map([[ALO, at404]]),
+    });
+    expect(plan).toEqual({ discontinue: [], deactivate: [] });
+  });
+});

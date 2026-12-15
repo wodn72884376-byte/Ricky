@@ -17,20 +17,25 @@ import type { BentoTile } from '@/components/store/brand-bento';
  * 사진은 운영자가 준 생성 이미지다(2026-11-07, Gemini). v2 이전 임시본의 출처는
  * `public/images/gateways/ATTRIBUTION.md`.
  */
+/*
+ * Editor's Picks — 우리 모델 착용컷(2026-12-14 운영자 요청). 이전 생성 이미지 타일(알파 재킷 남성·
+ * 케이블 니트 가디건 남성)은 여성 모델컷이 없는 상품이라 같은 브랜드의 여성 상품으로 바꿨다.
+ * 원본: 운영자 PC `Downloads/모델착용/여자`, 4:5 로 잘라 webp 로 줄였다.
+ */
 export const HOME_BRAND_TILES: BentoTile[] = [
   {
-    href: '/products/arcteryx-alpha-jacket-men',
-    imageUrl: '/images/gateways/bento-arcteryx-v3.jpg',
-    imageAlt: '노출 콘크리트 벽 앞에서 검은 아크테릭스 하드쉘 재킷에 브라운 와이드 팬츠를 입고 선 남자',
-    label: "Arc'teryx Alpha Jacket",
-    count: '궁극의 고어텍스 프로',
-    cta: '알파 재킷 보기',
+    href: '/products/arcteryx-kyanite-jacket-women',
+    imageUrl: '/images/gateways/pick-arcteryx-kyanite-women.webp',
+    imageAlt: '창가 방에서 연보라색 아크테릭스 카이아나이트 재킷에 회색 바지를 입고 거울 셀카를 찍는 여자',
+    label: "Arc'teryx Kyanite Jacket",
+    count: '폴라텍 파워 스트레치 미드레이어',
+    cta: '카이아나이트 재킷 보기',
     feature: true,
   },
   {
-    href: '/products/polo-cable-knit-cotton-cardigan-men',
-    imageUrl: '/images/gateways/bento-polo-v3.jpg',
-    imageAlt: '엘리베이터 거울 앞에서 크림색 폴로 랄프 로렌 케이블 니트에 청바지를 입고 셀카를 찍는 여자',
+    href: '/products/polo-cable-knit-cotton-crewneck-cardigan-women',
+    imageUrl: '/images/gateways/pick-polo-cable-cardigan-women.webp',
+    imageAlt: '창가 방에서 분홍색 폴로 랄프 로렌 케이블 니트 가디건에 회색 바지를 입고 거울 셀카를 찍는 여자',
     label: 'Polo Cable-Knit',
     count: '시그니처 코튼 가디건',
     cta: '케이블 니트 보기',

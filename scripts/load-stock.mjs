@@ -105,6 +105,14 @@ if (payloads.length === 0) {
 }
 
 const variants = mergePayloads(payloads);
+
+// 공식몰이 404 를 돌려준 주소 → 가장 최근 그 시각. 옛 연동 파일엔 goneUrls 가 없다
+const goneUrls = new Map();
+for (const p of payloads) {
+  for (const g of p.goneUrls ?? []) {
+    if (!goneUrls.has(g.url) || g.checkedAt > goneUrls.get(g.url)) goneUrls.set(g.url, g.checkedAt);
+  }
+}
 const { linked } = toLoadInput(variants);
 const rows = listingRows(linked);
 
@@ -318,12 +326,13 @@ const cleanup = planListingCleanup({
   observed: listings,
   collectedUrls: new Set(variants.map((v) => v.supplierUrl).filter(Boolean)),
   now: new Date(),
+  gone: goneUrls,
 });
 {
   const count = (xs, why) => xs.filter((x) => x.why === why).length;
   const urlOf = new Map(activeListings.map((l) => [l.id, l.product_url]));
   console.log(
-    `리스팅 정리: 단종 ${cleanup.discontinue.length}행 (색상 ${count(cleanup.discontinue, 'colour')} · 사이즈 ${count(cleanup.discontinue, 'size')})` +
+    `리스팅 정리: 단종 ${cleanup.discontinue.length}행 (색상 ${count(cleanup.discontinue, 'colour')} · 사이즈 ${count(cleanup.discontinue, 'size')} · 페이지 없음(404) ${count(cleanup.discontinue, 'gone')})` +
       ` · 끔 ${cleanup.deactivate.length}행 (다른 주소로 옮김 ${count(cleanup.deactivate, 'superseded')} · 수집 안 함 ${count(cleanup.deactivate, 'abandoned')})`,
   );
   const perUrl = new Map();

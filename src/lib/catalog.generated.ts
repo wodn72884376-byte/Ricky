@@ -2,7 +2,7 @@
  * ⚠️ 생성 파일 — 직접 수정하지 말 것. `npm run catalog:import`로 재생성한다.
  *
  * 원본: 아크테릭스/(+가격표 비교.xlsx) · 코치/ · 폴로/ · 룰루레몬/
- * 생성: 2026-11-18
+ * 생성: 2026-12-15
  *
  * 아직 채워야 하는 값:
  *   - originCountry: 실물 라벨 또는 그 상품의 공식몰 표기(규칙 5). 없으면 null. 브랜드 국적으로 추정 금지.
@@ -20,6 +20,8 @@ export type CatalogVariant = {
   sku: string;
   cardImage: string;
   detailImages: string[];
+  /** 모델 착용 컷. 상품 상세 갤러리에서 공식 사진(detailImages)보다 앞에 온다. 카드에는 쓰지 않는다 */
+  modelImages?: string[];
   /**
    * 이 색상의 공식몰 페이지. 색상마다 PDP 가 다른 브랜드(캐나다구스)에서만 채워진다.
    * null 이면 상품 단위 officialUrl 로 떨어진다 — 그 판단은 읽는 쪽이 한다.
@@ -212,7 +214,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -337,7 +340,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -372,7 +376,13 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-alpha-sl-jacket-men-euphoria-black-side-view.webp"
         ],
         "officialUrl": null,
-        "smartstoreUrl": null
+        "smartstoreUrl": null,
+        "modelImages": [
+          "/images/products/arcteryx-alpha-sl-jacket-men-euphoria-black-model-1.webp",
+          "/images/products/arcteryx-alpha-sl-jacket-men-euphoria-black-model-2.webp",
+          "/images/products/arcteryx-alpha-sl-jacket-men-euphoria-black-model-3.webp",
+          "/images/products/arcteryx-alpha-sl-jacket-men-euphoria-black-model-4.webp"
+        ]
       }
     ]
   },
@@ -624,7 +634,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -763,7 +774,9 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -1120,7 +1133,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -1256,7 +1270,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -1338,6 +1353,196 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 44000,
         "costKrw": 446000,
         "priceKrw": 564600
+      }
+    ]
+  },
+  {
+    "slug": "arcteryx-atom-sv-jacket-men",
+    "brand": "Arc'teryx",
+    "brandSlug": "arcteryx",
+    "name": "Atom SV Jacket",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": "BD",
+    "originNote": null,
+    "material": "충전재(합성): Coreloft™ 120 (120 g/m²) - 폴리에스터 100% (80% 리사이클 polyester) / 겉감: 30dx30d Mechanical Stretch Mini-Rip w/PU coating, FC0 DWR, 55gsm - 나일론 100% / 안감: 20D 리사이클 원액 염색 나일론 립스톱, FC0 DWR, 38gsm - 나일론 100% / 배색: 리사이클 20d 나일론 평직, 58gsm, FC0 DWR - 나일론 88%, 엘라스테인 12% / 원단 원산지: 일본 / 염색 원산지: 일본 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있습니다",
+    "care": "세탁기 약한 코스·낮은 온도, 건조기 약하게·낮은 온도, 표백 금지, 진한 색은 따로 세탁, 드라이클리닝 금지, 다림질 금지, 섬유유연제 사용 금지, 두 번 헹구기, 비틀어 짜기 금지",
+    "manufacturer": "Arc'teryx Equipment",
+    "weightG": 455,
+    "details": {
+      "description": "When warmth is your priority, zip up the Atom SV Jacket. Made for frigid hikes and above-the-treeline adventures, its synthetic insulation seals in heat for consistent comfort in cold, damp, and windy conditions. Strategically placed for max breathability, full-length stretch side panels provide a welcome flow of air on that final summit stretch. The workhorse in your winter kit, the Atom SV delivers hefty protection on its own and rides comfortably under a hardshell when the sky opens up.",
+      "productTip": null,
+      "fit": {
+        "label": "레귤러",
+        "text": "가슴·허리·엉덩이·허벅지를 편안하게 재단한 클래식 핏입니다. 움직임이 자유롭고 실루엣이 살아 있으며, 다른 레이어 위나 아래에 편하게 겹쳐 입을 수 있습니다."
+      },
+      "groups": [
+        {
+          "label": "주요 특성",
+          "values": [
+            "발수 겉감",
+            "통기성",
+            "경량",
+            "바람 저항"
+          ]
+        },
+        {
+          "label": "구조",
+          "values": [
+            "Breathable Coreloft™ synthetic insulation keeps you warm even when it's wet",
+            "Thermo-mapped for optimal performance, full-length stretch side panels with Coreloft™ insulation prevent overheating and humidity buildup",
+            "Wind-resistant Tyono™ 30 micro ripstop face fabric resists snagging, abrasion, and pilling",
+            "Recycled nylon ripstop lining resists internal abrasion"
+          ]
+        },
+        {
+          "label": "소매",
+          "values": [
+            "신축 니트 소매단"
+          ]
+        },
+        {
+          "label": "디자인과 핏",
+          "values": [
+            "레귤러 핏으로 움직임이 자유롭고 안에 겹쳐 입을 여유가 있습니다",
+            "총장(뒤 중심 기준): M 사이즈 72cm · 사이즈마다 달라집니다"
+          ]
+        },
+        {
+          "label": "원단 처리",
+          "values": [
+            "DWR(내구성 발수) 처리로 물기를 튕겨 내고 PFAS를 의도적으로 넣지 않았습니다"
+          ]
+        },
+        {
+          "label": "밑단",
+          "values": [
+            "조절되는 밑단 드로코드가 찬 바람을 막습니다"
+          ]
+        },
+        {
+          "label": "패턴",
+          "values": [
+            "입체 패턴으로 움직임을 막지 않습니다"
+          ]
+        },
+        {
+          "label": "포켓",
+          "values": [
+            "지퍼 핸드 포켓 2개",
+            "안쪽 지퍼 가슴 포켓"
+          ]
+        },
+        {
+          "label": "지속가능성",
+          "values": [
+            "충전재 — bluepass 소재, 리사이클 소재",
+            "PFAS(과불화화합물) 규제 준수",
+            "배색 — bluepass 소재, FC0 DWR 발수, 리사이클 소재",
+            "겉감 — FC0 DWR 발수",
+            "안감 — 일부 색상 원액 염색, FC0 DWR 발수, 리사이클 소재"
+          ]
+        },
+        {
+          "label": "생산 공장",
+          "values": [
+            "Youngone (CEPZ) LTD · 방글라데시"
+          ]
+        }
+      ],
+      "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836"
+    },
+    "cadCents": 30400,
+    "costKrw": 310000,
+    "priceKrw": 369100,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "X000009901-BLACK",
+        "cardImage": "/images/products/arcteryx-atom-sv-jacket-men-black-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-atom-sv-jacket-men-black.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-back-view.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-fabric-detail.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-full-body.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-hover.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836",
+        "smartstoreUrl": null,
+        "cadCents": 38000,
+        "costKrw": 386000,
+        "priceKrw": 459600
+      },
+      {
+        "color": "Black Sapphire",
+        "colorKo": "블랙 사파이어",
+        "sku": "X000009901-BLACK-SAPPHIRE",
+        "cardImage": "/images/products/arcteryx-atom-sv-jacket-men-black-sapphire-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-atom-sv-jacket-men-black-sapphire.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-sapphire-back-view.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-sapphire-fabric-detail.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-sapphire-full-body.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-sapphire-hover.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-black-sapphire-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836",
+        "smartstoreUrl": null,
+        "cadCents": 38000,
+        "costKrw": 386000,
+        "priceKrw": 459600
+      },
+      {
+        "color": "Blurple",
+        "colorKo": "블러플",
+        "sku": "X000009901-BLURPLE",
+        "cardImage": "/images/products/arcteryx-atom-sv-jacket-men-blurple-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-atom-sv-jacket-men-blurple.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-blurple-back-view.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-blurple-fabric-detail.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-blurple-full-body.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-blurple-hover.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-blurple-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836",
+        "smartstoreUrl": null,
+        "cadCents": 30400,
+        "costKrw": 310000,
+        "priceKrw": 369100
+      },
+      {
+        "color": "Bracken",
+        "colorKo": "브래컨",
+        "sku": "X000009901-BRACKEN",
+        "cardImage": "/images/products/arcteryx-atom-sv-jacket-men-bracken-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-atom-sv-jacket-men-bracken.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-bracken-back-view.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-bracken-fabric-detail.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-bracken-full-body.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-bracken-hover.webp",
+          "/images/products/arcteryx-atom-sv-jacket-men-bracken-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836",
+        "smartstoreUrl": null,
+        "cadCents": 38000,
+        "costKrw": 386000,
+        "priceKrw": 459600
       }
     ]
   },
@@ -1461,7 +1666,9 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -1693,7 +1900,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -1707,10 +1915,14 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-beta-insulated-jacket-men-black-full-body.webp",
           "/images/products/arcteryx-beta-insulated-jacket-men-black-hood.webp",
           "/images/products/arcteryx-beta-insulated-jacket-men-black-hover.webp",
-          "/images/products/arcteryx-beta-insulated-jacket-men-black-side-view.webp"
+          "/images/products/arcteryx-beta-insulated-jacket-men-black-side-view.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-black-fabric-detail.webp"
         ],
-        "officialUrl": null,
-        "smartstoreUrl": null
+        "officialUrl": "https://arcteryx.com/ca/en/shop/mens/beta-insulated-jacket-0866",
+        "smartstoreUrl": null,
+        "cadCents": 95000,
+        "costKrw": 956000,
+        "priceKrw": 1138100
       },
       {
         "color": "Blaze",
@@ -1743,6 +1955,46 @@ export const CATALOG: CatalogProduct[] = [
         ],
         "officialUrl": null,
         "smartstoreUrl": null
+      },
+      {
+        "color": "Mongoose",
+        "colorKo": "몽구스",
+        "sku": "X000010866-MONGOOSE",
+        "cardImage": "/images/products/arcteryx-beta-insulated-jacket-men-mongoose-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-beta-insulated-jacket-men-mongoose.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-mongoose-back-view.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-mongoose-fabric-detail.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-mongoose-full-body.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-mongoose-hood.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-mongoose-hover.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-mongoose-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/mens/beta-insulated-jacket-0866",
+        "smartstoreUrl": null,
+        "cadCents": 95000,
+        "costKrw": 956000,
+        "priceKrw": 1138100
+      },
+      {
+        "color": "Stratus Dk Stratus",
+        "colorKo": "스트라투스 다크 스트라투스",
+        "sku": "X000010866-STRATUS-DK-STRATUS",
+        "cardImage": "/images/products/arcteryx-beta-insulated-jacket-men-stratus-dk-stratus-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-beta-insulated-jacket-men-stratus-dk-stratus.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-stratus-dk-stratus-back-view.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-stratus-dk-stratus-fabric-detail.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-stratus-dk-stratus-full-body.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-stratus-dk-stratus-hood.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-stratus-dk-stratus-hover.webp",
+          "/images/products/arcteryx-beta-insulated-jacket-men-stratus-dk-stratus-side-view.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 95000,
+        "costKrw": 956000,
+        "priceKrw": 1138100
       }
     ]
   },
@@ -1861,7 +2113,9 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -2217,7 +2471,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -2384,7 +2639,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -2677,7 +2933,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -2935,7 +3192,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -3373,7 +3631,8 @@ export const CATALOG: CatalogProduct[] = [
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -3638,11 +3897,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-cropped-jacket-0094",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -3663,7 +3924,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 84000,
         "costKrw": 846000,
-        "priceKrw": 1007200
+        "priceKrw": 1007200,
+        "modelImages": [
+          "/images/products/arcteryx-altira-cropped-jacket-women-black-model-1.webp",
+          "/images/products/arcteryx-altira-cropped-jacket-women-black-model-2.webp",
+          "/images/products/arcteryx-altira-cropped-jacket-women-black-model-3.webp",
+          "/images/products/arcteryx-altira-cropped-jacket-women-black-model-4.webp"
+        ]
       },
       {
         "color": "Kasumi",
@@ -3704,6 +3971,383 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 84000,
         "costKrw": 846000,
         "priceKrw": 1007200
+      }
+    ]
+  },
+  {
+    "slug": "arcteryx-altira-insulated-cropped-jacket-women",
+    "brand": "Arc'teryx",
+    "brandSlug": "arcteryx",
+    "name": "Altira Insulated Cropped Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CN",
+    "originNote": null,
+    "material": "충전재(합성): Coreloft™ Continuous, 102gsm, FC0 DWR - 폴리에스터 100% / 안감: 20d 리사이클 나일론 평직, 42gsm - 나일론 100% / 겉감: 40D x 70D 2L GORE-TEX® ePE, 77gsm, FC0 DWR - 나일론 100% + ePE·PU 멤브레인 / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있습니다",
+    "care": "세탁기 낮은 온도, 건조기 퍼머넌트 프레스·낮은 온도, 표백 금지, 드라이클리닝 금지, 다림질 금지, 단독 세탁, 섬유유연제 사용 금지, 세탁 전 여밈 모두 잠그기, 두 번 헹구기, 드럼 세탁기 권장, 통돌이 세탁기는 세탁망 사용",
+    "manufacturer": "Arc'teryx Equipment",
+    "weightG": 590,
+    "details": {
+      "description": "Our design team is pushing the boundaries of what waterproof protection can look like in this innovative, insulated hardshell that’ll keep you warm and dry on the trail when mountain storms roll in. Strategically placed synthetic insulation in different weights dials in the thermoregulation and heat-retention efficiency. A relaxed fit, hem cinch to lock out drafts, and removable hood give the Altira the just-right balance of distinctive fit and technical details.",
+      "productTip": null,
+      "fit": {
+        "label": "릴랙스드",
+        "text": "가슴·허리·엉덩이·허벅지를 여유 있게 재단한 핏입니다. 구조와 깔끔한 선을 잃지 않으면서 편안함과 움직임의 자유를 주고, 조금 더 캐주얼하게 보입니다."
+      },
+      "groups": [
+        {
+          "label": "주요 특성",
+          "values": [
+            "방수",
+            "방풍",
+            "통기성",
+            "내구성"
+          ]
+        },
+        {
+          "label": "구조",
+          "values": [
+            "GORE-TEX® ePE가 PFAS를 의도적으로 넣지 않고도 방수·방풍·투습으로 날씨를 막아 줘요",
+            "Thermo-mapped Coreloft™ Continuous synthetic insulation for efficient warmth"
+          ]
+        },
+        {
+          "label": "디자인과 핏",
+          "values": [
+            "Pleated back",
+            "크롭 기장 디자인",
+            "여유 있는 핏으로 편안하고 겹쳐 입기 좋습니다",
+            "총장(뒤 중심 기준): S 사이즈 59cm · 사이즈마다 달라집니다"
+          ]
+        },
+        {
+          "label": "원단 처리",
+          "values": [
+            "FC0 DWR(내구성 발수) 처리로 물기를 튕겨 내고 PFAS를 의도적으로 넣지 않았습니다"
+          ]
+        },
+        {
+          "label": "밑단",
+          "values": [
+            "조절되는 밑단 드로코드가 찬 바람을 막습니다"
+          ]
+        },
+        {
+          "label": "후드",
+          "values": [
+            "Removable hood"
+          ]
+        },
+        {
+          "label": "포켓",
+          "values": [
+            "핸드 포켓 2개",
+            "가슴 포켓 2개"
+          ]
+        },
+        {
+          "label": "지속가능성",
+          "values": [
+            "안감 — bluepass 소재, 리사이클 소재",
+            "PFAS(과불화화합물) 규제 준수",
+            "충전재 — FC0 DWR 발수",
+            "겉감 — 리사이클 소재, FC0 DWR 발수, bluepass 소재"
+          ]
+        }
+      ],
+      "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/altira-insulated-cropped-jacket-0747"
+    },
+    "cadCents": 72000,
+    "costKrw": 726000,
+    "priceKrw": 864300,
+    "krRetailKrw": null,
+    "shippingKrw": 79000,
+    "smartstoreUrl": null,
+    "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-insulated-cropped-jacket-0747",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Arctic Silk",
+        "colorKo": "아틱 실크",
+        "sku": "X000010747-ARCTIC-SILK",
+        "cardImage": "/images/products/arcteryx-altira-insulated-cropped-jacket-women-arctic-silk-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-arctic-silk.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-arctic-silk-back-view.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-arctic-silk-fabric-detail.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-arctic-silk-full-body.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-arctic-silk-hood.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-arctic-silk-hover.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-arctic-silk-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-insulated-cropped-jacket-0747",
+        "smartstoreUrl": null,
+        "cadCents": 90000,
+        "costKrw": 906000,
+        "priceKrw": 1078600
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "X000010747-BLACK",
+        "cardImage": "/images/products/arcteryx-altira-insulated-cropped-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-black.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-black-back-view.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-black-fabric-detail.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-black-full-body.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-black-hood.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-black-hover.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-black-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-insulated-cropped-jacket-0747",
+        "smartstoreUrl": null,
+        "cadCents": 90000,
+        "costKrw": 906000,
+        "priceKrw": 1078600
+      },
+      {
+        "color": "Dark Jade",
+        "colorKo": "다크 제이드",
+        "sku": "X000010747-DARK-JADE",
+        "cardImage": "/images/products/arcteryx-altira-insulated-cropped-jacket-women-dark-jade-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-dark-jade.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-dark-jade-back-view.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-dark-jade-fabric-detail.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-dark-jade-full-body.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-dark-jade-hood.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-dark-jade-hover.webp",
+          "/images/products/arcteryx-altira-insulated-cropped-jacket-women-dark-jade-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-insulated-cropped-jacket-0747",
+        "smartstoreUrl": null,
+        "cadCents": 72000,
+        "costKrw": 726000,
+        "priceKrw": 864300
+      }
+    ]
+  },
+  {
+    "slug": "arcteryx-andessa-down-jacket-women",
+    "brand": "Arc'teryx",
+    "brandSlug": "arcteryx",
+    "name": "Andessa Down Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "VN",
+    "originNote": null,
+    "material": "Down Insulation: 750 fill European grey goose down - 100% Grey Goose Down (minimum 90% down) / 충전재(합성): Coreloft™ Continuous, 91.5gsm, FC0 DWR - 폴리에스터 100% / 안감: 20dx20d 나일론 립스톱 w/DWR, 45gsm - 나일론 100% / 겉감: 80d 3L GORE-TEX® ePE · C-KNIT™ 이면, FC0 DWR, 126 gsm - 나일론 100% + ePE·PU 멤브레인 / 원단 원산지: 중국 / 염색 원산지: 중국 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있습니다",
+    "care": "세탁기 낮은 온도, 건조기 낮은 온도 · 테니스공을 함께 넣기, 건조기 퍼머넌트 프레스·낮은 온도, 표백 금지, 드라이클리닝 금지, 다림질 금지, 단독 세탁, 섬유유연제 사용 금지, 세탁 전 여밈 모두 잠그기, 두 번 헹구기, 드럼 세탁기 권장, 통돌이 세탁기는 세탁망 사용",
+    "manufacturer": "Arc'teryx Equipment",
+    "weightG": null,
+    "details": {
+      "description": "With lofty goose down insulation and PFAS-free GORE-TEX wind and weather protection, the Andessa keeps you warm and dry when conditions get harsh. Its shorter length delivers freedom of movement and easy layering with a clean look, and the construction eliminates cold spots. An insulated adjustable hood fits over your helmet, multiple pockets offer storage, and a down-insulated collar wraps the neck for next-level warmth.\n\nThis product is free of intentionally added PFAS.\n\nThe new ePE membrane technology is lighter and thinner, but just as strong and durable as the materials we used before. You may notice the face fabric “wetting out” slightly faster in products with ePE membranes, but rest assured this does not affect the waterproofing of the membrane itself. If you notice the fabric wetting out faster than you’d like, simply wash the jacket and dry it to remove the oil contamination and bring the DWR back to its full power.",
+      "productTip": null,
+      "fit": {
+        "label": "레귤러",
+        "text": "가슴·허리·엉덩이·허벅지를 편안하게 재단한 클래식 핏입니다. 움직임이 자유롭고 실루엣이 살아 있으며, 다른 레이어 위나 아래에 편하게 겹쳐 입을 수 있습니다."
+      },
+      "groups": [
+        {
+          "label": "주요 특성",
+          "values": [
+            "방수",
+            "방풍",
+            "통기성",
+            "내구성",
+            "Warm and comfortable"
+          ]
+        },
+        {
+          "label": "칼라",
+          "values": [
+            "Soft, warm integrated down-insulated collar wraps the neck and seals out drafts"
+          ]
+        },
+        {
+          "label": "구조",
+          "values": [
+            "Down Composite Mapping™으로 물기가 차기 쉬운 부위에는 합성 충전재를, 보온이 중요한 부위에는 다운을 나눠 넣었습니다",
+            "GORE C-KNIT™ 이면 기술로 가볍고 부드러우며 편안합니다",
+            "Stitch-free bonded baffle construction adds durability, improves GORE-TEX® integrity",
+            "750 필파워 유러피언 그레이 구스다운이 가볍고 효율적으로 따뜻하게 해 줍니다. RDS(책임 다운 기준) 인증을 받았습니다",
+            "PFAS를 쓰지 않은 GORE-TEX® ePE와 리사이클 겉감이 방수·방풍·투습을 온전히 갖췄습니다"
+          ]
+        },
+        {
+          "label": "디자인과 핏",
+          "values": [
+            "레귤러 핏으로 움직임이 자유롭습니다",
+            "Shorter length, but still offers coverage and warmth",
+            "총장(뒤 중심 기준): S 사이즈 65cm · 사이즈마다 달라집니다"
+          ]
+        },
+        {
+          "label": "원단 처리",
+          "values": [
+            "FC0 DWR(내구성 발수) 처리로 물기를 튕겨 내고 PFAS를 의도적으로 넣지 않았습니다"
+          ]
+        },
+        {
+          "label": "후드",
+          "values": [
+            "Warm, comfortable PrimaLoft® Silver insulated hood provides full coverage, adjusts for a fine-tuned fit, fits over a helmet, and can be removed when not in use"
+          ]
+        },
+        {
+          "label": "패턴",
+          "values": [
+            "Snowsport-specific articulated patterning for mobility and comfort"
+          ]
+        },
+        {
+          "label": "포켓",
+          "values": [
+            "지퍼 핸드 포켓 2개",
+            "안쪽 지퍼 포켓",
+            "안쪽 덤프 포켓",
+            "RFID 패스를 넣는 소매 포켓"
+          ]
+        },
+        {
+          "label": "스노스포츠 기능",
+          "values": [
+            "Detachable powder skirt",
+            "RECCO® 리플렉터가 조난 시 수색·구조를 돕습니다"
+          ]
+        },
+        {
+          "label": "지속가능성",
+          "values": [
+            "RDS(책임 다운 기준) — 사용한 다운 100%가 IDFL의 RDS 인증을 받았습니다 (No.TE-99950273)",
+            "깃털 — 법이 허용하는 범위를 넘지 않는 깃털이 들어 있습니다",
+            "PFAS(과불화화합물) 규제 준수",
+            "GRS recycled content",
+            "안감 — FC0 DWR 발수",
+            "충전재 — FC0 DWR 발수",
+            "Shell - GRS recycled content, FC0 DWR, dope dyed backer, bluepass Material"
+          ]
+        },
+        {
+          "label": "지퍼",
+          "values": [
+            "Pit zippers with PowderGuard™ mesh backing, for easy venting without snow entry"
+          ]
+        },
+        {
+          "label": "생산 공장",
+          "values": [
+            "Maxport Limited (Viet Nam)-Thai Binh Maxport 9, Vietnam"
+          ]
+        }
+      ],
+      "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657"
+    },
+    "cadCents": 140000,
+    "costKrw": 1406000,
+    "priceKrw": 1673900,
+    "krRetailKrw": null,
+    "shippingKrw": 79000,
+    "smartstoreUrl": null,
+    "officialUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Alpine Rose",
+        "colorKo": "알파인 로즈",
+        "sku": "X000009948-ALPINE-ROSE",
+        "cardImage": "/images/products/arcteryx-andessa-down-jacket-women-alpine-rose-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-andessa-down-jacket-women-alpine-rose.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-alpine-rose-back-view.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-alpine-rose-fabric-detail.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-alpine-rose-full-body.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-alpine-rose-hood.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-alpine-rose-hover.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-alpine-rose-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657",
+        "smartstoreUrl": null,
+        "cadCents": 140000,
+        "costKrw": 1406000,
+        "priceKrw": 1673900
+      },
+      {
+        "color": "Arctic Silk",
+        "colorKo": "아틱 실크",
+        "sku": "X000009948-ARCTIC-SILK",
+        "cardImage": "/images/products/arcteryx-andessa-down-jacket-women-arctic-silk-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-andessa-down-jacket-women-arctic-silk.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-arctic-silk-back-view.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-arctic-silk-fabric-detail.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-arctic-silk-full-body.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-arctic-silk-hood.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-arctic-silk-hover.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-arctic-silk-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657",
+        "smartstoreUrl": null,
+        "cadCents": 140000,
+        "costKrw": 1406000,
+        "priceKrw": 1673900
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "X000009948-BLACK",
+        "cardImage": "/images/products/arcteryx-andessa-down-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-andessa-down-jacket-women-black.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-black-back-view.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-black-fabric-detail.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-black-full-body.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-black-hood.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-black-hover.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-black-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657",
+        "smartstoreUrl": null,
+        "cadCents": 140000,
+        "costKrw": 1406000,
+        "priceKrw": 1673900
+      },
+      {
+        "color": "Kasumi",
+        "colorKo": "카스미",
+        "sku": "X000009948-KASUMI",
+        "cardImage": "/images/products/arcteryx-andessa-down-jacket-women-kasumi-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-andessa-down-jacket-women-kasumi.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-kasumi-back-view.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-kasumi-fabric-detail.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-kasumi-full-body.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-kasumi-hood.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-kasumi-hover.webp",
+          "/images/products/arcteryx-andessa-down-jacket-women-kasumi-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657",
+        "smartstoreUrl": null,
+        "cadCents": 140000,
+        "costKrw": 1406000,
+        "priceKrw": 1673900
       }
     ]
   },
@@ -3829,11 +4473,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -3894,7 +4540,11 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 38000,
         "costKrw": 386000,
-        "priceKrw": 488700
+        "priceKrw": 488700,
+        "modelImages": [
+          "/images/products/arcteryx-atom-hoody-women-black-model-1.webp",
+          "/images/products/arcteryx-atom-hoody-women-black-model-2.webp"
+        ]
       },
       {
         "color": "Bracken",
@@ -4040,11 +4690,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-jacket-9855",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -4187,11 +4839,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sl-hoody-9511",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -4255,7 +4909,14 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-side-view.webp"
         ],
         "officialUrl": null,
-        "smartstoreUrl": null
+        "smartstoreUrl": null,
+        "modelImages": [
+          "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-model-1.webp",
+          "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-model-2.webp",
+          "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-model-3.webp",
+          "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-model-4.webp",
+          "/images/products/arcteryx-atom-sl-hoody-women-arctic-silk-model-5.webp"
+        ]
       }
     ]
   },
@@ -4358,11 +5019,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -4423,7 +5086,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 44000,
         "costKrw": 446000,
-        "priceKrw": 564600
+        "priceKrw": 564600,
+        "modelImages": [
+          "/images/products/arcteryx-atom-sv-hoody-women-black-model-1.webp",
+          "/images/products/arcteryx-atom-sv-hoody-women-black-model-2.webp",
+          "/images/products/arcteryx-atom-sv-hoody-women-black-model-3.webp",
+          "/images/products/arcteryx-atom-sv-hoody-women-black-model-4.webp"
+        ]
       },
       {
         "color": "Mongoose",
@@ -4444,6 +5113,169 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 44000,
         "costKrw": 446000,
         "priceKrw": 564600
+      }
+    ]
+  },
+  {
+    "slug": "arcteryx-atom-sv-jacket-women",
+    "brand": "Arc'teryx",
+    "brandSlug": "arcteryx",
+    "name": "Atom SV Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "BD",
+    "originNote": null,
+    "material": "충전재(합성): Coreloft™ 120 (120 g/m²) - 폴리에스터 100% (80% 리사이클 polyester) / 겉감: 30dx30d Mechanical Stretch Mini-Rip w/PU coating, FC0 DWR, 55gsm - 나일론 100% / 안감: 20D 리사이클 원액 염색 나일론 립스톱, FC0 DWR, 38gsm - 나일론 100% / 배색: 리사이클 20d 나일론 평직, 58gsm, FC0 DWR - 나일론 88%, 엘라스테인 12% / 원단 원산지: 일본 / 염색 원산지: 일본 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있습니다",
+    "care": "세탁기 약한 코스·낮은 온도, 건조기 약하게·낮은 온도, 표백 금지, 진한 색은 따로 세탁, 드라이클리닝 금지, 다림질 금지, 섬유유연제 사용 금지, 두 번 헹구기, 비틀어 짜기 금지",
+    "manufacturer": "Arc'teryx Equipment",
+    "weightG": 385,
+    "details": {
+      "description": "When the cold hits hard, reach for our warmest Atom jacket. Built for winter hikes and above-the-treeline adventures, it delivers breathable warmth in frigid, damp, and windy conditions. Synthetic Coreloft™ insulation seals in heat, while female-specific underarm gussets boost breathability where you need it most. The cornerstone of your winter hiking kit, the Atom SV serves as a standalone and rides comfortably under a hardshell for next-level protection.\n\nWhat's been updated: Updated with a FC0 DWR (Durable Water Repellent) finish that’s free from intentionally added PFAS. Improved, female-specific thermal patterning maximizes breathability in the pits while providing extra warmth on the side panels.",
+      "productTip": null,
+      "fit": {
+        "label": "레귤러",
+        "text": "가슴·허리·엉덩이·허벅지를 편안하게 재단한 클래식 핏입니다. 움직임이 자유롭고 실루엣이 살아 있으며, 다른 레이어 위나 아래에 편하게 겹쳐 입을 수 있습니다."
+      },
+      "groups": [
+        {
+          "label": "주요 특성",
+          "values": [
+            "발수 겉감",
+            "통기성",
+            "경량",
+            "바람 저항"
+          ]
+        },
+        {
+          "label": "구조",
+          "values": [
+            "Breathable Coreloft™ synthetic insulation keeps you warm even when it's wet",
+            "Wind-resistant Tyono™ 30 micro ripstop face fabric resists snagging, abrasion, and pilling",
+            "Thermo-mapped for optimal performance, stretch underarm gussets with Coreloft™ insulation prevent overheating without sacrificing warmth",
+            "Recycled nylon ripstop lining resists internal abrasion"
+          ]
+        },
+        {
+          "label": "소매",
+          "values": [
+            "신축 니트 소매단"
+          ]
+        },
+        {
+          "label": "디자인과 핏",
+          "values": [
+            "레귤러 핏으로 움직임이 자유롭고 안에 겹쳐 입을 여유가 있습니다",
+            "총장(뒤 중심 기준): S 사이즈 66cm · 사이즈마다 달라집니다"
+          ]
+        },
+        {
+          "label": "원단 처리",
+          "values": [
+            "DWR(내구성 발수) 처리로 물기를 튕겨 내고 PFAS를 의도적으로 넣지 않았습니다"
+          ]
+        },
+        {
+          "label": "밑단",
+          "values": [
+            "조절되는 밑단 드로코드가 찬 바람을 막습니다"
+          ]
+        },
+        {
+          "label": "패턴",
+          "values": [
+            "입체 패턴으로 움직임을 막지 않습니다"
+          ]
+        },
+        {
+          "label": "포켓",
+          "values": [
+            "지퍼 핸드 포켓 2개",
+            "안쪽 지퍼 가슴 포켓"
+          ]
+        },
+        {
+          "label": "지속가능성",
+          "values": [
+            "충전재 — bluepass 소재, 리사이클 소재",
+            "PFAS(과불화화합물) 규제 준수",
+            "배색 — bluepass 소재, FC0 DWR 발수, 리사이클 소재",
+            "겉감 — FC0 DWR 발수",
+            "안감 — 일부 색상 원액 염색, FC0 DWR 발수, 리사이클 소재"
+          ]
+        },
+        {
+          "label": "생산 공장",
+          "values": [
+            "Youngone (CEPZ) LTD · 방글라데시"
+          ]
+        }
+      ],
+      "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-jacket-9852"
+    },
+    "cadCents": 38000,
+    "costKrw": 386000,
+    "priceKrw": 459600,
+    "krRetailKrw": null,
+    "shippingKrw": 79000,
+    "smartstoreUrl": null,
+    "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-jacket-9852",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "X000009852-BLACK",
+        "cardImage": "/images/products/arcteryx-atom-sv-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-atom-sv-jacket-women-black.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-black-back-view.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-black-fabric-detail.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-black-full-body.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-black-hover.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-black-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-jacket-9852",
+        "smartstoreUrl": null
+      },
+      {
+        "color": "Bracken",
+        "colorKo": "브래컨",
+        "sku": "X000009852-BRACKEN",
+        "cardImage": "/images/products/arcteryx-atom-sv-jacket-women-bracken-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-atom-sv-jacket-women-bracken.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-bracken-back-view.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-bracken-fabric-detail.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-bracken-full-body.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-bracken-hover.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-bracken-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-jacket-9852",
+        "smartstoreUrl": null
+      },
+      {
+        "color": "Kasumi",
+        "colorKo": "카스미",
+        "sku": "X000009852-KASUMI",
+        "cardImage": "/images/products/arcteryx-atom-sv-jacket-women-kasumi-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-atom-sv-jacket-women-kasumi.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-kasumi-back-view.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-kasumi-fabric-detail.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-kasumi-full-body.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-kasumi-hover.webp",
+          "/images/products/arcteryx-atom-sv-jacket-women-kasumi-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-jacket-9852",
+        "smartstoreUrl": null
       }
     ]
   },
@@ -4568,11 +5400,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/beta-ar-jacket-9863",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -4704,11 +5538,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -4921,11 +5757,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/clarkia-ar-insulated-hoody-0746",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -4942,7 +5780,12 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-clarkia-ar-insulated-hoody-women-black-side-view.webp"
         ],
         "officialUrl": null,
-        "smartstoreUrl": null
+        "smartstoreUrl": null,
+        "modelImages": [
+          "/images/products/arcteryx-clarkia-ar-insulated-hoody-women-black-model-1.webp",
+          "/images/products/arcteryx-clarkia-ar-insulated-hoody-women-black-model-2.webp",
+          "/images/products/arcteryx-clarkia-ar-insulated-hoody-women-black-model-3.webp"
+        ]
       },
       {
         "color": "Lt Renegade",
@@ -5064,11 +5907,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/coelle-jacket-9466",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -5194,11 +6039,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/elec-insulated-jacket-9512",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -5335,11 +6182,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -5420,7 +6269,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 38000,
         "costKrw": 386000,
-        "priceKrw": 488700
+        "priceKrw": 488700,
+        "modelImages": [
+          "/images/products/arcteryx-gamma-hoody-women-kasumi-model-1.webp",
+          "/images/products/arcteryx-gamma-hoody-women-kasumi-model-2.webp",
+          "/images/products/arcteryx-gamma-hoody-women-kasumi-model-3.webp"
+        ]
       },
       {
         "color": "Lt Renegade",
@@ -5550,11 +6404,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-lightweight-hoody-0924",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -5691,11 +6547,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -5736,7 +6594,11 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 52000,
         "costKrw": 526000,
-        "priceKrw": 665900
+        "priceKrw": 665900,
+        "modelImages": [
+          "/images/products/arcteryx-gamma-mx-hoody-women-arctic-silk-model-1.webp",
+          "/images/products/arcteryx-gamma-mx-hoody-women-arctic-silk-model-2.webp"
+        ]
       },
       {
         "color": "Black",
@@ -5756,7 +6618,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 52000,
         "costKrw": 526000,
-        "priceKrw": 665900
+        "priceKrw": 665900,
+        "modelImages": [
+          "/images/products/arcteryx-gamma-mx-hoody-women-black-model-1.webp",
+          "/images/products/arcteryx-gamma-mx-hoody-women-black-model-2.webp",
+          "/images/products/arcteryx-gamma-mx-hoody-women-black-model-3.webp"
+        ]
       },
       {
         "color": "Blurple",
@@ -5817,6 +6684,185 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 52000,
         "costKrw": 526000,
         "priceKrw": 665900
+      }
+    ]
+  },
+  {
+    "slug": "arcteryx-kyanite-jacket-women",
+    "brand": "Arc'teryx",
+    "brandSlug": "arcteryx",
+    "name": "Kyanite Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "SV",
+    "originNote": null,
+    "material": "겉감: Polartec® Power Stretch® Pro, 248gsm - 폴리에스터 53%, 나일론 38%, 엘라스테인 9% / Origin of fabric: UNITED STATES / Origin of dyeing: UNITED STATES / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있습니다",
+    "care": "세탁기 낮은 온도, Line dry, 표백 금지, 진한 색은 따로 세탁, 드라이클리닝 금지, 다림질 금지, 섬유유연제 사용 금지",
+    "manufacturer": "Arc'teryx Equipment",
+    "weightG": 284,
+    "details": {
+      "description": "Ready for anything, the highly versatile Kyanite performs as a midlayer or standalone across a range of activities. Delivering warmth, mobility, and moisture management, Polartec Power Stretch Pro allows airflow for breathable comfort and has a durable nylon face for abrasion resistance. The fabric’s brushed interior adds softness, four-way stretch combines with articulated patterning for exceptional freedom of movement, and the streamlined fit layers easily under a shell.",
+      "productTip": null,
+      "fit": {
+        "label": "피티드",
+        "text": "가슴·허리·엉덩이·허벅지를 몸에 가깝게 잡은 슬림한 핏입니다. 얇은 실루엣이 부피를 줄이고 몸을 따라 움직이며, 베이스 레이어 위나 아우터 안에 편하게 들어갑니다."
+      },
+      "groups": [
+        {
+          "label": "주요 특성",
+          "values": [
+            "내구성",
+            "다용도"
+          ]
+        },
+        {
+          "label": "구조",
+          "values": [
+            "Merrow and flatlock seam constructions reduce bulk and enhance comfort",
+            "Polartec® Power Stretch® Pro fleece combines a highly durable nylon face with a soft, comfortable, brushed polyester interior made with recycled content"
+          ]
+        },
+        {
+          "label": "소매",
+          "values": [
+            "Cuffs bound with durable Tanica™ stretch fabric",
+            "Raglan sleeve layers comfortably and improves freedom of movement"
+          ]
+        },
+        {
+          "label": "디자인과 핏",
+          "values": [
+            "Layers easily under an outer shell",
+            "몸에 붙는 핏에 입체 패턴을 넣어 움직임과 편안함을 함께 잡았습니다",
+            "총장(뒤 중심 기준): S 사이즈 60cm · 사이즈마다 달라집니다"
+          ]
+        },
+        {
+          "label": "밑단",
+          "values": [
+            "Hem bound with durable Tanica™ stretch fabric"
+          ]
+        },
+        {
+          "label": "포켓",
+          "values": [
+            "Two hand pockets with laminated zippers",
+            "One mesh key pocket"
+          ]
+        },
+        {
+          "label": "지속가능성",
+          "values": [
+            "겉감 — 리사이클 소재",
+            "PFAS(과불화화합물) 규제 준수"
+          ]
+        }
+      ],
+      "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/kyanite-jacket-8516"
+    },
+    "cadCents": 23000,
+    "costKrw": 236000,
+    "priceKrw": 281000,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "officialUrl": "https://arcteryx.com/ca/en/shop/womens/kyanite-jacket-8516",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Arctic Silk Sea Salt",
+        "colorKo": "아틱 실크 씨솔트",
+        "sku": "X000008516-ARCTIC-SILK-SEA-SALT",
+        "cardImage": "/images/products/arcteryx-kyanite-jacket-women-arctic-silk-sea-salt-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-kyanite-jacket-women-arctic-silk-sea-salt.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-arctic-silk-sea-salt-back-view.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-arctic-silk-sea-salt-fabric-detail.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-arctic-silk-sea-salt-full-body.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-arctic-silk-sea-salt-hover.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-arctic-silk-sea-salt-side-view.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "X000008516-BLACK",
+        "cardImage": "/images/products/arcteryx-kyanite-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-kyanite-jacket-women-black.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-black-back-view.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-black-fabric-detail.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-black-full-body.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-black-hover.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-black-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/kyanite-jacket-8516",
+        "smartstoreUrl": null
+      },
+      {
+        "color": "Bracken",
+        "colorKo": "브래컨",
+        "sku": "X000008516-BRACKEN",
+        "cardImage": "/images/products/arcteryx-kyanite-jacket-women-bracken-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-kyanite-jacket-women-bracken.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-bracken-back-view.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-bracken-fabric-detail.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-bracken-full-body.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-bracken-hover.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-bracken-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/kyanite-jacket-8516",
+        "smartstoreUrl": null
+      },
+      {
+        "color": "Kasumi",
+        "colorKo": "카스미",
+        "sku": "X000008516-KASUMI",
+        "cardImage": "/images/products/arcteryx-kyanite-jacket-women-kasumi-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-back-view.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-fabric-detail.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-full-body.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-hover.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/kyanite-jacket-8516",
+        "smartstoreUrl": null,
+        "modelImages": [
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-model-1.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-model-2.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-model-3.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-model-4.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-kasumi-model-5.webp"
+        ]
+      },
+      {
+        "color": "Lt Renegade Renegade",
+        "colorKo": "Lt / 레니게이드",
+        "sku": "X000008516-LT-RENEGADE-RENEGADE",
+        "cardImage": "/images/products/arcteryx-kyanite-jacket-women-lt-renegade-renegade-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-kyanite-jacket-women-lt-renegade-renegade.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-lt-renegade-renegade-back-view.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-lt-renegade-renegade-fabric-detail.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-lt-renegade-renegade-full-body.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-lt-renegade-renegade-hover.webp",
+          "/images/products/arcteryx-kyanite-jacket-women-lt-renegade-renegade-side-view.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null
       }
     ]
   },
@@ -5905,11 +6951,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/naya-cropped-jacket-0327",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -5926,7 +6974,13 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-naya-cropped-jacket-women-black-side-view.webp"
         ],
         "officialUrl": null,
-        "smartstoreUrl": null
+        "smartstoreUrl": null,
+        "modelImages": [
+          "/images/products/arcteryx-naya-cropped-jacket-women-black-model-1.webp",
+          "/images/products/arcteryx-naya-cropped-jacket-women-black-model-2.webp",
+          "/images/products/arcteryx-naya-cropped-jacket-women-black-model-3.webp",
+          "/images/products/arcteryx-naya-cropped-jacket-women-black-model-4.webp"
+        ]
       }
     ]
   },
@@ -6009,11 +7063,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/naya-cropped-stowhood-jacket-0263",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -6148,11 +7204,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/sentinel-jacket-0539",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -6282,11 +7340,13 @@ export const CATALOG: CatalogProduct[] = [
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/squamish-hoody-0268",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -6351,6 +7411,213 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-side-view.webp"
         ],
         "officialUrl": null,
+        "smartstoreUrl": null,
+        "modelImages": [
+          "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-model-1.webp",
+          "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-model-2.webp",
+          "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-model-3.webp",
+          "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-model-4.webp",
+          "/images/products/arcteryx-squamish-hoody-women-arctic-silk-sea-salt-model-5.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "arcteryx-thorium-jacket-women",
+    "brand": "Arc'teryx",
+    "brandSlug": "arcteryx",
+    "name": "Thorium Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "BD",
+    "originNote": null,
+    "material": "Down Insulation: 750 fill European grey goose down - 100% Grey Goose Down (minimum 90% down) / 안감: 10D x 20D 립스톱 - 나일론 100% / 충전재(합성): Coreloft™ 140 (140 g/m²) - 폴리에스터 100% / 겉감: Arato™ 30, 52 gsm - 나일론 100% / 원단 원산지: 일본 / 염색 원산지: 일본 / 세탁할 때 미세 플라스틱 섬유가 환경으로 배출될 수 있습니다",
+    "care": "세탁기 약한 코스·낮은 온도, 건조기 낮은 온도 · 테니스공을 함께 넣기, 건조기 일반·낮은 온도, 표백 금지, 진한 색은 따로 세탁, 드라이클리닝 금지, 다림질 금지, 섬유유연제 사용 금지, 두 번 헹구기, 드럼 세탁기 권장, 통돌이 세탁기는 세탁망 사용",
+    "manufacturer": "Arc'teryx Equipment",
+    "weightG": 430,
+    "details": {
+      "description": "The Thorium is made to be a favorite – your go-to when you need the warmth of down to keep you comfortable on cold days outside. Created for performance, comfort, and durability, it’s filled with warm, lofty, responsibly-sourced 750 fill-power grey goose down and has a lightweight, highly abrasion-resistant Arato™ 30 nylon shell. Down Composite Mapping™ strategically places Coreloft™ synthetic insulation in areas prone to moisture, a DWR treatment repels water, the liner is bio-derived to reduce petroleum use, and multiple pockets provide storage.",
+      "productTip": null,
+      "fit": {
+        "label": "레귤러",
+        "text": "가슴·허리·엉덩이·허벅지를 편안하게 재단한 클래식 핏입니다. 움직임이 자유롭고 실루엣이 살아 있으며, 다른 레이어 위나 아래에 편하게 겹쳐 입을 수 있습니다."
+      },
+      "groups": [
+        {
+          "label": "주요 특성",
+          "values": [
+            "발수 겉감",
+            "통기성",
+            "경량",
+            "압축·수납 가능",
+            "바람 저항"
+          ]
+        },
+        {
+          "label": "칼라",
+          "values": [
+            "High collar adds warmth"
+          ]
+        },
+        {
+          "label": "구조",
+          "values": [
+            "Down Composite Mapping™으로 물기가 차기 쉬운 부위에는 합성 충전재를, 보온이 중요한 부위에는 다운을 나눠 넣었습니다",
+            "750 fill down for premium warmth",
+            "Down Contour Construction™ allows the down to form to the body for more efficient thermal performance",
+            "Downproof 20D plant-based Arato™ liner is exceptionally lightweight and reduces petroleum use"
+          ]
+        },
+        {
+          "label": "소매",
+          "values": [
+            "Stretchy cuffs"
+          ]
+        },
+        {
+          "label": "디자인과 핏",
+          "values": [
+            "레귤러 핏으로 움직임이 자유롭고 안에 겹쳐 입을 여유가 있습니다",
+            "Shorter length, but still offers coverage and warmth",
+            "총장(뒤 중심 기준): S 사이즈 58.5cm · 사이즈마다 달라집니다"
+          ]
+        },
+        {
+          "label": "원단 처리",
+          "values": [
+            "FC0-DWR(내구성 발수) 처리로 물기를 튕겨 내요"
+          ]
+        },
+        {
+          "label": "밑단",
+          "values": [
+            "양쪽 밑단 조절 장치"
+          ]
+        },
+        {
+          "label": "후드",
+          "values": [
+            "헬멧 위로 착용 가능",
+            "한 번 당기는 조절 장치가 시야를 막지 않습니다",
+            "Adjustable, low profile, insulated StormHood™"
+          ]
+        },
+        {
+          "label": "내장 기능",
+          "values": [
+            "Includes stuff sack for compact transport"
+          ]
+        },
+        {
+          "label": "패턴",
+          "values": [
+            "입체 패턴으로 움직임을 막지 않습니다"
+          ]
+        },
+        {
+          "label": "포켓",
+          "values": [
+            "지퍼 핸드 포켓 2개",
+            "안쪽 덤프 포켓"
+          ]
+        },
+        {
+          "label": "지속가능성",
+          "values": [
+            "충전재 — bluepass 소재, 리사이클 소재",
+            "RDS(책임 다운 기준) — 사용한 다운 100%가 IDFL의 RDS 인증을 받았습니다 (No.TE-99950273)",
+            "깃털 — 법이 허용하는 범위를 넘지 않는 깃털이 들어 있습니다",
+            "PFAS(과불화화합물) 규제 준수",
+            "안감 — FC0 DWR 발수",
+            "겉감 — FC0 DWR 발수"
+          ]
+        },
+        {
+          "label": "지퍼",
+          "values": [
+            "앞면 전체 지퍼"
+          ]
+        },
+        {
+          "label": "생산 공장",
+          "values": [
+            "Youngone (CEPZ) LTD · 방글라데시"
+          ]
+        }
+      ],
+      "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/thorium-jacket-0546"
+    },
+    "cadCents": 58000,
+    "costKrw": 586000,
+    "priceKrw": 697700,
+    "krRetailKrw": null,
+    "shippingKrw": 79000,
+    "smartstoreUrl": null,
+    "officialUrl": "https://arcteryx.com/ca/en/shop/womens/thorium-jacket-0546",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black II",
+        "colorKo": "블랙 II",
+        "sku": "X000010546-BLACK-II",
+        "cardImage": "/images/products/arcteryx-thorium-jacket-women-black-ii-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-thorium-jacket-women-black-ii.webp",
+          "/images/products/arcteryx-thorium-jacket-women-black-ii-back-view.webp",
+          "/images/products/arcteryx-thorium-jacket-women-black-ii-fabric-detail.webp",
+          "/images/products/arcteryx-thorium-jacket-women-black-ii-full-body.webp",
+          "/images/products/arcteryx-thorium-jacket-women-black-ii-hood.webp",
+          "/images/products/arcteryx-thorium-jacket-women-black-ii-hover.webp",
+          "/images/products/arcteryx-thorium-jacket-women-black-ii-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/thorium-jacket-0546",
+        "smartstoreUrl": null
+      },
+      {
+        "color": "Kasumi",
+        "colorKo": "카스미",
+        "sku": "X000010546-KASUMI",
+        "cardImage": "/images/products/arcteryx-thorium-jacket-women-kasumi-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-thorium-jacket-women-kasumi.webp",
+          "/images/products/arcteryx-thorium-jacket-women-kasumi-back-view.webp",
+          "/images/products/arcteryx-thorium-jacket-women-kasumi-fabric-detail.webp",
+          "/images/products/arcteryx-thorium-jacket-women-kasumi-full-body.webp",
+          "/images/products/arcteryx-thorium-jacket-women-kasumi-hood.webp",
+          "/images/products/arcteryx-thorium-jacket-women-kasumi-hover.webp",
+          "/images/products/arcteryx-thorium-jacket-women-kasumi-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/thorium-jacket-0546",
+        "smartstoreUrl": null,
+        "modelImages": [
+          "/images/products/arcteryx-thorium-jacket-women-kasumi-model-1.webp",
+          "/images/products/arcteryx-thorium-jacket-women-kasumi-model-2.webp",
+          "/images/products/arcteryx-thorium-jacket-women-kasumi-model-3.webp"
+        ]
+      },
+      {
+        "color": "Sea Salt",
+        "colorKo": "씨솔트",
+        "sku": "X000010546-SEA-SALT",
+        "cardImage": "/images/products/arcteryx-thorium-jacket-women-sea-salt-card.webp",
+        "detailImages": [
+          "/images/products/arcteryx-thorium-jacket-women-sea-salt.webp",
+          "/images/products/arcteryx-thorium-jacket-women-sea-salt-back-view.webp",
+          "/images/products/arcteryx-thorium-jacket-women-sea-salt-fabric-detail.webp",
+          "/images/products/arcteryx-thorium-jacket-women-sea-salt-full-body.webp",
+          "/images/products/arcteryx-thorium-jacket-women-sea-salt-hood.webp",
+          "/images/products/arcteryx-thorium-jacket-women-sea-salt-hover.webp",
+          "/images/products/arcteryx-thorium-jacket-women-sea-salt-side-view.webp"
+        ],
+        "officialUrl": "https://arcteryx.com/ca/en/shop/womens/thorium-jacket-0546",
         "smartstoreUrl": null
       }
     ]
@@ -8621,6 +9888,2418 @@ export const CATALOG: CatalogProduct[] = [
     ]
   },
   {
+    "slug": "polo-cable-knit-cotton-cardigan-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton Cardigan",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 7950,
+    "costKrw": 85500,
+    "priceKrw": 108300,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This cable-knit cardigan is crafted with combed cotton yarn and finished with our iconic embroidered Pony for cute Polo style."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-cardigan/100108719.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-cardigan/100108719.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Antique Cream",
+        "colorKo": "Antique 크림",
+        "sku": "100108719-ANTIQUE-CREAM",
+        "cardImage": "/images/products/polo-cable-knit-cotton-cardigan-kids-baby-antique-cream-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-cardigan-kids-baby-antique-cream.webp",
+          "/images/products/polo-cable-knit-cotton-cardigan-kids-baby-antique-cream-2.webp",
+          "/images/products/polo-cable-knit-cotton-cardigan-kids-baby-antique-cream-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-cardigan/100108719.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 7950,
+        "costKrw": 85500,
+        "priceKrw": 108300
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-shawl-cardigan-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton Shawl Cardigan",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 5099,
+    "costKrw": 56990,
+    "priceKrw": 72200,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This cardigan achieves an adorable heritage-inspired look with its shawl-collar silhouette, braided faux-leather buttons, and our signature cable-knit pattern."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-shawl-cardigan/100063156.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-shawl-cardigan/100063156.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "100063156-NAVY",
+        "cardImage": "/images/products/polo-cable-knit-cotton-shawl-cardigan-kids-baby-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-shawl-cardigan-kids-baby-navy.webp",
+          "/images/products/polo-cable-knit-cotton-shawl-cardigan-kids-baby-navy-2.webp",
+          "/images/products/polo-cable-knit-cotton-shawl-cardigan-kids-baby-navy-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-shawl-cardigan/100063156.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 5099,
+        "costKrw": 56990,
+        "priceKrw": 72200
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-sweater-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 7500,
+    "costKrw": 81000,
+    "priceKrw": 102600,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This version of our iconic cable-knit sweater is made with medium-weight combed cotton and washed for added softness."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-sweater/603879.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-sweater/603879.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Andover Heather",
+        "colorKo": "앤도버 헤더",
+        "sku": "603879-ANDOVER-HEATHER",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-baby-andover-heather-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-baby-andover-heather.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-baby-andover-heather-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-baby-andover-heather-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-sweater/603879.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 7500,
+        "costKrw": 81000,
+        "priceKrw": 102600
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-v-neck-cardigan-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton V-Neck Cardigan",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 5599,
+    "costKrw": 61990,
+    "priceKrw": 78500,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Soft cotton yarn and our iconic embroidered Pony make this cardigan a great layer for any season."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-v-neck-cardigan/652498.html?dwvar652498_colorname=Cruise%20Olive&cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-v-neck-cardigan/652498.html?dwvar652498_colorname=Cruise%20Olive&cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Cruise Olive",
+        "colorKo": "Cruise 올리브",
+        "sku": "652498-CRUISE-OLIVE",
+        "cardImage": "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-baby-cruise-olive-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-baby-cruise-olive.webp",
+          "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-baby-cruise-olive-2.webp",
+          "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-baby-cruise-olive-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-v-neck-cardigan/652498.html?dwvar652498_colorname=Cruise%20Olive&cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 5599,
+        "costKrw": 61990,
+        "priceKrw": 78500
+      }
+    ]
+  },
+  {
+    "slug": "polo-cotton-v-neck-cardigan-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cotton V-Neck Cardigan",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 5950,
+    "costKrw": 65500,
+    "priceKrw": 83000,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This ultrasoft cardigan is accented with seed-stitched trim for a textural twist on a classic."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/cotton-v-neck-cardigan/365328.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/cotton-v-neck-cardigan/365328.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Refined Navy",
+        "colorKo": "리파인드 네이비",
+        "sku": "365328-REFINED-NAVY",
+        "cardImage": "/images/products/polo-cotton-v-neck-cardigan-kids-baby-refined-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-cotton-v-neck-cardigan-kids-baby-refined-navy.webp",
+          "/images/products/polo-cotton-v-neck-cardigan-kids-baby-refined-navy-2.webp",
+          "/images/products/polo-cotton-v-neck-cardigan-kids-baby-refined-navy-3.webp",
+          "/images/products/polo-cotton-v-neck-cardigan-kids-baby-refined-navy-4.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/cotton-v-neck-cardigan/365328.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 5950,
+        "costKrw": 65500,
+        "priceKrw": 83000
+      }
+    ]
+  },
+  {
+    "slug": "polo-hooded-barn-jacket-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Hooded Barn Jacket",
+    "gender": "kids",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 10899,
+    "costKrw": 114990,
+    "priceKrw": 136900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "With its corduroy details and roomy pockets, this layer combines the look of our signature barn jacket with water-repellent fabric and lightweight, down-alternative fill.",
+            "A removable hood adds protection from rainy weather."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/hooded-barn-jacket/100028015.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/hooded-barn-jacket/100028015.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Newport Navy",
+        "colorKo": "뉴포트 네이비",
+        "sku": "100028015-NEWPORT-NAVY",
+        "cardImage": "/images/products/polo-hooded-barn-jacket-kids-baby-newport-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-hooded-barn-jacket-kids-baby-newport-navy.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-baby-newport-navy-2.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-baby-newport-navy-3.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-baby-newport-navy-4.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-baby-newport-navy-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/hooded-barn-jacket/100028015.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 10899,
+        "costKrw": 114990,
+        "priceKrw": 136900
+      }
+    ]
+  },
+  {
+    "slug": "polo-polo-bear-cable-cotton-full-zip-sweater-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Polo Bear Cable Cotton Full-Zip Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 8950,
+    "costKrw": 95500,
+    "priceKrw": 120900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This cable-knit full-zip sweater features the iconic Polo Bear and our logo embroidered at the left chest for a signature look."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cable-cotton-full-zip-sweater/100099247.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cable-cotton-full-zip-sweater/100099247.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Refined Navy",
+        "colorKo": "리파인드 네이비",
+        "sku": "100099247-REFINED-NAVY",
+        "cardImage": "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-baby-refined-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-baby-refined-navy.webp",
+          "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-baby-refined-navy-2.webp",
+          "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-baby-refined-navy-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cable-cotton-full-zip-sweater/100099247.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 8950,
+        "costKrw": 95500,
+        "priceKrw": 120900
+      }
+    ]
+  },
+  {
+    "slug": "polo-polo-bear-cotton-sweater-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Polo Bear Cotton Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 17500,
+    "costKrw": 181000,
+    "priceKrw": 229200,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "An icon sporting an icon, our Polo Bear from 1992 wears the Ralph Lauren American flag sweater on this cotton layer."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/100108713.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/100108713.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Antique Cream",
+        "colorKo": "Antique 크림",
+        "sku": "399277-ANTIQUE-CREAM",
+        "cardImage": "/images/products/polo-polo-bear-cotton-sweater-kids-baby-antique-cream-card.webp",
+        "detailImages": [
+          "/images/products/polo-polo-bear-cotton-sweater-kids-baby-antique-cream.webp",
+          "/images/products/polo-polo-bear-cotton-sweater-kids-baby-antique-cream-2.webp",
+          "/images/products/polo-polo-bear-cotton-sweater-kids-baby-antique-cream-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/100108713.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 17500,
+        "costKrw": 181000,
+        "priceKrw": 229200
+      },
+      {
+        "color": "Nevis",
+        "colorKo": "Nevis",
+        "sku": "399277-NEVIS",
+        "cardImage": "/images/products/polo-polo-bear-cotton-sweater-kids-baby-nevis-card.webp",
+        "detailImages": [
+          "/images/products/polo-polo-bear-cotton-sweater-kids-baby-nevis.webp",
+          "/images/products/polo-polo-bear-cotton-sweater-kids-baby-nevis-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/399277.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 17500,
+        "costKrw": 181000,
+        "priceKrw": 229200
+      }
+    ]
+  },
+  {
+    "slug": "polo-polo-bear-sweater-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Polo Bear Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 18500,
+    "costKrw": 191000,
+    "priceKrw": 241800,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This crewneck sweater utilizes more than 20 different yarns to depict our beloved Polo Bear dressed for a day of fishing."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-sweater/100093643.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-sweater/100093643.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Old Royal",
+        "colorKo": "Old Royal",
+        "sku": "100093643-OLD-ROYAL",
+        "cardImage": "/images/products/polo-polo-bear-sweater-kids-baby-old-royal-card.webp",
+        "detailImages": [
+          "/images/products/polo-polo-bear-sweater-kids-baby-old-royal.webp",
+          "/images/products/polo-polo-bear-sweater-kids-baby-old-royal-2.webp",
+          "/images/products/polo-polo-bear-sweater-kids-baby-old-royal-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-sweater/100093643.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 18500,
+        "costKrw": 191000,
+        "priceKrw": 241800
+      }
+    ]
+  },
+  {
+    "slug": "polo-the-colden-packable-quilted-jacket-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "The Colden Packable Quilted Jacket",
+    "gender": "kids",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 10899,
+    "costKrw": 114990,
+    "priceKrw": 136900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This mockneck jacket is crafted from a water-repellent fabric and insulated with a down-alternative fill.",
+            "Developed with a packable design, it comes with a drawstring pouch for on-the-go storage."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/the-colden-packable-quilted-jacket/100096547.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/the-colden-packable-quilted-jacket/100096547.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Newport Navy",
+        "colorKo": "뉴포트 네이비",
+        "sku": "100096547-NEWPORT-NAVY",
+        "cardImage": "/images/products/polo-the-colden-packable-quilted-jacket-kids-baby-newport-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-the-colden-packable-quilted-jacket-kids-baby-newport-navy.webp",
+          "/images/products/polo-the-colden-packable-quilted-jacket-kids-baby-newport-navy-2.webp",
+          "/images/products/polo-the-colden-packable-quilted-jacket-kids-baby-newport-navy-3.webp",
+          "/images/products/polo-the-colden-packable-quilted-jacket-kids-baby-newport-navy-4.webp",
+          "/images/products/polo-the-colden-packable-quilted-jacket-kids-baby-newport-navy-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/the-colden-packable-quilted-jacket/100096547.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 10899,
+        "costKrw": 114990,
+        "priceKrw": 136900
+      }
+    ]
+  },
+  {
+    "slug": "polo-the-gorham-down-hooded-jacket-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "The Gorham Down Hooded Jacket",
+    "gender": "kids",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 14599,
+    "costKrw": 151990,
+    "priceKrw": 181000,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This jacket features water-repellent ripstop fabric, 650-fill-power down, and a removable hood for added protection.",
+            "At the left chest, it is intricately embroidered with our signature Pony."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/the-gorham-down-hooded-jacket/100045159.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/the-gorham-down-hooded-jacket/100045159.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "100045159-BLACK",
+        "cardImage": "/images/products/polo-the-gorham-down-hooded-jacket-kids-baby-black-card.webp",
+        "detailImages": [
+          "/images/products/polo-the-gorham-down-hooded-jacket-kids-baby-black.webp",
+          "/images/products/polo-the-gorham-down-hooded-jacket-kids-baby-black-2.webp",
+          "/images/products/polo-the-gorham-down-hooded-jacket-kids-baby-black-3.webp",
+          "/images/products/polo-the-gorham-down-hooded-jacket-kids-baby-black-4.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/the-gorham-down-hooded-jacket/100045159.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 14599,
+        "costKrw": 151990,
+        "priceKrw": 181000
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-polo-sweater-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton Polo Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 9500,
+    "costKrw": 101000,
+    "priceKrw": 127900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This sweater combines the silhouette of our iconic Polo shirt with combed cotton yarns and our signature cable-knit pattern."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-polo-sweater/100047108.html?dwvar100047108_colorname=Clubhouse%20Cream&cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-polo-sweater/100047108.html?dwvar100047108_colorname=Clubhouse%20Cream&cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Clubhouse Cream",
+        "colorKo": "클럽하우스 크림",
+        "sku": "100047108-CLUBHOUSE-CREAM",
+        "cardImage": "/images/products/polo-cable-knit-cotton-polo-sweater-kids-boys-clubhouse-cream-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-polo-sweater-kids-boys-clubhouse-cream.webp",
+          "/images/products/polo-cable-knit-cotton-polo-sweater-kids-boys-clubhouse-cream-2.webp",
+          "/images/products/polo-cable-knit-cotton-polo-sweater-kids-boys-clubhouse-cream-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-polo-sweater/100047108.html?dwvar100047108_colorname=Clubhouse%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-quarter-zip-sweater-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton Quarter-Zip Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 7399,
+    "costKrw": 79990,
+    "priceKrw": 101300,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Perfect for when temperatures dip, this cable-knit sweater is made with soft combed cotton and embroidered with our signature Pony."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-quarter-zip-sweater/628600.html?cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-quarter-zip-sweater/628600.html?cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Andover Heather",
+        "colorKo": "앤도버 헤더",
+        "sku": "628600-ANDOVER-HEATHER",
+        "cardImage": "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-kids-boys-andover-heather-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-kids-boys-andover-heather.webp",
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-kids-boys-andover-heather-2.webp",
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-kids-boys-andover-heather-3.webp",
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-kids-boys-andover-heather-4.webp",
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-kids-boys-andover-heather-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-quarter-zip-sweater/628600.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 7399,
+        "costKrw": 79990,
+        "priceKrw": 101300
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-sweater-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 9500,
+    "costKrw": 101000,
+    "priceKrw": 127900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This version of our iconic cable-knit sweater is made with combed cotton yarn and washed for added softness."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Andover Cream",
+        "colorKo": "앤도버 크림",
+        "sku": "616515-ANDOVER-CREAM",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-cream-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-cream.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-cream-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-cream-3.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-cream-4.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-cream-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Andover Heather",
+        "colorKo": "앤도버 헤더",
+        "sku": "616515-ANDOVER-HEATHER",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-heather-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-heather.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-heather-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-heather-3.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-heather-4.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-andover-heather-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Dusty Azure",
+        "colorKo": "더스티 Azure",
+        "sku": "616515-DUSTY-AZURE",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-dusty-azure-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-dusty-azure.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-dusty-azure-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-dusty-azure-3.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-dusty-azure-4.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-dusty-azure-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Old Royal",
+        "colorKo": "Old Royal",
+        "sku": "616515-OLD-ROYAL",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-old-royal-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-old-royal.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-old-royal-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Outback Green Pink",
+        "colorKo": "Outback 그린 핑크",
+        "sku": "616515-OUTBACK-GREEN-PINK",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-outback-green-pink-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-outback-green-pink.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-outback-green-pink-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-outback-green-pink-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Polo Black",
+        "colorKo": "폴로 블랙",
+        "sku": "616515-POLO-BLACK",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-polo-black-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-polo-black.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-polo-black-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-polo-black-3.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-polo-black-4.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-polo-black-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "RL Navy",
+        "colorKo": "RL 네이비",
+        "sku": "616515-RL-NAVY",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-rl-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-rl-navy.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-rl-navy-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-rl-navy-3.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-rl-navy-4.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-rl-navy-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Stucco Pink",
+        "colorKo": "Stucco 핑크",
+        "sku": "616515-STUCCO-PINK",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-stucco-pink-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-stucco-pink.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-stucco-pink-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-stucco-pink-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Tan Heather",
+        "colorKo": "탄 헤더",
+        "sku": "616515-TAN-HEATHER",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-tan-heather-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-tan-heather.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-tan-heather-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-tan-heather-3.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-tan-heather-4.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-tan-heather-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Varsity Orange",
+        "colorKo": "Varsity 오렌지",
+        "sku": "616515-VARSITY-ORANGE",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-varsity-orange-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-varsity-orange.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-varsity-orange-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-varsity-orange-3.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-varsity-orange-4.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-varsity-orange-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Verano Green",
+        "colorKo": "Verano 그린",
+        "sku": "616515-VERANO-GREEN",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-verano-green-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-verano-green.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-boys-verano-green-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-sweater-vest-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton Sweater Vest",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 7950,
+    "costKrw": 85500,
+    "priceKrw": 108300,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This layering piece gets a Polo upgrade with combed cotton yarn and our signature embroidered Pony."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater-vest/571232.html?cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater-vest/571232.html?cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Antique Cream Newport Navy",
+        "colorKo": "Antique 크림 뉴포트 네이비",
+        "sku": "571232-ANTIQUE-CREAM-NEWPORT-NAVY",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-vest-kids-boys-antique-cream-newport-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-vest-kids-boys-antique-cream-newport-navy.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-vest-kids-boys-antique-cream-newport-navy-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater-vest/571232.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 7950,
+        "costKrw": 85500,
+        "priceKrw": 108300
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-v-neck-cardigan-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton V-Neck Cardigan",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 7099,
+    "costKrw": 76990,
+    "priceKrw": 97500,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Soft combed cotton and our iconic embroidered Pony make this cardigan a smart layer for any season."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-v-neck-cardigan/652399.html?dwvar652399_colorname=Cruise%20Olive&cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-v-neck-cardigan/652399.html?dwvar652399_colorname=Cruise%20Olive&cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Cruise Olive",
+        "colorKo": "Cruise 올리브",
+        "sku": "652399-CRUISE-OLIVE",
+        "cardImage": "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-boys-cruise-olive-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-boys-cruise-olive.webp",
+          "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-boys-cruise-olive-2.webp",
+          "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-boys-cruise-olive-3.webp",
+          "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-boys-cruise-olive-4.webp",
+          "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-boys-cruise-olive-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-v-neck-cardigan/652399.html?dwvar652399_colorname=Cruise%20Olive&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 7099,
+        "costKrw": 76990,
+        "priceKrw": 97500
+      }
+    ]
+  },
+  {
+    "slug": "polo-down-parka-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Down Parka",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 24399,
+    "costKrw": 249990,
+    "priceKrw": 316500,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Designed for chilly, rainy weather, this parka is developed with water-resistant fabric and 650-fill-power down.",
+            "Teddy fleece lining at the upper body and hood makes it extra cozy."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/down-parka/100085589.html?cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/down-parka/100085589.html?cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Polo Black",
+        "colorKo": "폴로 블랙",
+        "sku": "100085589-POLO-BLACK",
+        "cardImage": "/images/products/polo-down-parka-kids-boys-polo-black-card.webp",
+        "detailImages": [
+          "/images/products/polo-down-parka-kids-boys-polo-black.webp",
+          "/images/products/polo-down-parka-kids-boys-polo-black-2.webp",
+          "/images/products/polo-down-parka-kids-boys-polo-black-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/down-parka/100085589.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 24399,
+        "costKrw": 249990,
+        "priceKrw": 316500
+      }
+    ]
+  },
+  {
+    "slug": "polo-fleece-collared-sweatshirt-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Fleece Collared Sweatshirt",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 5399,
+    "costKrw": 59990,
+    "priceKrw": 76000,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This sweatshirt is made with cotton-blend fleece and washed for enhanced softness.",
+            "Our embroidered Pony adds a signature finish."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/fleece-collared-sweatshirt/100031253.html?cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/fleece-collared-sweatshirt/100031253.html?cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Polo Black",
+        "colorKo": "폴로 블랙",
+        "sku": "100031253-POLO-BLACK",
+        "cardImage": "/images/products/polo-fleece-collared-sweatshirt-kids-boys-polo-black-card.webp",
+        "detailImages": [
+          "/images/products/polo-fleece-collared-sweatshirt-kids-boys-polo-black.webp",
+          "/images/products/polo-fleece-collared-sweatshirt-kids-boys-polo-black-2.webp",
+          "/images/products/polo-fleece-collared-sweatshirt-kids-boys-polo-black-3.webp",
+          "/images/products/polo-fleece-collared-sweatshirt-kids-boys-polo-black-4.webp",
+          "/images/products/polo-fleece-collared-sweatshirt-kids-boys-polo-black-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/fleece-collared-sweatshirt/100031253.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 5399,
+        "costKrw": 59990,
+        "priceKrw": 76000
+      }
+    ]
+  },
+  {
+    "slug": "polo-hooded-barn-jacket-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Hooded Barn Jacket",
+    "gender": "kids",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 13899,
+    "costKrw": 144990,
+    "priceKrw": 172700,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "With its corduroy details and roomy pockets, this version of our signature barn jacket is crafted with water-repellent shell fabric and insulated with down-alternative fill.",
+            "A removable hood adds protection from rainy weather."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/hooded-barn-jacket/100027907.html?cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/hooded-barn-jacket/100027907.html?cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Newport Navy",
+        "colorKo": "뉴포트 네이비",
+        "sku": "100027907-NEWPORT-NAVY",
+        "cardImage": "/images/products/polo-hooded-barn-jacket-kids-boys-newport-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-hooded-barn-jacket-kids-boys-newport-navy.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-boys-newport-navy-2.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-boys-newport-navy-3.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-boys-newport-navy-4.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-boys-newport-navy-5.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-boys-newport-navy-6.webp",
+          "/images/products/polo-hooded-barn-jacket-kids-boys-newport-navy-7.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/hooded-barn-jacket/100027907.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 13899,
+        "costKrw": 144990,
+        "priceKrw": 172700
+      }
+    ]
+  },
+  {
+    "slug": "polo-polo-bear-cable-cotton-full-zip-sweater-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Polo Bear Cable Cotton Full-Zip Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 11000,
+    "costKrw": 116000,
+    "priceKrw": 146900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This cable-knit full-zip sweater features the iconic Polo Bear and our logo embroidered at the left chest for a signature look."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/polo-bear-cable-cotton-full-zip-sweater/100099149.html?cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/polo-bear-cable-cotton-full-zip-sweater/100099149.html?cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Refined Navy",
+        "colorKo": "리파인드 네이비",
+        "sku": "100099149-REFINED-NAVY",
+        "cardImage": "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-boys-refined-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-boys-refined-navy.webp",
+          "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-boys-refined-navy-2.webp",
+          "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-boys-refined-navy-3.webp",
+          "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-boys-refined-navy-4.webp",
+          "/images/products/polo-polo-bear-cable-cotton-full-zip-sweater-kids-boys-refined-navy-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/polo-bear-cable-cotton-full-zip-sweater/100099149.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 11000,
+        "costKrw": 116000,
+        "priceKrw": 146900
+      }
+    ]
+  },
+  {
+    "slug": "polo-striped-cable-knit-cotton-sweater-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Striped Cable-Knit Cotton Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 9850,
+    "costKrw": 104500,
+    "priceKrw": 132300,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Embroidered with the iconic Polo Pony, this cable-knit sweater is a classic Ralph Lauren layer."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/striped-cable-knit-cotton-sweater/100108636.html?cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/striped-cable-knit-cotton-sweater/100108636.html?cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Antique Cream Multi",
+        "colorKo": "Antique 크림 멀티",
+        "sku": "100108636-ANTIQUE-CREAM-MULTI",
+        "cardImage": "/images/products/polo-striped-cable-knit-cotton-sweater-kids-boys-antique-cream-multi-card.webp",
+        "detailImages": [
+          "/images/products/polo-striped-cable-knit-cotton-sweater-kids-boys-antique-cream-multi.webp",
+          "/images/products/polo-striped-cable-knit-cotton-sweater-kids-boys-antique-cream-multi-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/striped-cable-knit-cotton-sweater/100108636.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9850,
+        "costKrw": 104500,
+        "priceKrw": 132300
+      },
+      {
+        "color": "Newport Navy Multi",
+        "colorKo": "뉴포트 네이비 멀티",
+        "sku": "100108636-NEWPORT-NAVY-MULTI",
+        "cardImage": "/images/products/polo-striped-cable-knit-cotton-sweater-kids-boys-newport-navy-multi-card.webp",
+        "detailImages": [
+          "/images/products/polo-striped-cable-knit-cotton-sweater-kids-boys-newport-navy-multi.webp",
+          "/images/products/polo-striped-cable-knit-cotton-sweater-kids-boys-newport-navy-multi-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/striped-cable-knit-cotton-sweater/100108693.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 9850,
+        "costKrw": 104500,
+        "priceKrw": 132300
+      }
+    ]
+  },
+  {
+    "slug": "polo-the-colden-packable-quilted-jacket-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "The Colden Packable Quilted Jacket",
+    "gender": "kids",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 13899,
+    "costKrw": 144990,
+    "priceKrw": 172700,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This mockneck jacket is crafted from a water-repellent fabric and insulated with a down-alternative fill.",
+            "Developed with a packable design, it comes with a drawstring pouch for on-the-go storage."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/the-colden-packable-quilted-jacket/100085381.html?cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-colden-packable-quilted-jacket/100085381.html?cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Newport Navy",
+        "colorKo": "뉴포트 네이비",
+        "sku": "100085381-NEWPORT-NAVY",
+        "cardImage": "/images/products/polo-the-colden-packable-quilted-jacket-kids-boys-newport-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-the-colden-packable-quilted-jacket-kids-boys-newport-navy.webp",
+          "/images/products/polo-the-colden-packable-quilted-jacket-kids-boys-newport-navy-2.webp",
+          "/images/products/polo-the-colden-packable-quilted-jacket-kids-boys-newport-navy-3.webp",
+          "/images/products/polo-the-colden-packable-quilted-jacket-kids-boys-newport-navy-4.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-colden-packable-quilted-jacket/100085381.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 13899,
+        "costKrw": 144990,
+        "priceKrw": 172700
+      }
+    ]
+  },
+  {
+    "slug": "polo-the-gorham-down-vest-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "The Gorham Down Vest",
+    "gender": "kids",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 13899,
+    "costKrw": 144990,
+    "priceKrw": 172700,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Great for blustery days, this vest is designed with a water-repellent fabric and 650-fill-power down fill.",
+            "At the chest, our iconic embroidered Pony adds a signature Polo finish."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/the-gorham-down-vest/100045157.html?dwvar100045157_colorname=Newport%20Navy&cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-gorham-down-vest/100045157.html?dwvar100045157_colorname=Newport%20Navy&cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Newport Navy",
+        "colorKo": "뉴포트 네이비",
+        "sku": "100045157-NEWPORT-NAVY",
+        "cardImage": "/images/products/polo-the-gorham-down-vest-kids-boys-newport-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-the-gorham-down-vest-kids-boys-newport-navy.webp",
+          "/images/products/polo-the-gorham-down-vest-kids-boys-newport-navy-2.webp",
+          "/images/products/polo-the-gorham-down-vest-kids-boys-newport-navy-3.webp",
+          "/images/products/polo-the-gorham-down-vest-kids-boys-newport-navy-4.webp",
+          "/images/products/polo-the-gorham-down-vest-kids-boys-newport-navy-5.webp",
+          "/images/products/polo-the-gorham-down-vest-kids-boys-newport-navy-6.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-gorham-down-vest/100045157.html?dwvar100045157_colorname=Newport%20Navy&cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 13899,
+        "costKrw": 144990,
+        "priceKrw": 172700
+      }
+    ]
+  },
+  {
+    "slug": "polo-the-iconic-flag-sweater-kids-boys",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "The Iconic Flag Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 16500,
+    "costKrw": 171000,
+    "priceKrw": 216500,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Knit with soft cotton yarns, The Iconic Flag Sweater reflects Ralph Lauren's long-standing love of American style.",
+            "It is detailed with 13 embroidered stars inspired by early American flags."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-boys/the-iconic-flag-sweater/444545.html?cgid=kids-boys"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-iconic-flag-sweater/444545.html?cgid=kids-boys",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "7",
+      "S (8)",
+      "M (10/12)",
+      "L (14/16)",
+      "XL (18/20)"
+    ],
+    "variants": [
+      {
+        "color": "Hunter Navy",
+        "colorKo": "헌터 네이비",
+        "sku": "444545-HUNTER-NAVY",
+        "cardImage": "/images/products/polo-the-iconic-flag-sweater-kids-boys-hunter-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-the-iconic-flag-sweater-kids-boys-hunter-navy.webp",
+          "/images/products/polo-the-iconic-flag-sweater-kids-boys-hunter-navy-2.webp",
+          "/images/products/polo-the-iconic-flag-sweater-kids-boys-hunter-navy-3.webp",
+          "/images/products/polo-the-iconic-flag-sweater-kids-boys-hunter-navy-4.webp",
+          "/images/products/polo-the-iconic-flag-sweater-kids-boys-hunter-navy-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-iconic-flag-sweater/444545.html?cgid=kids-boys",
+        "smartstoreUrl": null,
+        "cadCents": 16500,
+        "costKrw": 171000,
+        "priceKrw": 216500
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-cotton-sweater-skirt-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable Cotton Sweater & Skirt",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 19000,
+    "costKrw": 196000,
+    "priceKrw": 248200,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This maritime-inspired set includes a sailor-collar sweater and skirt that are made with medium-weight combed cotton knit in a classic cable pattern."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/cable-cotton-sweater-and-skirt/100108547.html?cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-cotton-sweater-and-skirt/100108547.html?cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Antique Cream",
+        "colorKo": "Antique 크림",
+        "sku": "100108547-ANTIQUE-CREAM",
+        "cardImage": "/images/products/polo-cable-cotton-sweater-skirt-kids-girls-antique-cream-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-cotton-sweater-skirt-kids-girls-antique-cream.webp",
+          "/images/products/polo-cable-cotton-sweater-skirt-kids-girls-antique-cream-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-cotton-sweater-and-skirt/100108547.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 19000,
+        "costKrw": 196000,
+        "priceKrw": 248200
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-sweater-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 9500,
+    "costKrw": 101000,
+    "priceKrw": 127900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This crewneck sweater is cable-knit with medium-weight combed cotton and finished with our signature embroidered Pony."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-sweater/652138.html?dwvar652138_colorname=Warm%20White&cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-sweater/652138.html?dwvar652138_colorname=Warm%20White&cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Warm White",
+        "colorKo": "웜 화이트",
+        "sku": "652138-WARM-WHITE",
+        "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-girls-warm-white-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-sweater-kids-girls-warm-white.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-girls-warm-white-2.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-girls-warm-white-3.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-girls-warm-white-4.webp",
+          "/images/products/polo-cable-knit-cotton-sweater-kids-girls-warm-white-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-sweater/652138.html?dwvar652138_colorname=Warm%20White&cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      }
+    ]
+  },
+  {
+    "slug": "polo-cable-knit-cotton-v-neck-sweater-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cable-Knit Cotton V-Neck Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 9500,
+    "costKrw": 101000,
+    "priceKrw": 127900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This V-neck sweater is made with combed cotton and then washed for added softness.",
+            "A cable-knit pattern along with our signature embroidered Pony lend classic Polo style."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-v-neck-sweater/100080074.html?cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-v-neck-sweater/100080074.html?cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Carson Blue",
+        "colorKo": "Carson 블루",
+        "sku": "100080074-CARSON-BLUE",
+        "cardImage": "/images/products/polo-cable-knit-cotton-v-neck-sweater-kids-girls-carson-blue-card.webp",
+        "detailImages": [
+          "/images/products/polo-cable-knit-cotton-v-neck-sweater-kids-girls-carson-blue.webp",
+          "/images/products/polo-cable-knit-cotton-v-neck-sweater-kids-girls-carson-blue-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-v-neck-sweater/100080074.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      }
+    ]
+  },
+  {
+    "slug": "polo-cotton-corduroy-down-jacket-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Cotton Corduroy Down Jacket",
+    "gender": "kids",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 24399,
+    "costKrw": 249990,
+    "priceKrw": 297700,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This jacket is developed with 650-fill-power down and wide-wale cotton corduroy that's treated to repel water.",
+            "A teddy fleece collar adds an extra-cute finish."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/cotton-corduroy-down-jacket/100058800.html?cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/cotton-corduroy-down-jacket/100058800.html?cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Vintage Khaki",
+        "colorKo": "Vintage 카키",
+        "sku": "100058800-VINTAGE-KHAKI",
+        "cardImage": "/images/products/polo-cotton-corduroy-down-jacket-kids-girls-vintage-khaki-card.webp",
+        "detailImages": [
+          "/images/products/polo-cotton-corduroy-down-jacket-kids-girls-vintage-khaki.webp",
+          "/images/products/polo-cotton-corduroy-down-jacket-kids-girls-vintage-khaki-2.webp",
+          "/images/products/polo-cotton-corduroy-down-jacket-kids-girls-vintage-khaki-3.webp",
+          "/images/products/polo-cotton-corduroy-down-jacket-kids-girls-vintage-khaki-4.webp",
+          "/images/products/polo-cotton-corduroy-down-jacket-kids-girls-vintage-khaki-5.webp",
+          "/images/products/polo-cotton-corduroy-down-jacket-kids-girls-vintage-khaki-6.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/cotton-corduroy-down-jacket/100058800.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 24399,
+        "costKrw": 249990,
+        "priceKrw": 297700
+      }
+    ]
+  },
+  {
+    "slug": "polo-fleece-full-zip-hoodie-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Fleece Full-Zip Hoodie",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 8950,
+    "costKrw": 95500,
+    "priceKrw": 120900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This cotton-blend hoodie is made with ultrasoft and lightweight fleece and then washed for even greater comfort.",
+            "Our embroidered Pony adds a signature Polo finish."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/fleece-full-zip-hoodie/100062851.html?cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/fleece-full-zip-hoodie/100062851.html?cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Newport Navy White",
+        "colorKo": "뉴포트 네이비 화이트",
+        "sku": "100062851-NEWPORT-NAVY-WHITE",
+        "cardImage": "/images/products/polo-fleece-full-zip-hoodie-kids-girls-newport-navy-white-card.webp",
+        "detailImages": [
+          "/images/products/polo-fleece-full-zip-hoodie-kids-girls-newport-navy-white.webp",
+          "/images/products/polo-fleece-full-zip-hoodie-kids-girls-newport-navy-white-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/fleece-full-zip-hoodie/100062851.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 8950,
+        "costKrw": 95500,
+        "priceKrw": 120900
+      }
+    ]
+  },
+  {
+    "slug": "polo-knit-hooded-toggle-coat-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Knit Hooded Toggle Coat",
+    "gender": "kids",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 43000,
+    "costKrw": 436000,
+    "priceKrw": 519100,
+    "krRetailKrw": null,
+    "shippingKrw": 79000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This modern interpretation of the classic toggle coat is crafted from a knit fabric that is felted for exceptional softness."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/knit-hooded-toggle-coat/100109399.html?cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/knit-hooded-toggle-coat/100109399.html?cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Newport Navy",
+        "colorKo": "뉴포트 네이비",
+        "sku": "100109399-NEWPORT-NAVY",
+        "cardImage": "/images/products/polo-knit-hooded-toggle-coat-kids-girls-newport-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-knit-hooded-toggle-coat-kids-girls-newport-navy.webp",
+          "/images/products/polo-knit-hooded-toggle-coat-kids-girls-newport-navy-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/knit-hooded-toggle-coat/100109399.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 43000,
+        "costKrw": 436000,
+        "priceKrw": 519100
+      }
+    ]
+  },
+  {
+    "slug": "polo-mini-cable-cotton-cardigan-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Mini-Cable Cotton Cardigan",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 8950,
+    "costKrw": 95500,
+    "priceKrw": 120900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Made with medium-weight combed cotton, this cardigan is a cute season-spanning layer."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Outback Green",
+        "colorKo": "Outback 그린",
+        "sku": "411539-OUTBACK-GREEN",
+        "cardImage": "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-outback-green-card.webp",
+        "detailImages": [
+          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-outback-green.webp",
+          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-outback-green-2.webp",
+          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-outback-green-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 8950,
+        "costKrw": 95500,
+        "priceKrw": 120900
+      },
+      {
+        "color": "Polo Black",
+        "colorKo": "폴로 블랙",
+        "sku": "411539-POLO-BLACK",
+        "cardImage": "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-polo-black-card.webp",
+        "detailImages": [
+          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-polo-black.webp",
+          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-polo-black-2.webp",
+          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-polo-black-3.webp",
+          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-polo-black-4.webp",
+          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-polo-black-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/411539.html?dwvar411539_colorname=Polo%20Black&cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 8950,
+        "costKrw": 95500,
+        "priceKrw": 120900
+      }
+    ]
+  },
+  {
+    "slug": "polo-mini-cable-cotton-polo-sweater-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Mini-Cable Cotton Polo Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 5399,
+    "costKrw": 59990,
+    "priceKrw": 76000,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This sweater reimagines our iconic Polo shirt with medium-weight combed cotton in a mini cable-knit pattern."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-polo-sweater/662094.html?dwvar662094_colorname=Carson%20Blue&cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-polo-sweater/662094.html?dwvar662094_colorname=Carson%20Blue&cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Carson Blue",
+        "colorKo": "Carson 블루",
+        "sku": "662094-CARSON-BLUE",
+        "cardImage": "/images/products/polo-mini-cable-cotton-polo-sweater-kids-girls-carson-blue-card.webp",
+        "detailImages": [
+          "/images/products/polo-mini-cable-cotton-polo-sweater-kids-girls-carson-blue.webp",
+          "/images/products/polo-mini-cable-cotton-polo-sweater-kids-girls-carson-blue-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-polo-sweater/662094.html?dwvar662094_colorname=Carson%20Blue&cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 5399,
+        "costKrw": 59990,
+        "priceKrw": 76000
+      }
+    ]
+  },
+  {
+    "slug": "polo-p-layer-1-utility-jacket-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "P-Layer 1 Utility Jacket",
+    "gender": "kids",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 23500,
+    "costKrw": 241000,
+    "priceKrw": 287000,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "This unisex jacket is part of our versatile P-Layer system, which allows for customization of warmth between seasons in pure Polo style.",
+            "Made with a water-repellent cotton-blend twill, it can either be worn on its own or zipped onto a \"P-Layer 2\" piece (sold separately) for added insulation."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/p-layer-1-utility-jacket/628601.html?cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/p-layer-1-utility-jacket/628601.html?cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Newport Navy",
+        "colorKo": "뉴포트 네이비",
+        "sku": "628601-NEWPORT-NAVY",
+        "cardImage": "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-2.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-3.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-4.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-5.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-6.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-7.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-8.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-9.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-10.webp",
+          "/images/products/polo-p-layer-1-utility-jacket-kids-girls-newport-navy-11.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/p-layer-1-utility-jacket/628601.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 23500,
+        "costKrw": 241000,
+        "priceKrw": 287000
+      }
+    ]
+  },
+  {
+    "slug": "polo-polo-bear-mini-cable-cotton-cardigan-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Polo Bear Mini-Cable Cotton Cardigan",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 9500,
+    "costKrw": 101000,
+    "priceKrw": 127900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Knit with medium-weight cotton, this cardigan features a mini-cable pattern and our beloved Polo Bear in a signature Ralph Lauren look."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/656158.html?cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/656158.html?cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Berkshire Tan",
+        "colorKo": "Berkshire 탄",
+        "sku": "100099513-BERKSHIRE-TAN",
+        "cardImage": "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-berkshire-tan-card.webp",
+        "detailImages": [
+          "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-berkshire-tan.webp",
+          "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-berkshire-tan-2.webp",
+          "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-berkshire-tan-3.webp",
+          "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-berkshire-tan-4.webp",
+          "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-berkshire-tan-5.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/656158.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      },
+      {
+        "color": "Moss Agate",
+        "colorKo": "모스 Agate",
+        "sku": "100099513-MOSS-AGATE",
+        "cardImage": "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-moss-agate-card.webp",
+        "detailImages": [
+          "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-moss-agate.webp",
+          "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-moss-agate-2.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/100099513.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 9500,
+        "costKrw": 101000,
+        "priceKrw": 127900
+      }
+    ]
+  },
+  {
     "slug": "polo-aran-knit-wool-alpaca-full-zip-sweater-men",
     "brand": "Polo Ralph Lauren",
     "brandSlug": "polo",
@@ -8646,8 +12325,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This full-zip sweater utilizes an Aran-knit technique and wool-and-alpaca wool yarn for textural dimension.",
-            "It is finished with custom-developed suede zipper pulls and a leather logo patch at the hem."
+            "아란 니트 기법과 울·알파카 원사로 입체적인 질감을 살린 풀집 스웨터입니다.",
+            "전용으로 개발한 스웨이드 지퍼 풀과 밑단의 가죽 로고 패치로 마무리했습니다."
           ]
         }
       ],
@@ -8655,6 +12334,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/aran-knit-wool-alpaca-full-zip-sweater/100107348.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -8709,8 +12389,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This lightweight jacket is designed with a bi-swing construction that allows for ease of movement.",
-            "The crisp-weather essential also has a peached microfiber shell that's incredibly soft."
+            "움직이기 편한 바이스윙 구조로 디자인한 가벼운 재킷입니다.",
+            "쌀쌀한 날씨에 꼭 필요한 이 재킷은 아주 부드러운 피치 가공 마이크로파이버 겉감을 썼습니다."
           ]
         }
       ],
@@ -8718,6 +12398,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/bi-swing-jacket/1594.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -8874,6 +12555,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-cardigan/100066198.html",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -8996,6 +12678,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-full-zip-sweater/634135.html",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -9097,6 +12780,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-polo-sweater-/650001.html",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -9204,8 +12888,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This soft sweater combines two of Polo's most iconic design elements: a textural cable-knit motif and our signature embroidered Pony.",
-            "It's made with roving cotton yarn, which offers a dimensional look."
+            "폴로의 가장 상징적인 두 디자인, 입체적인 케이블 니트 모티프와 시그니처 포니 자수를 담은 부드러운 스웨터입니다.",
+            "입체적인 느낌을 주는 로빙 코튼 원사로 만들었습니다."
           ]
         }
       ],
@@ -9213,6 +12897,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -9412,7 +13097,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This quarter-zip sweater combines a wool-and-cashmere blend from Italy with our iconic cable-knit design."
+            "이탈리아산 울·캐시미어 혼방에 상징적인 케이블 니트 디자인을 더한 쿼터집 스웨터입니다."
           ]
         }
       ],
@@ -9420,6 +13105,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -9631,6 +13317,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-wool-cashmere-cardigan/100103776.html",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -9733,6 +13420,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-wool-cashmere-sweater/100066187.html",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -9833,6 +13521,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-wool-cashmere-sweater/625239.html",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -9963,7 +13652,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Made for easy layering, this lightweight jacket is crafted with a cotton-blend cloth and garment-dyed for a relaxed look."
+            "겹쳐 입기 좋은 가벼운 재킷으로, 면 혼방 원단에 가먼트 다잉을 해 편안한 느낌을 냈습니다."
           ]
         }
       ],
@@ -9971,6 +13660,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/garment-dyed-twill-jacket/100105667.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10024,7 +13714,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "To create this sweater, we've reinterpreted our iconic mesh fabric with combined cotton yarn and a fine-knit construction."
+            "상징적인 메시 원단을 합사 면사와 촘촘한 니트 구조로 새롭게 해석한 스웨터입니다."
           ]
         }
       ],
@@ -10032,6 +13722,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10285,10 +13976,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "As a boy growing up in the Bronx, Mr.",
-            "Lauren loved going to Yankee Stadium™ to watch his hometown heroes play ball.",
-            "This brushed velour jacket celebrates Mr.",
-            "Lauren's long-standing love of the Bronx Bombers™ and the game of baseball with New York Yankees™ logo patches."
+            "브롱크스에서 자란 랄프 로렌은 어린 시절 양키 스타디움™에서 고향 팀의 경기를 즐겨 보았습니다.",
+            "이 기모 벨루어 재킷은 New York Yankees™ 로고 패치로 랄프 로렌의 오랜 브롱크스 바머스™ 사랑과 야구에 대한 애정을 기립니다."
           ]
         }
       ],
@@ -10296,6 +13985,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/polo-ralph-lauren-yankees-velour-jacket/100100554.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10354,7 +14044,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This short-sleeve sweater features two of Polo's most iconic design elements: a textural cable-knit motif and our signature embroidered Pony."
+            "폴로의 가장 상징적인 두 디자인, 입체적인 케이블 니트 모티프와 시그니처 포니 자수를 담은 반소매 스웨터입니다."
           ]
         }
       ],
@@ -10362,6 +14052,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-cable-knit-cotton-sweater/100104574.html?dwvar100104574_colorname=Andover%20Cream&cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10415,8 +14106,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This Relaxed Fit baseball jacket pairs a classic cable-knit design with wool-and-cashmere yarn that was spun in Italy.",
-            "A quilted interior and down-alternative fill provide lightweight insulation."
+            "클래식한 케이블 니트 디자인에 이탈리아에서 방적한 울·캐시미어 원사를 더한 릴랙스드 핏 야구 재킷입니다.",
+            "퀼팅 안감과 대체 다운 충전재로 가볍게 보온합니다."
           ]
         }
       ],
@@ -10424,6 +14115,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-cable-knit-sweater-jacket/100103909.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10448,7 +14140,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 79800,
         "costKrw": 804000,
-        "priceKrw": 1017800
+        "priceKrw": 1017800,
+        "modelImages": [
+          "/images/products/polo-relaxed-fit-cable-knit-sweater-jacket-men-dark-granite-heather-model-1.webp",
+          "/images/products/polo-relaxed-fit-cable-knit-sweater-jacket-men-dark-granite-heather-model-2.webp",
+          "/images/products/polo-relaxed-fit-cable-knit-sweater-jacket-men-dark-granite-heather-model-3.webp"
+        ]
       }
     ]
   },
@@ -10478,7 +14175,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Cut for a relaxed fit, this Polo shirt is made from a knit interpretation of classic corduroy that includes extra stretch."
+            "릴랙스드 핏으로 재단했으며, 클래식 코듀로이를 니트로 재해석하고 신축성을 더한 원단으로 만든 폴로 셔츠입니다."
           ]
         }
       ],
@@ -10486,6 +14183,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-knit-corduroy-polo-shirt/100100228.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10539,7 +14237,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This chunky-knit sweater is embroidered with our logo as well as \"New York\" at the front, celebrating our founder's home state and the place where Polo Ralph Lauren began."
+            "창립자의 고향이자 Polo Ralph Lauren이 시작된 곳을 기리며 앞판에 로고와 \"New York\"을 수놓은 청키 니트 스웨터입니다."
           ]
         }
       ],
@@ -10547,6 +14245,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-wool-cotton-sweater/100103922.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10601,7 +14300,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This short-sleeve sweater combines a silhouette inspired by Ralph Lauren's timeless Polo shirt with combed cotton yarn and a double rib-knit technique."
+            "랄프 로렌의 클래식 폴로 셔츠에서 가져온 실루엣에 코밍 코튼 원사와 더블 리브 니트 기법을 더한 반소매 스웨터입니다."
           ]
         }
       ],
@@ -10609,6 +14308,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/rib-knit-cotton-polo-collar-sweater/100110870.html?dwvar100110870_colorname=Camel%20Melange&cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10662,7 +14362,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "To create this sweater, we reinterpreted a silhouette inspired by Ralph Lauren's iconic Polo shirt with a textured-knit construction and fine-gauge cotton yarn."
+            "랄프 로렌의 상징적인 폴로 셔츠 실루엣을 질감 있는 니트 구조와 세번수 면사로 재해석한 스웨터입니다."
           ]
         }
       ],
@@ -10670,6 +14370,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/textured-cotton-polo-collar-sweater/100103914.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10723,7 +14424,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This jacket is crafted from water-repellent taffeta and insulated with down-alternative fill to help keep you warm, dry, and comfortable."
+            "발수 태피터로 만들고 대체 다운 충전재를 넣어 따뜻하고 뽀송하고 편안하게 지켜 주는 재킷입니다."
           ]
         }
       ],
@@ -10731,6 +14432,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/the-beaton-quilted-jacket/625555.html?cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10786,7 +14488,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Luxurious Italian wool and our signature embroidered Pony elevate this quarter-zip sweater."
+            "고급스러운 이탈리아산 울과 시그니처 포니 자수로 완성한 쿼터집 스웨터입니다."
           ]
         }
       ],
@@ -10794,6 +14496,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing",
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -10979,8 +14682,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Italian wool and cashmere is cable-knit for a soft, chunky texture to create this relaxed-fitting pullover featuring a half-zip placket.",
-            "Our signature embroidered Pony accents the chest."
+            "이탈리아산 울과 캐시미어를 케이블 니트로 짜 부드럽고 도톰한 질감을 살린, 하프집 플래킷의 릴랙스드 핏 풀오버입니다.",
+            "가슴에 시그니처 포니 자수를 넣었습니다."
           ]
         }
       ],
@@ -10988,11 +14691,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-wool-cashmere-half-zip-sweater/100058330.html?cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -11011,7 +14716,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 39800,
         "costKrw": 404000,
-        "priceKrw": 511400
+        "priceKrw": 511400,
+        "modelImages": [
+          "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-1.webp",
+          "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-2.webp",
+          "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-3.webp",
+          "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-4.webp"
+        ]
       }
     ]
   },
@@ -11041,7 +14752,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This slim-fitting crewneck cardigan is made with chunky cashmere yarn in our iconic cable-knit construction."
+            "청키한 캐시미어 원사를 상징적인 케이블 니트로 짠 슬림 핏 크루넥 카디건입니다."
           ]
         }
       ],
@@ -11049,11 +14760,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-cashmere-crewneck-cardigan/648888.html?dwvar648888_colorname=Flannel%20Grey%20Heather&cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -11133,11 +14846,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing-sweaters/cable-knit-cotton-crewneck-cardigan/638619.html",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -11157,7 +14872,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 29800,
         "costKrw": 304000,
-        "priceKrw": 384900
+        "priceKrw": 384900,
+        "modelImages": [
+          "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-carmel-pink-model-1.webp",
+          "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-carmel-pink-model-2.webp",
+          "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-carmel-pink-model-3.webp"
+        ]
       },
       {
         "color": "Hunter Navy",
@@ -11194,7 +14914,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 29800,
         "costKrw": 304000,
-        "priceKrw": 384900
+        "priceKrw": 384900,
+        "modelImages": [
+          "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-new-litchfield-blue-model-1.webp",
+          "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-new-litchfield-blue-model-2.webp",
+          "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-new-litchfield-blue-model-3.webp"
+        ]
       },
       {
         "color": "Polo Black",
@@ -11289,11 +15014,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing-sweaters/cable-knit-cotton-crewneck-sweater/638616.html",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -11351,7 +15078,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 21800,
         "costKrw": 224000,
-        "priceKrw": 283600
+        "priceKrw": 283600,
+        "modelImages": [
+          "/images/products/polo-cable-knit-cotton-crewneck-sweater-women-hunter-navy-model-1.webp",
+          "/images/products/polo-cable-knit-cotton-crewneck-sweater-women-hunter-navy-model-2.webp",
+          "/images/products/polo-cable-knit-cotton-crewneck-sweater-women-hunter-navy-model-3.webp"
+        ]
       },
       {
         "color": "New Litchfield Blue",
@@ -11483,11 +15215,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing-sweaters/cable-knit-cotton-quarter-zip-sweater/100040971.html",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -11507,7 +15241,14 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 32800,
         "costKrw": 334000,
-        "priceKrw": 422800
+        "priceKrw": 422800,
+        "modelImages": [
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-1.webp",
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-2.webp",
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-3.webp",
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-4.webp",
+          "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-5.webp"
+        ]
       },
       {
         "color": "White",
@@ -11555,8 +15296,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This piece combines two of Ralph Lauren's most celebrated design elements: the iconic Polo shirt silhouette and cable-knit construction.",
-            "Cut for a slim fit, this shirt is made with combed cotton and is garment-washed for highs and lows throughout the fabric."
+            "랄프 로렌이 가장 아끼는 두 디자인, 폴로 셔츠 실루엣과 케이블 니트 구조를 합친 제품입니다.",
+            "슬림 핏으로 재단했으며, 코밍 코튼으로 만들고 가먼트 워싱으로 원단 전체에 자연스러운 농담을 냈습니다."
           ]
         }
       ],
@@ -11564,11 +15305,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -11691,7 +15434,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Cable-knit with a soft blend of Italian wool and carded cashmere, this buttoned crewneck cardigan is accented with our signature embroidered Pony at the chest."
+            "이탈리아산 울과 카디드 캐시미어의 부드러운 혼방을 케이블 니트로 짠 단추 크루넥 카디건으로, 가슴에 시그니처 포니 자수를 넣었습니다."
           ]
         }
       ],
@@ -11699,11 +15442,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -11723,7 +15468,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 34800,
         "costKrw": 354000,
-        "priceKrw": 448200
+        "priceKrw": 448200,
+        "modelImages": [
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-1.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-2.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-3.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-4.webp"
+        ]
       },
       {
         "color": "Cedar Heather",
@@ -11741,7 +15492,14 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 34800,
         "costKrw": 354000,
-        "priceKrw": 448200
+        "priceKrw": 448200,
+        "modelImages": [
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-1.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-2.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-3.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-4.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-5.webp"
+        ]
       },
       {
         "color": "Collection Camel Melange",
@@ -11760,7 +15518,14 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 34800,
         "costKrw": 354000,
-        "priceKrw": 448200
+        "priceKrw": 448200,
+        "modelImages": [
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-1.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-2.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-3.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-4.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-5.webp"
+        ]
       },
       {
         "color": "College Green",
@@ -11833,7 +15598,11 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 34800,
         "costKrw": 354000,
-        "priceKrw": 448200
+        "priceKrw": 448200,
+        "modelImages": [
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-flannel-grey-heather-model-1.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-flannel-grey-heather-model-2.webp"
+        ]
       },
       {
         "color": "Hunter Navy",
@@ -11950,11 +15719,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing-sweaters/cable-knit-wool-cashmere-polo-sweater/100058394.html",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -11973,7 +15744,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 39800,
         "costKrw": 404000,
-        "priceKrw": 511400
+        "priceKrw": 511400,
+        "modelImages": [
+          "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-authentic-cream-model-1.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-authentic-cream-model-2.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-authentic-cream-model-3.webp"
+        ]
       },
       {
         "color": "Collection Camel Melange",
@@ -12009,7 +15785,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 39800,
         "costKrw": 404000,
-        "priceKrw": 511400
+        "priceKrw": 511400,
+        "modelImages": [
+          "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-flannel-grey-heather-model-1.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-flannel-grey-heather-model-2.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-flannel-grey-heather-model-3.webp"
+        ]
       }
     ]
   },
@@ -12039,8 +15820,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Reimagining Polo's iconic cable‑knit sweater, this jacket is crafted from a luxurious Italian wool‑and‑cashmere blend with a fully lined, lightly filled quilted twill interior.",
-            "Engraved logo buttons accent the snapped placket, complemented by rib‑knit trim and our signature embroidered Pony at the chest."
+            "폴로의 상징적인 케이블 니트 스웨터를 재해석한 재킷으로, 고급스러운 이탈리아산 울·캐시미어 혼방에 가볍게 충전한 퀼팅 트윌 안감을 전체에 댔습니다.",
+            "로고를 새긴 단추가 스냅 플래킷을 장식하고, 리브 니트 트림과 가슴의 시그니처 포니 자수가 어우러집니다."
           ]
         }
       ],
@@ -12048,11 +15829,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-snapped-jacket/100095962.html?cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -12131,11 +15914,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing-sweaters/cable-knit-wool-cashmere-sweater/648895.html",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -12221,7 +16006,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Cable-knit with a soft wool-and-cashmere-blend, this medium-weight V-neck sweater is designed in a slim silhouette and accented by our signature embroidered Pony."
+            "부드러운 울·캐시미어 혼방을 케이블 니트로 짠 미디엄 웨이트 브이넥 스웨터로, 슬림한 실루엣에 시그니처 포니 자수를 넣었습니다."
           ]
         }
       ],
@@ -12229,11 +16014,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -12270,7 +16057,11 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 29800,
         "costKrw": 304000,
-        "priceKrw": 384900
+        "priceKrw": 384900,
+        "modelImages": [
+          "/images/products/polo-cable-knit-wool-cashmere-v-neck-sweater-women-cream-model-1.webp",
+          "/images/products/polo-cable-knit-wool-cashmere-v-neck-sweater-women-cream-model-2.webp"
+        ]
       },
       {
         "color": "Hunter Navy",
@@ -12354,7 +16145,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "The timeless silhouette of this V-neck cardigan is complemented by the exceptional softness of cashmere, a substantial jersey stitch, and elongated rib-knit trims."
+            "변함없는 실루엣의 브이넥 카디건으로, 캐시미어의 뛰어난 부드러움과 도톰한 저지 조직, 길게 뺀 리브 니트 트림이 어우러집니다."
           ]
         }
       ],
@@ -12362,11 +16153,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/cashmere-v-neck-cardigan/100102780.html?cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -12415,8 +16208,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "This short-sleeve sweater pairs a miniature version of our signature cable‑knit motif with classic Henley design elements.",
-            "Knit with medium‑weight cotton yarn, it features a buttoned half-placket finished with lustrous shell buttons and is accented with our signature embroidered Pony."
+            "시그니처 케이블 니트 모티프를 작게 줄여 클래식 헨리 디자인과 짝지은 반소매 스웨터입니다.",
+            "미디엄 웨이트 면사로 짰으며, 광택 있는 자개 단추로 마감한 하프 플래킷과 시그니처 포니 자수가 특징입니다."
           ]
         }
       ],
@@ -12424,11 +16217,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/mini-cable-short-sleeve-henley-sweater/100087725.html?dwvar100087725_colorname=Hunter%20Navy&cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -12478,8 +16273,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Finely crafted with thick-gauge wool-and-cashmere–blend yarns, this crewneck sweater showcases an intarsia-knit and embroidered version of the iconic Polo Bear in a signature Ralph Lauren ensemble.",
-            "Our monogram logo is cross-stitched at the left hem."
+            "굵은 게이지의 울·캐시미어 혼방 원사로 정교하게 짠 크루넥 스웨터로, 랄프 로렌 시그니처 차림의 Polo Bear를 인타르시아 니트와 자수로 표현했습니다.",
+            "왼쪽 밑단에 모노그램 로고를 크로스 스티치로 넣었습니다."
           ]
         }
       ],
@@ -12487,11 +16282,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/polo-bear-wool-cashmere-sweater/100087723.html?cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -12511,7 +16308,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 52800,
         "costKrw": 534000,
-        "priceKrw": 676000
+        "priceKrw": 676000,
+        "modelImages": [
+          "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-1.webp",
+          "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-2.webp",
+          "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-3.webp",
+          "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-4.webp"
+        ]
       }
     ]
   },
@@ -12541,14 +16344,19 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Slim Fit: a narrow shoulder and gently tapered waist.",
-            "Intended to hit at the hip.",
-            "US size 8 has a 27.5\" back body length and a 33\" sleeve length.",
-            "Back body length and sleeve length are taken from the center back of the neck.",
-            "Sleeve length changes 0.25\" between sizes.",
-            "Point collar.",
+            "슬림 핏 — 좁은 어깨와 완만하게 좁아지는 허리",
+            "엉덩이에 닿는 기장입니다.",
+            "US 8 사이즈 기준 뒤 총장 27.5\"(약 69.9cm), 소매 길이 33\"(약 83.8cm)입니다.",
+            "포인트 칼라",
             "단추 여밈 플래킷",
-            "Long sleeves with buttoned barrel cuffs."
+            "단추 배럴 커프스를 단 긴소매"
+          ]
+        },
+        {
+          "label": "실측",
+          "values": [
+            "뒤 총장과 소매 길이는 목 뒤 중앙에서 잰 값입니다.",
+            "소매 길이는 사이즈마다 0.25\"(약 0.6cm)씩 달라집니다."
           ]
         }
       ],
@@ -12610,18 +16418,23 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Stretch Slim Fit: a narrow shoulder and gently tapered waist reinforced by stretch.",
-            "Intended to hit at the hip.",
-            "US size 8 has a 28.5\" back body length and a 33\" sleeve length.",
-            "Body length and sleeve length are taken from the center back of the neck.",
-            "Sleeve length changes 0.25\" between sizes.",
-            "Button-down point collar.",
+            "스트레치 슬림 핏 — 좁은 어깨와 완만하게 좁아지는 허리에 신축성을 더함",
+            "엉덩이에 닿는 기장입니다.",
+            "US 8 사이즈 기준 뒤 총장 28.5\"(약 72.4cm), 소매 길이 33\"(약 83.8cm)입니다.",
+            "버튼다운 포인트 칼라",
             "단추 여밈 플래킷",
-            "Long sleeves with buttoned barrel cuffs.",
-            "Back yoke.",
-            "Shirttail hem.",
-            "Multicolored signature embroidered Pony at the left chest.",
-            "Model is 5'10\" (178 cm) and wears a US size 4."
+            "단추 배럴 커프스를 단 긴소매",
+            "등판 요크",
+            "셔츠테일 밑단",
+            "왼쪽 가슴에 멀티컬러 시그니처 포니 자수",
+            "모델 키 178cm · US 4 사이즈 착용"
+          ]
+        },
+        {
+          "label": "실측",
+          "values": [
+            "총장과 소매 길이는 목 뒤 중앙에서 잰 값입니다.",
+            "소매 길이는 사이즈마다 0.25\"(약 0.6cm)씩 달라집니다."
           ]
         }
       ],
@@ -12629,11 +16442,17 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing-shirts-blouses/stretch-slim-fit-striped-oxford-shirt/100027249.html",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "00",
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18"
     ],
     "variants": [
       {
@@ -12682,8 +16501,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "디테일",
           "values": [
-            "Knit with thick-gauge wool-blend yarn, this relaxed-fitting sweater is modeled after the classic striped rugby shirt, with a contrast collar, split placket, and lustrous shell buttons.",
-            "Our signature embroidered Pony accents the left chest."
+            "굵은 게이지 울 혼방 원사로 짠 릴랙스드 핏 스웨터로, 클래식한 줄무늬 럭비 셔츠를 본떠 배색 칼라, 트임 플래킷, 광택 있는 자개 단추를 달았습니다.",
+            "왼쪽 가슴에 시그니처 포니 자수를 넣었습니다."
           ]
         }
       ],
@@ -12691,11 +16510,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/women-clothing/striped-wool-blend-rugby-sweater/100087697.html?cgid=women-clothing",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
@@ -12719,6 +16540,71 @@ export const CATALOG: CatalogProduct[] = [
     ]
   },
   {
+    "slug": "polo-water-resistant-packable-hooded-jacket-women",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Water-Resistant Packable Hooded Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": "겉감 및 안감: 100% 나일론. Fill: 100% 리사이클 폴리에스터.",
+    "care": "기계 세탁 가능.",
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 39800,
+    "costKrw": 404000,
+    "priceKrw": 481000,
+    "krRetailKrw": null,
+    "shippingKrw": 79000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "Made with water-repellent fabric, this quilted jacket features an insulating fill and a removable drawstring hood.",
+            "It packs into its own pocket for easy storage and transport."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/women-clothing/water-resistant-packable-hooded-jacket/100029516.html?cgid=women-clothing"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/women-clothing/water-resistant-packable-hooded-jacket/100029516.html?cgid=women-clothing",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "RL Navy",
+        "colorKo": "RL 네이비",
+        "sku": "100029516-RL-NAVY",
+        "cardImage": "/images/products/polo-water-resistant-packable-hooded-jacket-women-rl-navy-card.webp",
+        "detailImages": [
+          "/images/products/polo-water-resistant-packable-hooded-jacket-women-rl-navy.webp",
+          "/images/products/polo-water-resistant-packable-hooded-jacket-women-rl-navy-2.webp",
+          "/images/products/polo-water-resistant-packable-hooded-jacket-women-rl-navy-3.webp",
+          "/images/products/polo-water-resistant-packable-hooded-jacket-women-rl-navy-4.webp",
+          "/images/products/polo-water-resistant-packable-hooded-jacket-women-rl-navy-5.webp",
+          "/images/products/polo-water-resistant-packable-hooded-jacket-women-rl-navy-6.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/women-clothing/water-resistant-packable-hooded-jacket/100029516.html?cgid=women-clothing",
+        "smartstoreUrl": null,
+        "cadCents": 39800,
+        "costKrw": 404000,
+        "priceKrw": 481000
+      }
+    ]
+  },
+  {
     "slug": "lululemon-adapted-state-track-jacket",
     "brand": "lululemon",
     "brandSlug": "lululemon",
@@ -12727,8 +16613,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 86% 폴리에스터 (리사이클), 14% 엘라스테인",
+    "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 5900,
     "costKrw": 65000,
@@ -12737,19 +16623,38 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Adapted State Track Jacket | Women's Coats & Jackets | lululemon Style Number nvc0s6az98 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
-      "groups": [],
+      "groups": [
+        {
+          "label": "특징",
+          "values": [
+            "릴랙스드 핏, 힙 기장",
+            "여유가 조금 더 있는 넉넉한 핏",
+            "허리선 아래로 내려와 일상에 적당한 커버력",
+            "숨은 휴대폰 수납칸이 있는 지퍼 손 포켓",
+            "걸어 두기 편한 행거 루프",
+            "가벼운 Swift 원단",
+            "가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "빠른 건조"
+          ]
+        }
+      ],
       "sourceUrl": "https://shop.lululemon.com/en-ca/p/adapted-state-track-jacket/nvc0s6az98?fp=1&color=0001"
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/adapted-state-track-jacket/nvc0s6az98?fp=1&color=0001",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -12792,26 +16697,26 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Cold-Weather Running Thermal Tight 29\" | Women's Leggings/Tights | lululemon Style Number nueby391we # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 29\" Length",
-            "Full length intended to sit at ankle",
-            "Side drop-in pockets",
-            "Zippered pockets on the back waistband and leg",
-            "Continuous drawcord",
-            "Zippers at the cuff make them easy to get on and off quickly",
-            "Reflective design elements",
-            "Warm Brushed Fabric",
-            "Sweat-wicking",
-            "Quick-drying",
-            "Four-way stretch",
-            "Brushed interior for added warmth",
-            "Water-repellent panels"
+            "하이라이즈, 29\" 기장",
+            "발목까지 오는 풀 기장",
+            "옆 오픈 포켓",
+            "뒤 허리밴드와 다리에 지퍼 포켓",
+            "끊김 없는 허리 드로코드",
+            "밑단 지퍼로 빠르게 입고 벗기 편함",
+            "반사 디자인 요소",
+            "따뜻한 기모 원단",
+            "땀 흡수·배출",
+            "빠른 건조",
+            "4방향 스트레치",
+            "보온을 더하는 안쪽 기모",
+            "발수 패널"
           ]
         }
       ],
@@ -12819,11 +16724,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/cold-weather-running-thermal-tight-29/nueby391we?fp=1&color=0001",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -12868,22 +16776,22 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Dance Studio Mid-Rise Pant *Regular | Women's Pants | lululemon Style Number otn3hu9suf # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Mid Rise, Full Length",
-            "Classic fit is an easy fit that floats away from your body",
-            "31.5\" inseam, intended to sit below ankle for heights of 5'5\"–5'8\"",
-            "Hand pockets, one with a hidden pocket for small items",
-            "Waistband drawcord helps you customize the fit",
-            "Hem drawcords let you adjust your look",
-            "Lightweight Swift Fabric",
-            "Lightweight",
-            "Two-way stretch"
+            "미드라이즈, 풀 기장",
+            "몸에서 살짝 떨어지는 편안한 클래식 핏",
+            "인심 31.5\", 키 165–173cm 기준 발목 아래까지 오는 기장",
+            "손 포켓, 한쪽에 작은 소지품용 숨은 포켓",
+            "허리 드로코드로 핏 조절",
+            "밑단 드로코드로 실루엣 조절",
+            "가벼운 Swift 원단",
+            "가벼움",
+            "2방향 스트레치"
           ]
         }
       ],
@@ -12891,11 +16799,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -13091,7 +17002,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 6900,
         "costKrw": 75000,
-        "priceKrw": 95000
+        "priceKrw": 95000,
+        "modelImages": [
+          "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-1.webp",
+          "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-2.webp",
+          "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-3.webp",
+          "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-4.webp"
+        ]
       },
       {
         "color": "Sheer Oak",
@@ -13211,29 +17128,29 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Daydrift Low-Rise Extra-Wide Leg Trouser Regular *Herringbone | Women's Trousers | lululemon Style Number isro2smliz # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Low Rise, Full Length",
-            "Relaxed fit is roomy through glutes and thighs",
-            "Extra-wide leg",
-            "31.5\" inseam, intended to puddle at shoes for heights of 5'5\"-5'8\"",
-            "Hand pockets, one with a card sleeve",
-            "Back welt pockets are stitched closed—snip open to use",
-            "Cinch the interior drawcord to customize your fit",
-            "Faux fly",
-            "Functional belt loops",
-            "Cottony-Soft Herringbone Luon™ Fabric",
-            "Cottony soft",
-            "Sweat-wicking",
-            "Four-way stretch",
-            "Supportive",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "로우라이즈, 풀 기장",
+            "엉덩이와 허벅지가 넉넉한 릴랙스드 핏",
+            "엑스트라 와이드 레그",
+            "인심 31.5\", 키 165–173cm 기준 신발 위로 자연스럽게 주름지는 기장",
+            "손 포켓, 한쪽에 카드 수납칸",
+            "뒤 웰트 포켓은 박음질로 막혀 있음 — 실을 뜯어 사용",
+            "안쪽 드로코드로 핏 조절",
+            "페이크 플라이",
+            "실제로 쓸 수 있는 벨트 고리",
+            "면처럼 부드러운 헤링본 Luon™ 원단",
+            "면처럼 부드러움",
+            "땀 흡수·배출",
+            "4방향 스트레치",
+            "잡아 주는 착용감",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -13241,6 +17158,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/daydrift-low-ex-wide-leg-trouser-regular-herring/isro2smliz?color=82018",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -13286,7 +17204,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 15800,
         "costKrw": 164000,
-        "priceKrw": 207600
+        "priceKrw": 207600,
+        "modelImages": [
+          "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-1.webp",
+          "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-2.webp",
+          "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-3.webp",
+          "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-4.webp"
+        ]
       }
     ]
   },
@@ -13309,27 +17233,27 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Define Cropped Hooded Jacket *Nulu | Women's Hoodies & Sweatshirts | lululemon Style Number q04l5g0s43 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Slim Fit, Waist Length",
-            "Skims your body",
-            "Not too short, not too long, just right around the waistband",
-            "Zippered pockets",
-            "Thumbholes and Cuffins™ keep sleeves down and chills out",
-            "Locker loop for easy hanging",
-            "Zipper garage keeps chafe in check",
-            "Elastic zipper pull doubles as an emergency hair tie",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "슬림 핏, 허리 기장",
+            "몸선을 따라 가볍게 떨어짐",
+            "허리밴드에 딱 맞는, 짧지도 길지도 않은 기장",
+            "지퍼 포켓",
+            "엄지 구멍과 Cuffins™로 소매가 올라가지 않고 손이 따뜻함",
+            "걸어 두기 편한 행거 루프",
+            "지퍼 가리개로 쓸림 방지",
+            "비상용 머리끈이 되는 고무 지퍼 풀",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -13337,11 +17261,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -13362,7 +17289,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 14800,
         "costKrw": 154000,
-        "priceKrw": 183400
+        "priceKrw": 183400,
+        "modelImages": [
+          "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-1.webp",
+          "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-2.webp",
+          "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-3.webp",
+          "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-4.webp"
+        ]
       },
       {
         "color": "Cherry Ember Mirror Silver Mirror Silver",
@@ -13529,27 +17462,27 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Define Cropped Jacket *Nulu | Women's Coats & Jackets | lululemon Style Number oo2vz3qc01 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Slim Fit, Waist Length",
-            "Skims your body",
-            "Not too short, not too long, just right around the waistband",
-            "Zippered pockets",
-            "Thumbholes and Cuffins™ keep sleeves down and chills out",
-            "Locker loop for easy hanging",
-            "Zipper garage keeps chafe in check",
-            "Elastic zipper pull doubles as an emergency hair tie",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "슬림 핏, 허리 기장",
+            "몸선을 따라 가볍게 떨어짐",
+            "허리밴드에 딱 맞는, 짧지도 길지도 않은 기장",
+            "지퍼 포켓",
+            "엄지 구멍과 Cuffins™로 소매가 올라가지 않고 손이 따뜻함",
+            "걸어 두기 편한 행거 루프",
+            "지퍼 가리개로 쓸림 방지",
+            "비상용 머리끈이 되는 고무 지퍼 풀",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -13557,11 +17490,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -13808,7 +17744,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 10400,
         "costKrw": 110000,
-        "priceKrw": 131000
+        "priceKrw": 131000,
+        "modelImages": [
+          "/images/products/lululemon-define-cropped-jacket-nulu-light-ivory-gold-gold-model-1.webp",
+          "/images/products/lululemon-define-cropped-jacket-nulu-light-ivory-gold-gold-model-2.webp",
+          "/images/products/lululemon-define-cropped-jacket-nulu-light-ivory-gold-gold-model-3.webp"
+        ]
       },
       {
         "color": "Mahogany Muse",
@@ -14053,27 +17994,27 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Define Jacket *Luon | Women's Coats & Jackets | lululemon Style Number vd1eldejjq # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Slim Fit, Hip Length",
-            "Skims your body",
-            "Sits below the waistband for moderate, everyday coverage",
-            "Zippered pockets",
-            "Thumbholes and Cuffins™ keep sleeves down and chills out",
-            "Locker loop for easy hanging",
-            "Zipper garage keeps chafe in check",
-            "Elastic zipper pull doubles as an emergency hair tie",
-            "Cottony-Soft Feel, Luon™ Fabric",
-            "Cottony soft",
-            "Sweat-wicking",
-            "Four-way stretch",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "슬림 핏, 힙 기장",
+            "몸선을 따라 가볍게 떨어짐",
+            "허리선 아래로 내려와 일상에 적당한 커버력",
+            "지퍼 포켓",
+            "엄지 구멍과 Cuffins™로 소매가 올라가지 않고 손이 따뜻함",
+            "걸어 두기 편한 행거 루프",
+            "지퍼 가리개로 쓸림 방지",
+            "비상용 머리끈이 되는 고무 지퍼 풀",
+            "면처럼 부드러운 Luon™ 원단",
+            "면처럼 부드러움",
+            "땀 흡수·배출",
+            "4방향 스트레치",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -14081,11 +18022,17 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket/vd1eldejjq?fp=1&color=0001",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
     ],
     "variants": [
       {
@@ -14130,27 +18077,27 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Define Jacket *Nulu | Women's Coats & Jackets | lululemon Style Number hnsjuvo8dn # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Slim Fit, Hip Length",
-            "Skims your body",
-            "Sits below the waistband for moderate, everyday coverage",
-            "Zippered pockets",
-            "Thumbholes and Cuffins™ keep sleeves down and chills out",
-            "Locker loop for easy hanging",
-            "Zipper garage keeps chafe in check",
-            "Elastic zipper pull doubles as an emergency hair tie",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Sweat-wicking",
-            "Four-way stretch",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "슬림 핏, 힙 기장",
+            "몸선을 따라 가볍게 떨어짐",
+            "허리선 아래로 내려와 일상에 적당한 커버력",
+            "지퍼 포켓",
+            "엄지 구멍과 Cuffins™로 소매가 올라가지 않고 손이 따뜻함",
+            "걸어 두기 편한 행거 루프",
+            "지퍼 가리개로 쓸림 방지",
+            "비상용 머리끈이 되는 고무 지퍼 풀",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "땀 흡수·배출",
+            "4방향 스트레치",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -14158,11 +18105,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=71917",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -14204,7 +18154,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 7900,
         "costKrw": 85000,
-        "priceKrw": 101200
+        "priceKrw": 101200,
+        "modelImages": [
+          "/images/products/lululemon-define-jacket-nulu-black-model-1.webp",
+          "/images/products/lululemon-define-jacket-nulu-black-model-2.webp",
+          "/images/products/lululemon-define-jacket-nulu-black-model-3.webp"
+        ]
       },
       {
         "color": "Black Gold Gold",
@@ -14694,7 +18649,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 7900,
         "costKrw": 85000,
-        "priceKrw": 101200
+        "priceKrw": 101200,
+        "modelImages": [
+          "/images/products/lululemon-define-jacket-nulu-white-model-1.webp",
+          "/images/products/lululemon-define-jacket-nulu-white-model-2.webp",
+          "/images/products/lululemon-define-jacket-nulu-white-model-3.webp"
+        ]
       }
     ]
   },
@@ -14839,29 +18799,29 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Fast and Free 6-Pocket High-Rise Tight 28\" *Updated Design | Women's Leggings/Tights | lululemon Style Number lnnniy2ji8 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 28\" Length",
-            "Full length intended to sit at ankle",
-            "Updated waistband storage system features three drop-in pockets and one back zippered pocket",
-            "A rebalanced and bonded waistband provides a lighter on-body feel",
-            "Continuous drawcord",
-            "No inseam for a smooth stride",
-            "Side drop-in pockets",
-            "Pass a lightweight layer though the back waistband pocket under the bartack when you're in a pinch",
-            "Reflective design elements",
-            "Sleek and Weightless Nulux™ Fabric",
-            "Weightless coverage",
-            "Engineered four-way stretch",
-            "Quick-drying",
-            "Sweat-wicking",
-            "Feels sleek and cool to the touch",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 28\" 기장",
+            "발목까지 오는 풀 기장",
+            "오픈 포켓 3개와 뒤 지퍼 포켓 1개로 바뀐 허리밴드 수납",
+            "무게를 다시 나누고 본딩한 허리밴드로 더 가벼운 착용감",
+            "끊김 없는 허리 드로코드",
+            "안쪽 솔기가 없어 매끄러운 보폭",
+            "옆 오픈 포켓",
+            "달리는 중 가벼운 겉옷을 뒤 허리밴드 포켓의 바택 아래로 끼워 보관 가능",
+            "반사 디자인 요소",
+            "매끈하고 가벼운 Nulux™ 원단",
+            "가벼운 커버력",
+            "설계된 4방향 스트레치",
+            "빠른 건조",
+            "땀 흡수·배출",
+            "매끈하고 시원한 촉감",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -14869,11 +18829,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -15191,21 +19154,21 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Flannel Jacket | Women's Coats & Jackets | lululemon Style Number fzed06nf3n # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Relaxed Fit, Hip Length",
-            "A loose fit with a little extra room",
-            "Sits below the waistband for moderate, everyday coverage",
-            "Hand pockets, one with a hidden card sleeve",
-            "Cinchable shockcord hem",
-            "Soft Flannel Fabric",
-            "Soft",
-            "Warm"
+            "릴랙스드 핏, 힙 기장",
+            "여유가 조금 더 있는 넉넉한 핏",
+            "허리선 아래로 내려와 일상에 적당한 커버력",
+            "손 포켓, 한쪽에 숨은 카드 수납칸",
+            "조일 수 있는 쇼크코드 밑단",
+            "부드러운 플란넬 원단",
+            "부드러움",
+            "한 겹 더 따뜻한 PrimaLoft® 충전재"
           ]
         }
       ],
@@ -15213,6 +19176,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/flannel-jacket/fzed06nf3n?color=79451",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -15302,21 +19266,21 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Flannel Mid-Rise Pant | Women's Pants | lululemon Style Number okkbo5gxvh # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Mid Rise, Full Length",
-            "Relaxed fit is roomy through glutes and thighs",
-            "Hand pockets with hidden card sleeve",
-            "Internal drawcord lets you customize your fit",
-            "Cinchable shockcord hems",
-            "Soft Flannel Fabric",
-            "Soft",
-            "Warm"
+            "미드라이즈, 풀 기장",
+            "엉덩이와 허벅지가 넉넉한 릴랙스드 핏",
+            "숨은 카드 수납칸이 있는 손 포켓",
+            "안쪽 드로코드로 핏 조절",
+            "조일 수 있는 쇼크코드 밑단",
+            "부드러운 플란넬 원단",
+            "부드러움",
+            "따뜻함"
           ]
         }
       ],
@@ -15324,6 +19288,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/flannel-mid-rise-pant/okkbo5gxvh?color=79451",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -15394,23 +19359,23 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the FlexyFlex Strappy Longline Yoga Bra *Light Support, A–C Cups | Women's Bras | lululemon Style Number op6ll8m0bv # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Light Support, A–C Cups",
-            "Intended for low-impact activities",
-            "Bonded underband won't constrict, dig in, or ride up",
-            "Pockets for optional, removable cups",
-            "Super-Soft Fabric",
-            "Super-soft on the outside with a luxuriously sleek lining",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Quick-drying",
-            "Added Lycra® fibre provides enhanced stretch and excellent shape retention over time"
+            "라이트 서포트, A–C컵",
+            "저강도 운동용",
+            "본딩 밑밴드 — 조이거나 파고들거나 말려 올라가지 않음",
+            "탈착식 컵을 넣을 수 있는 포켓",
+            "아주 부드러운 원단",
+            "겉은 아주 부드럽고 안감은 매끄러움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "빠른 건조",
+            "늘어남과 형태 유지가 오래가는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -15418,11 +19383,9 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/flexyflex-strappy-long-yoga-bra-light-support-ac/op6ll8m0bv?color=27148&fp=1",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "XXS/XS",
+      "S/M",
+      "L/XL"
     ],
     "variants": [
       {
@@ -15634,7 +19597,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": "안감: 79% 폴리아미드, 21% 라이크라 엘라스테인",
+    "material": "겉감: 80% 폴리아미드, 20% 라이크라 엘라스테인",
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 4900,
@@ -15644,23 +19607,23 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the FlexyFlex Strappy Yoga Bra *Light Support, A-C Cups | Women's Bras | lululemon Style Number tcfhq4un3y # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Light Support, A–C Cups",
-            "Intended for low-impact activities",
-            "Bonded underband won't constrict, dig in, or ride up",
-            "Pockets for optional, removable cups",
-            "Super-Soft Fabric",
-            "Super-soft on the outside with a luxuriously sleek lining",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Quick-drying",
-            "Added Lycra® fibre provides enhanced stretch and excellent shape retention over time"
+            "라이트 서포트, A–C컵",
+            "저강도 운동용",
+            "본딩 밑밴드 — 조이거나 파고들거나 말려 올라가지 않음",
+            "탈착식 컵을 넣을 수 있는 포켓",
+            "아주 부드러운 원단",
+            "겉은 아주 부드럽고 안감은 매끄러움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "빠른 건조",
+            "늘어남과 형태 유지가 오래가는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -15668,11 +19631,9 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/flexyflex-strappy-yoga-bra-light-ac-cups/tcfhq4un3y?color=76950&fp=1",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "XXS/XS",
+      "S/M",
+      "L/XL"
     ],
     "variants": [
       {
@@ -15966,24 +19927,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Flow Y Bra Light Support, C/D Cup *Updated Design | Women's Bras | lululemon Style Number n1zi25r1vw # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Light Support, C/D Cups, Updated Design",
-            "Intended for low-impact activities",
-            "Some slight adjustments have been made to this bra's design—we smoothed out the fabric under the bust, reshaped the back strap, and removed the darts to create a sleeker look and improved fit.",
-            "Lightweight elastic underband is thoughtfully constructed to optimize comfort with low-profile seams and soft, brushed fabric",
-            "Optional, removable cups provide coverage and shaping. Insert cups into the laser-cut pocket openings on the inside of bra",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "라이트 서포트, C/D컵, 디자인 개선",
+            "저강도 운동용",
+            "가슴 아래 원단을 매끈하게 정리하고, 뒤 스트랩 모양을 바꾸고, 다트를 없애 더 깔끔한 모양과 나은 핏으로 디자인을 조금 다듬었습니다.",
+            "솔기를 낮게 잡고 부드러운 기모 원단을 쓴 가벼운 고무 밑밴드",
+            "탈착식 컵으로 커버력과 모양 보완 — 브라 안쪽 레이저 커팅 포켓에 넣어 사용",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -15991,6 +19952,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/flow-y-bra-light-support-cd-cup-updated-design/n1zi25r1vw?fp=1&color=80064",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -16217,22 +20179,22 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Flow Y Bra Nulu *Light Support, A–C Cups | Women's Bras | lululemon Style Number dyg89zdqvr # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Light Support, A–C Cups",
-            "Intended for low-impact activities",
-            "Pockets for optional, removable cups",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "라이트 서포트, A–C컵",
+            "저강도 운동용",
+            "탈착식 컵을 넣을 수 있는 포켓",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -16240,11 +20202,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/flow-y-bra-nulu/dyg89zdqvr?fp=1&color=31382",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -16592,24 +20556,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Groove High-Rise Wide-Leg Pant *Regular | Women's Pants | lululemon Style Number gdpt9tqn0j # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, Full Length",
-            "Sits away from body, hip to hem",
-            "32.5\" inseam, intended to skim the floor for heights of 5'5\"-5'8\"",
-            "Hand pockets, one with a hidden card sleeve",
-            "Waistband drawcord helps you customize the fit",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 풀 기장",
+            "엉덩이부터 밑단까지 몸에서 떨어지는 실루엣",
+            "인심 32.5\", 키 165–173cm 기준 바닥에 살짝 닿는 기장",
+            "손 포켓, 한쪽에 숨은 카드 수납칸",
+            "허리 드로코드로 핏 조절",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -16617,11 +20581,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -16818,24 +20785,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Groove Nulu High-Rise Flared Pant *Regular | Women's Leggings/Tights | lululemon Style Number t0soheeog1 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, Full Length",
-            "Hugs your body from waist to knee",
-            "Flares out from the knee to hem",
-            "32.5\" inseam, intended to skim the floor for heights of 5'5\"-5'8\"",
-            "Back drop-in waistband pocket holds a card, key, or cell phone",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 풀 기장",
+            "허리부터 무릎까지 몸에 밀착",
+            "무릎부터 밑단까지 플레어",
+            "인심 32.5\", 키 165–173cm 기준 바닥에 살짝 닿는 기장",
+            "카드·열쇠·휴대폰이 들어가는 뒤 허리밴드 오픈 포켓",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -16843,11 +20810,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-nulu-high-rise-flared-pant-regular/t0soheeog1?color=0001&fp=1",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -16886,7 +20856,11 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 7900,
         "costKrw": 85000,
-        "priceKrw": 107600
+        "priceKrw": 107600,
+        "modelImages": [
+          "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-black-model-1.webp",
+          "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-black-model-2.webp"
+        ]
       },
       {
         "color": "Burgundy Bay",
@@ -16981,7 +20955,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 7900,
         "costKrw": 85000,
-        "priceKrw": 107600
+        "priceKrw": 107600,
+        "modelImages": [
+          "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-mahogany-muse-model-1.webp",
+          "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-mahogany-muse-model-2.webp",
+          "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-mahogany-muse-model-3.webp"
+        ]
       },
       {
         "color": "Moonlit Green",
@@ -17184,7 +21163,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "bottom",
     "originCountry": null,
     "originNote": null,
-    "material": "겉감: 94% Lenzing Modal, 6% 엘라스테인",
+    "material": "겉감: 94% Lenzing 모달, 6% 엘라스테인",
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 8800,
@@ -17194,22 +21173,22 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Hold Tight Hooded Half Zip | Women's Hoodies & Sweatshirts | lululemon Style Number gr3vc2laou # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Tight Fit, Waist Length",
-            "Contours your body",
-            "Not too short, not too long, just right around the waistband",
-            "Soft Ribbed Modal Fabric",
-            "Soft, ribbed texture",
-            "Four-way stretch",
-            "Quick-drying",
-            "Naturally breathable",
-            "Added elastane improves stretch and shape retention"
+            "타이트 핏, 허리 기장",
+            "몸선을 따라 감싸는 핏",
+            "허리밴드에 딱 맞는, 짧지도 길지도 않은 기장",
+            "부드러운 골지 모달 원단",
+            "부드러운 골지 질감",
+            "4방향 스트레치",
+            "빠른 건조",
+            "자연스러운 통기성",
+            "늘어남과 형태 유지를 돕는 엘라스테인 함유"
           ]
         }
       ],
@@ -17241,7 +21220,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 8800,
         "costKrw": 94000,
-        "priceKrw": 119000
+        "priceKrw": 119000,
+        "modelImages": [
+          "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-1.webp",
+          "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-2.webp",
+          "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-3.webp",
+          "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-4.webp"
+        ]
       },
       {
         "color": "Heathered Vapor",
@@ -17424,23 +21409,23 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the License to Train High-Rise Tight 25\" *Panelled | Women's Leggings/Tights | lululemon Style Number m5n7o7xtmq # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 25\" Length",
-            "Intended to sit above ankle",
-            "No front seam for a flat, smooth silhouette",
-            "Front liner panel for extra coverage",
-            "Quick-Dry Everlux™ Fabric Panels",
-            "Everlux™ fabric panels are quick-drying",
-            "Breathable",
-            "Sweat-wicking",
-            "Soft, brushed feel",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 25\" 기장",
+            "발목 위로 오는 기장",
+            "앞 솔기가 없어 평평하고 매끈한 실루엣",
+            "커버력을 높이는 앞 안감 패널",
+            "빠르게 마르는 Everlux™ 원단 패널",
+            "빠르게 마르는 Everlux™ 원단 패널",
+            "통기성",
+            "땀 흡수·배출",
+            "부드러운 기모 촉감",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -17448,11 +21433,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/license-to-train-high-rise-tight-25-panelled/m5n7o7xtmq?fp=1&color=74110",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -17516,21 +21504,21 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Like a Cloud Longline Bra *Light Support, B/C Cup | Women's Bras | lululemon Style Number xmjljm9uz6 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Light Support, B/C Cups",
-            "Intended for low-impact activities",
-            "Moulded foam cups are lightweight and malleable",
-            "Sweat-Wicking Fabric",
-            "Sweat-wicking",
-            "Soft",
-            "Four-way stretch",
-            "Quick-drying"
+            "라이트 서포트, B/C컵",
+            "저강도 운동용",
+            "가볍고 몸에 맞게 휘는 몰드 폼 컵",
+            "땀 흡수·배출 원단",
+            "땀 흡수·배출",
+            "부드러움",
+            "4방향 스트레치",
+            "빠른 건조"
           ]
         }
       ],
@@ -17538,11 +21526,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -17896,21 +21886,21 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Like a Cloud Ribbed Longline Bra *Light Support, B/C Cup | Women's Bras | lululemon Style Number r87o9p1njr # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Light Support, B/C Cups",
-            "Intended for low-impact activities",
-            "Moulded foam cups are lightweight and malleable",
-            "Sweat-Wicking Ribbed Fabric",
-            "Sweat-wicking",
-            "Quick-drying",
-            "Four-way stretch",
-            "Smooth, ribbed texture"
+            "라이트 서포트, B/C컵",
+            "저강도 운동용",
+            "가볍고 몸에 맞게 휘는 몰드 폼 컵",
+            "땀 흡수·배출 골지 원단",
+            "땀 흡수·배출",
+            "빠른 건조",
+            "4방향 스트레치",
+            "매끈한 골지 질감"
           ]
         }
       ],
@@ -17918,11 +21908,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -18225,24 +22217,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Mist Over Windbreaker | Women's Coats & Jackets | lululemon Style Number fihguysl86 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Slim Fit, Hip Length",
-            "Slim fit skims your body",
-            "Zippered hand pockets",
-            "Large, zippered back pocket with a hidden phone sleeve",
-            "No-bounce loop keeps your hood in place",
-            "Thumbholes",
-            "Water-Repellent Fabric",
-            "Water-repellent",
-            "Four-way stretch",
-            "UV protective",
-            "UPF 40+ provides very good UV protection to only covered areas. This item's protection may be reduced with use, or if it gets stretched or wet. Sun exposure causes skin damage"
+            "슬림 핏, 힙 기장",
+            "몸선을 따라 가볍게 떨어지는 슬림 핏",
+            "지퍼 손 포켓",
+            "숨은 휴대폰 수납칸이 있는 큰 등판 지퍼 포켓",
+            "후드가 흔들리지 않게 잡아 주는 루프",
+            "엄지 구멍",
+            "발수 원단",
+            "발수",
+            "4방향 스트레치",
+            "자외선 차단",
+            "UPF 40+는 옷이 덮는 부위만 자외선을 잘 막아 줍니다. 오래 입거나 늘어나거나 젖으면 차단력이 떨어질 수 있습니다. 햇빛 노출은 피부를 상하게 합니다."
           ]
         }
       ],
@@ -18250,11 +22242,17 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
     ],
     "variants": [
       {
@@ -18446,24 +22444,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Polartec 200 Series Fleece Half Zip | Women's Hoodies & Sweatshirts | lululemon Style Number ila31cji15 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Oversized Fit, Hip Length",
-            "An exaggerated fit that feels extra roomy",
-            "Sits below the waistband for moderate, everyday coverage",
-            "Zippered kangaroo pocket with hidden phone sleeve",
-            "High neck for added coverage",
-            "Cinchable hem",
-            "Polartec® 200 Series Fleece Fabric",
-            "Polartec® 200 Series fleece provides warmth without weight",
-            "Naturally breathable",
-            "Has the smooth look and feel of classic fleece",
-            "Polartec® is a registered trademark of MMI-IPCO, LLC"
+            "오버사이즈 핏, 힙 기장",
+            "아주 넉넉하게 과장된 핏",
+            "허리선 아래로 내려와 일상에 적당한 커버력",
+            "숨은 휴대폰 수납칸이 있는 지퍼 캥거루 포켓",
+            "목을 더 덮는 하이넥",
+            "조일 수 있는 밑단",
+            "Polartec® 200 Series 플리스 원단",
+            "무겁지 않게 따뜻한 Polartec® 200 Series 플리스",
+            "자연스러운 통기성",
+            "클래식 플리스처럼 매끈한 겉모양과 촉감",
+            "Polartec®은 MMI-IPCO, LLC의 등록상표입니다."
           ]
         }
       ],
@@ -18471,6 +22469,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -18496,7 +22495,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 14800,
         "costKrw": 154000,
-        "priceKrw": 195000
+        "priceKrw": 195000,
+        "modelImages": [
+          "/images/products/lululemon-polartec-200-series-fleece-half-zip-heathered-bleu-nuit-model-1.webp",
+          "/images/products/lululemon-polartec-200-series-fleece-half-zip-heathered-bleu-nuit-model-2.webp",
+          "/images/products/lululemon-polartec-200-series-fleece-half-zip-heathered-bleu-nuit-model-3.webp"
+        ]
       },
       {
         "color": "Heathered Graphite Grey",
@@ -18619,23 +22623,23 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Scuba Cropped Funnel-Neck Half Zip *Waffle | Women's Hoodies & Sweatshirts | lululemon Style Number brr0e930oy # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Relaxed Fit, Waist Length",
-            "A loose fit with a little extra room",
-            "Not too short, not too long, just right around the waistband",
-            "Kangaroo pocket with a hidden card sleeve",
-            "Zipper garage keeps chafe in check",
-            "Elastic zipper pull doubles as an emergency hair tie",
-            "Thumbholes",
-            "Cotton-Blend Waffle-Knit Fabric",
-            "Waffle-knit fabric is softly textured on the outside",
-            "Smooth against your skin"
+            "릴랙스드 핏, 허리 기장",
+            "여유가 조금 더 있는 넉넉한 핏",
+            "허리밴드에 딱 맞는, 짧지도 길지도 않은 기장",
+            "숨은 카드 수납칸이 있는 캥거루 포켓",
+            "지퍼 가리개로 쓸림 방지",
+            "비상용 머리끈이 되는 고무 지퍼 풀",
+            "엄지 구멍",
+            "면 혼방 와플 니트 원단",
+            "겉은 부드러운 와플 질감",
+            "피부에 닿는 면은 매끈함"
           ]
         }
       ],
@@ -18643,6 +22647,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -18753,7 +22758,11 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 14800,
         "costKrw": 154000,
-        "priceKrw": 195000
+        "priceKrw": 195000,
+        "modelImages": [
+          "/images/products/lululemon-scuba-cropped-funnel-neck-half-zip-waffle-heathered-warm-ash-grey-model-1.webp",
+          "/images/products/lululemon-scuba-cropped-funnel-neck-half-zip-waffle-heathered-warm-ash-grey-model-2.webp"
+        ]
       }
     ]
   },
@@ -18776,28 +22785,28 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Scuba Evolve Classic Full-Zip Hoodie | Women's Hoodies & Sweatshirts | lululemon Style Number lopmi7nqah # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Classic Fit, Hip Length",
-            "This classic fit floats away from your body and feels a touch roomier than our original Scuba Full-Zip Hoodie",
-            "Sits below the waistband for moderate, everyday coverage",
-            "Hand pockets, one with a hidden card sleeve",
-            "Thumbholes",
-            "Elastic zipper pull doubles as an emergency hair tie—remove it from the zipper and pull it out horizontally to snap it into a round elastic for your hair or your wrist",
-            "Improved two-sided zipper guard protects your chin against chafe",
-            "Two-way metal zipper",
-            "Thoughtful design details like discreet stitching, lined pockets, and refined construction give it a clean, elevated look",
-            "Luxuriously Soft Cotton-Blend SuperLoft™ Light Fabric",
-            "Brushed on both sides for luxurious softness",
-            "Naturally breathable",
-            "Cozy fleece interior",
-            "Has a compact, lofty feel and a lighter drape",
-            "Soft ribbed panels at the sides, hem, and cuffs"
+            "클래식 핏, 힙 기장",
+            "몸에서 살짝 떨어지는 클래식 핏 — 기존 Scuba 풀집 후디보다 조금 더 여유 있음",
+            "허리선 아래로 내려와 일상에 적당한 커버력",
+            "손 포켓, 한쪽에 숨은 카드 수납칸",
+            "엄지 구멍",
+            "비상용 머리끈이 되는 고무 지퍼 풀 — 지퍼에서 빼 옆으로 당기면 둥근 고무줄이 되어 머리나 손목에 사용",
+            "턱 쓸림을 막는 개선된 양면 지퍼 가리개",
+            "투웨이 메탈 지퍼",
+            "눈에 띄지 않는 스티치, 안감 댄 포켓, 정돈된 봉제로 깔끔하고 고급스러운 모양",
+            "아주 부드러운 면 혼방 SuperLoft™ Light 원단",
+            "양면 기모로 고급스럽게 부드러움",
+            "자연스러운 통기성",
+            "포근한 플리스 안감",
+            "도톰하면서도 가볍게 떨어지는 촉감",
+            "옆선·밑단·소매 끝의 부드러운 골지 패널"
           ]
         }
       ],
@@ -18805,6 +22814,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -19022,26 +23032,26 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Scuba Evolve Oversized Jogger *Regular | Women's Joggers | lululemon Style Number lp8gt6j78u # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Mid Rise, Full Length",
-            "Oversized fit is exaggerated and feels extra roomy. Compared to our original Scuba oversized joggers, these will feel baggier and less tapered from the thighs down to the cuffs",
-            "28\" inseam, intended to sit at ankle for heights of 5'5\"-5'8\"",
-            "Discreet pockets along the front seams have a hidden card sleeve on one side",
-            "Roll the waistband down to wear the interior drawcord on the outside",
-            "Elasticated cuffs",
-            "Thoughtful design details like discreet stitching, signature curved seamlines, and refined construction give it a clean, elevated look",
-            "Luxuriously Soft Cotton-Blend SuperLoft™ Light Fabric",
-            "Brushed on both sides for luxurious softness",
-            "Naturally breathable",
-            "Cozy fleece interior",
-            "Has a compact, lofty feel and a lighter drape",
-            "Soft ribbed panelling down the sides matches back to our Scuba sweatshirts"
+            "미드라이즈, 풀 기장",
+            "과장되게 넉넉한 오버사이즈 핏 — 기존 Scuba 오버사이즈 조거보다 더 헐렁하고 허벅지부터 밑단까지 덜 좁아짐",
+            "인심 28\", 키 165–173cm 기준 발목까지 오는 기장",
+            "앞 솔기를 따라 숨은 포켓, 한쪽에 숨은 카드 수납칸",
+            "허리밴드를 접어 내리면 안쪽 드로코드를 밖으로 꺼내 착용 가능",
+            "고무 밑단",
+            "눈에 띄지 않는 스티치, 시그니처 곡선 솔기, 정돈된 봉제로 깔끔하고 고급스러운 모양",
+            "아주 부드러운 면 혼방 SuperLoft™ Light 원단",
+            "양면 기모로 고급스럽게 부드러움",
+            "자연스러운 통기성",
+            "포근한 플리스 안감",
+            "도톰하면서도 가볍게 떨어지는 촉감",
+            "Scuba 스웨트셔츠와 맞춘 옆선의 부드러운 골지 패널"
           ]
         }
       ],
@@ -19049,6 +23059,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -19274,7 +23285,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 12800,
         "costKrw": 134000,
-        "priceKrw": 169700
+        "priceKrw": 169700,
+        "modelImages": [
+          "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-1.webp",
+          "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-2.webp",
+          "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-3.webp",
+          "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-4.webp"
+        ]
       },
       {
         "color": "True Navy",
@@ -19317,25 +23334,25 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Silky High-Rise Wide-Leg Yoga Pant | Women's Leggings/Tights | lululemon Style Number xk8mk94cu8 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, Full Length",
-            "Sits away from body, hip to hem",
-            "33\" inseam, intended to sit at ankle for heights of 5'5\"-5'8\"",
-            "Back drop-in pocket",
-            "Hand pockets with card sleeve",
-            "Waistband lies flat and won't dig in",
-            "Silky Lightweight Fabric",
-            "Lightweight",
-            "Feels silky and cool to the touch",
-            "Sweat-wicking",
-            "Quick-drying",
-            "Four-way stretch performance"
+            "하이라이즈, 풀 기장",
+            "엉덩이부터 밑단까지 몸에서 떨어지는 실루엣",
+            "인심 33\", 키 165–173cm 기준 발목까지 오는 기장",
+            "뒤 오픈 포켓",
+            "카드 수납칸이 있는 손 포켓",
+            "평평하게 붙어 파고들지 않는 허리밴드",
+            "실크처럼 가벼운 원단",
+            "가벼움",
+            "실크처럼 시원한 촉감",
+            "땀 흡수·배출",
+            "빠른 건조",
+            "4방향 스트레치 퍼포먼스"
           ]
         }
       ],
@@ -19343,11 +23360,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/silky-high-rise-wide-leg-yoga-pant/xk8mk94cu8?fp=1&color=31382",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -19415,8 +23435,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "bottom",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "Knuckle Side 포켓: 90% 폴리에스터 (리사이클), 10% 라이크라 엘라스테인",
+    "care": "기계 세탁 가능.",
     "manufacturer": "lululemon athletica",
     "cadCents": 7900,
     "costKrw": 85000,
@@ -19425,19 +23445,42 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Softstreme High-Rise Pant *Regular | Women's Pants | lululemon Style Number rl4vn2cefr # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
-      "groups": [],
+      "groups": [
+        {
+          "label": "특징",
+          "values": [
+            "하이라이즈, 풀 기장",
+            "몸에서 살짝 떨어지는 편안한 핏",
+            "엉덩이부터 밑단까지 곧게 떨어짐",
+            "인심 31\", 키 165–173cm 기준 발목 아래까지 오는 기장",
+            "손 포켓, 한쪽에 숨은 카드 수납칸",
+            "허리 쇼크코드로 핏 조절",
+            "복숭아 솜털처럼 부드러운 Softstreme™ 원단",
+            "복숭아 솜털 같은 부드러운 질감",
+            "피부에 매끄러운 촉감",
+            "4방향 스트레치",
+            "묵직하게 떨어지는 드레이프"
+          ]
+        }
+      ],
       "sourceUrl": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1"
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
     ],
     "variants": [
       {
@@ -19597,22 +23640,22 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Swiftly Tech Racerback Tank Top 2.0 *Waist Length | Women's Sleeveless & Tank Tops | lululemon Style Number t69k9su365 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Slim Fit, Waist Length",
-            "Skims your body",
-            "Shortened length won't ride up on long runs or race day",
-            "Silverescent™ technology, powered by X-STATIC®, inhibits the growth of odour-causing bacteria on the garment",
-            "Seamless Construction",
-            "Our seamless knitting technique uses fewer seams to engineer targeted texture and breathability into the garment for minimal chafe and maximum comfort",
-            "Lightweight",
-            "Four-way stretch",
-            "Sweat-wicking"
+            "슬림 핏, 허리 기장",
+            "몸선을 따라 가볍게 떨어짐",
+            "장거리 러닝이나 대회 날에도 말려 올라가지 않는 짧은 기장",
+            "X-STATIC® 기반 Silverescent™ 기술로 옷에서 냄새를 일으키는 세균 번식 억제",
+            "심리스 구조",
+            "솔기를 줄인 심리스 니트로 부위별 질감과 통기성을 살려 쓸림은 적고 편안함은 높음",
+            "가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출"
           ]
         }
       ],
@@ -19620,11 +23663,17 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
     ],
     "variants": [
       {
@@ -19805,7 +23854,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 3900,
         "costKrw": 45000,
-        "priceKrw": 57000
+        "priceKrw": 57000,
+        "modelImages": [
+          "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-1.webp",
+          "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-2.webp",
+          "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-3.webp",
+          "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-4.webp"
+        ]
       },
       {
         "color": "Moonlit Green Moonlit Green",
@@ -20062,23 +24117,23 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Women's Big Cozy Half Zip | Women's Hoodies & Sweatshirts | lululemon Style Number qixz8zg431 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Oversized Fit, Hip Length",
-            "An exaggerated fit that feels extra roomy",
-            "Sits below the waistband for moderate, everyday coverage",
-            "Ribbed cuffs and hem",
-            "Heavyweight Fleece Fabric",
-            "Heavyweight",
-            "Stretchy",
-            "Soft and smooth on the outside",
-            "Plush, fleecy interior",
-            "Added elastane improves stretch and shape retention"
+            "오버사이즈 핏, 힙 기장",
+            "아주 넉넉하게 과장된 핏",
+            "허리선 아래로 내려와 일상에 적당한 커버력",
+            "골지 소매 끝과 밑단",
+            "헤비웨이트 플리스 원단",
+            "묵직한 두께",
+            "신축성",
+            "겉은 부드럽고 매끈함",
+            "도톰한 플리스 안감",
+            "늘어남과 형태 유지를 돕는 엘라스테인 함유"
           ]
         }
       ],
@@ -20086,6 +24141,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-half-zip/qixz8zg431?color=76953",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -20148,7 +24204,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 16800,
         "costKrw": 174000,
-        "priceKrw": 220300
+        "priceKrw": 220300,
+        "modelImages": [
+          "/images/products/lululemon-big-cozy-half-zip-women-pinecone-model-1.webp",
+          "/images/products/lululemon-big-cozy-half-zip-women-pinecone-model-2.webp",
+          "/images/products/lululemon-big-cozy-half-zip-women-pinecone-model-3.webp"
+        ]
       },
       {
         "color": "Sand Dollar",
@@ -20190,25 +24251,25 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Women's Big Cozy Oversized Barrel-Leg Sweatpant | Women's Sweatpants | lululemon Style Number sda3eqf0gb # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Mid Rise, Full Length",
-            "Oversized fit is an exaggerated roomy fit",
-            "Wide at thigh, curves from knee to taper at hem",
-            "30.5\" inseam, intended to puddle at shoes for heights of 5'5\"-5'8\"",
-            "Hand pockets, one with a hidden card sleeve",
-            "Ribbed waistband with a continuous drawcord",
-            "Heavyweight Fleece Fabric",
-            "Heavyweight",
-            "Stretchy",
-            "Soft and smooth on the outside",
-            "Plush, fleecy interior",
-            "Added elastane improves stretch and shape retention"
+            "미드라이즈, 풀 기장",
+            "과장되게 넉넉한 오버사이즈 핏",
+            "허벅지는 넓고 무릎부터 밑단까지 곡선으로 좁아지는 배럴 레그",
+            "인심 30.5\", 키 165–173cm 기준 신발 위로 자연스럽게 주름지는 기장",
+            "손 포켓, 한쪽에 숨은 카드 수납칸",
+            "끊김 없는 드로코드를 단 골지 허리밴드",
+            "헤비웨이트 플리스 원단",
+            "묵직한 두께",
+            "신축성",
+            "겉은 부드럽고 매끈함",
+            "도톰한 플리스 안감",
+            "늘어남과 형태 유지를 돕는 엘라스테인 함유"
           ]
         }
       ],
@@ -20216,6 +24277,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-oversized-barrel-leg-sweatpant/sda3eqf0gb?color=76953",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -20324,27 +24386,27 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Women's Cross Chill Performance Jacket | Women's Coats & Jackets | lululemon Style Number bgzurjtryk # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Slim Fit, Hip Length",
-            "Slim fit skims your body",
-            "Zippered exterior pockets with a hidden phone sleeve",
-            "Zippered back pocket",
-            "Hood cinches at the back to maintain peripheral visibility",
-            "Reflective details",
-            "Thumbholes",
-            "Water-Resistant SoftSeal™ Fabric",
-            "Water-resistant",
-            "Windproof",
-            "Breathable",
-            "Four-way stretch",
-            "Super-soft fleece backing",
-            "Four-way stretch, water-repellent tech fleece fabric is brushed for warmth"
+            "슬림 핏, 힙 기장",
+            "몸선을 따라 가볍게 떨어지는 슬림 핏",
+            "숨은 휴대폰 수납칸이 있는 바깥 지퍼 포켓",
+            "뒤 지퍼 포켓",
+            "뒤에서 조여 옆 시야를 가리지 않는 후드",
+            "반사 디테일",
+            "엄지 구멍",
+            "방수 SoftSeal™ 원단",
+            "생활 방수",
+            "방풍",
+            "통기성",
+            "4방향 스트레치",
+            "아주 부드러운 플리스 안면",
+            "보온을 위해 기모 처리한 4방향 스트레치 발수 테크 플리스 원단"
           ]
         }
       ],
@@ -20352,6 +24414,8 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950",
     "sizes": [
+      "XXXS",
+      "XXS",
       "XS",
       "S",
       "M",
@@ -20441,7 +24505,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 14900,
         "costKrw": 155000,
-        "priceKrw": 184600
+        "priceKrw": 184600,
+        "modelImages": [
+          "/images/products/lululemon-cross-chill-performance-jacket-women-light-ivory-model-1.webp",
+          "/images/products/lululemon-cross-chill-performance-jacket-women-light-ivory-model-2.webp",
+          "/images/products/lululemon-cross-chill-performance-jacket-women-light-ivory-model-3.webp"
+        ]
       },
       {
         "color": "Remixed Marine",
@@ -20668,7 +24737,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 15800,
         "costKrw": 164000,
-        "priceKrw": 207600
+        "priceKrw": 207600,
+        "modelImages": [
+          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-model-1.webp",
+          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-model-2.webp",
+          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-model-3.webp",
+          "/images/products/lululemon-fast-and-free-trail-running-vest-women-black-model-4.webp"
+        ]
       }
     ]
   },
@@ -20681,7 +24756,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": null,
+    "material": "포켓 안감: 100% 폴리에스터 (리사이클)",
     "care": null,
     "manufacturer": "lululemon athletica",
     "cadCents": 31900,
@@ -20691,19 +24766,41 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Women's Wunder Puff 600-Down-Fill Long Jacket | Women's Coats & Jackets | lululemon Style Number q8kjqs7jiy # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
-      "groups": [],
+      "groups": [
+        {
+          "label": "특징",
+          "values": [
+            "릴랙스드 핏, 종아리 기장",
+            "두꺼운 옷 위에도 입을 수 있는 넉넉한 릴랙스드 핏 — 슬림하게 입으려면 한 사이즈 작게",
+            "탈착식 후드",
+            "안쪽 허리 드로코드로 핏 조절",
+            "숨은 휴대폰 수납칸이 있는 지퍼 손 포켓",
+            "필수품을 넣는 안쪽 포켓",
+            "열을 가두는 몸에 붙는 안쪽 커프스",
+            "투웨이 지퍼",
+            "발수 SoftMatte™ 원단",
+            "발수",
+            "방풍",
+            "최고 수준 보온",
+            "영하 30ºC(-22ºF)까지 편안하도록 설계"
+          ]
+        }
+      ],
       "sourceUrl": "https://shop.lululemon.com/en-ca/p/womens-wunder-puff-jacket-long/q8kjqs7jiy?fp=1&color=33454"
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-wunder-puff-jacket-long/q8kjqs7jiy?fp=1&color=33454",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -20790,26 +24887,26 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 79000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Wunder Puff Oversized Jacket | Women's Coats & Jackets | lululemon Style Number qpmr6r8qpg # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Oversized Fit, Knee Length",
-            "Oversized fit is purposefully large with exaggerated proportions. Size down if you prefer a slimmer fit",
-            "Zippered hand pockets, one with a hidden phone sleeve",
-            "Zippered interior chest pockets",
-            "Hood cinches at the back to maintain peripheral visibility",
-            "Interior cinches at the hem and back waist",
-            "Close-fitting internal cuffs",
+            "오버사이즈 핏, 무릎 기장",
+            "일부러 크게 과장한 오버사이즈 핏 — 슬림하게 입으려면 한 사이즈 작게",
+            "지퍼 손 포켓, 한쪽에 숨은 휴대폰 수납칸",
+            "안쪽 가슴 지퍼 포켓",
+            "뒤에서 조여 옆 시야를 가리지 않는 후드",
+            "밑단과 뒤 허리 안쪽 조임",
+            "몸에 붙는 안쪽 커프스",
             "투웨이 지퍼",
-            "Water-Repellent SoftMatte™ Fabric",
-            "Water-repellent",
-            "Windproof",
-            "Ultra Warmth",
-            "Designed for comfort in temperatures as cold as -30ºC/-22ºF"
+            "발수 SoftMatte™ 원단",
+            "발수",
+            "방풍",
+            "최고 수준 보온",
+            "영하 30ºC(-22ºF)까지 편안하도록 설계"
           ]
         }
       ],
@@ -20817,6 +24914,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-puff-oversized-jacket/qpmr6r8qpg?color=80001",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -20864,7 +24962,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 44800,
         "costKrw": 454000,
-        "priceKrw": 540500
+        "priceKrw": 540500,
+        "modelImages": [
+          "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-1.webp",
+          "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-2.webp",
+          "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-3.webp",
+          "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-4.webp"
+        ]
       }
     ]
   },
@@ -20887,26 +24991,26 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Wunder Train High-Rise Tight with Pockets 28\" | Women's Leggings/Tights | lululemon Style Number qcb5jyn100 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 28\" Length",
-            "Full length intended to sit at ankle",
-            "Two side drop-in pockets fit your phone",
-            "Hidden pocket in the waistband has space for your card and keys",
-            "Waistband drawcord keeps your leggings in place so you don't have to pull them up",
-            "Quick-Drying Everlux™ Fabric",
-            "Our fastest-drying fabric",
-            "Breathable",
-            "Sweat-wicking",
-            "Four-way stretch",
-            "Supportive",
-            "Feels cool and sleek on the inside, soft and brushed on the outside",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 28\" 기장",
+            "발목까지 오는 풀 기장",
+            "휴대폰이 들어가는 옆 오픈 포켓 2개",
+            "카드와 열쇠가 들어가는 허리밴드 숨은 포켓",
+            "허리 드로코드로 레깅스가 흘러내리지 않아 끌어올릴 필요 없음",
+            "빠르게 마르는 Everlux™ 원단",
+            "가장 빨리 마르는 원단",
+            "통기성",
+            "땀 흡수·배출",
+            "4방향 스트레치",
+            "잡아 주는 착용감",
+            "안쪽은 시원하고 매끈하며 겉은 부드러운 기모",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -20914,11 +25018,17 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
     ],
     "variants": [
       {
@@ -20977,7 +25087,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 5900,
         "costKrw": 65000,
-        "priceKrw": 82300
+        "priceKrw": 82300,
+        "modelImages": [
+          "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-dusty-diamond-model-1.webp",
+          "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-dusty-diamond-model-2.webp",
+          "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-dusty-diamond-model-3.webp"
+        ]
       },
       {
         "color": "Mahogany Muse",
@@ -20996,7 +25111,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 5900,
         "costKrw": 65000,
-        "priceKrw": 82300
+        "priceKrw": 82300,
+        "modelImages": [
+          "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-mahogany-muse-model-1.webp",
+          "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-mahogany-muse-model-2.webp",
+          "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-mahogany-muse-model-3.webp"
+        ]
       },
       {
         "color": "Moonlit Green",
@@ -21114,26 +25234,26 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Wunder Train No Line High-Rise Tight 28\" | Women's Leggings/Tights | lululemon Style Number bc1eytvaoi # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 28\" Length",
-            "Full length intended to sit at ankle",
-            "No front-rise seam (no line) gives a smooth look and feel",
-            "Waistband drawcord keeps your leggings in place so you don't have to pull them up",
-            "Hidden pocket in the waistband has space for your card and keys",
-            "Quick-Dry Everlux™ Fabric",
-            "Our fastest-drying fabric",
-            "Breathable",
-            "Sweat-wicking",
-            "Four-way stretch",
-            "Supportive",
-            "Feels cool and sleek on the inside, soft and brushed on the outside",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 28\" 기장",
+            "발목까지 오는 풀 기장",
+            "No-Line™ 구조로 앞 밑위 솔기가 없어 매끈한 모양과 촉감",
+            "허리 드로코드로 레깅스가 흘러내리지 않아 끌어올릴 필요 없음",
+            "카드와 열쇠가 들어가는 허리밴드 숨은 포켓",
+            "빠르게 마르는 Everlux™ 원단",
+            "가장 빨리 마르는 원단",
+            "통기성",
+            "땀 흡수·배출",
+            "4방향 스트레치",
+            "잡아 주는 착용감",
+            "안쪽은 시원하고 매끈하며 겉은 부드러운 기모",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -21141,11 +25261,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -21530,26 +25653,26 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Wunder Train No-Line Piped High-Rise Tight 25\" | Women's Leggings/Tights | lululemon Style Number cymedo6pyq # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 25\" Length",
-            "Intended to sit above ankle",
-            "No front-rise seam (no line) gives a smooth look and feel",
-            "Hidden pocket in the waistband has space for your card and keys",
-            "Waistband drawcord keeps your leggings in place so you don't have to pull them up",
-            "Our Fastest-Drying, Everlux™ Fabric",
-            "Our fastest-drying fabric",
-            "Breathable",
-            "Sweat-wicking",
-            "Four-way stretch",
-            "Supportive",
-            "Feels cool and sleek on the inside, soft and brushed on the outside",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 25\" 기장",
+            "발목 위로 오는 기장",
+            "No-Line™ 구조로 앞 밑위 솔기가 없어 매끈한 모양과 촉감",
+            "카드와 열쇠가 들어가는 허리밴드 숨은 포켓",
+            "허리 드로코드로 레깅스가 흘러내리지 않아 끌어올릴 필요 없음",
+            "가장 빨리 마르는 Everlux™ 원단",
+            "가장 빨리 마르는 원단",
+            "통기성",
+            "땀 흡수·배출",
+            "4방향 스트레치",
+            "잡아 주는 착용감",
+            "안쪽은 시원하고 매끈하며 겉은 부드러운 기모",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -21557,11 +25680,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-piped-high-rise-tight-25/cymedo6pyq?fp=1&color=73299",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -21624,25 +25750,25 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Wunder Train Piped Sports Bra *Medium Support, B/C Cup | Women's Bras | lululemon Style Number trms19tzwn # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Medium Support, B/C Cups",
-            "Intended for medium-impact activities",
-            "Back cut-out for airflow",
-            "Laser-cut pocket openings for optional, removable cups",
-            "Our Fastest-Drying, Everlux™ Fabric",
-            "Our fastest-drying fabric",
-            "Breathable",
-            "Sweat-wicking",
-            "Supportive",
-            "Soft, brushed feel",
-            "Liner is smooth, sweat-wicking, and four-way stretch",
-            "Added Lycra® fibre for stretch and shape retention"
+            "미디엄 서포트, B/C컵",
+            "중강도 운동용",
+            "통기를 위한 등판 컷아웃",
+            "탈착식 컵용 레이저 커팅 포켓",
+            "가장 빨리 마르는 Everlux™ 원단",
+            "가장 빨리 마르는 원단",
+            "통기성",
+            "땀 흡수·배출",
+            "잡아 주는 착용감",
+            "부드러운 기모 촉감",
+            "매끈하고 땀을 배출하는 4방향 스트레치 안감",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -21650,11 +25776,12 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-piped-sports-bra-medium-support-bc/trms19tzwn?fp=1&color=36522",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12"
     ],
     "variants": [
       {
@@ -21714,24 +25841,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the Wundermost Ultra-Soft Nulu Scoop-Neck Bralette *A–C Cups | Women's Bras | lululemon Style Number fkodtm0fw1 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Adjustable straps",
-            "Pockets for optional, removable cups",
-            "Ultra-Soft and Lightweight Nulu™ Fabric",
-            "This is an ultra-soft version of our Nulu™ fabric",
-            "Lightweight",
-            "Brushed for a luxurious feel and an elevated look",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Quick-drying",
-            "Added Lycra® fibre for stretch and shape retention",
-            "Fabric is double layered for coverage, support, and a seriously soft feel on both sides"
+            "조절식 스트랩",
+            "탈착식 컵을 넣을 수 있는 포켓",
+            "아주 부드럽고 가벼운 Nulu™ 원단",
+            "Nulu™ 원단을 한층 더 부드럽게 만든 버전",
+            "가벼움",
+            "고급스러운 촉감과 모양을 위한 기모 가공",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "빠른 건조",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유",
+            "커버력과 서포트를 위한 2겹 원단, 양면 모두 아주 부드러움"
           ]
         }
       ],
@@ -21739,6 +25866,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/wundermost-ultra-soft-nulu-scoop-neck-bralette-ac/fkodtm0fw1?color=0001&fp=1",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -21839,24 +25967,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Align No Line™ High-Rise Pant 25\" | Women's Leggings/Tights | lululemon Style Number voifnqeejx # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 25\" Length",
-            "Intended to sit above ankle",
-            "Hidden waistband pocket fits a card or key, and won't get in your way",
-            "This collection's great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
-            "We removed the front-rise seam from this version for a smooth look and feel",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 25\" 기장",
+            "발목 위로 오는 기장",
+            "No-Line™ 구조로 앞 밑위 솔기가 없어 매끈한 모양과 촉감",
+            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
+            "카드나 열쇠가 들어가고 거슬리지 않는 허리밴드 숨은 포켓",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -21864,11 +25992,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14"
     ],
     "variants": [
       {
@@ -22451,24 +26582,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Align No Line™ High-Rise Pant 28\" | Women's Leggings/Tights | lululemon Style Number qxsqxy9hy2 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 28\" Length",
-            "Full length intended to sit at ankle",
-            "Hidden waistband pocket fits a card or key, and won't get in your way",
-            "This collection's great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
-            "We removed the front-rise seam from this version for a smooth look and feel",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 28\" 기장",
+            "발목까지 오는 풀 기장",
+            "No-Line™ 구조로 앞 밑위 솔기가 없어 매끈한 모양과 촉감",
+            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
+            "카드나 열쇠가 들어가고 거슬리지 않는 허리밴드 숨은 포켓",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -22476,11 +26607,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12"
     ],
     "variants": [
       {
@@ -23225,24 +27358,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Align No Line™ High-Rise Short 6\" | Women's Shorts | lululemon Style Number pauttbt4qq # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Lined for Coverage, High Rise, 6\" Length",
-            "Wear this light colour with confidence. Our white and light colours are lined for coverage. The second layer of fabric adds a slightly thicker feel",
-            "Hidden waistband pocket fits a card or key, and won't get in your way",
-            "This collection's great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
-            "We removed the front-rise seam for a smooth look and feel",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "비침 방지 안감, 하이라이즈, 6\" 기장",
+            "밝은 색도 안심하고 입을 수 있습니다. 흰색과 밝은 색은 비침을 막는 안감을 댔고, 원단이 한 겹 더 있어 조금 더 도톰합니다.",
+            "No-Line™ 구조로 앞 밑위 솔기가 없어 매끈한 모양과 촉감",
+            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
+            "카드나 열쇠가 들어가고 거슬리지 않는 허리밴드 숨은 포켓",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -23250,11 +27383,13 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12"
     ],
     "variants": [
       {
@@ -23561,7 +27696,11 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 4900,
         "costKrw": 55000,
-        "priceKrw": 69700
+        "priceKrw": 69700,
+        "modelImages": [
+          "/images/products/lululemon-lululemon-align-no-line-high-rise-short-6-true-navy-model-1.webp",
+          "/images/products/lululemon-lululemon-align-no-line-high-rise-short-6-true-navy-model-2.webp"
+        ]
       },
       {
         "color": "White",
@@ -23602,23 +27741,23 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Align™ High-Rise Pant 25\" | Women's Leggings/Tights | lululemon Style Number i4goprzy85 # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 25\" Length",
-            "Intended to sit above ankle",
-            "Hidden waistband pocket fits a card or key, and won't get in your way",
-            "This collection's great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 25\" 기장",
+            "발목 위로 오는 기장",
+            "카드나 열쇠가 들어가고 거슬리지 않는 허리밴드 숨은 포켓",
+            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -23626,11 +27765,17 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
     ],
     "variants": [
       {
@@ -24216,23 +28361,23 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Align™ High-Rise Pant 28\" | Women's Leggings/Tights | lululemon Style Number vggwe5mu1w # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 28\" Length",
-            "Full length intended to sit at ankle",
-            "Hidden waistband pocket fits a card or key, and won't get in your way",
-            "This collection's great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 28\" 기장",
+            "발목까지 오는 풀 기장",
+            "카드나 열쇠가 들어가고 거슬리지 않는 허리밴드 숨은 포켓",
+            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -24240,11 +28385,17 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
     ],
     "variants": [
       {
@@ -24932,24 +29083,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Align™ High-Rise Pant with Pockets 28\" | Women's Leggings/Tights | lululemon Style Number beg6zp3kmr # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "High Rise, 28\" Length",
-            "Full length intended to sit at ankle",
-            "Discreet side pockets",
-            "Back drop-in pocket can hold a key, card, or phone",
-            "This collection's great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "하이라이즈, 28\" 기장",
+            "발목까지 오는 풀 기장",
+            "눈에 띄지 않는 옆 포켓",
+            "열쇠·카드·휴대폰이 들어가는 뒤 오픈 포켓",
+            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -24957,11 +29108,17 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28-pockets/beg6zp3kmr?fp=1&color=74110",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
     ],
     "variants": [
       {
@@ -25146,8 +29303,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "겉감: 81% 나일론, 19% 라이크라 엘라스테인",
+    "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 3900,
     "costKrw": 45000,
@@ -25156,19 +29313,45 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Align™ Tank Top *Light Support, A/B Cup | Women's Sleeveless & Tank Tops | lululemon Style Number mnt6w420dl # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
-      "groups": [],
+      "groups": [
+        {
+          "label": "특징",
+          "values": [
+            "라이트 서포트",
+            "사이즈 0–14는 A/B컵",
+            "사이즈 16–20은 C/D컵",
+            "몸선을 따라 감싸는 타이트 핏",
+            "허리 위에서 끝나는 크롭 기장 — 하이라이즈 팬츠와 잘 어울림",
+            "저강도 운동용",
+            "서포트와 커버력을 더하는 내장 쉘프 브라",
+            "탈착식 컵을 넣을 수 있는 포켓",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
+          ]
+        }
+      ],
       "sourceUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994"
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
     "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
+      "0",
+      "2",
+      "4",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
     ],
     "variants": [
       {
@@ -25508,7 +29691,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": "브라: 77% 나일론 (리사이클), 23% 엘라스테인",
+    "material": "겉감: 77% 나일론 (리사이클), 23% 엘라스테인",
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 3900,
@@ -25518,23 +29701,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Energy Bra Medium Support, B-D Cups *Evolve | Women's Bras | lululemon Style Number pfii21izfz # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Medium Support, B–D Cups",
-            "Intended for medium-impact activities",
-            "Back crossover straps are placed to clear shoulder blades for minimal distractions and have varied widths for dimension",
-            "Lightweight elastic underband is thoughtfully constructed with low-profile seams for optimal comfort",
-            "Pockets for optional, removable cups",
-            "Sweat-Wicking Fabric",
-            "Sweat-wicking",
-            "Smooth",
-            "Four-way stretch",
-            "Quick-drying"
+            "B–G컵을 받치도록 설계",
+            "중강도 운동용",
+            "견갑골을 피해 배치하고 폭을 달리한 뒤 크로스 스트랩",
+            "솔기를 낮게 잡아 편안한 가벼운 고무 밑밴드",
+            "탈착식 컵을 넣을 수 있는 포켓",
+            "매끈한 땀 흡수·배출 원단",
+            "땀 흡수·배출",
+            "매끈함",
+            "4방향 스트레치",
+            "빠른 건조",
+            "늘어남과 형태 유지를 돕는 엘라스테인 함유"
           ]
         }
       ],
@@ -25542,6 +29726,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/energy-bra-medium-support-b-d-cups-evolve/pfii21izfz?color=72763&fp=1",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -25565,7 +29750,12 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 3900,
         "costKrw": 45000,
-        "priceKrw": 57000
+        "priceKrw": 57000,
+        "modelImages": [
+          "/images/products/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve-black-model-1.webp",
+          "/images/products/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve-black-model-2.webp",
+          "/images/products/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve-black-model-3.webp"
+        ]
       },
       {
         "color": "Bleu Nuit",
@@ -25804,24 +29994,24 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Energy Longline Bra Medium Support, B-D Cups *Evolve | Women's Bras | lululemon Style Number t7gn26yaql # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Medium Support, B–D Cups",
-            "Intended for medium-impact activities",
-            "Medium support that doesn't feel restrictive",
-            "Back crossover straps are placed to clear shoulder blades for minimal distractions and have varied widths for dimension",
-            "Lightweight elastic underband is thoughtfully constructed with low-profile seams for optimal comfort",
-            "Pockets for optional, removable cups",
-            "Sweat-Wicking Fabric",
-            "Sweat-wicking",
-            "Smooth",
-            "Four-way stretch",
-            "Quick-drying"
+            "미디엄 서포트, B–D컵",
+            "중강도 운동용",
+            "답답하지 않은 미디엄 서포트",
+            "견갑골을 피해 배치하고 폭을 달리한 뒤 크로스 스트랩",
+            "솔기를 낮게 잡아 편안한 가벼운 고무 밑밴드",
+            "탈착식 컵을 넣을 수 있는 포켓",
+            "땀 흡수·배출 원단",
+            "땀 흡수·배출",
+            "매끈함",
+            "4방향 스트레치",
+            "빠른 건조"
           ]
         }
       ],
@@ -25829,6 +30019,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/energy-longline-bra-medium-support-bd-cup-evolve/t7gn26yaql?color=0001&fp=1",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -26145,25 +30336,25 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shop the lululemon Focuser Scoop-Neck Bra Nulu *Light Support, C/D Cup | Women's Bras | lululemon Style Number gvgvou02ye # 아래는 사람이 채운다 — 공식몰이 말하지 않는 값이다 (CLAUDE.md 규칙 5) # ORIGIN # Made in ____",
+      "description": null,
       "productTip": null,
       "fit": null,
       "groups": [
         {
           "label": "특징",
           "values": [
-            "Light Support, C/D Cups",
-            "Intended for low-impact activities",
-            "Minimal construction and moulded cups give shaping and a lightweight, comfortable sensation",
-            "Removable cup inserts provide extra coverage",
-            "High-stretch underband sits comfortably on body and is easy to put on and take off",
-            "Pockets for optional, removable cups",
-            "Buttery-Soft and Weightless Nulu™ Fabric",
-            "So buttery soft, it feels weightless",
-            "Four-way stretch",
-            "Sweat-wicking",
-            "Breathable",
-            "Added Lycra® fibre for stretch and shape retention"
+            "라이트 서포트, C/D컵",
+            "저강도 운동용",
+            "최소한의 구조와 몰드 컵으로 가볍고 편안하게 모양을 잡음",
+            "더 많이 커버하는 탈착식 컵",
+            "몸에 편안히 붙고 입고 벗기 쉬운 고신축 밑밴드",
+            "탈착식 컵을 넣을 수 있는 포켓",
+            "버터처럼 부드럽고 가벼운 Nulu™ 원단",
+            "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
+            "4방향 스트레치",
+            "땀 흡수·배출",
+            "통기성",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -26171,6 +30362,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://shop.lululemon.com/en-ca/p/focuser-scoop-neck-bra-nulu-light-support-cd-cup/gvgvou02ye?color=0001&fp=1",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
@@ -26778,6 +30970,21 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 45000,
         "costKrw": 456000,
         "priceKrw": 439300
+      },
+      {
+        "color": "Rowan Green",
+        "colorKo": "로완 그린",
+        "sku": "4554K-ROWAN-GREEN",
+        "cardImage": "/images/products/canada-goose-kids-vanier-vest-rowan-green-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-kids-vanier-vest-rowan-green.webp",
+          "/images/products/canada-goose-kids-vanier-vest-rowan-green-2.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 45000,
+        "costKrw": 456000,
+        "priceKrw": 439300
       }
     ]
   },
@@ -26881,6 +31088,22 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-youth-expedition-parka-north-star-white-6.webp",
           "/images/products/canada-goose-youth-expedition-parka-north-star-white-7.webp",
           "/images/products/canada-goose-youth-expedition-parka-north-star-white-8.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Nrth Star Wh",
+        "colorKo": "노스 스타 화이트",
+        "sku": "4552Y-NRTH-STAR-WH",
+        "cardImage": "/images/products/canada-goose-youth-expedition-parka-nrth-star-wh-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-youth-expedition-parka-nrth-star-wh.webp",
+          "/images/products/canada-goose-youth-expedition-parka-nrth-star-wh-2.webp",
+          "/images/products/canada-goose-youth-expedition-parka-nrth-star-wh-3.webp"
         ],
         "officialUrl": null,
         "smartstoreUrl": null,
@@ -27285,6 +31508,234 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 49500,
         "costKrw": 501000,
         "priceKrw": 489800
+      },
+      {
+        "color": "Oxford Navy",
+        "colorKo": "옥스퍼드 네이비",
+        "sku": "4554Y-OXFORD-NAVY",
+        "cardImage": "/images/products/canada-goose-youth-vanier-vest-oxford-navy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-youth-vanier-vest-oxford-navy.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 49500,
+        "costKrw": 501000,
+        "priceKrw": 489800
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-alberni-reversible-fleece-bomber-men",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Alberni Reversible Fleece Bomber",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": "유럽 (공식몰 표기, 국가는 실물 라벨 기준)",
+    "material": "52% 리사이클 울, 39% 리사이클 폴리에스터, 5% 리사이클 폴리아미드, 4% Other",
+    "care": "Cool iron if needed. 드라이클리닝 전용.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 99500,
+    "costKrw": 1001000,
+    "priceKrw": 1051600,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Alberni 리버서블 플리스 봄버는 한쪽은 Kind High Pile Fleece, 뒤집으면 Cotton Nylon Bold Ripstop이라 한 벌로 두 가지 스타일을 연출합니다. 가볍게 충전재를 넣어 더욱 포근하고 추위를 막아 줍니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "래글런 소매",
+            "A면:",
+            "어깨·커프스·밑단·포켓 입구를 립스톱으로 보강한 Kind High Pile Fleece",
+            "히든 스냅 손 포켓 2개",
+            "B면:",
+            "Cotton Nylon Mini Ripstop 원단",
+            "히든 스냅 사이드 손 포켓 2개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270412755168"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270412755168",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black Black",
+        "colorKo": "블랙",
+        "sku": "7067M-BLACK-BLACK",
+        "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-black-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-black-black.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-black-black-2.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-black-black-3.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-black-black-4.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-black-black-5.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-black-black-6.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-black-black-7.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270412755168",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Dusk Blue Dusk Blue",
+        "colorKo": "더스크 블루",
+        "sku": "7067M-DUSK-BLUE-DUSK-BLUE",
+        "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-dusk-blue-dusk-blue-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-dusk-blue-dusk-blue.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-dusk-blue-dusk-blue-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414622944",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Light Tan Nocturne",
+        "colorKo": "라이트 탄 녹턴",
+        "sku": "7067M-LIGHT-TAN-NOCTURNE",
+        "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-nocturne-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-nocturne.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-nocturne-2.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-nocturne-3.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-nocturne-4.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-nocturne-5.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-nocturne-6.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-nocturne-7.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-nocturne-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414360800",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Light Tan Smokey Sage",
+        "colorKo": "라이트 탄 Smokey 세이지",
+        "sku": "7067M-LIGHT-TAN-SMOKEY-SAGE",
+        "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage-2.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage-3.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage-4.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage-5.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage-6.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage-7.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270413246688",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Nori Green Moss Khaki",
+        "colorKo": "Nori 그린 모스 카키",
+        "sku": "7067M-NORI-GREEN-MOSS-KHAKI",
+        "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-nori-green-moss-khaki-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-nori-green-moss-khaki.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-nori-green-moss-khaki-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414754016",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Oxford Navy Glade Green",
+        "colorKo": "옥스퍼드 네이비 Glade 그린",
+        "sku": "7067M-OXFORD-NAVY-GLADE-GREEN",
+        "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green-2.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green-3.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green-4.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green-5.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green-6.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green-7.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414033120",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Silverbirch Heather Silverbirch",
+        "colorKo": "실버버치 헤더 실버버치",
+        "sku": "7067M-SILVERBIRCH-HEATHER-SILVERBIRCH",
+        "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-silverbirch-heather-silverbirch-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-silverbirch-heather-silverbirch.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-silverbirch-heather-silverbirch-2.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-silverbirch-heather-silverbirch-3.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-silverbirch-heather-silverbirch-4.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-silverbirch-heather-silverbirch-5.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-silverbirch-heather-silverbirch-6.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-silverbirch-heather-silverbirch-7.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-silverbirch-heather-silverbirch-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270413574368",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Stratus Grey Anchor Grey",
+        "colorKo": "스트라투스 그레이 앵커 그레이",
+        "sku": "7067M-STRATUS-GREY-ANCHOR-GREY",
+        "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-stratus-grey-anchor-grey-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-stratus-grey-anchor-grey.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-stratus-grey-anchor-grey-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270413836512",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Terra Nocturne",
+        "colorKo": "테라 녹턴",
+        "sku": "7067M-TERRA-NOCTURNE",
+        "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-terra-nocturne-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-terra-nocturne.webp",
+          "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-terra-nocturne-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414229728",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
       }
     ]
   },
@@ -27369,6 +31820,24 @@ export const CATALOG: CatalogProduct[] = [
         "priceKrw": 826900
       },
       {
+        "color": "Oxford Navy",
+        "colorKo": "옥스퍼드 네이비",
+        "sku": "7220MB-OXFORD-NAVY",
+        "cardImage": "/images/products/canada-goose-chilliwack-fleece-bomber-men-oxford-navy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-oxford-navy.webp",
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-oxford-navy-2.webp",
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-oxford-navy-3.webp",
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-oxford-navy-4.webp",
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-oxford-navy-5.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 79500,
+        "costKrw": 801000,
+        "priceKrw": 826900
+      },
+      {
         "color": "Quarry Grey",
         "colorKo": "쿼리 그레이",
         "sku": "7220MB-QUARRY-GREY",
@@ -27387,6 +31856,165 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 79500,
         "costKrw": 801000,
         "priceKrw": 826900
+      },
+      {
+        "color": "Terra",
+        "colorKo": "테라",
+        "sku": "7220MB-TERRA",
+        "cardImage": "/images/products/canada-goose-chilliwack-fleece-bomber-men-terra-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-terra.webp",
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-terra-2.webp",
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-terra-3.webp",
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-terra-4.webp",
+          "/images/products/canada-goose-chilliwack-fleece-bomber-men-terra-5.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 79500,
+        "costKrw": 801000,
+        "priceKrw": 826900
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-crofton-enduraluxe-puffer-men",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Crofton EnduraLuxe Puffer",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 137500,
+    "costKrw": 1381000,
+    "priceKrw": 1478600,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Crofton 퍼퍼는 자체 포켓에 접어 넣을 수 있어 여행에 편한 사계절 필수 아이템입니다. 이 버전은 고급스러운 촉감과 기능성을 갖춘 EnduraLuxe로 만들었습니다. 조절 가능한 후드와 밑단 드로코드로 핏을 맞추고 온기를 가둘 수 있습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-15°C ~ -25°C (TEI 4)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "안쪽 왼쪽 포켓에 접어 넣으면 손잡이 스트랩이 달린 지퍼 가방이 됩니다",
+            "드로코드로 조절하는 다운 충전 후드",
+            "투웨이 지퍼",
+            "밑단 안쪽 드로코드",
+            "안쪽에 숨은 리브 니트 커프스",
+            "손을 자유롭게 하는 탈착식 안쪽 백팩 스트랩",
+            "플리스 안감 지퍼 손 포켓 2개",
+            "안쪽 메시 드롭인 포켓 2개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275702165728"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275702165728",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "XXXL"
+    ],
+    "variants": [
+      {
+        "color": "Atlantic Nvy",
+        "colorKo": "Atlantic Nvy",
+        "sku": "2282MB-ATLANTIC-NVY",
+        "cardImage": "/images/products/canada-goose-crofton-enduraluxe-puffer-men-atlantic-nvy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-atlantic-nvy.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-atlantic-nvy-2.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-atlantic-nvy-3.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-atlantic-nvy-4.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-atlantic-nvy-5.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-atlantic-nvy-6.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-atlantic-nvy-7.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275702165728",
+        "smartstoreUrl": null,
+        "cadCents": 137500,
+        "costKrw": 1381000,
+        "priceKrw": 1478600
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "2282MB-BLACK",
+        "cardImage": "/images/products/canada-goose-crofton-enduraluxe-puffer-men-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-black.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-black-2.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-black-3.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-black-4.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-black-5.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-black-6.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-black-7.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-black-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275701903584",
+        "smartstoreUrl": null,
+        "cadCents": 137500,
+        "costKrw": 1381000,
+        "priceKrw": 1478600
+      },
+      {
+        "color": "Dusk Blue",
+        "colorKo": "더스크 블루",
+        "sku": "2282MB-DUSK-BLUE",
+        "cardImage": "/images/products/canada-goose-crofton-enduraluxe-puffer-men-dusk-blue-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-dusk-blue.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-dusk-blue-2.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-dusk-blue-3.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-dusk-blue-4.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-dusk-blue-5.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-dusk-blue-6.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-dusk-blue-7.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-dusk-blue-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275703214304",
+        "smartstoreUrl": null,
+        "cadCents": 137500,
+        "costKrw": 1381000,
+        "priceKrw": 1478600
+      },
+      {
+        "color": "Limestone",
+        "colorKo": "라임스톤",
+        "sku": "2282MB-LIMESTONE",
+        "cardImage": "/images/products/canada-goose-crofton-enduraluxe-puffer-men-limestone-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-limestone.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-limestone-2.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-limestone-3.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-limestone-4.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-limestone-5.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-limestone-6.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-limestone-7.webp",
+          "/images/products/canada-goose-crofton-enduraluxe-puffer-men-limestone-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275702427872",
+        "smartstoreUrl": null,
+        "cadCents": 137500,
+        "costKrw": 1381000,
+        "priceKrw": 1478600
       }
     ]
   },
@@ -27431,7 +32059,8 @@ export const CATALOG: CatalogProduct[] = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -27525,14 +32154,38 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.canadagoose.com/en-ca/products/expedition-parka-2051m?variant=54662573916384",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
       "XL",
-      "XXL"
+      "XXL",
+      "XXXL"
     ],
     "variants": [
+      {
+        "color": "Atlantic Nvy",
+        "colorKo": "Atlantic Nvy",
+        "sku": "2051M-ATLANTIC-NVY",
+        "cardImage": "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-expedition-parka-men-atlantic-nvy.webp",
+          "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-2.webp",
+          "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-3.webp",
+          "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-4.webp",
+          "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-5.webp",
+          "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-6.webp",
+          "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-7.webp",
+          "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-8.webp",
+          "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-9.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 199500,
+        "costKrw": 2001000,
+        "priceKrw": 2149900
+      },
       {
         "color": "Black",
         "colorKo": "블랙",
@@ -27549,6 +32202,28 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-expedition-parka-men-black-8.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/en-ca/products/expedition-parka-2051m?variant=53270397714656",
+        "smartstoreUrl": null,
+        "cadCents": 199500,
+        "costKrw": 2001000,
+        "priceKrw": 2149900
+      },
+      {
+        "color": "Fortune Red",
+        "colorKo": "Fortune 레드",
+        "sku": "2051M-FORTUNE-RED",
+        "cardImage": "/images/products/canada-goose-expedition-parka-men-fortune-red-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-expedition-parka-men-fortune-red.webp",
+          "/images/products/canada-goose-expedition-parka-men-fortune-red-2.webp",
+          "/images/products/canada-goose-expedition-parka-men-fortune-red-3.webp",
+          "/images/products/canada-goose-expedition-parka-men-fortune-red-4.webp",
+          "/images/products/canada-goose-expedition-parka-men-fortune-red-5.webp",
+          "/images/products/canada-goose-expedition-parka-men-fortune-red-6.webp",
+          "/images/products/canada-goose-expedition-parka-men-fortune-red-7.webp",
+          "/images/products/canada-goose-expedition-parka-men-fortune-red-8.webp",
+          "/images/products/canada-goose-expedition-parka-men-fortune-red-9.webp"
+        ],
+        "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 199500,
         "costKrw": 2001000,
@@ -27683,7 +32358,11 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 69500,
         "costKrw": 701000,
-        "priceKrw": 714500
+        "priceKrw": 714500,
+        "modelImages": [
+          "/images/products/canada-goose-freestyle-crew-vest-men-classic-disc-black-model-1.webp",
+          "/images/products/canada-goose-freestyle-crew-vest-men-classic-disc-black-model-2.webp"
+        ]
       },
       {
         "color": "Classic Disc / Graphite",
@@ -27786,7 +32465,8 @@ export const CATALOG: CatalogProduct[] = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -27953,7 +32633,8 @@ export const CATALOG: CatalogProduct[] = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -28014,7 +32695,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 169500,
         "costKrw": 1701000,
-        "priceKrw": 1816600
+        "priceKrw": 1816600,
+        "modelImages": [
+          "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-1.webp",
+          "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-2.webp",
+          "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-3.webp",
+          "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-4.webp"
+        ]
       },
       {
         "color": "Classic Disc / Oxford Navy",
@@ -28173,7 +32860,8 @@ export const CATALOG: CatalogProduct[] = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -28192,7 +32880,9 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-lodge-hoodie-men-black-disc-black-8.webp",
           "/images/products/canada-goose-lodge-hoodie-men-black-disc-black-9.webp",
           "/images/products/canada-goose-lodge-hoodie-men-black-disc-black-10.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-black-disc-black-11.webp"
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-black-11.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-black-12.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-black-13.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-black-disc-5078MB.html?Color=9061",
         "smartstoreUrl": null,
@@ -28216,9 +32906,41 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-lodge-hoodie-men-black-disc-desert-sand-8.webp",
           "/images/products/canada-goose-lodge-hoodie-men-black-disc-desert-sand-9.webp",
           "/images/products/canada-goose-lodge-hoodie-men-black-disc-desert-sand-10.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-black-disc-desert-sand-11.webp"
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-desert-sand-11.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-desert-sand-12.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-desert-sand-13.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-black-disc-5078MB.html?Color=1483",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Black Disc / Dusk Blue",
+        "colorKo": "블랙 디스크 / 더스크 블루",
+        "sku": "5078MB-BLACK-DISC-DUSK-BLUE",
+        "cardImage": "/images/products/canada-goose-lodge-hoodie-men-black-disc-dusk-blue-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-dusk-blue.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-dusk-blue-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/lodge-hoodie-black-disc-5078mb?variant=53275274150112",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Black Disc / Oxford Navy",
+        "colorKo": "블랙 디스크 / 옥스퍼드 네이비",
+        "sku": "5078MB-BLACK-DISC-OXFORD-NAVY",
+        "cardImage": "/images/products/canada-goose-lodge-hoodie-men-black-disc-oxford-navy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-oxford-navy.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-oxford-navy-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/lodge-hoodie-black-disc-5078mb?variant=53275273920736",
         "smartstoreUrl": null,
         "cadCents": 99500,
         "costKrw": 1001000,
@@ -28231,7 +32953,9 @@ export const CATALOG: CatalogProduct[] = [
         "cardImage": "/images/products/canada-goose-lodge-hoodie-men-black-disc-stratus-grey-card.webp",
         "detailImages": [
           "/images/products/canada-goose-lodge-hoodie-men-black-disc-stratus-grey.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-black-disc-stratus-grey-2.webp"
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-stratus-grey-2.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-stratus-grey-3.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-black-disc-stratus-grey-4.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-black-disc-5078MB.html?Color=9838",
         "smartstoreUrl": null,
@@ -28240,20 +32964,28 @@ export const CATALOG: CatalogProduct[] = [
         "priceKrw": 1051600
       },
       {
-        "color": "Classic Disc / Atlantic Navy",
-        "colorKo": "클래식 디스크 / 애틀랜틱 네이비",
-        "sku": "5078M-CLASSIC-DISC-ATLANTIC-NAVY",
-        "cardImage": "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-navy-card.webp",
+        "color": "Classic Disc / Atlantic Nvy",
+        "colorKo": "클래식 디스크 / Atlantic Nvy",
+        "sku": "5078M-CLASSIC-DISC-ATLANTIC-NVY",
+        "cardImage": "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-navy.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-navy-2.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-navy-3.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-navy-4.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-navy-5.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-navy-6.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-navy-7.webp"
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-2.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-3.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-4.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-5.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-6.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-7.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-8.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-9.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-10.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-11.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-12.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-13.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-14.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-15.webp"
         ],
-        "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-5078M.html",
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/lodge-hoodie-5078m?variant=53275284668640",
         "smartstoreUrl": null,
         "cadCents": 99500,
         "costKrw": 1001000,
@@ -28271,7 +33003,15 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-4.webp",
           "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-5.webp",
           "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-6.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-7.webp"
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-7.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-8.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-9.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-10.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-11.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-12.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-13.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-14.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-black-15.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-5078M.html?Color=9061",
         "smartstoreUrl": null,
@@ -28291,7 +33031,15 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-4.webp",
           "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-5.webp",
           "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-6.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-7.webp"
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-7.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-8.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-9.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-10.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-11.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-12.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-13.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-14.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-carmine-red-15.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-5078M.html?Color=9839",
         "smartstoreUrl": null,
@@ -28306,7 +33054,9 @@ export const CATALOG: CatalogProduct[] = [
         "cardImage": "/images/products/canada-goose-lodge-hoodie-men-classic-disc-military-tan-card.webp",
         "detailImages": [
           "/images/products/canada-goose-lodge-hoodie-men-classic-disc-military-tan.webp",
-          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-military-tan-2.webp"
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-military-tan-2.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-military-tan-3.webp",
+          "/images/products/canada-goose-lodge-hoodie-men-classic-disc-military-tan-4.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-5078M.html?Color=9113",
         "smartstoreUrl": null,
@@ -28367,7 +33117,8 @@ export const CATALOG: CatalogProduct[] = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -28386,6 +33137,48 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-lodge-jacket-men-black-8.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/en-ca/products/lodge-jacket-black-disc-5079mb?variant=53274777288928",
+        "smartstoreUrl": null,
+        "cadCents": 95000,
+        "costKrw": 956000,
+        "priceKrw": 1001100
+      },
+      {
+        "color": "Dusk Blue",
+        "colorKo": "더스크 블루",
+        "sku": "5079MB-DUSK-BLUE",
+        "cardImage": "/images/products/canada-goose-lodge-jacket-men-dusk-blue-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-lodge-jacket-men-dusk-blue.webp",
+          "/images/products/canada-goose-lodge-jacket-men-dusk-blue-2.webp",
+          "/images/products/canada-goose-lodge-jacket-men-dusk-blue-3.webp",
+          "/images/products/canada-goose-lodge-jacket-men-dusk-blue-4.webp",
+          "/images/products/canada-goose-lodge-jacket-men-dusk-blue-5.webp",
+          "/images/products/canada-goose-lodge-jacket-men-dusk-blue-6.webp",
+          "/images/products/canada-goose-lodge-jacket-men-dusk-blue-7.webp",
+          "/images/products/canada-goose-lodge-jacket-men-dusk-blue-8.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 95000,
+        "costKrw": 956000,
+        "priceKrw": 1001100
+      },
+      {
+        "color": "Oxford Navy",
+        "colorKo": "옥스퍼드 네이비",
+        "sku": "5079MB-OXFORD-NAVY",
+        "cardImage": "/images/products/canada-goose-lodge-jacket-men-oxford-navy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-lodge-jacket-men-oxford-navy.webp",
+          "/images/products/canada-goose-lodge-jacket-men-oxford-navy-2.webp",
+          "/images/products/canada-goose-lodge-jacket-men-oxford-navy-3.webp",
+          "/images/products/canada-goose-lodge-jacket-men-oxford-navy-4.webp",
+          "/images/products/canada-goose-lodge-jacket-men-oxford-navy-5.webp",
+          "/images/products/canada-goose-lodge-jacket-men-oxford-navy-6.webp",
+          "/images/products/canada-goose-lodge-jacket-men-oxford-navy-7.webp",
+          "/images/products/canada-goose-lodge-jacket-men-oxford-navy-8.webp"
+        ],
+        "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 95000,
         "costKrw": 956000,
@@ -28437,12 +33230,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.canadagoose.com/ca/en/pr/macmillan-parka-black-disc-2080MB.html",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
       "XL",
-      "XXL"
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -28650,10 +33445,16 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Murray 파카는 캐나다구스의 유산을 대표하는 튼튼한 원단, Recycled Organic Arctic Tech®로 만들었습니다. 일부러 여유 있게 재단해 겹쳐 입기 쉽고, 넉넉한 포켓에 소지품을 꺼내기 쉽게 넣어 둘 수 있습니다.",
+      "description": "Murray 파카는 캐나다구스의 뿌리와도 같은 튼튼한 시그니처 원단 Arctic Tech®로 만들었습니다. 편하게 겹쳐 입을 수 있도록 일부러 여유 있게 재단했고, 필수품을 쉽게 꺼낼 수 있는 넉넉한 포켓을 갖췄습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-15°C ~ -25°C (TEI 4)"
+          ]
+        },
         {
           "label": "디테일",
           "values": [
@@ -28677,59 +33478,227 @@ export const CATALOG: CatalogProduct[] = [
     ],
     "variants": [
       {
-        "color": "Black",
-        "colorKo": "블랙",
-        "sku": "1741M-BLACK",
-        "cardImage": "/images/products/canada-goose-murray-parka-men-black-card.webp",
+        "color": "Black Disc / Dusk Blue",
+        "colorKo": "블랙 디스크 / 더스크 블루",
+        "sku": "1741MB-BLACK-DISC-DUSK-BLUE",
+        "cardImage": "/images/products/canada-goose-murray-parka-men-black-disc-dusk-blue-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-murray-parka-men-black.webp",
-          "/images/products/canada-goose-murray-parka-men-black-2.webp",
-          "/images/products/canada-goose-murray-parka-men-black-3.webp",
-          "/images/products/canada-goose-murray-parka-men-black-4.webp",
-          "/images/products/canada-goose-murray-parka-men-black-5.webp",
-          "/images/products/canada-goose-murray-parka-men-black-6.webp",
-          "/images/products/canada-goose-murray-parka-men-black-7.webp"
+          "/images/products/canada-goose-murray-parka-men-black-disc-dusk-blue.webp",
+          "/images/products/canada-goose-murray-parka-men-black-disc-dusk-blue-2.webp"
         ],
-        "officialUrl": "https://www.canadagoose.com/ca/en/pr/murray-parka-1741M.html?Color=9061",
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/murray-parka-black-disc-1741mb?variant=68334716649696",
         "smartstoreUrl": null,
         "cadCents": 169500,
         "costKrw": 1701000,
         "priceKrw": 1816600
       },
       {
-        "color": "Military Tan",
-        "colorKo": "밀리터리 탄",
-        "sku": "1741M-MILITARY-TAN",
-        "cardImage": "/images/products/canada-goose-murray-parka-men-military-tan-card.webp",
+        "color": "Classic Disc / Black",
+        "colorKo": "클래식 디스크 / 블랙",
+        "sku": "1741M-CLASSIC-DISC-BLACK",
+        "cardImage": "/images/products/canada-goose-murray-parka-men-classic-disc-black-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-murray-parka-men-military-tan.webp",
-          "/images/products/canada-goose-murray-parka-men-military-tan-2.webp",
-          "/images/products/canada-goose-murray-parka-men-military-tan-3.webp",
-          "/images/products/canada-goose-murray-parka-men-military-tan-4.webp",
-          "/images/products/canada-goose-murray-parka-men-military-tan-5.webp",
-          "/images/products/canada-goose-murray-parka-men-military-tan-6.webp",
-          "/images/products/canada-goose-murray-parka-men-military-tan-7.webp"
+          "/images/products/canada-goose-murray-parka-men-classic-disc-black.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-black-2.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-black-3.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-black-4.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-black-5.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-black-6.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-black-7.webp"
         ],
-        "officialUrl": "https://www.canadagoose.com/ca/en/pr/murray-parka-1741M.html",
+        "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 169500,
         "costKrw": 1701000,
         "priceKrw": 1816600
       },
       {
-        "color": "Nocturne",
-        "colorKo": "녹턴",
-        "sku": "1741M-NOCTURNE",
-        "cardImage": "/images/products/canada-goose-murray-parka-men-nocturne-card.webp",
+        "color": "Classic Disc / Military Tan",
+        "colorKo": "클래식 디스크 / 밀리터리 탄",
+        "sku": "1741M-CLASSIC-DISC-MILITARY-TAN",
+        "cardImage": "/images/products/canada-goose-murray-parka-men-classic-disc-military-tan-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-murray-parka-men-nocturne.webp",
-          "/images/products/canada-goose-murray-parka-men-nocturne-2.webp"
+          "/images/products/canada-goose-murray-parka-men-classic-disc-military-tan.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-military-tan-2.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-military-tan-3.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-military-tan-4.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-military-tan-5.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-military-tan-6.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-military-tan-7.webp"
         ],
-        "officialUrl": "https://www.canadagoose.com/ca/en/pr/murray-parka-1741M.html?Color=9858",
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/murray-parka-1741m?variant=53274590347488",
         "smartstoreUrl": null,
         "cadCents": 169500,
         "costKrw": 1701000,
         "priceKrw": 1816600
+      },
+      {
+        "color": "Classic Disc / Nocturne",
+        "colorKo": "클래식 디스크 / 녹턴",
+        "sku": "1741M-CLASSIC-DISC-NOCTURNE",
+        "cardImage": "/images/products/canada-goose-murray-parka-men-classic-disc-nocturne-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-murray-parka-men-classic-disc-nocturne.webp",
+          "/images/products/canada-goose-murray-parka-men-classic-disc-nocturne-2.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 169500,
+        "costKrw": 1701000,
+        "priceKrw": 1816600
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-seymour-parka-men",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Seymour Parka",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "84% 리사이클 폴리에스터, 16% Organic 면 / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "드라이클리닝 전용.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 145000,
+    "costKrw": 1456000,
+    "priceKrw": 1562800,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Seymour 파카는 캐나다구스의 역사가 깊이 밴 시그니처 원단 Arctic Tech®로 만들었으며, 오래가는 발수 가공으로 궂은 날씨를 막아 줍니다. 퀼팅 디자인과 특유의 스노클 후드로 추위를 멋스럽게 막아 줍니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-10°C ~ -20°C (TEI 3)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "조절 가능한 스노클 후드",
+            "트리코 안감 친가드",
+            "지퍼 위 히든 스냅 여밈 플래킷",
+            "손을 쓰지 않고 멜 수 있는 안쪽 백팩 스트랩",
+            "CORDURA®로 보강한 안쪽 리브 니트 커프스",
+            "바깥 지퍼 포켓 2개",
+            "안쪽 지퍼 보안 포켓 1개, 드롭인 포켓 1개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/seymour-parka-black-disc-1743mb?variant=53270499918048"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/seymour-parka-black-disc-1743mb?variant=53270499918048",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Dusk Blue",
+        "colorKo": "더스크 블루",
+        "sku": "1743MB-DUSK-BLUE",
+        "cardImage": "/images/products/canada-goose-seymour-parka-men-dusk-blue-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-seymour-parka-men-dusk-blue.webp",
+          "/images/products/canada-goose-seymour-parka-men-dusk-blue-2.webp",
+          "/images/products/canada-goose-seymour-parka-men-dusk-blue-3.webp",
+          "/images/products/canada-goose-seymour-parka-men-dusk-blue-4.webp",
+          "/images/products/canada-goose-seymour-parka-men-dusk-blue-5.webp",
+          "/images/products/canada-goose-seymour-parka-men-dusk-blue-6.webp",
+          "/images/products/canada-goose-seymour-parka-men-dusk-blue-7.webp",
+          "/images/products/canada-goose-seymour-parka-men-dusk-blue-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/seymour-parka-black-disc-1743mb?variant=53270499918048",
+        "smartstoreUrl": null,
+        "cadCents": 145000,
+        "costKrw": 1456000,
+        "priceKrw": 1562800
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-sterling-puffer-coat-men",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Sterling Puffer Coat",
+    "gender": "men",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "100% 폴리아미드 / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°c) 약하게 cycle. 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝",
+    "manufacturer": "Canada Goose",
+    "cadCents": 149500,
+    "costKrw": 1501000,
+    "priceKrw": 1613400,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Sterling 퍼퍼 코트는 무광 마감의 튼튼한 원단 Plain Weave Poly로 만들어 바람과 물을 막아 줍니다. 넓은 배플의 클래식한 스타일로, 후드와 밑단을 조여 원하는 대로 핏을 맞출 수 있습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-15°C ~ -25°C (TEI 4)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "히든 코드록 고정 후드",
+            "투웨이 지퍼 위 히든 스냅 플래킷",
+            "밑단 노출 스냅",
+            "밑단 탄성 드로코드",
+            "밴딩 커프스",
+            "바깥 지퍼 웰트 포켓 2개",
+            "안쪽 지퍼 보안 포켓 1개, 드롭인 포켓 1개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/sterling-puffer-coat-tonal-disc-1744mt?variant=53274147324128"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/sterling-puffer-coat-tonal-disc-1744mt?variant=53274147324128",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "variants": [
+      {
+        "color": "Stratus Grey",
+        "colorKo": "스트라투스 그레이",
+        "sku": "1744MT-STRATUS-GREY",
+        "cardImage": "/images/products/canada-goose-sterling-puffer-coat-men-stratus-grey-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-sterling-puffer-coat-men-stratus-grey.webp",
+          "/images/products/canada-goose-sterling-puffer-coat-men-stratus-grey-2.webp",
+          "/images/products/canada-goose-sterling-puffer-coat-men-stratus-grey-3.webp",
+          "/images/products/canada-goose-sterling-puffer-coat-men-stratus-grey-4.webp",
+          "/images/products/canada-goose-sterling-puffer-coat-men-stratus-grey-5.webp",
+          "/images/products/canada-goose-sterling-puffer-coat-men-stratus-grey-6.webp",
+          "/images/products/canada-goose-sterling-puffer-coat-men-stratus-grey-7.webp",
+          "/images/products/canada-goose-sterling-puffer-coat-men-stratus-grey-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/sterling-puffer-coat-tonal-disc-1744mt?variant=53274147324128",
+        "smartstoreUrl": null,
+        "cadCents": 149500,
+        "costKrw": 1501000,
+        "priceKrw": 1613400
       }
     ]
   },
@@ -28742,7 +33711,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": "CA",
     "originNote": null,
-    "material": "83% 리사이클 폴리에스터, 17% Organic 면 / 충전재: 80% Duck Down, 20% Feathers",
+    "material": "84% 리사이클 폴리에스터, 16% Organic 면 / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 159500,
@@ -28784,9 +33753,129 @@ export const CATALOG: CatalogProduct[] = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "XXL",
+      "XXXL"
     ],
     "variants": [
+      {
+        "color": "Classic Disc / Atlantic Navy",
+        "colorKo": "클래식 디스크 / 애틀랜틱 네이비",
+        "sku": "2048M-CLASSIC-DISC-ATLANTIC-NAVY",
+        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-2.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-3.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-4.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-5.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-6.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-7.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-2048M.html?Color=9063",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800
+      },
+      {
+        "color": "Classic Disc / Atlantic Nvy",
+        "colorKo": "클래식 디스크 / Atlantic Nvy",
+        "sku": "2048M-CLASSIC-DISC-ATLANTIC-NVY",
+        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-2.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-3.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-4.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-5.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-6.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-7.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/wyndham-parka-2048m?variant=53270522233056",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800
+      },
+      {
+        "color": "Classic Disc / Black",
+        "colorKo": "클래식 디스크 / 블랙",
+        "sku": "2048M-CLASSIC-DISC-BLACK",
+        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-2.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-3.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-4.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-5.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-6.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-7.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-2048M.html?Color=9061",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800
+      },
+      {
+        "color": "Classic Disc / Granite Grey",
+        "colorKo": "클래식 디스크 / 그래나이트 그레이",
+        "sku": "2048M-CLASSIC-DISC-GRANITE-GREY",
+        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-2.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-3.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-4.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-5.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-6.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-7.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-black-disc-2048MB.html?Color=9128",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800
+      },
+      {
+        "color": "Classic Disc / Limestone",
+        "colorKo": "클래식 디스크 / 라임스톤",
+        "sku": "2048M-CLASSIC-DISC-LIMESTONE",
+        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-2.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-3.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-4.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-5.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-6.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-7.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-2048M.html?Color=9432",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800
+      },
+      {
+        "color": "Classic Disc / Oxford Navy",
+        "colorKo": "클래식 디스크 / 옥스퍼드 네이비",
+        "sku": "2048M-CLASSIC-DISC-OXFORD-NAVY",
+        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-oxford-navy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-oxford-navy.webp",
+          "/images/products/canada-goose-wyndham-parka-men-classic-disc-oxford-navy-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/wyndham-parka-2048m?variant=53270523248864",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800
+      },
       {
         "color": "Black Disc / Black",
         "colorKo": "블랙 디스크 / 블랙",
@@ -28861,82 +33950,720 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 159500,
         "costKrw": 1601000,
         "priceKrw": 1725800
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-abbott-hoodie-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Abbott Hoodie",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "100% 리사이클 폴리아미드 / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 99500,
+    "costKrw": 1001000,
+    "priceKrw": 1051600,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Abbott 후디는 은은한 광택이 도는 내마모성 원단 Feather Light로 만들어 물과 바람을 막아 줍니다. 다운을 채운 후드의 조절용 드로코드는 안으로 넣어 깔끔하게 정리할 수 있습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "5°C ~ -5°C (TEI 1)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "안쪽 왼쪽 포켓에 접어 넣으면 손잡이 스트랩이 달린 지퍼 가방이 됩니다",
+            "조절 가능한 다운 충전 후드",
+            "투웨이 지퍼",
+            "밴딩 커프스",
+            "겨드랑이 거싯으로 조임 없이 움직임이 편함",
+            "히든 스냅 단추 바깥 포켓 2개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274176553184"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274176553184",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "XXXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "2220LB-BLACK",
+        "cardImage": "/images/products/canada-goose-abbott-hoodie-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-abbott-hoodie-women-black.webp",
+          "/images/products/canada-goose-abbott-hoodie-women-black-2.webp",
+          "/images/products/canada-goose-abbott-hoodie-women-black-3.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274176553184",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
       },
       {
-        "color": "Classic Disc / Atlantic Navy",
-        "colorKo": "클래식 디스크 / 애틀랜틱 네이비",
-        "sku": "2048M-CLASSIC-DISC-ATLANTIC-NAVY",
-        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-card.webp",
+        "color": "Light Ozone Blue",
+        "colorKo": "라이트 오존 블루",
+        "sku": "2220LB-LIGHT-OZONE-BLUE",
+        "cardImage": "/images/products/canada-goose-abbott-hoodie-women-light-ozone-blue-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-2.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-3.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-4.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-5.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-6.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-navy-7.webp"
+          "/images/products/canada-goose-abbott-hoodie-women-light-ozone-blue.webp",
+          "/images/products/canada-goose-abbott-hoodie-women-light-ozone-blue-2.webp",
+          "/images/products/canada-goose-abbott-hoodie-women-light-ozone-blue-3.webp"
         ],
-        "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-2048M.html?Color=9063",
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274179436768",
         "smartstoreUrl": null,
-        "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Lucent Rose",
+        "colorKo": "Lucent 로즈",
+        "sku": "2220LB-LUCENT-ROSE",
+        "cardImage": "/images/products/canada-goose-abbott-hoodie-women-lucent-rose-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-abbott-hoodie-women-lucent-rose.webp",
+          "/images/products/canada-goose-abbott-hoodie-women-lucent-rose-2.webp",
+          "/images/products/canada-goose-abbott-hoodie-women-lucent-rose-3.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=67904024838368",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Lunar Frost",
+        "colorKo": "Lunar Frost",
+        "sku": "2220LB-LUNAR-FROST",
+        "cardImage": "/images/products/canada-goose-abbott-hoodie-women-lunar-frost-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-abbott-hoodie-women-lunar-frost.webp",
+          "/images/products/canada-goose-abbott-hoodie-women-lunar-frost-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274179633376",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      },
+      {
+        "color": "Nrth Star Wh",
+        "colorKo": "노스 스타 화이트",
+        "sku": "2220LB-NRTH-STAR-WH",
+        "cardImage": "/images/products/canada-goose-abbott-hoodie-women-nrth-star-wh-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-abbott-hoodie-women-nrth-star-wh.webp",
+          "/images/products/canada-goose-abbott-hoodie-women-nrth-star-wh-2.webp",
+          "/images/products/canada-goose-abbott-hoodie-women-nrth-star-wh-3.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274178978016",
+        "smartstoreUrl": null,
+        "cadCents": 99500,
+        "costKrw": 1001000,
+        "priceKrw": 1051600
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-aethera-jacket-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Aethera Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°C) 약하게 cycle. 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 97500,
+    "costKrw": 981000,
+    "priceKrw": 1029100,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Aethera 재킷은 강풍과 가벼운 비, 눈을 견디도록 만든 튼튼한 다운프루프 원단 Ultra Light Ripstop으로 만들었습니다. 오른쪽 포켓에 접어 넣을 수 있어 여행에 알맞습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "5°C ~ -5°C (TEI 1)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "조절 가능한 밑단",
+            "앞 지퍼 포켓 2개",
+            "오른쪽 포켓에 접어 넣을 수 있음",
+            "안쪽 지퍼 보안 포켓 1개, 드롭인 포켓 1개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/aethera-jacket-2481w?variant=53274841284832"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/aethera-jacket-2481w?variant=53274841284832",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "2481W-BLACK",
+        "cardImage": "/images/products/canada-goose-aethera-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-aethera-jacket-women-black.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-2.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-3.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-4.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-5.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-6.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-7.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/aethera-jacket-2481w?variant=53274841284832",
+        "smartstoreUrl": null,
+        "cadCents": 97500,
+        "costKrw": 981000,
+        "priceKrw": 1029100,
+        "modelImages": [
+          "/images/products/canada-goose-aethera-jacket-women-black-model-1.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-model-2.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-model-3.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-model-4.webp",
+          "/images/products/canada-goose-aethera-jacket-women-black-model-5.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-chelsea-parka-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Chelsea Parka",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "84% 리사이클 폴리에스터, 16% Organic 면 / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "드라이클리닝 전용.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 147500,
+    "costKrw": 1481000,
+    "priceKrw": 1590900,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Chelsea 파카는 캐나다구스의 역사와 함께해 온 원단 Arctic Tech®로 만들어 혹한에서 최대한의 보호력을 제공합니다. 조절 가능한 디테일과 클래식한 퀼팅에, 플리스 안감 포켓과 얼굴에 닿는 부분의 기모 트리코로 필요한 곳을 부드럽게 감쌉니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-10°C ~ -20°C (TEI 3)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "두 방향으로 조절되는 탈착식 후드",
+            "투웨이 지퍼",
+            "허리 안쪽 드로코드로 핏 조절",
+            "트리코 안감 친가드",
+            "안쪽에 숨은 리브 니트 커프스",
+            "벗어서 멜 수 있는 안쪽 백팩 스트랩",
+            "플리스 안감 바깥 지퍼 손 포켓 2개",
+            "안쪽 지퍼 보안 포켓 1개, 메시 오픈 포켓 2개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/chelsea-parka-black-disc-3804wb?variant=53274667679968"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/chelsea-parka-black-disc-3804wb?variant=53274667679968",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "XXXL"
+    ],
+    "variants": [
+      {
+        "color": "Black Disc / Black",
+        "colorKo": "블랙 디스크 / 블랙",
+        "sku": "3804WB-BLACK-DISC-BLACK",
+        "cardImage": "/images/products/canada-goose-chelsea-parka-women-black-disc-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-black.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-black-2.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-black-3.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-black-4.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-black-5.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-black-6.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-black-7.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chelsea-parka-black-disc-3804wb?variant=53274667679968",
+        "smartstoreUrl": null,
+        "cadCents": 147500,
+        "costKrw": 1481000,
+        "priceKrw": 1590900
+      },
+      {
+        "color": "Black Disc / Nrth Star Wh",
+        "colorKo": "블랙 디스크 / 노스 스타 화이트",
+        "sku": "3804WB-BLACK-DISC-NRTH-STAR-WH",
+        "cardImage": "/images/products/canada-goose-chelsea-parka-women-black-disc-nrth-star-wh-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-nrth-star-wh.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-nrth-star-wh-2.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-nrth-star-wh-3.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-nrth-star-wh-4.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-nrth-star-wh-5.webp",
+          "/images/products/canada-goose-chelsea-parka-women-black-disc-nrth-star-wh-6.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chelsea-parka-black-disc-3804wb?variant=53274670858464",
+        "smartstoreUrl": null,
+        "cadCents": 147500,
+        "costKrw": 1481000,
+        "priceKrw": 1590900
       },
       {
         "color": "Classic Disc / Black",
         "colorKo": "클래식 디스크 / 블랙",
-        "sku": "2048M-CLASSIC-DISC-BLACK",
-        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-card.webp",
+        "sku": "3804W-CLASSIC-DISC-BLACK",
+        "cardImage": "/images/products/canada-goose-chelsea-parka-women-classic-disc-black-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-2.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-3.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-4.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-5.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-6.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-black-7.webp"
+          "/images/products/canada-goose-chelsea-parka-women-classic-disc-black.webp",
+          "/images/products/canada-goose-chelsea-parka-women-classic-disc-black-2.webp",
+          "/images/products/canada-goose-chelsea-parka-women-classic-disc-black-3.webp",
+          "/images/products/canada-goose-chelsea-parka-women-classic-disc-black-4.webp",
+          "/images/products/canada-goose-chelsea-parka-women-classic-disc-black-5.webp",
+          "/images/products/canada-goose-chelsea-parka-women-classic-disc-black-6.webp"
         ],
-        "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-2048M.html?Color=9061",
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chelsea-parka-3804w?variant=53275452768480",
+        "smartstoreUrl": null,
+        "cadCents": 147500,
+        "costKrw": 1481000,
+        "priceKrw": 1590900
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-chilliwack-puffer-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Chilliwack Puffer",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 135000,
+    "costKrw": 1356000,
+    "priceKrw": 1450500,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Chilliwack 퍼퍼는 은은한 질감의 무광 발수 원단 EnduraLuxe로 만들었습니다. 시그니처 스노클 후드와 살짝 짧은 기장, 밑단 드로코드로 핏을 맞추고 온기를 가둡니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "0°C ~ -15°C (TEI 2)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "조절 가능한 다운 충전 후드",
+            "투웨이 지퍼 위 히든 스냅 플래킷",
+            "안쪽에 숨은 리브 니트 커프스",
+            "밑단 안쪽 드로코드",
+            "벗어서 멜 수 있는 안쪽 백팩 스트랩",
+            "플리스 안감 지퍼 손 포켓 2개, 소매 지퍼 포켓 1개",
+            "안쪽 드롭인 포켓 1개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275031273696"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275031273696",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "XXXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "2088WT-BLACK",
+        "cardImage": "/images/products/canada-goose-chilliwack-puffer-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chilliwack-puffer-women-black.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-black-2.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-black-3.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-black-4.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-black-5.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-black-6.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-black-7.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-black-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275031273696",
+        "smartstoreUrl": null,
+        "cadCents": 135000,
+        "costKrw": 1356000,
+        "priceKrw": 1450500
+      },
+      {
+        "color": "Bloom Pink",
+        "colorKo": "블룸 핑크",
+        "sku": "2088WT-BLOOM-PINK",
+        "cardImage": "/images/products/canada-goose-chilliwack-puffer-women-bloom-pink-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chilliwack-puffer-women-bloom-pink.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-bloom-pink-2.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-bloom-pink-3.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-bloom-pink-4.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-bloom-pink-5.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-bloom-pink-6.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-bloom-pink-7.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-bloom-pink-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275033141472",
+        "smartstoreUrl": null,
+        "cadCents": 135000,
+        "costKrw": 1356000,
+        "priceKrw": 1450500
+      },
+      {
+        "color": "Lunar Frost",
+        "colorKo": "Lunar Frost",
+        "sku": "2088WT-LUNAR-FROST",
+        "cardImage": "/images/products/canada-goose-chilliwack-puffer-women-lunar-frost-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chilliwack-puffer-women-lunar-frost.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-lunar-frost-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53358983676128",
+        "smartstoreUrl": null,
+        "cadCents": 135000,
+        "costKrw": 1356000,
+        "priceKrw": 1450500
+      },
+      {
+        "color": "Nrth Star Wh",
+        "colorKo": "노스 스타 화이트",
+        "sku": "2088WT-NRTH-STAR-WH",
+        "cardImage": "/images/products/canada-goose-chilliwack-puffer-women-nrth-star-wh-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chilliwack-puffer-women-nrth-star-wh.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-nrth-star-wh-2.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-nrth-star-wh-3.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-nrth-star-wh-4.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-nrth-star-wh-5.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-nrth-star-wh-6.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275032125664",
+        "smartstoreUrl": null,
+        "cadCents": 135000,
+        "costKrw": 1356000,
+        "priceKrw": 1450500
+      },
+      {
+        "color": "Oxford Navy",
+        "colorKo": "옥스퍼드 네이비",
+        "sku": "2088WT-OXFORD-NAVY",
+        "cardImage": "/images/products/canada-goose-chilliwack-puffer-women-oxford-navy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chilliwack-puffer-women-oxford-navy.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-oxford-navy-2.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-oxford-navy-3.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-oxford-navy-4.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-oxford-navy-5.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-oxford-navy-6.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275032879328",
+        "smartstoreUrl": null,
+        "cadCents": 135000,
+        "costKrw": 1356000,
+        "priceKrw": 1450500
+      },
+      {
+        "color": "Terra",
+        "colorKo": "테라",
+        "sku": "2088WT-TERRA",
+        "cardImage": "/images/products/canada-goose-chilliwack-puffer-women-terra-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chilliwack-puffer-women-terra.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-terra-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275032518880",
+        "smartstoreUrl": null,
+        "cadCents": 135000,
+        "costKrw": 1356000,
+        "priceKrw": 1450500
+      },
+      {
+        "color": "Vireo Green",
+        "colorKo": "비레오 그린",
+        "sku": "2088WT-VIREO-GREEN",
+        "cardImage": "/images/products/canada-goose-chilliwack-puffer-women-vireo-green-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-chilliwack-puffer-women-vireo-green.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-vireo-green-2.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-vireo-green-3.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-vireo-green-4.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-vireo-green-5.webp",
+          "/images/products/canada-goose-chilliwack-puffer-women-vireo-green-6.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275033370848",
+        "smartstoreUrl": null,
+        "cadCents": 135000,
+        "costKrw": 1356000,
+        "priceKrw": 1450500
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-clair-coat-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Clair Coat",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "87% 리사이클 폴리아미드, 13% Elastine / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 115000,
+    "costKrw": 1156000,
+    "priceKrw": 1225800,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Clair 코트는 움직임을 따라 늘어나는 무광 투웨이 스트레치 원단 Aira로 만들었습니다. 은은한 A라인 실루엣에 가슴과 등 쪽 셰이핑 솔기로 라인을 잡았습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "0°C ~ -15°C (TEI 2)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "조절 가능한 스노클 후드",
+            "투웨이 지퍼",
+            "스웨이드 느낌 트리코 친가드",
+            "벗어서 멜 수 있는 안쪽 백팩 스트랩",
+            "Power Stretch® 커프스",
+            "플리스 안감 지퍼 손 포켓 2개",
+            "안쪽 지퍼 보안 포켓 1개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/clair-coat-black-disc-2331wb?variant=53274757398752"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/clair-coat-black-disc-2331wb?variant=53274757398752",
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "2331WB-BLACK",
+        "cardImage": "/images/products/canada-goose-clair-coat-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-clair-coat-women-black.webp",
+          "/images/products/canada-goose-clair-coat-women-black-2.webp",
+          "/images/products/canada-goose-clair-coat-women-black-3.webp",
+          "/images/products/canada-goose-clair-coat-women-black-4.webp",
+          "/images/products/canada-goose-clair-coat-women-black-5.webp",
+          "/images/products/canada-goose-clair-coat-women-black-6.webp",
+          "/images/products/canada-goose-clair-coat-women-black-7.webp",
+          "/images/products/canada-goose-clair-coat-women-black-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/clair-coat-black-disc-2331wb?variant=53274757398752",
+        "smartstoreUrl": null,
+        "cadCents": 115000,
+        "costKrw": 1156000,
+        "priceKrw": 1225800
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-fallon-puffer-coat-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Fallon Puffer Coat",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "100% 폴리아미드 / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°c) 약하게 cycle. 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝",
+    "manufacturer": "Canada Goose",
+    "cadCents": 159500,
+    "costKrw": 1601000,
+    "priceKrw": 1725800,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Fallon 퍼퍼 코트는 깃털처럼 가볍고 튼튼한 원단 Plain Weave Poly로 만들어 바람과 물을 막아 줍니다. 매끈한 실루엣에 조절 가능한 디테일로 보온과 스타일을 원하는 대로 맞출 수 있습니다. 일부러 오버사이즈로 디자인했으므로, 여유 있는 핏을 원하시면 한 치수 작게 고르시길 권합니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-15°C ~ -25°C (TEI 4)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "드로코드로 조절하는 고정 후드",
+            "투웨이 지퍼",
+            "허리 안쪽 드로코드",
+            "밴딩 커프스",
+            "바깥 지퍼 포켓 2개",
+            "안쪽 지퍼 보안 포켓 1개, 드롭인 포켓 1개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/fallon-puffer-coat-1723wt?variant=53275089436896"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/fallon-puffer-coat-1723wt?variant=53275089436896",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "1723WT-BLACK",
+        "cardImage": "/images/products/canada-goose-fallon-puffer-coat-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-fallon-puffer-coat-women-black.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-black-2.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-black-3.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-black-4.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-black-5.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-black-6.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-black-7.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-black-8.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-black-9.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/fallon-puffer-coat-1723wt?variant=53275089436896",
         "smartstoreUrl": null,
         "cadCents": 159500,
         "costKrw": 1601000,
         "priceKrw": 1725800
       },
       {
-        "color": "Classic Disc / Granite Grey",
-        "colorKo": "클래식 디스크 / 그래나이트 그레이",
-        "sku": "2048M-CLASSIC-DISC-GRANITE-GREY",
-        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-card.webp",
+        "color": "Lunar Frost",
+        "colorKo": "Lunar Frost",
+        "sku": "1723WT-LUNAR-FROST",
+        "cardImage": "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-2.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-3.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-4.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-5.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-6.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-granite-grey-7.webp"
+          "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost-2.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost-3.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost-4.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost-5.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost-6.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost-7.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost-8.webp"
         ],
-        "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-black-disc-2048MB.html?Color=9128",
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/fallon-puffer-coat-1723wt?variant=53275089961184",
         "smartstoreUrl": null,
         "cadCents": 159500,
         "costKrw": 1601000,
         "priceKrw": 1725800
       },
       {
-        "color": "Classic Disc / Limestone",
-        "colorKo": "클래식 디스크 / 라임스톤",
-        "sku": "2048M-CLASSIC-DISC-LIMESTONE",
-        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-card.webp",
+        "color": "Military Tan",
+        "colorKo": "밀리터리 탄",
+        "sku": "1723WT-MILITARY-TAN",
+        "cardImage": "/images/products/canada-goose-fallon-puffer-coat-women-military-tan-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-2.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-3.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-4.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-5.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-6.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-limestone-7.webp"
+          "/images/products/canada-goose-fallon-puffer-coat-women-military-tan.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-military-tan-2.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-military-tan-3.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-military-tan-4.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-military-tan-5.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-military-tan-6.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-military-tan-7.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-military-tan-8.webp",
+          "/images/products/canada-goose-fallon-puffer-coat-women-military-tan-9.webp"
         ],
-        "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-2048M.html?Color=9432",
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/fallon-puffer-coat-1723wt?variant=53275089699040",
         "smartstoreUrl": null,
         "cadCents": 159500,
         "costKrw": 1601000,
@@ -28987,11 +34714,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-2836L.html",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -29080,32 +34810,222 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.canadagoose.com/en-ca/products/grandview-cropped-jacket-black-disc-2266wb?variant=53275486814432",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
       {
-        "color": "Nrth Star Wh",
-        "colorKo": "노스 스타 화이트",
-        "sku": "2266WB-NRTH-STAR-WH",
-        "cardImage": "/images/products/canada-goose-grandview-cropped-jacket-women-nrth-star-wh-card.webp",
+        "color": "Black Disc / Black",
+        "colorKo": "블랙 디스크 / 블랙",
+        "sku": "2266WB-BLACK-DISC-BLACK",
+        "cardImage": "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-black-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-grandview-cropped-jacket-women-nrth-star-wh.webp",
-          "/images/products/canada-goose-grandview-cropped-jacket-women-nrth-star-wh-2.webp",
-          "/images/products/canada-goose-grandview-cropped-jacket-women-nrth-star-wh-3.webp",
-          "/images/products/canada-goose-grandview-cropped-jacket-women-nrth-star-wh-4.webp",
-          "/images/products/canada-goose-grandview-cropped-jacket-women-nrth-star-wh-5.webp",
-          "/images/products/canada-goose-grandview-cropped-jacket-women-nrth-star-wh-6.webp",
-          "/images/products/canada-goose-grandview-cropped-jacket-women-nrth-star-wh-7.webp"
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-black.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-black-2.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-black-3.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-black-4.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-black-5.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-black-6.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-black-7.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 115000,
+        "costKrw": 1156000,
+        "priceKrw": 1225800
+      },
+      {
+        "color": "Black Disc / Nrth Star Wh",
+        "colorKo": "블랙 디스크 / 노스 스타 화이트",
+        "sku": "2266WB-BLACK-DISC-NRTH-STAR-WH",
+        "cardImage": "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-nrth-star-wh-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-nrth-star-wh.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-nrth-star-wh-2.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-nrth-star-wh-3.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-nrth-star-wh-4.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-nrth-star-wh-5.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-nrth-star-wh-6.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-black-disc-nrth-star-wh-7.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/en-ca/products/grandview-cropped-jacket-black-disc-2266wb?variant=53275486814432",
         "smartstoreUrl": null,
         "cadCents": 115000,
         "costKrw": 1156000,
         "priceKrw": 1225800
+      },
+      {
+        "color": "Tonal Disc / Bloom Pink",
+        "colorKo": "토널 디스크 / 블룸 핑크",
+        "sku": "2266WT-TONAL-DISC-BLOOM-PINK",
+        "cardImage": "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-bloom-pink-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-bloom-pink.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-bloom-pink-2.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-bloom-pink-3.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-bloom-pink-4.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-bloom-pink-5.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-bloom-pink-6.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-bloom-pink-7.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-bloom-pink-8.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 115000,
+        "costKrw": 1156000,
+        "priceKrw": 1225800
+      },
+      {
+        "color": "Tonal Disc / Burnt Vermillion",
+        "colorKo": "토널 디스크 / 번트 Vermillion",
+        "sku": "2266WT-TONAL-DISC-BURNT-VERMILLION",
+        "cardImage": "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion-2.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion-3.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion-4.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion-5.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion-6.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion-7.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion-8.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/grandview-cropped-jacket-tonal-disc-2266wt?variant=53275388805344",
+        "smartstoreUrl": null,
+        "cadCents": 115000,
+        "costKrw": 1156000,
+        "priceKrw": 1225800
+      },
+      {
+        "color": "Tonal Disc / Carmine Red",
+        "colorKo": "토널 디스크 / 카민 레드",
+        "sku": "2266WT-TONAL-DISC-CARMINE-RED",
+        "cardImage": "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-carmine-red-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-carmine-red.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-carmine-red-2.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-carmine-red-3.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-carmine-red-4.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-carmine-red-5.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-carmine-red-6.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-carmine-red-7.webp",
+          "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-carmine-red-8.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 115000,
+        "costKrw": 1156000,
+        "priceKrw": 1225800
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-junction-parka-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Junction Parka",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 145000,
+    "costKrw": 1456000,
+    "priceKrw": 1562800,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Junction 파카는 발수 기능에 튼튼하고 가벼운 Enduraluxe로 만들었습니다. 탈착식 후드와 밑단 안쪽 드로코드로 핏을 조절하고 온기를 가둘 수 있습니다. 후드를 떼면 지퍼를 안으로 넣어 칼라를 깔끔하게 정리할 수 있습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-10°C ~ -20°C (TEI 3)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "두 방향으로 조절되는 탈착식 다운 후드",
+            "투웨이 지퍼 위 히든 스냅 다운 플래킷",
+            "마찰이 잦은 부위를 CORDURA® 원단으로 보강해 내구성 강화",
+            "벗어서 멜 수 있는 안쪽 백팩 스트랩",
+            "리브 니트 커프스",
+            "밑단 안쪽 드로코드",
+            "플리스 안감 지퍼 손 포켓 2개, 플래킷 아래 지퍼 보안 포켓 1개",
+            "안쪽 오픈 포켓 2개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/junction-parka-black-disc-2602lb?variant=53275513815264"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/junction-parka-black-disc-2602lb?variant=53275513815264",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "2602LB-BLACK",
+        "cardImage": "/images/products/canada-goose-junction-parka-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-junction-parka-women-black.webp",
+          "/images/products/canada-goose-junction-parka-women-black-2.webp",
+          "/images/products/canada-goose-junction-parka-women-black-3.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 145000,
+        "costKrw": 1456000,
+        "priceKrw": 1562800
+      },
+      {
+        "color": "Light Ozone Blue",
+        "colorKo": "라이트 오존 블루",
+        "sku": "2602LB-LIGHT-OZONE-BLUE",
+        "cardImage": "/images/products/canada-goose-junction-parka-women-light-ozone-blue-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-junction-parka-women-light-ozone-blue.webp",
+          "/images/products/canada-goose-junction-parka-women-light-ozone-blue-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/junction-parka-black-disc-2602lb?variant=53275513815264",
+        "smartstoreUrl": null,
+        "cadCents": 145000,
+        "costKrw": 1456000,
+        "priceKrw": 1562800
+      },
+      {
+        "color": "Nrth Star Wh",
+        "colorKo": "노스 스타 화이트",
+        "sku": "2602LB-NRTH-STAR-WH",
+        "cardImage": "/images/products/canada-goose-junction-parka-women-nrth-star-wh-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-junction-parka-women-nrth-star-wh.webp",
+          "/images/products/canada-goose-junction-parka-women-nrth-star-wh-2.webp",
+          "/images/products/canada-goose-junction-parka-women-nrth-star-wh-3.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 145000,
+        "costKrw": 1456000,
+        "priceKrw": 1562800
       }
     ]
   },
@@ -29187,6 +35107,307 @@ export const CATALOG: CatalogProduct[] = [
     ]
   },
   {
+    "slug": "canada-goose-montgomery-coat-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Montgomery Coat",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "100% 리사이클 폴리아미드 / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 159500,
+    "costKrw": 1601000,
+    "priceKrw": 1725800,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Montgomery 코트는 은은한 광택이 도는 아주 부드럽고 초경량인 원단 Lumina로 만들었습니다. 조일 수 있는 후드, 뚜렷한 A라인 실루엣, 허리 드로코드로 모던하게 내 몸에 맞는 핏을 만듭니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-10°C ~ -20°C (TEI 3)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "드로코드로 조절되는 고정형 스노클 후드",
+            "투웨이 지퍼 위 히든 코인 스냅 플래킷",
+            "허리 드로코드",
+            "안쪽에 숨은 리브 니트 커프스",
+            "벗어서 멜 수 있는 안쪽 백팩 스트랩",
+            "바깥 지퍼 손 포켓 2개",
+            "안쪽 오픈 포켓 2개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=53274415005920"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=53274415005920",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "3043WT-BLACK",
+        "cardImage": "/images/products/canada-goose-montgomery-coat-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-montgomery-coat-women-black.webp",
+          "/images/products/canada-goose-montgomery-coat-women-black-2.webp",
+          "/images/products/canada-goose-montgomery-coat-women-black-3.webp",
+          "/images/products/canada-goose-montgomery-coat-women-black-4.webp",
+          "/images/products/canada-goose-montgomery-coat-women-black-5.webp",
+          "/images/products/canada-goose-montgomery-coat-women-black-6.webp",
+          "/images/products/canada-goose-montgomery-coat-women-black-7.webp",
+          "/images/products/canada-goose-montgomery-coat-women-black-8.webp",
+          "/images/products/canada-goose-montgomery-coat-women-black-9.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=53274415005920",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800
+      },
+      {
+        "color": "Limestone",
+        "colorKo": "라임스톤",
+        "sku": "3043WT-LIMESTONE",
+        "cardImage": "/images/products/canada-goose-montgomery-coat-women-limestone-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-montgomery-coat-women-limestone.webp",
+          "/images/products/canada-goose-montgomery-coat-women-limestone-2.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=53274415530208",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800
+      },
+      {
+        "color": "Lunar Frost",
+        "colorKo": "Lunar Frost",
+        "sku": "3043WT-LUNAR-FROST",
+        "cardImage": "/images/products/canada-goose-montgomery-coat-women-lunar-frost-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-montgomery-coat-women-lunar-frost.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=67920353263840",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800
+      },
+      {
+        "color": "Taupe Grey",
+        "colorKo": "토프 그레이",
+        "sku": "3043WT-TAUPE-GREY",
+        "cardImage": "/images/products/canada-goose-montgomery-coat-women-taupe-grey-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-2.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-3.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-4.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-5.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-6.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-7.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-8.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-9.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=53274415792352",
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800,
+        "modelImages": [
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-1.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-2.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-3.webp",
+          "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-4.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-montgomery-jacket-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Montgomery Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "100% 리사이클 폴리아미드 / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 149500,
+    "costKrw": 1501000,
+    "priceKrw": 1613400,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Montgomery 재킷은 은은한 광택이 도는 아주 부드럽고 초경량인 원단 Lumina로 만들었습니다. 조절 가능한 후드, 뚜렷한 A라인 실루엣, 허리 드로코드로 모던하게 내 몸에 맞는 핏을 만듭니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-10°C ~ -20°C (TEI 3)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "드로코드로 조절되는 고정형 스노클 후드",
+            "투웨이 지퍼 위 히든 코인 스냅 플래킷",
+            "허리 드로코드",
+            "안쪽에 숨은 리브 니트 커프스",
+            "벗어서 멜 수 있는 안쪽 백팩 스트랩",
+            "바깥 지퍼 손 포켓 2개",
+            "안쪽 오픈 포켓 2개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/montgomery-jacket-3042wt?variant=53275692663008"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-jacket-3042wt?variant=53275692663008",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "3042WT-BLACK",
+        "cardImage": "/images/products/canada-goose-montgomery-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-montgomery-jacket-women-black.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-black-2.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-black-3.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-black-4.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-black-5.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-black-6.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-black-7.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-black-8.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-black-9.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 149500,
+        "costKrw": 1501000,
+        "priceKrw": 1613400
+      },
+      {
+        "color": "Limestone",
+        "colorKo": "라임스톤",
+        "sku": "3042WT-LIMESTONE",
+        "cardImage": "/images/products/canada-goose-montgomery-jacket-women-limestone-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-montgomery-jacket-women-limestone.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-2.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-3.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-4.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-5.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-6.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-7.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-8.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-9.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 149500,
+        "costKrw": 1501000,
+        "priceKrw": 1613400,
+        "modelImages": [
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-model-1.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-model-2.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-model-3.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-limestone-model-4.webp"
+        ]
+      },
+      {
+        "color": "Lunar Frost",
+        "colorKo": "Lunar Frost",
+        "sku": "3042WT-LUNAR-FROST",
+        "cardImage": "/images/products/canada-goose-montgomery-jacket-women-lunar-frost-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-montgomery-jacket-women-lunar-frost.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 149500,
+        "costKrw": 1501000,
+        "priceKrw": 1613400
+      },
+      {
+        "color": "Sagebrush",
+        "colorKo": "세이지브러시",
+        "sku": "3042WT-SAGEBRUSH",
+        "cardImage": "/images/products/canada-goose-montgomery-jacket-women-sagebrush-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-montgomery-jacket-women-sagebrush.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-sagebrush-2.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-sagebrush-3.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-sagebrush-4.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-sagebrush-5.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-sagebrush-6.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-sagebrush-7.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-sagebrush-8.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-sagebrush-9.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 149500,
+        "costKrw": 1501000,
+        "priceKrw": 1613400
+      },
+      {
+        "color": "Taupe Grey",
+        "colorKo": "토프 그레이",
+        "sku": "3042WT-TAUPE-GREY",
+        "cardImage": "/images/products/canada-goose-montgomery-jacket-women-taupe-grey-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-montgomery-jacket-women-taupe-grey.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-taupe-grey-2.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-taupe-grey-3.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-taupe-grey-4.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-taupe-grey-5.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-taupe-grey-6.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-taupe-grey-7.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-taupe-grey-8.webp",
+          "/images/products/canada-goose-montgomery-jacket-women-taupe-grey-9.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 149500,
+        "costKrw": 1501000,
+        "priceKrw": 1613400
+      }
+    ]
+  },
+  {
     "slug": "canada-goose-mystique-parka-women",
     "brand": "Canada Goose",
     "brandSlug": "canada-goose",
@@ -29232,13 +35453,30 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.canadagoose.com/ca/en/pr/mystique-parka-3035W.html",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL"
     ],
     "variants": [
+      {
+        "color": "Atlantic Navy",
+        "colorKo": "애틀랜틱 네이비",
+        "sku": "3035W-ATLANTIC-NAVY",
+        "cardImage": "/images/products/canada-goose-mystique-parka-women-atlantic-navy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-mystique-parka-women-atlantic-navy.webp",
+          "/images/products/canada-goose-mystique-parka-women-atlantic-navy-2.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 179500,
+        "costKrw": 1801000,
+        "priceKrw": 1927700
+      },
       {
         "color": "Black",
         "colorKo": "블랙",
@@ -29254,6 +35492,189 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-mystique-parka-women-black-7.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/en-ca/products/mystique-parka-3035w?variant=53274559152352",
+        "smartstoreUrl": null,
+        "cadCents": 179500,
+        "costKrw": 1801000,
+        "priceKrw": 1927700,
+        "modelImages": [
+          "/images/products/canada-goose-mystique-parka-women-black-model-1.webp",
+          "/images/products/canada-goose-mystique-parka-women-black-model-2.webp",
+          "/images/products/canada-goose-mystique-parka-women-black-model-3.webp",
+          "/images/products/canada-goose-mystique-parka-women-black-model-4.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-mystique-puffer-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Mystique Puffer",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "100% 리사이클 폴리아미드 / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 179500,
+    "costKrw": 1801000,
+    "priceKrw": 1927700,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "영화 촬영장과 도심 거리에서 사랑받는 Mystique 퍼퍼는 이 아이코닉한 스타일의 발목까지 오는 긴 실루엣을 가벼운 퍼퍼 구조로 옮겼습니다. 탈착식 후드와 넉넉한 포켓, 온몸을 감싸는 보온력을 갖췄습니다. 은은한 광택이 도는 아주 부드럽고 초경량인 원단 Lumina로 만들었습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-15°C ~ -25°C (TEI 4)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "탈착식 후드",
+            "투웨이 지퍼",
+            "안쪽에 숨은 리브 니트 커프스",
+            "벗어서 멜 수 있는 안쪽 백팩 스트랩",
+            "바깥 지퍼 손 포켓 2개, 히든 스냅 상단 웰트 포켓 2개",
+            "안쪽 오픈 포켓 2개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/mystique-puffer-3044wt?variant=53273934528736"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/mystique-puffer-3044wt?variant=53273934528736",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "XXXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "3044WT-BLACK",
+        "cardImage": "/images/products/canada-goose-mystique-puffer-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-mystique-puffer-women-black.webp",
+          "/images/products/canada-goose-mystique-puffer-women-black-2.webp",
+          "/images/products/canada-goose-mystique-puffer-women-black-3.webp",
+          "/images/products/canada-goose-mystique-puffer-women-black-4.webp",
+          "/images/products/canada-goose-mystique-puffer-women-black-5.webp",
+          "/images/products/canada-goose-mystique-puffer-women-black-6.webp",
+          "/images/products/canada-goose-mystique-puffer-women-black-7.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 179500,
+        "costKrw": 1801000,
+        "priceKrw": 1927700
+      },
+      {
+        "color": "Burnt Vermillion",
+        "colorKo": "번트 Vermillion",
+        "sku": "3044WT-BURNT-VERMILLION",
+        "cardImage": "/images/products/canada-goose-mystique-puffer-women-burnt-vermillion-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-mystique-puffer-women-burnt-vermillion.webp",
+          "/images/products/canada-goose-mystique-puffer-women-burnt-vermillion-2.webp",
+          "/images/products/canada-goose-mystique-puffer-women-burnt-vermillion-3.webp",
+          "/images/products/canada-goose-mystique-puffer-women-burnt-vermillion-4.webp",
+          "/images/products/canada-goose-mystique-puffer-women-burnt-vermillion-5.webp",
+          "/images/products/canada-goose-mystique-puffer-women-burnt-vermillion-6.webp",
+          "/images/products/canada-goose-mystique-puffer-women-burnt-vermillion-7.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 179500,
+        "costKrw": 1801000,
+        "priceKrw": 1927700
+      },
+      {
+        "color": "Lunar Frost",
+        "colorKo": "Lunar Frost",
+        "sku": "3044WT-LUNAR-FROST",
+        "cardImage": "/images/products/canada-goose-mystique-puffer-women-lunar-frost-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-mystique-puffer-women-lunar-frost.webp",
+          "/images/products/canada-goose-mystique-puffer-women-lunar-frost-2.webp",
+          "/images/products/canada-goose-mystique-puffer-women-lunar-frost-3.webp",
+          "/images/products/canada-goose-mystique-puffer-women-lunar-frost-4.webp",
+          "/images/products/canada-goose-mystique-puffer-women-lunar-frost-5.webp",
+          "/images/products/canada-goose-mystique-puffer-women-lunar-frost-6.webp",
+          "/images/products/canada-goose-mystique-puffer-women-lunar-frost-7.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 179500,
+        "costKrw": 1801000,
+        "priceKrw": 1927700
+      },
+      {
+        "color": "Nocturne",
+        "colorKo": "녹턴",
+        "sku": "3044WT-NOCTURNE",
+        "cardImage": "/images/products/canada-goose-mystique-puffer-women-nocturne-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-mystique-puffer-women-nocturne.webp",
+          "/images/products/canada-goose-mystique-puffer-women-nocturne-2.webp",
+          "/images/products/canada-goose-mystique-puffer-women-nocturne-3.webp",
+          "/images/products/canada-goose-mystique-puffer-women-nocturne-4.webp",
+          "/images/products/canada-goose-mystique-puffer-women-nocturne-5.webp",
+          "/images/products/canada-goose-mystique-puffer-women-nocturne-6.webp",
+          "/images/products/canada-goose-mystique-puffer-women-nocturne-7.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 179500,
+        "costKrw": 1801000,
+        "priceKrw": 1927700
+      },
+      {
+        "color": "Rowan Green",
+        "colorKo": "로완 그린",
+        "sku": "3044WT-ROWAN-GREEN",
+        "cardImage": "/images/products/canada-goose-mystique-puffer-women-rowan-green-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-mystique-puffer-women-rowan-green.webp",
+          "/images/products/canada-goose-mystique-puffer-women-rowan-green-2.webp",
+          "/images/products/canada-goose-mystique-puffer-women-rowan-green-3.webp",
+          "/images/products/canada-goose-mystique-puffer-women-rowan-green-4.webp",
+          "/images/products/canada-goose-mystique-puffer-women-rowan-green-5.webp",
+          "/images/products/canada-goose-mystique-puffer-women-rowan-green-6.webp",
+          "/images/products/canada-goose-mystique-puffer-women-rowan-green-7.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 179500,
+        "costKrw": 1801000,
+        "priceKrw": 1927700
+      },
+      {
+        "color": "Taupe Grey",
+        "colorKo": "토프 그레이",
+        "sku": "3044WT-TAUPE-GREY",
+        "cardImage": "/images/products/canada-goose-mystique-puffer-women-taupe-grey-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-mystique-puffer-women-taupe-grey.webp",
+          "/images/products/canada-goose-mystique-puffer-women-taupe-grey-2.webp",
+          "/images/products/canada-goose-mystique-puffer-women-taupe-grey-3.webp",
+          "/images/products/canada-goose-mystique-puffer-women-taupe-grey-4.webp",
+          "/images/products/canada-goose-mystique-puffer-women-taupe-grey-5.webp",
+          "/images/products/canada-goose-mystique-puffer-women-taupe-grey-6.webp",
+          "/images/products/canada-goose-mystique-puffer-women-taupe-grey-7.webp"
+        ],
+        "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 179500,
         "costKrw": 1801000,
@@ -29309,11 +35730,14 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-tonal-disc-3802WT.html",
     "sizes": [
+      "XXS",
       "XS",
       "S",
       "M",
       "L",
-      "XL"
+      "XL",
+      "XXL",
+      "XXXL"
     ],
     "variants": [
       {
@@ -29334,7 +35758,35 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 159500,
         "costKrw": 1601000,
-        "priceKrw": 1725800
+        "priceKrw": 1725800,
+        "modelImages": [
+          "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-model-1.webp",
+          "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-model-2.webp"
+        ]
+      },
+      {
+        "color": "Classic Disc / Atlantic Nvy",
+        "colorKo": "클래식 디스크 / Atlantic Nvy",
+        "sku": "3802W-CLASSIC-DISC-ATLANTIC-NVY",
+        "cardImage": "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-2.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-3.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-4.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-5.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 159500,
+        "costKrw": 1601000,
+        "priceKrw": 1725800,
+        "modelImages": [
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-1.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-2.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-3.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-4.webp"
+        ]
       },
       {
         "color": "Classic Disc / Black",
@@ -29376,7 +35828,13 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 159500,
         "costKrw": 1601000,
-        "priceKrw": 1725800
+        "priceKrw": 1725800,
+        "modelImages": [
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-1.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-2.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-3.webp",
+          "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-4.webp"
+        ]
       },
       {
         "color": "Tonal Disc / Taupe Grey",
@@ -29464,7 +35922,11 @@ export const CATALOG: CatalogProduct[] = [
         "smartstoreUrl": null,
         "cadCents": 79500,
         "costKrw": 801000,
-        "priceKrw": 826900
+        "priceKrw": 826900,
+        "modelImages": [
+          "/images/products/canada-goose-simcoe-zip-up-fleece-jacket-women-bloom-pink-model-1.webp",
+          "/images/products/canada-goose-simcoe-zip-up-fleece-jacket-women-bloom-pink-model-2.webp"
+        ]
       },
       {
         "color": "Silverbirch Heather",
@@ -29532,25 +35994,171 @@ export const CATALOG: CatalogProduct[] = [
     ],
     "variants": [
       {
-        "color": "Black",
-        "colorKo": "블랙",
-        "sku": "7234WT-BLACK",
-        "cardImage": "/images/products/canada-goose-soren-fleece-vest-women-black-card.webp",
+        "color": "Classic Disc / Black",
+        "colorKo": "클래식 디스크 / 블랙",
+        "sku": "7234WT-CLASSIC-DISC-BLACK",
+        "cardImage": "/images/products/canada-goose-soren-fleece-vest-women-classic-disc-black-card.webp",
         "detailImages": [
-          "/images/products/canada-goose-soren-fleece-vest-women-black.webp",
-          "/images/products/canada-goose-soren-fleece-vest-women-black-2.webp",
-          "/images/products/canada-goose-soren-fleece-vest-women-black-3.webp",
-          "/images/products/canada-goose-soren-fleece-vest-women-black-4.webp",
-          "/images/products/canada-goose-soren-fleece-vest-women-black-5.webp",
-          "/images/products/canada-goose-soren-fleece-vest-women-black-6.webp",
-          "/images/products/canada-goose-soren-fleece-vest-women-black-7.webp",
-          "/images/products/canada-goose-soren-fleece-vest-women-black-8.webp"
+          "/images/products/canada-goose-soren-fleece-vest-women-classic-disc-black.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-classic-disc-black-2.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-classic-disc-black-3.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-classic-disc-black-4.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-classic-disc-black-5.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-classic-disc-black-6.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-classic-disc-black-7.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-classic-disc-black-8.webp"
         ],
         "officialUrl": "https://www.canadagoose.com/en-ca/products/soren-fleece-vest-7234wt?variant=53274307231968",
         "smartstoreUrl": null,
         "cadCents": 59500,
         "costKrw": 601000,
         "priceKrw": 602200
+      },
+      {
+        "color": "Tonal Disc / Black",
+        "colorKo": "토널 디스크 / 블랙",
+        "sku": "7234WT-TONAL-DISC-BLACK",
+        "cardImage": "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-black.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-black-2.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-black-3.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-black-4.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-black-5.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-black-6.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-black-7.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-black-8.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 59500,
+        "costKrw": 601000,
+        "priceKrw": 602200
+      },
+      {
+        "color": "Tonal Disc / Bone",
+        "colorKo": "토널 디스크 / Bone",
+        "sku": "7234WT-TONAL-DISC-BONE",
+        "cardImage": "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone-2.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone-3.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone-4.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone-5.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone-6.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone-7.webp",
+          "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone-8.webp"
+        ],
+        "officialUrl": null,
+        "smartstoreUrl": null,
+        "cadCents": 59500,
+        "costKrw": 601000,
+        "priceKrw": 602200
+      }
+    ]
+  },
+  {
+    "slug": "canada-goose-trillium-parka-women",
+    "brand": "Canada Goose",
+    "brandSlug": "canada-goose",
+    "name": "Trillium Parka",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": "CA",
+    "originNote": null,
+    "material": "84% 리사이클 폴리에스터, 16% Organic 면 / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "드라이클리닝 전용.",
+    "manufacturer": "Canada Goose",
+    "cadCents": 162500,
+    "costKrw": 1631000,
+    "priceKrw": 1759500,
+    "krRetailKrw": null,
+    "shippingKrw": 99000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Trillium 파카는 캐나다구스의 역사와 함께해 온 원단 Arctic Tech®로 만들어 혹한에서 최대한의 보호력을 제공합니다. 뒤 허리가 밴딩이라 안쪽 드로코드를 조이면 허리선이 더 살아납니다. 깔끔한 겉모습에 앞쪽 4개, 안쪽 3개의 넉넉한 포켓을 갖췄습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "보온 등급",
+          "values": [
+            "-15°C ~ -25°C (TEI 4)"
+          ]
+        },
+        {
+          "label": "디테일",
+          "values": [
+            "두 방향으로 조절하는 다운 충전 스노클 후드",
+            "투웨이 지퍼 위 스냅 플래킷",
+            "허리 안쪽 드로코드로 핏 조절",
+            "트리코 안감 친가드",
+            "안쪽에 숨은 리브 니트 커프스",
+            "뒤 허리 밴딩으로 핏과 편안함을 더함",
+            "벗어서 멜 수 있는 안쪽 백팩 스트랩",
+            "플리스 안감 상단 손 포켓 2개, 스냅 하단 패치 포켓 2개",
+            "안쪽 포켓 3개: 지퍼 보안 포켓 1개, 메시 드롭인 포켓 2개"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.canadagoose.com/en-ca/products/trillium-parka-6660w?variant=53275259338976"
+    },
+    "officialUrl": "https://www.canadagoose.com/en-ca/products/trillium-parka-6660w?variant=53275259338976",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "XXXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "6660W-BLACK",
+        "cardImage": "/images/products/canada-goose-trillium-parka-women-black-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-trillium-parka-women-black.webp",
+          "/images/products/canada-goose-trillium-parka-women-black-2.webp",
+          "/images/products/canada-goose-trillium-parka-women-black-3.webp",
+          "/images/products/canada-goose-trillium-parka-women-black-4.webp",
+          "/images/products/canada-goose-trillium-parka-women-black-5.webp",
+          "/images/products/canada-goose-trillium-parka-women-black-6.webp",
+          "/images/products/canada-goose-trillium-parka-women-black-7.webp",
+          "/images/products/canada-goose-trillium-parka-women-black-8.webp",
+          "/images/products/canada-goose-trillium-parka-women-black-9.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/trillium-parka-6660w?variant=53275259338976",
+        "smartstoreUrl": null,
+        "cadCents": 162500,
+        "costKrw": 1631000,
+        "priceKrw": 1759500
+      },
+      {
+        "color": "Limestone",
+        "colorKo": "라임스톤",
+        "sku": "6660W-LIMESTONE",
+        "cardImage": "/images/products/canada-goose-trillium-parka-women-limestone-card.webp",
+        "detailImages": [
+          "/images/products/canada-goose-trillium-parka-women-limestone.webp",
+          "/images/products/canada-goose-trillium-parka-women-limestone-2.webp",
+          "/images/products/canada-goose-trillium-parka-women-limestone-3.webp",
+          "/images/products/canada-goose-trillium-parka-women-limestone-4.webp",
+          "/images/products/canada-goose-trillium-parka-women-limestone-5.webp",
+          "/images/products/canada-goose-trillium-parka-women-limestone-6.webp",
+          "/images/products/canada-goose-trillium-parka-women-limestone-7.webp",
+          "/images/products/canada-goose-trillium-parka-women-limestone-8.webp",
+          "/images/products/canada-goose-trillium-parka-women-limestone-9.webp"
+        ],
+        "officialUrl": "https://www.canadagoose.com/en-ca/products/trillium-parka-6660w?variant=53275260911840",
+        "smartstoreUrl": null,
+        "cadCents": 162500,
+        "costKrw": 1631000,
+        "priceKrw": 1759500
       }
     ]
   },
@@ -29769,8 +36377,7 @@ export const CATALOG: CatalogProduct[] = [
       "M",
       "L",
       "XL",
-      "XXL",
-      "3XL"
+      "XXL"
     ],
     "variants": [
       {
@@ -29861,7 +36468,7 @@ export const CATALOG: CatalogProduct[] = [
       "L",
       "XL",
       "XXL",
-      "3XL"
+      "XXXL"
     ],
     "variants": [
       {
@@ -30063,6 +36670,4987 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 90000,
         "costKrw": 906000,
         "priceKrw": 1146900
+      }
+    ]
+  },
+  {
+    "slug": "alo-7-8-high-waist-airlift-legging-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "7/8 High-Waist Airlift Legging",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": "82% 폴리에스터, 18% 엘라스테인",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 16800,
+    "costKrw": 174000,
+    "priceKrw": 220300,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "괜히 대표 레깅스가 아닙니다. Airlift 7/8 레깅스는 매끈하게 몸매를 잡아 주며, 은은한 광택과 배를 잡아 주는 하이라이즈 핏이 특징입니다. 필라테스 수업부터 볼일 보러 나갈 때, 집에서 쉴 때까지 두루 어울립니다. 좋아하는 Airlift 브라(Intrigue를 특히 추천합니다)와 함께 입으면 갈아입을 필요 없는 완성된 룩이 됩니다. 7/8 기장은 키가 작은 분께도, 발목을 살짝 드러내고 싶은 키가 큰 분께도 잘 맞습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 압박감이 강해 몸에 밀착되는 핏",
+            "안쪽 기장 24인치(약 61cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "은은한 광택에 압박감이 강한 시그니처 Airlift 퍼포먼스 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-black"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-black",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "variants": [
+      {
+        "color": "Anthracite",
+        "colorKo": "Anthracite",
+        "sku": "W5766R-ANTHRACITE",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-anthracite",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300,
+        "modelImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-1.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-5.webp"
+        ]
+      },
+      {
+        "color": "Bamboo Green",
+        "colorKo": "Bamboo 그린",
+        "sku": "W5766R-BAMBOO-GREEN",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-bamboo-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-bamboo-green.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-bamboo-green-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-bamboo-green-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-bamboo-green-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-bamboo-green",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W5766R-BLACK",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-black.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-black-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-black-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-black-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-black",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "California Blue",
+        "colorKo": "California 블루",
+        "sku": "W5766R-CALIFORNIA-BLUE",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-california-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-california-blue.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-california-blue-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-california-blue-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-california-blue-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-california-blue-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-california-blue",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Candy Heart Pink",
+        "colorKo": "캔디 Heart 핑크",
+        "sku": "W5766R-CANDY-HEART-PINK",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-candy-heart-pink-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-candy-heart-pink.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-candy-heart-pink-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-candy-heart-pink-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-candy-heart-pink-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-candy-heart-pink-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-candy-heart-pink",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Deep Gravel",
+        "colorKo": "딥 Gravel",
+        "sku": "W5766R-DEEP-GRAVEL",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-deep-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-deep-gravel.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-deep-gravel-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-deep-gravel-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-deep-gravel-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-deep-gravel-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-deep-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Dune Grass",
+        "colorKo": "Dune Grass",
+        "sku": "W5766R-DUNE-GRASS",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-dune-grass-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-dune-grass.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-dune-grass-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-dune-grass-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-dune-grass-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-dune-grass-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-dune-grass",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Emerald Isle",
+        "colorKo": "Emerald Isle",
+        "sku": "W5766R-EMERALD-ISLE",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-emerald-isle-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-emerald-isle.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-emerald-isle-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-emerald-isle-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-emerald-isle-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-emerald-isle-5.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-emerald-isle-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-emerald-isle",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W5766R-ESPRESSO",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-espresso.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-espresso-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-espresso-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-espresso-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-espresso-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51314r-7-8-high-waist-airlift-legging-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Gravel",
+        "colorKo": "Gravel",
+        "sku": "W5766R-GRAVEL",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-gravel.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-gravel-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-gravel-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-gravel-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-gravel-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-gravel-1",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Light Provence Blue",
+        "colorKo": "라이트 Provence 블루",
+        "sku": "W5766R-LIGHT-PROVENCE-BLUE",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-light-provence-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-light-provence-blue.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-light-provence-blue-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-light-provence-blue-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-light-provence-blue-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-light-provence-blue-5.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-light-provence-blue-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-light-provence-blue",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W5766R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-midnight-green.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-midnight-green-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-midnight-green-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-midnight-green-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Moonshadow Blue",
+        "colorKo": "Moonshadow 블루",
+        "sku": "W5766R-MOONSHADOW-BLUE",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-moonshadow-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-moonshadow-blue.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-moonshadow-blue-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-moonshadow-blue-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-moonshadow-blue-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-moonshadow-blue",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W5766R-NAVY",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-navy.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-navy-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-navy-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-navy-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51314r-7-8-high-waist-airlift-legging-navy",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Paradise Pink",
+        "colorKo": "Paradise 핑크",
+        "sku": "W5766R-PARADISE-PINK",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-paradise-pink-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-paradise-pink.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-paradise-pink-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-paradise-pink-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-paradise-pink-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-paradise-pink",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Summer Romance Red",
+        "colorKo": "Summer Romance 레드",
+        "sku": "W5766R-SUMMER-ROMANCE-RED",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-summer-romance-red-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-summer-romance-red.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-summer-romance-red-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-summer-romance-red-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-summer-romance-red-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-summer-romance-red-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-summer-romance-red",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Sun Kissed Brown",
+        "colorKo": "Sun Kissed 브라운",
+        "sku": "W5766R-SUN-KISSED-BROWN",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-sun-kissed-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-sun-kissed-brown.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-sun-kissed-brown-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-sun-kissed-brown-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-sun-kissed-brown-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-sun-kissed-brown-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-sun-kissed-brown",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Vintage Pink",
+        "colorKo": "Vintage 핑크",
+        "sku": "W5766R-VINTAGE-PINK",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-vintage-pink-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-vintage-pink.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-vintage-pink-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-vintage-pink-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-vintage-pink-4.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-vintage-pink-5.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-vintage-pink-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-vintage-pink",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Winter Frost",
+        "colorKo": "Winter Frost",
+        "sku": "W5766R-WINTER-FROST",
+        "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-winter-frost-card.webp",
+        "detailImages": [
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-winter-frost.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-winter-frost-2.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-winter-frost-3.webp",
+          "/images/products/alo-7-8-high-waist-airlift-legging-women-winter-frost-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-winter-frost",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      }
+    ]
+  },
+  {
+    "slug": "alo-alo-softsculpt-7-8-define-legging-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "ALO Softsculpt 7/8 Define Legging",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": "71% 나일론, 29% 엘라스테인",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 17800,
+    "costKrw": 184000,
+    "priceKrw": 233000,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "ALO Softsculpt 7/8 Define 레깅스는 라인을 새롭게 정의합니다. 앞 솔기가 없고 안쪽에 보이지 않는 스크런치를 넣어 은근하지만 분명하게 라인을 잡고 올려 줍니다. 시그니처 중간 압박감 원단으로 만들어 매끈하게 정리되고 자연스럽게 통기됩니다. 은은한 광택이 깔끔한 인상을 주고, 아주 부드러운 촉감이라 하루 종일 입어도 편안합니다. 7/8 기장은 키가 작은 분께도, 발목을 살짝 드러내고 싶은 키가 큰 분께도 잘 맞습니다. 좋아하는 ALO Softsculpt 브라와 함께 입으면 움직이기 위해 만든 돋보이는 룩이 됩니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 중간 압박감에 통기성이 좋은 핏",
+            "앞 솔기 없이 뒤쪽에 보이지 않는 스크런치",
+            "안쪽 기장 24인치(약 61cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "통기성이 좋고 중간 압박감에 부드럽고 은은한 광택의 시그니처 ALO Softsculpt 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-espresso"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-espresso",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Bamboo Green",
+        "colorKo": "Bamboo 그린",
+        "sku": "W54599R-BAMBOO-GREEN",
+        "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-bamboo-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-bamboo-green.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-bamboo-green-2.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-bamboo-green-3.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-bamboo-green-4.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-bamboo-green-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-bamboo-green",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W54599R-BLACK",
+        "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-black.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-black-2.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-black-3.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-black-4.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-black",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "California Blue",
+        "colorKo": "California 블루",
+        "sku": "W54599R-CALIFORNIA-BLUE",
+        "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-california-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-california-blue.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-california-blue-2.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-california-blue-3.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-california-blue-4.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-california-blue-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-california-blue",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W54599R-ESPRESSO",
+        "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-espresso.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-espresso-2.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-espresso-3.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-espresso-4.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-espresso-5.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-espresso-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W54599R-NAVY",
+        "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-2.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-3.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-4.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-5.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-navy",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000,
+        "modelImages": [
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-1.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-2.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-3.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-4.webp"
+        ]
+      },
+      {
+        "color": "Rich Bordeaux",
+        "colorKo": "Rich Bordeaux",
+        "sku": "W54599R-RICH-BORDEAUX",
+        "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-rich-bordeaux-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-rich-bordeaux.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-rich-bordeaux-2.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-rich-bordeaux-3.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-rich-bordeaux-4.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-rich-bordeaux-5.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-rich-bordeaux-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-rich-bordeaux",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Summer Romance Red",
+        "colorKo": "Summer Romance 레드",
+        "sku": "W54599R-SUMMER-ROMANCE-RED",
+        "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-summer-romance-red-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-summer-romance-red.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-summer-romance-red-2.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-summer-romance-red-3.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-summer-romance-red-4.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-summer-romance-red-5.webp",
+          "/images/products/alo-alo-softsculpt-7-8-define-legging-women-summer-romance-red-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-summer-romance-red",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      }
+    ]
+  },
+  {
+    "slug": "alo-alo-softsculpt-high-waist-legging-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "ALO Softsculpt High-Waist Legging",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": "78% 나일론, 22% 엘라스테인",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 14000,
+    "costKrw": 146000,
+    "priceKrw": 184900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "ALO Softsculpt 하이웨이스트 레깅스는 하루 종일 입도록 만들었습니다. 시그니처 중간 압박감 원단이 라인을 잡고 매끈하게 정리하면서도 자유롭게 움직일 수 있게 합니다. 자연스럽게 통기되는 소재에 은은한 광택이 있어 깔끔한 인상을 주고, 아주 부드러운 촉감이라 운동할 때도 회복할 때도 편안합니다. 좋아하는 ALO Softsculpt 브라나 상의와 함께 편하게 입기 좋습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 중간 압박감에 통기성이 좋은 핏",
+            "안쪽 기장 28인치(약 71cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "통기성이 좋고 중간 압박감에 부드럽고 은은한 광택의 시그니처 ALO Softsculpt 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-espresso"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-espresso",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W54234R-BLACK",
+        "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-black.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-black-2.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-black-3.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-black-4.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-black-5.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-black-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-black",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W54234R-ESPRESSO",
+        "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-espresso.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-espresso-2.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-espresso-3.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-espresso-4.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-espresso-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Java Brown",
+        "colorKo": "자바 브라운",
+        "sku": "W54234R-JAVA-BROWN",
+        "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-java-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-java-brown.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-java-brown-2.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-java-brown-3.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-java-brown-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-java-brown",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Moonshadow Blue",
+        "colorKo": "Moonshadow 블루",
+        "sku": "W54234R-MOONSHADOW-BLUE",
+        "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-moonshadow-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-moonshadow-blue.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-moonshadow-blue-2.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-moonshadow-blue-3.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-moonshadow-blue-4.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-moonshadow-blue-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-moonshadow-blue",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W54234R-NAVY",
+        "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-navy.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-navy-2.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-navy-3.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-navy-4.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-navy-5.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-navy-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-navy",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Olive Tree",
+        "colorKo": "올리브 Tree",
+        "sku": "W54234R-OLIVE-TREE",
+        "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-olive-tree-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-olive-tree.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-olive-tree-2.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-olive-tree-3.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-olive-tree-4.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-olive-tree-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-olive-tree",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Paradise Pink",
+        "colorKo": "Paradise 핑크",
+        "sku": "W54234R-PARADISE-PINK",
+        "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-paradise-pink-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-paradise-pink.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-paradise-pink-2.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-paradise-pink-3.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-paradise-pink-4.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-paradise-pink-5.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-paradise-pink-6.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-paradise-pink-7.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-paradise-pink",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Summer Romance Red",
+        "colorKo": "Summer Romance 레드",
+        "sku": "W54234R-SUMMER-ROMANCE-RED",
+        "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-summer-romance-red-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-summer-romance-red.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-summer-romance-red-2.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-summer-romance-red-3.webp",
+          "/images/products/alo-alo-softsculpt-high-waist-legging-women-summer-romance-red-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-summer-romance-red",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      }
+    ]
+  },
+  {
+    "slug": "alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "ALO Softsculpt Precision 1/4 Zip Long Sleeve",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": "78% 나일론, 22% 엘라스테인",
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 12800,
+    "costKrw": 134000,
+    "priceKrw": 169700,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "ALO Softsculpt Precision 1/4 집 롱슬리브로 레이어드를 한층 끌어올려 보십시오. 시그니처 중간 압박감 원단으로 만들어 제2의 피부처럼 감기면서도 자연스럽게 통기되고 은은한 광택이 있습니다. 아주 부드러운 촉감이라 운동할 때도 회복할 때도 편안합니다. 살짝 짧은 실루엣이 매끈한 기능성과 세련된 스타일을 함께 살리고, 높은 넥라인이 모던한 느낌을 더합니다. 워밍업과 쿨다운은 물론 바쁘게 움직이는 어느 때나 입기 좋습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 중간 압박감에 통기성이 좋은 핏"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "통기성이 좋고 중간 압박감에 부드럽고 은은한 광택의 시그니처 ALO Softsculpt 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-espresso"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-espresso",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W3967R-BLACK",
+        "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-2.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-3.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-4.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-black",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700,
+        "modelImages": [
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-1.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-2.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-3.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-4.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-5.webp"
+        ]
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W3967R-ESPRESSO",
+        "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-espresso.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-espresso-2.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-espresso-3.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-espresso-4.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-espresso-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      },
+      {
+        "color": "Java Brown",
+        "colorKo": "자바 브라운",
+        "sku": "W3967R-JAVA-BROWN",
+        "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-java-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-java-brown.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-java-brown-2.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-java-brown-3.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-java-brown-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-java-brown",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W3967R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-midnight-green.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-midnight-green-2.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-midnight-green-3.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-midnight-green-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      },
+      {
+        "color": "Moonshadow Blue",
+        "colorKo": "Moonshadow 블루",
+        "sku": "W3967R-MOONSHADOW-BLUE",
+        "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-moonshadow-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-moonshadow-blue.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-moonshadow-blue-2.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-moonshadow-blue-3.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-moonshadow-blue-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-moonshadow-blue",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W3967R-NAVY",
+        "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-navy.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-navy-2.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-navy-3.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-navy-4.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-navy-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-navy",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      },
+      {
+        "color": "Sun Kissed Brown",
+        "colorKo": "Sun Kissed 브라운",
+        "sku": "W3967R-SUN-KISSED-BROWN",
+        "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-sun-kissed-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-sun-kissed-brown.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-sun-kissed-brown-2.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-sun-kissed-brown-3.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-sun-kissed-brown-4.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-sun-kissed-brown-5.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-sun-kissed-brown-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-sun-kissed-brown",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      },
+      {
+        "color": "White",
+        "colorKo": "화이트",
+        "sku": "W3967R-WHITE",
+        "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-white-card.webp",
+        "detailImages": [
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-white.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-white-2.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-white-3.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-white-4.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-white-5.webp",
+          "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-white-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-white",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      }
+    ]
+  },
+  {
+    "slug": "alo-accolade-1-4-zip-pullover-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Accolade 1/4 Zip Pullover",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 17800,
+    "costKrw": 184000,
+    "priceKrw": 233000,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Accolade는 언제나 더 필요합니다. Accolade 1/4 집 풀오버는 가장 사랑받는 원단을 새로운 실루엣에 담았습니다. 1/4 지퍼와 스탠드 칼라 덕분에 새로운 애착 아이템이 될 것입니다. 라운지웨어 컬렉션에 꼭 더해 보십시오.",
+      "productTip": null,
+      "fit": null,
+      "groups": [],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-ivory"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-ivory",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Athletic Heather Grey",
+        "colorKo": "Athletic 헤더 그레이",
+        "sku": "U3040RG-ATHLETIC-HEATHER-GREY",
+        "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-athletic-heather-grey",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000,
+        "modelImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-1.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-5.webp"
+        ]
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "U3040RG-BLACK",
+        "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-black.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-black-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-black-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-black-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-black",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Deep Gravel",
+        "colorKo": "딥 Gravel",
+        "sku": "U3040RG-DEEP-GRAVEL",
+        "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-deep-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-deep-gravel.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-deep-gravel-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-deep-gravel-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-deep-gravel-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-deep-gravel-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-deep-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "U3040RG-ESPRESSO",
+        "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-espresso.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-espresso-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-espresso-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-espresso-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-espresso-5.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-espresso-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "U3040RG-IVORY",
+        "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-ivory.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000,
+        "modelImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-1.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-4.webp"
+        ]
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "U3040RG-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-midnight-green.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-midnight-green-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-midnight-green-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-midnight-green-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-midnight-green-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Moonshadow Blue",
+        "colorKo": "Moonshadow 블루",
+        "sku": "U3040RG-MOONSHADOW-BLUE",
+        "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-moonshadow-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-moonshadow-blue.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-moonshadow-blue-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-moonshadow-blue-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-moonshadow-blue-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-moonshadow-blue-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-moonshadow-blue",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "U3040RG-NAVY",
+        "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-navy.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-navy-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-navy-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-navy-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-navy-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-navy",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "White Heather",
+        "colorKo": "화이트 헤더",
+        "sku": "U3040RG-WHITE-HEATHER",
+        "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-white-heather-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-1-4-zip-pullover-women-white-heather.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-white-heather-2.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-white-heather-3.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-white-heather-4.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-white-heather-5.webp",
+          "/images/products/alo-accolade-1-4-zip-pullover-women-white-heather-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-white-heather",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      }
+    ]
+  },
+  {
+    "slug": "alo-accolade-crew-neck-pullover-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Accolade Crew Neck Pullover",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": "65% 면, 35% 폴리에스터",
+    "care": "찬물에 단독으로 약하게 기계 세탁, 낮은 온도로 약하게 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 16800,
+    "costKrw": 174000,
+    "priceKrw": 220300,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "포근하고 편안한 알로의 베스트셀러로, 클래식한 뉴트럴 컬러와 트렌디한 컬러로 나오며 모두 크롬 ALO 로고로 마무리했습니다. 클래식한 크루넥, 리브 커프스와 밑단, 드롭 숄더의 여유 있는 핏입니다. 겉은 매끈하고 안은 포근한 기모의 중간 두께 프렌치 테리로 만들어 자연스럽게 떨어집니다. Accolade 스웨트팬츠와 함께 입으면 셋업이 됩니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "박시한 오버사이즈 핏 — 몸에 더 붙게 입으려면 한 치수 작게 권장",
+            "남녀 공용"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "겉은 매끈하고 안은 포근한 기모의 프렌치 테리"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-athletic-heather-grey"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-athletic-heather-grey",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Athletic Heather Grey",
+        "colorKo": "Athletic 헤더 그레이",
+        "sku": "U3031RG-ATHLETIC-HEATHER-GREY",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-athletic-heather-grey-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-athletic-heather-grey.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-athletic-heather-grey-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-athletic-heather-grey-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-athletic-heather-grey-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-athletic-heather-grey-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-athletic-heather-grey",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "U3031RG-BLACK",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-black.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-black-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-black-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-black-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-black",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Dark Ruby",
+        "colorKo": "다크 Ruby",
+        "sku": "U3031RG-DARK-RUBY",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-dark-ruby",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300,
+        "modelImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-1.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-5.webp"
+        ]
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "U3031RG-ESPRESSO",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-espresso.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-espresso-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-espresso-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-espresso-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-espresso-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Frosted Pearl",
+        "colorKo": "Frosted 펄",
+        "sku": "U3031RG-FROSTED-PEARL",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-frosted-pearl-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-frosted-pearl.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-frosted-pearl-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-frosted-pearl-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-frosted-pearl-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-frosted-pearl-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-frosted-pearl",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Gravel",
+        "colorKo": "Gravel",
+        "sku": "U3031RG-GRAVEL",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-gravel.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-gravel-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-gravel-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-gravel-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-gravel-5.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-gravel-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-gravel-1",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Moonshadow Blue",
+        "colorKo": "Moonshadow 블루",
+        "sku": "U3031RG-MOONSHADOW-BLUE",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-moonshadow-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-moonshadow-blue.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-moonshadow-blue-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-moonshadow-blue-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-moonshadow-blue-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-moonshadow-blue",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "U3031RG-NAVY",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-navy.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-navy-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-navy-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-navy-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-navy-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-navy",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Paradise Pink",
+        "colorKo": "Paradise 핑크",
+        "sku": "U3031RG-PARADISE-PINK",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-paradise-pink-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-paradise-pink.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-paradise-pink-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-paradise-pink-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-paradise-pink-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-paradise-pink-5.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-paradise-pink-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-paradise-pink",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Pink Marshmallow",
+        "colorKo": "핑크 Marshmallow",
+        "sku": "U3031RG-PINK-MARSHMALLOW",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-pink-marshmallow-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-pink-marshmallow.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-pink-marshmallow-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-pink-marshmallow-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-pink-marshmallow-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-pink-marshmallow-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-pink-marshmallow",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Sun Kissed Brown",
+        "colorKo": "Sun Kissed 브라운",
+        "sku": "U3031RG-SUN-KISSED-BROWN",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-sun-kissed-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-sun-kissed-brown.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-sun-kissed-brown-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-sun-kissed-brown-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-sun-kissed-brown-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-sun-kissed-brown-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-sun-kissed-brown",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Warm Butter",
+        "colorKo": "웜 버터",
+        "sku": "U3031RG-WARM-BUTTER",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-warm-butter-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-warm-butter.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-warm-butter-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-warm-butter-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-warm-butter-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-warm-butter-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-warm-butter",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "White",
+        "colorKo": "화이트",
+        "sku": "U3031RG-WHITE",
+        "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-white-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-crew-neck-pullover-women-white.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-white-2.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-white-3.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-white-4.webp",
+          "/images/products/alo-accolade-crew-neck-pullover-women-white-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-white",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      }
+    ]
+  },
+  {
+    "slug": "alo-accolade-full-zip-hoodie-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Accolade Full Zip Hoodie",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 17800,
+    "costKrw": 184000,
+    "priceKrw": 233000,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "여러분의 요청에 응답했습니다. 새로운 풀 집 후디로 Accolade를 원하던 모든 바람이 이루어집니다. 시그니처 프렌치 테리로 만든 남녀 공용 스타일로, 기다려 온 정통 오버사이즈 실루엣입니다. 옷장에 꼭 있어야 할 아이템이라고 자신 있게 말씀드립니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-java-brown"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-java-brown",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Athletic Heather Grey",
+        "colorKo": "Athletic 헤더 그레이",
+        "sku": "U3041RG-ATHLETIC-HEATHER-GREY",
+        "cardImage": "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-2.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-3.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-4.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-athletic-heather-grey",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000,
+        "modelImages": [
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-1.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-2.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-3.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-4.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-5.webp"
+        ]
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "U3041RG-BLACK",
+        "cardImage": "/images/products/alo-accolade-full-zip-hoodie-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-full-zip-hoodie-women-black.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-black-2.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-black-3.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-black-4.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-black",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Gravel",
+        "colorKo": "Gravel",
+        "sku": "U3041RG-GRAVEL",
+        "cardImage": "/images/products/alo-accolade-full-zip-hoodie-women-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-full-zip-hoodie-women-gravel.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-gravel-2.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-gravel-3.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-gravel-4.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-gravel-5.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-gravel-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Java Brown",
+        "colorKo": "자바 브라운",
+        "sku": "U3041RG-JAVA-BROWN",
+        "cardImage": "/images/products/alo-accolade-full-zip-hoodie-women-java-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-full-zip-hoodie-women-java-brown.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-java-brown-2.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-java-brown-3.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-java-brown-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-java-brown",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "U3041RG-NAVY",
+        "cardImage": "/images/products/alo-accolade-full-zip-hoodie-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-full-zip-hoodie-women-navy.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-navy-2.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-navy-3.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-navy-4.webp",
+          "/images/products/alo-accolade-full-zip-hoodie-women-navy-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-navy",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      }
+    ]
+  },
+  {
+    "slug": "alo-accolade-straight-leg-sweatpant-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Accolade Straight Leg Sweatpant",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 16800,
+    "costKrw": 174000,
+    "priceKrw": 220300,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Accolade 스웨트팬츠의 새로운 스트레이트 레그 버전입니다. 아주 부드러운 클래식을 한 단계 끌어올렸고, 크롬 ALO 로고 디테일과 운동과 일상 모두를 위한 기능성을 갖췄습니다. 추운 날에는 강렬한 재킷과, 따뜻한 날에는 슬라이드와 함께 입기 좋습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-midnight-green"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-midnight-green",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "U5012RG-BLACK",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-black.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-black-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-black-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-black-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-black",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Brownstone",
+        "colorKo": "Brownstone",
+        "sku": "U5012RG-BROWNSTONE",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-brownstone-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-brownstone.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-brownstone-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-brownstone-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-brownstone-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-brownstone-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-brownstone",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "California Blue",
+        "colorKo": "California 블루",
+        "sku": "U5012RG-CALIFORNIA-BLUE",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-california-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-california-blue.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-california-blue-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-california-blue-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-california-blue-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-california-blue-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-california-blue",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Dark Ruby",
+        "colorKo": "다크 Ruby",
+        "sku": "U5012RG-DARK-RUBY",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-dark-ruby",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300,
+        "modelImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-1.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-5.webp"
+        ]
+      },
+      {
+        "color": "Deep Gravel",
+        "colorKo": "딥 Gravel",
+        "sku": "U5012RG-DEEP-GRAVEL",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-deep-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-deep-gravel.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-deep-gravel-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-deep-gravel-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-deep-gravel-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-deep-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Dune Grass",
+        "colorKo": "Dune Grass",
+        "sku": "U5012RG-DUNE-GRASS",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-dune-grass-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dune-grass.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dune-grass-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dune-grass-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dune-grass-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dune-grass-5.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-dune-grass-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-dune-grass",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "U5012RG-ESPRESSO",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-espresso.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-espresso-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-espresso-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-espresso-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-espresso-5.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-espresso-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Frosted Pearl",
+        "colorKo": "Frosted 펄",
+        "sku": "U5012RG-FROSTED-PEARL",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-frosted-pearl-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-frosted-pearl.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-frosted-pearl-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-frosted-pearl-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-frosted-pearl-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-frosted-pearl-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-frosted-pearl",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Gravel",
+        "colorKo": "Gravel",
+        "sku": "U5012RG-GRAVEL",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-gravel.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-gravel-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-gravel-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-gravel-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-gravel-5.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-gravel-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-gravel-1",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Java Brown",
+        "colorKo": "자바 브라운",
+        "sku": "U5012RG-JAVA-BROWN",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-java-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-java-brown.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-java-brown-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-java-brown-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-java-brown-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-java-brown-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-java-brown",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Light Provence Blue",
+        "colorKo": "라이트 Provence 블루",
+        "sku": "U5012RG-LIGHT-PROVENCE-BLUE",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-light-provence-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-light-provence-blue.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-light-provence-blue-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-light-provence-blue-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-light-provence-blue-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-light-provence-blue-5.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-light-provence-blue-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-light-provence-blue",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "U5012RG-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-midnight-green.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-midnight-green-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-midnight-green-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-midnight-green-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-midnight-green-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Moonshadow Blue",
+        "colorKo": "Moonshadow 블루",
+        "sku": "U5012RG-MOONSHADOW-BLUE",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-moonshadow-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-moonshadow-blue.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-moonshadow-blue-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-moonshadow-blue-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-moonshadow-blue-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-moonshadow-blue-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-moonshadow-blue",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "U5012RG-NAVY",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-navy.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-navy-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-navy-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-navy-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-navy-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-navy",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Sun Kissed Brown",
+        "colorKo": "Sun Kissed 브라운",
+        "sku": "U5012RG-SUN-KISSED-BROWN",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-sun-kissed-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-sun-kissed-brown.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-sun-kissed-brown-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-sun-kissed-brown-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-sun-kissed-brown-4.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-sun-kissed-brown-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-sun-kissed-brown",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "White Heather",
+        "colorKo": "화이트 헤더",
+        "sku": "U5012RG-WHITE-HEATHER",
+        "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-white-heather-card.webp",
+        "detailImages": [
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-white-heather.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-white-heather-2.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-white-heather-3.webp",
+          "/images/products/alo-accolade-straight-leg-sweatpant-women-white-heather-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-white-heather",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      }
+    ]
+  },
+  {
+    "slug": "alo-airbrush-corset-full-zip-jacket-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Airbrush Corset Full Zip Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": "87% 폴리에스터, 13% 엘라스테인",
+    "care": "뒤집어서 같은 색끼리 찬물에 약하게 기계 세탁, 수건과 함께 세탁 금지, 낮은 온도로 건조기 사용, 낮은 온도 다림질, 드라이클리닝 금지",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 16800,
+    "costKrw": 174000,
+    "priceKrw": 207200,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "허리를 잘록하게 잡아 주는 코르셋 바디, 앞쪽의 곡선 커팅, 매끈하게 정리되는 슬림 핏을 모두 갖췄습니다. 몸매를 돋보이게 하는 데서 그치지 않고 풀 지퍼, 엄지 구멍, 힙 포켓 같은 기능성 디테일도 담았습니다. 면처럼 부드럽게 감싸 안기는 느낌의 알로 시그니처 원단 Airbrush로 만들었습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 몸에 가깝게 붙는 바디콘 핏"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "중간 압박감의 시그니처 Airbrush 퍼포먼스 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-light-provence-blue"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-light-provence-blue",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Candy Heart Pink",
+        "colorKo": "캔디 Heart 핑크",
+        "sku": "W4529R-CANDY-HEART-PINK",
+        "cardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-candy-heart-pink-card.webp",
+        "detailImages": [
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-candy-heart-pink.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-candy-heart-pink-2.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-candy-heart-pink-3.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-candy-heart-pink-4.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-candy-heart-pink-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-candy-heart-pink",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 207200
+      },
+      {
+        "color": "Frosted Pearl",
+        "colorKo": "Frosted 펄",
+        "sku": "W4529R-FROSTED-PEARL",
+        "cardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-card.webp",
+        "detailImages": [
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-2.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-3.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-frosted-pearl",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 207200,
+        "modelImages": [
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-1.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-2.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-3.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-4.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-5.webp"
+        ]
+      },
+      {
+        "color": "Light Provence Blue",
+        "colorKo": "라이트 Provence 블루",
+        "sku": "W4529R-LIGHT-PROVENCE-BLUE",
+        "cardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-light-provence-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-light-provence-blue.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-light-provence-blue-2.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-light-provence-blue-3.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-light-provence-blue-4.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-light-provence-blue-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-light-provence-blue",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 207200
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W4529R-NAVY",
+        "cardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-navy.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-navy-2.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-navy-3.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-navy-4.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-navy-5.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-navy-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-navy",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 207200
+      },
+      {
+        "color": "White",
+        "colorKo": "화이트",
+        "sku": "W4529R-WHITE",
+        "cardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-card.webp",
+        "detailImages": [
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-2.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-3.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-4.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-white",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 207200,
+        "modelImages": [
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-1.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-2.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-3.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-4.webp",
+          "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-5.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "alo-airlift-high-waist-7-8-line-up-legging-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Airlift High-Waist 7/8 Line Up Legging",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": "77% 폴리에스터, 23% 엘라스테인",
+    "care": "뒤집어서 찬물 기계 세탁, 자연 건조",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 17800,
+    "costKrw": 184000,
+    "priceKrw": 233000,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Airlift Line Up 레깅스는 어디에나 잘 어울리고 손쉽게 멋을 냅니다. 시그니처 Airlift 원단으로 만든 강한 압박감의 레깅스로, 플로킹 디테일과 뒤쪽의 스위트하트 라인이 무난하면서도 눈에 띄는 룩을 만듭니다. 같은 라인의 Airlift Line Up 브라와 함께 입으면 편안한 오프 듀티 무드가 완성됩니다. 7/8 기장은 키가 작은 분께도, 발목을 살짝 드러내고 싶은 키가 큰 분께도 잘 맞습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 압박감이 강해 몸에 밀착되는 핏",
+            "안쪽 기장 25인치(약 64cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "은은한 광택에 압박감이 강한 시그니처 Airlift 퍼포먼스 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-light-provence-blue"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-light-provence-blue",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W51154R-BLACK",
+        "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-black.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-black-2.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-black-3.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-black-4.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-black",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Gravel",
+        "colorKo": "Gravel",
+        "sku": "W51154R-GRAVEL",
+        "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-gravel.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-gravel-2.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-gravel-3.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-gravel-4.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-gravel-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Light Provence Blue",
+        "colorKo": "라이트 Provence 블루",
+        "sku": "W51154R-LIGHT-PROVENCE-BLUE",
+        "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-light-provence-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-light-provence-blue.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-light-provence-blue-2.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-light-provence-blue-3.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-light-provence-blue-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-light-provence-blue",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W51154R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-midnight-green.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-midnight-green-2.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-midnight-green-3.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-midnight-green-4.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-midnight-green-5.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-midnight-green-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W51154R-NAVY",
+        "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-navy.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-navy-2.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-navy-3.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-navy-4.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-navy-5.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-navy-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-navy",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Summer Romance Red",
+        "colorKo": "Summer Romance 레드",
+        "sku": "W51154R-SUMMER-ROMANCE-RED",
+        "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-summer-romance-red-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-summer-romance-red.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-summer-romance-red-2.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-summer-romance-red-3.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-summer-romance-red-4.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-summer-romance-red-5.webp",
+          "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-summer-romance-red-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-summer-romance-red",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      }
+    ]
+  },
+  {
+    "slug": "alo-airlift-intrigue-bra-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Airlift Intrigue Bra",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": "77% 폴리에스터, 23% 엘라스테인",
+    "care": "찬물에 단독 손세탁, 뉘어서 건조, 낮은 온도 다림질, 드라이클리닝 금지",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 8800,
+    "costKrw": 94000,
+    "priceKrw": 119000,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Intrigue 브라는 시그니처 Airlift 원단으로 만들어 몸을 단단히 잡아 주는 밀착 핏이라, 고강도 인터벌 운동부터 물구나무서기까지 어떤 운동에도 준비되어 있습니다. 단순하지만 체형을 돋보이게 하는 디자인으로, 스쿱넥과 뒤에서 교차해 더 받쳐 주는 조절식 스트랩, 키홀 컷아웃을 갖췄습니다. 집에서는 스웨트팬츠와, 운동할 때는 같은 Airlift 레깅스와 세트로 입기 좋아 손이 가지 않을 때가 없습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "압박감이 강해 몸에 밀착되는 핏 — 컵 사이즈가 큰 편이면 한 치수 크게 권장"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "마이크로 퍼포먼스 더블 니트 시그니처 Airlift 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w9679r-airlift-intrigue-bra-black"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w9679r-airlift-intrigue-bra-black",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "variants": [
+      {
+        "color": "Anthracite",
+        "colorKo": "Anthracite",
+        "sku": "W9679R-ANTHRACITE",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-anthracite-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-anthracite.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-anthracite-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-anthracite-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-anthracite-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-anthracite-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-anthracite",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Bamboo Green",
+        "colorKo": "Bamboo 그린",
+        "sku": "W9679R-BAMBOO-GREEN",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-bamboo-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-bamboo-green.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-bamboo-green-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-bamboo-green-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-bamboo-green-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-bamboo-green",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W9679R-BLACK",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-black.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-black-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-black-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-black-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9679r-airlift-intrigue-bra-black",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000,
+        "modelImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-black-model-1.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-black-model-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-black-model-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-black-model-4.webp"
+        ]
+      },
+      {
+        "color": "Candy Heart Pink",
+        "colorKo": "캔디 Heart 핑크",
+        "sku": "W9679R-CANDY-HEART-PINK",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-candy-heart-pink-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-candy-heart-pink.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-candy-heart-pink-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-candy-heart-pink-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-candy-heart-pink-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-candy-heart-pink-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-candy-heart-pink",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Emerald Isle",
+        "colorKo": "Emerald Isle",
+        "sku": "W9679R-EMERALD-ISLE",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-emerald-isle-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-emerald-isle.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-emerald-isle-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-emerald-isle-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-emerald-isle-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-emerald-isle-5.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-emerald-isle-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-emerald-isle",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W9679R-ESPRESSO",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-espresso.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-espresso-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-espresso-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-espresso-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-espresso-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9679r-airlift-intrigue-bra-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Frosted Pearl",
+        "colorKo": "Frosted 펄",
+        "sku": "W9679R-FROSTED-PEARL",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-frosted-pearl-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-frosted-pearl.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-frosted-pearl-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-frosted-pearl-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-frosted-pearl-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-frosted-pearl",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Gravel",
+        "colorKo": "Gravel",
+        "sku": "W9679R-GRAVEL",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-gravel.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-gravel-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-gravel-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-gravel-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-gravel-1",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Light Cocoa",
+        "colorKo": "라이트 Cocoa",
+        "sku": "W9679R-LIGHT-COCOA",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-light-cocoa-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-light-cocoa.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-light-cocoa-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-light-cocoa-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-light-cocoa-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-light-cocoa",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W9679R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-midnight-green.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-midnight-green-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-midnight-green-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-midnight-green-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Moonshadow Blue",
+        "colorKo": "Moonshadow 블루",
+        "sku": "W9679R-MOONSHADOW-BLUE",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-moonshadow-blue-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-moonshadow-blue.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-moonshadow-blue-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-moonshadow-blue-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-moonshadow-blue-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-moonshadow-blue",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W9679R-NAVY",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-navy.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-navy-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-navy-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-navy-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-navy-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9679r-airlift-intrigue-bra-navy",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Olive Tree",
+        "colorKo": "올리브 Tree",
+        "sku": "W9679R-OLIVE-TREE",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-olive-tree-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-olive-tree.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-olive-tree-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-olive-tree-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-olive-tree-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-olive-tree-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-olive-tree",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Rich Bordeaux",
+        "colorKo": "Rich Bordeaux",
+        "sku": "W9679R-RICH-BORDEAUX",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-rich-bordeaux-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-rich-bordeaux.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-rich-bordeaux-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-rich-bordeaux-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-rich-bordeaux-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-rich-bordeaux-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-rich-bordeaux",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Satsuma Breeze",
+        "colorKo": "Satsuma Breeze",
+        "sku": "W9679R-SATSUMA-BREEZE",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-satsuma-breeze-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-satsuma-breeze.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-satsuma-breeze-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-satsuma-breeze-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-satsuma-breeze-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-satsuma-breeze-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-satsuma-breeze",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Sun Kissed Brown",
+        "colorKo": "Sun Kissed 브라운",
+        "sku": "W9679R-SUN-KISSED-BROWN",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-sun-kissed-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-sun-kissed-brown.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-sun-kissed-brown-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-sun-kissed-brown-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-sun-kissed-brown-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-sun-kissed-brown-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-sun-kissed-brown",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Sunshine",
+        "colorKo": "Sunshine",
+        "sku": "W9679R-SUNSHINE",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-sunshine-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-sunshine.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-sunshine-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-sunshine-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-sunshine-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-sunshine-5.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-sunshine-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-sunshine",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Vintage Pink",
+        "colorKo": "Vintage 핑크",
+        "sku": "W9679R-VINTAGE-PINK",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-vintage-pink-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-vintage-pink.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-vintage-pink-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-vintage-pink-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-vintage-pink-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-vintage-pink-5.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-vintage-pink-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-vintage-pink",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Warm Butter",
+        "colorKo": "웜 버터",
+        "sku": "W9679R-WARM-BUTTER",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-warm-butter-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-warm-butter.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-warm-butter-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-warm-butter-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-warm-butter-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-warm-butter-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-warm-butter",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "White",
+        "colorKo": "화이트",
+        "sku": "W9679R-WHITE",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-white-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-white.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-white-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-white-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-white-4.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-white-5.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-white-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-white",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      },
+      {
+        "color": "Winter Frost",
+        "colorKo": "Winter Frost",
+        "sku": "W9679R-WINTER-FROST",
+        "cardImage": "/images/products/alo-airlift-intrigue-bra-women-winter-frost-card.webp",
+        "detailImages": [
+          "/images/products/alo-airlift-intrigue-bra-women-winter-frost.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-winter-frost-2.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-winter-frost-3.webp",
+          "/images/products/alo-airlift-intrigue-bra-women-winter-frost-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-winter-frost",
+        "smartstoreUrl": null,
+        "cadCents": 8800,
+        "costKrw": 94000,
+        "priceKrw": 119000
+      }
+    ]
+  },
+  {
+    "slug": "alo-alosoft-1-2-zip-rapid-pullover-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Alosoft 1/2 Zip Rapid Pullover",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": "87% 폴리에스터, 13% 엘라스테인",
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 12800,
+    "costKrw": 134000,
+    "priceKrw": 169700,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "몸에 맞게 붙어 언제든 움직일 준비가 되어 있습니다. Alosoft 1/2 집 Rapid 풀오버는 벨벳처럼 부드럽고 통기성 좋은 Alosoft 원단으로 만들었으며, 보이지 않는 사이드 지퍼 포켓과 몸의 굴곡을 따라가는 입체 솔기로 꼭 맞는 핏을 만듭니다. 알로 퍼포먼스 레깅스와 함께 러닝에 입기 좋습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈",
+            "몸에 붙는 퍼포먼스 핏 — 여유 있게 입으려면 한 치수 크게 권장"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "벨벳처럼 부드럽고 통기성 좋은 Alosoft 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-white"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-white",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Anthracite",
+        "colorKo": "Anthracite",
+        "sku": "W3694R-ANTHRACITE",
+        "cardImage": "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-anthracite-card.webp",
+        "detailImages": [
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-anthracite.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-anthracite-2.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-anthracite-3.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-anthracite-4.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-anthracite-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-anthracite",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W3694R-BLACK",
+        "cardImage": "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-black.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-black-2.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-black-3.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-black-4.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-black-5.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-black-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-black",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W3694R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-midnight-green.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-midnight-green-2.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-midnight-green-3.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-midnight-green-4.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-midnight-green-5.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-midnight-green-6.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-midnight-green-7.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700
+      },
+      {
+        "color": "White",
+        "colorKo": "화이트",
+        "sku": "W3694R-WHITE",
+        "cardImage": "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-card.webp",
+        "detailImages": [
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-2.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-3.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-4.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-white",
+        "smartstoreUrl": null,
+        "cadCents": 12800,
+        "costKrw": 134000,
+        "priceKrw": 169700,
+        "modelImages": [
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-1.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-2.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-3.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-4.webp",
+          "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-5.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "alo-altitude-full-zip-jacket-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Altitude Full-Zip Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": "겉감: 100% 나일론; 안감: 100% 폴리에스터",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 31000,
+    "costKrw": 316000,
+    "priceKrw": 376200,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "조금은 스포티하고 조금은 포근해 어디에나 어울립니다. Altitude 재킷은 가볍게 사각거리는 겉감에 부드러운 폴라 플리스 안감을 대어 편안합니다. 허리선에 닿는 세미 릴랙스드 핏, 숨은 소매 커프스, 소지품을 넣는 지퍼 포켓까지 갖췄습니다. 새로운 레이어드 아이템으로 손색이 없습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 허리선에 닿는 기장의 세미 릴랙스드 핏"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "폴라 플리스 안감을 댄 가볍고 사각거리는 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w4827r-altitude-full-zip-jacket-black"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w4827r-altitude-full-zip-jacket-black",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W4827R-BLACK",
+        "cardImage": "/images/products/alo-altitude-full-zip-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-altitude-full-zip-jacket-women-black.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-black-2.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-black-3.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-black-4.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4827r-altitude-full-zip-jacket-black",
+        "smartstoreUrl": null,
+        "cadCents": 31000,
+        "costKrw": 316000,
+        "priceKrw": 376200,
+        "modelImages": [
+          "/images/products/alo-altitude-full-zip-jacket-women-black-model-1.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-black-model-2.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-black-model-3.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-black-model-4.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-black-model-5.webp"
+        ]
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "W4827R-IVORY",
+        "cardImage": "/images/products/alo-altitude-full-zip-jacket-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-altitude-full-zip-jacket-women-ivory.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-ivory-2.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-ivory-3.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-ivory-4.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-ivory-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4827r-altitude-full-zip-jacket-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 31000,
+        "costKrw": 316000,
+        "priceKrw": 376200
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W4827R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-altitude-full-zip-jacket-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-altitude-full-zip-jacket-women-midnight-green.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-midnight-green-2.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-midnight-green-3.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-midnight-green-4.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-midnight-green-5.webp",
+          "/images/products/alo-altitude-full-zip-jacket-women-midnight-green-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4827r-altitude-full-zip-jacket-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 31000,
+        "costKrw": 316000,
+        "priceKrw": 376200
+      }
+    ]
+  },
+  {
+    "slug": "alo-altitude-high-waist-wide-leg-pant-regular-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Altitude High-Waist Wide Leg Pant (Regular)",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": "겉감: 100% 나일론; 안감: 100% 폴리에스터",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 22000,
+    "costKrw": 226000,
+    "priceKrw": 286100,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "편안함과 단정함 사이의 균형을 잡았습니다. Altitude 팬츠는 여유 있는 와이드 레그 실루엣에 가볍게 사각거리는 촉감과 부드러운 폴라 플리스 안감을 더했습니다. 편안한 밴딩 허리의 하이라이즈 핏에 소지품을 넣는 지퍼 포켓을 갖췄습니다. 키 170cm(5피트 7인치) 이하에 맞춘 레귤러 기장입니다. 어떻게든 핑계를 대서 입고 싶어지는 팬츠입니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 밴딩 허리의 하이웨이스트 실루엣",
+            "안쪽 기장 29인치(약 74cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "폴라 플리스 안감을 댄 가볍고 사각거리는 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w54665r-altitude-high-waist-wide-leg-pant-midnight-green"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w54665r-altitude-high-waist-wide-leg-pant-midnight-green",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W54665R-BLACK",
+        "cardImage": "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-black.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-black-2.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-black-3.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-black-4.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54665r-altitude-high-waist-wide-leg-pant-black",
+        "smartstoreUrl": null,
+        "cadCents": 22000,
+        "costKrw": 226000,
+        "priceKrw": 286100
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W54665R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-2.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-3.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-4.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54665r-altitude-high-waist-wide-leg-pant-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 22000,
+        "costKrw": 226000,
+        "priceKrw": 286100,
+        "modelImages": [
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-model-1.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-model-2.webp",
+          "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-model-3.webp"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "alo-cropped-serenity-coverup-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Cropped Serenity Coverup",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": "65% 면, 35% 폴리에스터",
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 15800,
+    "costKrw": 164000,
+    "priceKrw": 207600,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Cropped Serenity 커버업으로 운동 후 룩을 한층 끌어올려 보십시오. 골지 모크넥과 오버사이즈 박시 실루엣이 운동 후 회복하는 모든 순간에 잘 어울립니다. Serenity 스웨트팬츠와 함께 입으면 세련된 차림이 완성됩니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 박시하고 여유 있는 핏"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "겉은 매끈하고 안은 포근한 기모의 부드러운 프렌치 테리"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-espresso"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-espresso",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Athletic Heather Grey",
+        "colorKo": "Athletic 헤더 그레이",
+        "sku": "W3875R-ATHLETIC-HEATHER-GREY",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-athletic-heather-grey-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-athletic-heather-grey.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-athletic-heather-grey-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-athletic-heather-grey-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-athletic-heather-grey-4.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-athletic-heather-grey-5.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-athletic-heather-grey-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-athletic-heather-grey",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W3875R-BLACK",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-black.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-black-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-black-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-black-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-black",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Deep Gravel",
+        "colorKo": "딥 Gravel",
+        "sku": "W3875R-DEEP-GRAVEL",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-deep-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-deep-gravel.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-deep-gravel-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-deep-gravel-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-deep-gravel-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-deep-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W3875R-ESPRESSO",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-espresso.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-espresso-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-espresso-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-espresso-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "W3875R-IVORY",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-ivory.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-ivory-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-ivory-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-ivory-4.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-ivory-5.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-ivory-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Light Cocoa",
+        "colorKo": "라이트 Cocoa",
+        "sku": "W3875R-LIGHT-COCOA",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-light-cocoa-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-light-cocoa.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-light-cocoa",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W3875R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-midnight-green.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-midnight-green-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-midnight-green-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-midnight-green-4.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-midnight-green-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W3875R-NAVY",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-navy.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-navy-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-navy-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-navy-4.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-navy-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-navy",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Oatmeal Heather",
+        "colorKo": "Oatmeal 헤더",
+        "sku": "W3875R-OATMEAL-HEATHER",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-oatmeal-heather-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-oatmeal-heather.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-oatmeal-heather-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-oatmeal-heather-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-oatmeal-heather-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-oatmeal-heather",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Olive Tree",
+        "colorKo": "올리브 Tree",
+        "sku": "W3875R-OLIVE-TREE",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-olive-tree-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-olive-tree.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-olive-tree-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-olive-tree-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-olive-tree-4.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-olive-tree-5.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-olive-tree-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-olive-tree",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Winter Frost",
+        "colorKo": "Winter Frost",
+        "sku": "W3875R-WINTER-FROST",
+        "cardImage": "/images/products/alo-cropped-serenity-coverup-women-winter-frost-card.webp",
+        "detailImages": [
+          "/images/products/alo-cropped-serenity-coverup-women-winter-frost.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-winter-frost-2.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-winter-frost-3.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-winter-frost-4.webp",
+          "/images/products/alo-cropped-serenity-coverup-women-winter-frost-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-winter-frost",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      }
+    ]
+  },
+  {
+    "slug": "alo-dreamlight-full-length-cardigan-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Dreamlight Full Length Cardigan",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": "93% 모달, 7% 엘라스테인",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 11800,
+    "costKrw": 124000,
+    "priceKrw": 157000,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Dreamlight 카디건은 자꾸 손이 가는 레이어드 아이템입니다. 실크처럼 부드러운 촉감의 신축성 있는 립 원단으로 만들었습니다. 깊은 V넥과 클래식한 앞 단추 디자인이며, 엉덩이에 닿는 기장이라 단독으로도, 좋아하는 기본 아이템 위에 겹쳐 입기에도 좋습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 엉덩이에 닿는 기장"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "부드러운 촉감의 신축성 립 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w31171r-dreamlight-full-length-cardigan-black"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w31171r-dreamlight-full-length-cardigan-black",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W31171R-BLACK",
+        "cardImage": "/images/products/alo-dreamlight-full-length-cardigan-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-dreamlight-full-length-cardigan-women-black.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-black-2.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-black-3.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-black-4.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w31171r-dreamlight-full-length-cardigan-black",
+        "smartstoreUrl": null,
+        "cadCents": 11800,
+        "costKrw": 124000,
+        "priceKrw": 157000
+      },
+      {
+        "color": "Dark Ruby",
+        "colorKo": "다크 Ruby",
+        "sku": "W31171R-DARK-RUBY",
+        "cardImage": "/images/products/alo-dreamlight-full-length-cardigan-women-dark-ruby-card.webp",
+        "detailImages": [
+          "/images/products/alo-dreamlight-full-length-cardigan-women-dark-ruby.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-dark-ruby-2.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-dark-ruby-3.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-dark-ruby-4.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-dark-ruby-5.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-dark-ruby-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w31171r-dreamlight-full-length-cardigan-dark-ruby",
+        "smartstoreUrl": null,
+        "cadCents": 11800,
+        "costKrw": 124000,
+        "priceKrw": 157000
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "W31171R-IVORY",
+        "cardImage": "/images/products/alo-dreamlight-full-length-cardigan-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-dreamlight-full-length-cardigan-women-ivory.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-ivory-2.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-ivory-3.webp",
+          "/images/products/alo-dreamlight-full-length-cardigan-women-ivory-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w31171r-dreamlight-full-length-cardigan-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 11800,
+        "costKrw": 124000,
+        "priceKrw": 157000
+      }
+    ]
+  },
+  {
+    "slug": "alo-foxy-sherpa-jacket-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Foxy Sherpa Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": "100% 폴리에스터",
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 28800,
+    "costKrw": 294000,
+    "priceKrw": 350000,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "도톰한 셰르파로 만든 Foxy는 새로운 데일리 레이어가 될 재킷입니다. 탈착식 후드, 높은 칼라, 앞 지퍼, 소매와 밑단의 포근한 립 조직을 갖췄습니다. 엉덩이에 닿는 기장의 여유 있는 핏입니다. 주말에는 스커트와, 비행기를 탈 때는 스니커즈와, 운동하러 갈 때는 세트 위에 걸쳐 입기 좋습니다. 정말 그만큼 쓰임새가 넓습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "릴랙스드 핏 — 더 오버사이즈로 입으려면 한 치수 크게 권장",
+            "탈착식 후드와 지퍼 포켓"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "도톰한 셰르파"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w4493r-foxy-sherpa-jacket-ivory?"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w4493r-foxy-sherpa-jacket-ivory?",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W4493R-BLACK",
+        "cardImage": "/images/products/alo-foxy-sherpa-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-foxy-sherpa-jacket-women-black.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-black-2.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-black-3.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-black-4.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-black-5.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-black-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4313r-foxy-sherpa-jacket-black",
+        "smartstoreUrl": null,
+        "cadCents": 28800,
+        "costKrw": 294000,
+        "priceKrw": 350000
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "W4493R-IVORY",
+        "cardImage": "/images/products/alo-foxy-sherpa-jacket-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-foxy-sherpa-jacket-women-ivory.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-ivory-2.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-ivory-3.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-ivory-4.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-ivory-5.webp",
+          "/images/products/alo-foxy-sherpa-jacket-women-ivory-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4493r-foxy-sherpa-jacket-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 28800,
+        "costKrw": 294000,
+        "priceKrw": 350000
+      }
+    ]
+  },
+  {
+    "slug": "alo-muse-hoodie-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Muse Hoodie",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": "74% 폴리에스터, 21% 레이온, 5% 스판덱스",
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 14000,
+    "costKrw": 146000,
+    "priceKrw": 184900,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "운동할 때도, 외출할 때도, 쉴 때도 아주 편안합니다. Muse 후디는 부드러운 립 니트로 만들었고, 여유 있는 크롭 실루엣에 옆트임이 있습니다. 같은 라인의 스웨트팬츠와 함께 입으면 편안한 오프 듀티 룩이 완성됩니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 짧은 기장의 크롭 핏"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "도톰하고 부드러운 와이드 립 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-ivory"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-ivory",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Athletic Heather Grey",
+        "colorKo": "Athletic 헤더 그레이",
+        "sku": "W3438R-ATHLETIC-HEATHER-GREY",
+        "cardImage": "/images/products/alo-muse-hoodie-women-athletic-heather-grey-card.webp",
+        "detailImages": [
+          "/images/products/alo-muse-hoodie-women-athletic-heather-grey.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-athletic-heather-grey",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W3438R-BLACK",
+        "cardImage": "/images/products/alo-muse-hoodie-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-muse-hoodie-women-black.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-black",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Gravel Heather",
+        "colorKo": "Gravel 헤더",
+        "sku": "W3438R-GRAVEL-HEATHER",
+        "cardImage": "/images/products/alo-muse-hoodie-women-gravel-heather-card.webp",
+        "detailImages": [
+          "/images/products/alo-muse-hoodie-women-gravel-heather.webp",
+          "/images/products/alo-muse-hoodie-women-gravel-heather-2.webp",
+          "/images/products/alo-muse-hoodie-women-gravel-heather-3.webp",
+          "/images/products/alo-muse-hoodie-women-gravel-heather-4.webp",
+          "/images/products/alo-muse-hoodie-women-gravel-heather-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-gravel-heather",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "W3438R-IVORY",
+        "cardImage": "/images/products/alo-muse-hoodie-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-muse-hoodie-women-ivory.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W3438R-NAVY",
+        "cardImage": "/images/products/alo-muse-hoodie-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-muse-hoodie-women-navy.webp",
+          "/images/products/alo-muse-hoodie-women-navy-2.webp",
+          "/images/products/alo-muse-hoodie-women-navy-3.webp",
+          "/images/products/alo-muse-hoodie-women-navy-4.webp",
+          "/images/products/alo-muse-hoodie-women-navy-5.webp",
+          "/images/products/alo-muse-hoodie-women-navy-6.webp",
+          "/images/products/alo-muse-hoodie-women-navy-7.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-navy",
+        "smartstoreUrl": null,
+        "cadCents": 14000,
+        "costKrw": 146000,
+        "priceKrw": 184900
+      }
+    ]
+  },
+  {
+    "slug": "alo-polar-fleece-cropped-retreat-full-zip-jacket-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Polar Fleece Cropped Retreat Full Zip Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": "100% 폴리에스터",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 23800,
+    "costKrw": 244000,
+    "priceKrw": 290500,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "포근한 데일리 유니폼을 한 단계 끌어올렸습니다. Polar Fleece Cropped Retreat 재킷은 도톰한 플리스 촉감, 여유 있는 밑단, 체형을 돋보이게 하는 크롭 실루엣으로 매일의 레이어드에 새로운 느낌을 줍니다. 밴딩 밑단이 은근하게 라인을 잡아 주고, 지퍼 포켓과 조절식 드로스트링 칼라가 실용성을 더합니다. 편하게 입는 옷장에 자연스럽게 더해지는 아이템입니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 크롭 실루엣과 밴딩 밑단의 릴랙스드 핏"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "아주 부드러운 기모 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w31214r-polar-fleece-cropped-retreat-full-zip-jacket-midnight-green"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w31214r-polar-fleece-cropped-retreat-full-zip-jacket-midnight-green",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W31214R-BLACK",
+        "cardImage": "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-black.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-black-2.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-black-3.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-black-4.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-black-5.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-black-6.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-black-7.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w31214r-polar-fleece-cropped-retreat-full-zip-jacket-black",
+        "smartstoreUrl": null,
+        "cadCents": 23800,
+        "costKrw": 244000,
+        "priceKrw": 290500
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W31214R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-midnight-green.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-midnight-green-2.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-midnight-green-3.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-midnight-green-4.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-midnight-green-5.webp",
+          "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-midnight-green-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w31214r-polar-fleece-cropped-retreat-full-zip-jacket-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 23800,
+        "costKrw": 244000,
+        "priceKrw": 290500
+      }
+    ]
+  },
+  {
+    "slug": "alo-polar-fleece-mid-rise-retreat-jogger-pant-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Polar Fleece Mid-Rise Retreat Jogger Pant",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": "100% 폴리에스터",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 22000,
+    "costKrw": 226000,
+    "priceKrw": 286100,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "편하게 입는 옷장이 조금 더 포근해졌습니다. Polar Fleece Mid-Rise Retreat 조거는 폴라 플리스의 도톰한 편안함에 계속 입고 싶어지는 여유로운 핏을 더했습니다. 조절식 드로코드 허리와 사이드 포켓을 갖췄고, 같은 라인의 Retreat 풀 집과 함께 입으면 더 좋습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 드로코드 허리의 미드라이즈 실루엣",
+            "안쪽 기장 30인치(약 76cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "아주 부드러운 기모 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w54623r-polar-fleece-mid-rise-retreat-jogger-pant-midnight-green"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w54623r-polar-fleece-mid-rise-retreat-jogger-pant-midnight-green",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W54623R-BLACK",
+        "cardImage": "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-black.webp",
+          "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-black-2.webp",
+          "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-black-3.webp",
+          "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-black-4.webp",
+          "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54623r-polar-fleece-mid-rise-retreat-jogger-pant-black",
+        "smartstoreUrl": null,
+        "cadCents": 22000,
+        "costKrw": 226000,
+        "priceKrw": 286100
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W54623R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-midnight-green.webp",
+          "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-midnight-green-2.webp",
+          "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-midnight-green-3.webp",
+          "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-midnight-green-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54623r-polar-fleece-mid-rise-retreat-jogger-pant-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 22000,
+        "costKrw": 226000,
+        "priceKrw": 286100
+      }
+    ]
+  },
+  {
+    "slug": "alo-scholar-knit-cropped-full-zip-jacket-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Scholar Knit Cropped Full Zip Jacket",
+    "gender": "women",
+    "category": "outerwear",
+    "originCountry": null,
+    "originNote": null,
+    "material": "90% 면, 9% 나일론, 1% 엘라스테인",
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 24800,
+    "costKrw": 254000,
+    "priceKrw": 302400,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Scholar 니트 재킷으로 프레피한 멋을 더해 보십시오. 큼직한 폴드오버 칼라, 허리와 소매를 잡아 주는 넓은 립 조직, 앞 풀 지퍼로 디자인했습니다. 새로운 Scholar 니트 원단은 포근하면서도 부드럽고 살짝 신축성이 있으며, 가벼운 여름용 촉감이라 해 질 녘 산책이나 바람 부는 바닷가에 입기 좋습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "크롭 실루엣에 립 니트 밑단이 몸에 붙는 핏 — 더 붙게 입으려면 한 치수 작게 권장"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "가볍고 자연스럽게 떨어지는 여름용 Scholar 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-athletic-heather-grey"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-athletic-heather-grey",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Athletic Heather Grey",
+        "colorKo": "Athletic 헤더 그레이",
+        "sku": "W4601R-ATHLETIC-HEATHER-GREY",
+        "cardImage": "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-athletic-heather-grey-card.webp",
+        "detailImages": [
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-athletic-heather-grey.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-athletic-heather-grey-2.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-athletic-heather-grey-3.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-athletic-heather-grey",
+        "smartstoreUrl": null,
+        "cadCents": 24800,
+        "costKrw": 254000,
+        "priceKrw": 302400
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W4601R-BLACK",
+        "cardImage": "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-black.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-black-2.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-black-3.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-black-4.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-black",
+        "smartstoreUrl": null,
+        "cadCents": 24800,
+        "costKrw": 254000,
+        "priceKrw": 302400
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W4601R-ESPRESSO",
+        "cardImage": "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-espresso.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-espresso-2.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-espresso-3.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-espresso-4.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-espresso-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 24800,
+        "costKrw": 254000,
+        "priceKrw": 302400
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "W4601R-IVORY",
+        "cardImage": "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-ivory.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-ivory-2.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-ivory-3.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-ivory-4.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-ivory-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 24800,
+        "costKrw": 254000,
+        "priceKrw": 302400
+      },
+      {
+        "color": "White Heather",
+        "colorKo": "화이트 헤더",
+        "sku": "W4601R-WHITE-HEATHER",
+        "cardImage": "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-white-heather-card.webp",
+        "detailImages": [
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-white-heather.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-white-heather-2.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-white-heather-3.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-white-heather-4.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-white-heather-5.webp",
+          "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-white-heather-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-white-heather",
+        "smartstoreUrl": null,
+        "cadCents": 24800,
+        "costKrw": 254000,
+        "priceKrw": 302400
+      }
+    ]
+  },
+  {
+    "slug": "alo-serenity-wide-leg-sweatpant-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Serenity Wide Leg Sweatpant",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": "65% 면, 35% 폴리에스터",
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 15800,
+    "costKrw": 164000,
+    "priceKrw": 207600,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Serenity 와이드 레그 스웨트팬츠로 운동 후 룩을 한층 끌어올려 보십시오. 시그니처 Accolade 원단으로 만들었고, 지퍼 포켓, 안쪽 드로코드, 골지 허리밴드까지 필요한 디테일을 모두 갖췄습니다. Cropped Serenity 커버업과 함께 입으면 세련된 룩이 완성됩니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 안쪽 기장이 긴 여유 있는 와이드 레그 핏",
+            "사이즈별 안쪽 기장: XXS·XS·S 31.5인치(약 80cm), M·L 32인치(약 81cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "겉은 매끈하고 안은 포근한 기모의 부드러운 프렌치 테리"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-espresso"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-espresso",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Bamboo Green",
+        "colorKo": "Bamboo 그린",
+        "sku": "W54162R-BAMBOO-GREEN",
+        "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-bamboo-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-bamboo-green.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-bamboo-green-2.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-bamboo-green-3.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-bamboo-green-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-bamboo-green",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W54162R-BLACK",
+        "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-black.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-black-2.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-black-3.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-black-4.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-black",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Deep Gravel",
+        "colorKo": "딥 Gravel",
+        "sku": "W54162R-DEEP-GRAVEL",
+        "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-deep-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-deep-gravel.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-deep-gravel-2.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-deep-gravel-3.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-deep-gravel-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-deep-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W54162R-ESPRESSO",
+        "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-espresso.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-espresso-2.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-espresso-3.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-espresso-4.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-espresso-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "W54162R-IVORY",
+        "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-ivory.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-ivory-2.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-ivory-3.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-ivory-4.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-ivory-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W54162R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-midnight-green.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-midnight-green-2.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-midnight-green-3.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-midnight-green-4.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-midnight-green-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W54162R-NAVY",
+        "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-navy.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-navy-2.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-navy-3.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-navy-4.webp",
+          "/images/products/alo-serenity-wide-leg-sweatpant-women-navy-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-navy",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      }
+    ]
+  },
+  {
+    "slug": "alo-splendor-bra-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Splendor Bra",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": "87% 나일론, 13% 엘라스테인",
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 7800,
+    "costKrw": 84000,
+    "priceKrw": 106400,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "가장 편안한 브라입니다. 섬세한 디자인이지만, 착용 테스트를 거친 Splendor 브라는 요가 수련에 딱 맞는 짝입니다. 부드럽게 받쳐 주어 단독으로도, 레이어드로도 입기 좋습니다. 오버사이즈 크롭톱과 함께 입는 것을 추천합니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 가벼운 서포트",
+            "조절식 스트랩"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "라인을 잡아 주는 시그니처 Airbrush 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-emerald-isle-white"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-emerald-isle-white",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W9351RG-BLACK",
+        "cardImage": "/images/products/alo-splendor-bra-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-splendor-bra-women-black.webp",
+          "/images/products/alo-splendor-bra-women-black-2.webp",
+          "/images/products/alo-splendor-bra-women-black-3.webp",
+          "/images/products/alo-splendor-bra-women-black-4.webp",
+          "/images/products/alo-splendor-bra-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-black",
+        "smartstoreUrl": null,
+        "cadCents": 7800,
+        "costKrw": 84000,
+        "priceKrw": 106400
+      },
+      {
+        "color": "Emerald Isle / White",
+        "colorKo": "Emerald Isle / 화이트",
+        "sku": "W9351RG-EMERALD-ISLE-WHITE",
+        "cardImage": "/images/products/alo-splendor-bra-women-emerald-isle-white-card.webp",
+        "detailImages": [
+          "/images/products/alo-splendor-bra-women-emerald-isle-white.webp",
+          "/images/products/alo-splendor-bra-women-emerald-isle-white-2.webp",
+          "/images/products/alo-splendor-bra-women-emerald-isle-white-3.webp",
+          "/images/products/alo-splendor-bra-women-emerald-isle-white-4.webp",
+          "/images/products/alo-splendor-bra-women-emerald-isle-white-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-emerald-isle-white",
+        "smartstoreUrl": null,
+        "cadCents": 7800,
+        "costKrw": 84000,
+        "priceKrw": 106400
+      },
+      {
+        "color": "Frosted Pearl / White",
+        "colorKo": "Frosted 펄 / 화이트",
+        "sku": "W9351RG-FROSTED-PEARL-WHITE",
+        "cardImage": "/images/products/alo-splendor-bra-women-frosted-pearl-white-card.webp",
+        "detailImages": [
+          "/images/products/alo-splendor-bra-women-frosted-pearl-white.webp",
+          "/images/products/alo-splendor-bra-women-frosted-pearl-white-2.webp",
+          "/images/products/alo-splendor-bra-women-frosted-pearl-white-3.webp",
+          "/images/products/alo-splendor-bra-women-frosted-pearl-white-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-frosted-pearl-white",
+        "smartstoreUrl": null,
+        "cadCents": 7800,
+        "costKrw": 84000,
+        "priceKrw": 106400
+      },
+      {
+        "color": "Ivory / Black",
+        "colorKo": "아이보리 / 블랙",
+        "sku": "W9351RG-IVORY-BLACK",
+        "cardImage": "/images/products/alo-splendor-bra-women-ivory-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-splendor-bra-women-ivory-black.webp",
+          "/images/products/alo-splendor-bra-women-ivory-black-2.webp",
+          "/images/products/alo-splendor-bra-women-ivory-black-3.webp",
+          "/images/products/alo-splendor-bra-women-ivory-black-4.webp",
+          "/images/products/alo-splendor-bra-women-ivory-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-ivory-black",
+        "smartstoreUrl": null,
+        "cadCents": 7800,
+        "costKrw": 84000,
+        "priceKrw": 106400
+      },
+      {
+        "color": "Navy / White",
+        "colorKo": "네이비 / 화이트",
+        "sku": "W9351RG-NAVY-WHITE",
+        "cardImage": "/images/products/alo-splendor-bra-women-navy-white-card.webp",
+        "detailImages": [
+          "/images/products/alo-splendor-bra-women-navy-white.webp",
+          "/images/products/alo-splendor-bra-women-navy-white-2.webp",
+          "/images/products/alo-splendor-bra-women-navy-white-3.webp",
+          "/images/products/alo-splendor-bra-women-navy-white-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-navy-white",
+        "smartstoreUrl": null,
+        "cadCents": 7800,
+        "costKrw": 84000,
+        "priceKrw": 106400
+      },
+      {
+        "color": "Pink Marshmallow / White",
+        "colorKo": "핑크 Marshmallow / 화이트",
+        "sku": "W9351RG-PINK-MARSHMALLOW-WHITE",
+        "cardImage": "/images/products/alo-splendor-bra-women-pink-marshmallow-white-card.webp",
+        "detailImages": [
+          "/images/products/alo-splendor-bra-women-pink-marshmallow-white.webp",
+          "/images/products/alo-splendor-bra-women-pink-marshmallow-white-2.webp",
+          "/images/products/alo-splendor-bra-women-pink-marshmallow-white-3.webp",
+          "/images/products/alo-splendor-bra-women-pink-marshmallow-white-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-pink-marshmallow-white",
+        "smartstoreUrl": null,
+        "cadCents": 7800,
+        "costKrw": 84000,
+        "priceKrw": 106400
+      },
+      {
+        "color": "White / Black",
+        "colorKo": "화이트 / 블랙",
+        "sku": "W9351RG-WHITE-BLACK",
+        "cardImage": "/images/products/alo-splendor-bra-women-white-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-splendor-bra-women-white-black.webp",
+          "/images/products/alo-splendor-bra-women-white-black-2.webp",
+          "/images/products/alo-splendor-bra-women-white-black-3.webp",
+          "/images/products/alo-splendor-bra-women-white-black-4.webp",
+          "/images/products/alo-splendor-bra-women-white-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-white-black",
+        "smartstoreUrl": null,
+        "cadCents": 7800,
+        "costKrw": 84000,
+        "priceKrw": 106400
+      }
+    ]
+  },
+  {
+    "slug": "alo-suit-up-trouser-long-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Suit Up Trouser (Long)",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": "86% 폴리에스터, 14% 엘라스테인",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 17800,
+    "costKrw": 184000,
+    "priceKrw": 233000,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "괜히 대표 팬츠가 아닙니다. Suit Up 트라우저는 옷장에 없던 시크한 실루엣을 채워 줍니다. 가볍게 사각거리는 원단으로 만들어 편안하게 늘어나고, 사이드 포켓과 높게도 낮게도 입기 쉬운 시그니처 복서 스타일 허리밴드를 갖췄습니다. 키 173cm(5피트 8인치) 이상에 맞춘 롱 기장입니다. 체형을 돋보이게 하는 여유 있는 릴랙스드 핏에 앞 주름이 단정한 느낌을 더합니다. 좋아하는 상의와 함께 어디에나 입기 좋습니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "여유 있는 릴랙스드 핏 — 한 치수 작게 권장. 키 173cm(5피트 8인치) 이상을 위한 롱 기장",
+            "안쪽 기장 33인치(약 84cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "가볍고 살짝 사각거리는 신축성 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-navy"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-navy",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Bamboo Green",
+        "colorKo": "Bamboo 그린",
+        "sku": "W54187R-BAMBOO-GREEN",
+        "cardImage": "/images/products/alo-suit-up-trouser-long-women-bamboo-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-suit-up-trouser-long-women-bamboo-green.webp",
+          "/images/products/alo-suit-up-trouser-long-women-bamboo-green-2.webp",
+          "/images/products/alo-suit-up-trouser-long-women-bamboo-green-3.webp",
+          "/images/products/alo-suit-up-trouser-long-women-bamboo-green-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-bamboo-green",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W54187R-BLACK",
+        "cardImage": "/images/products/alo-suit-up-trouser-long-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-suit-up-trouser-long-women-black.webp",
+          "/images/products/alo-suit-up-trouser-long-women-black-2.webp",
+          "/images/products/alo-suit-up-trouser-long-women-black-3.webp",
+          "/images/products/alo-suit-up-trouser-long-women-black-4.webp",
+          "/images/products/alo-suit-up-trouser-long-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-black",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Deep Gravel",
+        "colorKo": "딥 Gravel",
+        "sku": "W54187R-DEEP-GRAVEL",
+        "cardImage": "/images/products/alo-suit-up-trouser-long-women-deep-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-suit-up-trouser-long-women-deep-gravel.webp",
+          "/images/products/alo-suit-up-trouser-long-women-deep-gravel-2.webp",
+          "/images/products/alo-suit-up-trouser-long-women-deep-gravel-3.webp",
+          "/images/products/alo-suit-up-trouser-long-women-deep-gravel-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54699r-suit-up-trouser-long-deep-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W54187R-ESPRESSO",
+        "cardImage": "/images/products/alo-suit-up-trouser-long-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-suit-up-trouser-long-women-espresso.webp",
+          "/images/products/alo-suit-up-trouser-long-women-espresso-2.webp",
+          "/images/products/alo-suit-up-trouser-long-women-espresso-3.webp",
+          "/images/products/alo-suit-up-trouser-long-women-espresso-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Java Brown",
+        "colorKo": "자바 브라운",
+        "sku": "W54187R-JAVA-BROWN",
+        "cardImage": "/images/products/alo-suit-up-trouser-long-women-java-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-suit-up-trouser-long-women-java-brown.webp",
+          "/images/products/alo-suit-up-trouser-long-women-java-brown-2.webp",
+          "/images/products/alo-suit-up-trouser-long-women-java-brown-3.webp",
+          "/images/products/alo-suit-up-trouser-long-women-java-brown-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-java-brown",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Midnight Green",
+        "colorKo": "Midnight 그린",
+        "sku": "W54187R-MIDNIGHT-GREEN",
+        "cardImage": "/images/products/alo-suit-up-trouser-long-women-midnight-green-card.webp",
+        "detailImages": [
+          "/images/products/alo-suit-up-trouser-long-women-midnight-green.webp",
+          "/images/products/alo-suit-up-trouser-long-women-midnight-green-2.webp",
+          "/images/products/alo-suit-up-trouser-long-women-midnight-green-3.webp",
+          "/images/products/alo-suit-up-trouser-long-women-midnight-green-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54699r-suit-up-trouser-long-midnight-green",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Navy",
+        "colorKo": "네이비",
+        "sku": "W54187R-NAVY",
+        "cardImage": "/images/products/alo-suit-up-trouser-long-women-navy-card.webp",
+        "detailImages": [
+          "/images/products/alo-suit-up-trouser-long-women-navy.webp",
+          "/images/products/alo-suit-up-trouser-long-women-navy-2.webp",
+          "/images/products/alo-suit-up-trouser-long-women-navy-3.webp",
+          "/images/products/alo-suit-up-trouser-long-women-navy-4.webp",
+          "/images/products/alo-suit-up-trouser-long-women-navy-5.webp",
+          "/images/products/alo-suit-up-trouser-long-women-navy-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-navy",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "Rich Bordeaux",
+        "colorKo": "Rich Bordeaux",
+        "sku": "W54187R-RICH-BORDEAUX",
+        "cardImage": "/images/products/alo-suit-up-trouser-long-women-rich-bordeaux-card.webp",
+        "detailImages": [
+          "/images/products/alo-suit-up-trouser-long-women-rich-bordeaux.webp",
+          "/images/products/alo-suit-up-trouser-long-women-rich-bordeaux-2.webp",
+          "/images/products/alo-suit-up-trouser-long-women-rich-bordeaux-3.webp",
+          "/images/products/alo-suit-up-trouser-long-women-rich-bordeaux-4.webp",
+          "/images/products/alo-suit-up-trouser-long-women-rich-bordeaux-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-rich-bordeaux",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      },
+      {
+        "color": "White / Black",
+        "colorKo": "화이트 / 블랙",
+        "sku": "W54187R-WHITE-BLACK",
+        "cardImage": "/images/products/alo-suit-up-trouser-long-women-white-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-suit-up-trouser-long-women-white-black.webp",
+          "/images/products/alo-suit-up-trouser-long-women-white-black-2.webp",
+          "/images/products/alo-suit-up-trouser-long-women-white-black-3.webp",
+          "/images/products/alo-suit-up-trouser-long-women-white-black-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-white-black",
+        "smartstoreUrl": null,
+        "cadCents": 17800,
+        "costKrw": 184000,
+        "priceKrw": 233000
+      }
+    ]
+  },
+  {
+    "slug": "alo-sway-bootcut-sweatpant-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Sway Bootcut Sweatpant",
+    "gender": "women",
+    "category": "bottom",
+    "originCountry": null,
+    "originNote": null,
+    "material": "47% 모달, 47% 면, 6% 엘라스테인",
+    "care": "찬물에 단독으로 약하게 기계 세탁, 낮은 온도로 약하게 건조기 사용, 낮은 온도 다림질",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 15800,
+    "costKrw": 164000,
+    "priceKrw": 207600,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "편안한 팬츠의 조건을 모두 갖춘 Sway 부츠컷 스웨트팬츠는 단정한 라인과 다리가 길어 보이는 부츠컷으로 라운지 룩을 한층 세련되게 만듭니다. 버터처럼 부드러운 코튼 모달 원단이 움직임을 따라가고, 바깥 드로코드와 하트 모양 뒤 요크가 힙 라인을 올려 보이게 합니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "정사이즈 — 엉덩이와 허벅지는 몸을 따라 흐르고 무릎 아래로 퍼지는 부츠컷",
+            "사이즈별 안쪽 기장: XXS·XS·S 32.75인치(약 83cm), M·L 33.25인치(약 84cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "버터처럼 부드럽고 하늘거리는 코튼 모달 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-black"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-black",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W51304R-BLACK",
+        "cardImage": "/images/products/alo-sway-bootcut-sweatpant-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-bootcut-sweatpant-women-black.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-black-2.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-black-3.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-black-4.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-black-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-black",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Deep Gravel",
+        "colorKo": "딥 Gravel",
+        "sku": "W51304R-DEEP-GRAVEL",
+        "cardImage": "/images/products/alo-sway-bootcut-sweatpant-women-deep-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-bootcut-sweatpant-women-deep-gravel.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-deep-gravel-2.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-deep-gravel-3.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-deep-gravel-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-deep-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W51304R-ESPRESSO",
+        "cardImage": "/images/products/alo-sway-bootcut-sweatpant-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-bootcut-sweatpant-women-espresso.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-espresso-2.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-espresso-3.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-espresso-4.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-espresso-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Java Brown",
+        "colorKo": "자바 브라운",
+        "sku": "W51304R-JAVA-BROWN",
+        "cardImage": "/images/products/alo-sway-bootcut-sweatpant-women-java-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-bootcut-sweatpant-women-java-brown.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-java-brown-2.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-java-brown-3.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-java-brown-4.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-java-brown-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-java-brown",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "Olive Tree",
+        "colorKo": "올리브 Tree",
+        "sku": "W51304R-OLIVE-TREE",
+        "cardImage": "/images/products/alo-sway-bootcut-sweatpant-women-olive-tree-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-bootcut-sweatpant-women-olive-tree.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-olive-tree-2.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-olive-tree-3.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-olive-tree-4.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-olive-tree-5.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-olive-tree-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-olive-tree",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      },
+      {
+        "color": "White Heather",
+        "colorKo": "화이트 헤더",
+        "sku": "W51304R-WHITE-HEATHER",
+        "cardImage": "/images/products/alo-sway-bootcut-sweatpant-women-white-heather-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-bootcut-sweatpant-women-white-heather.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-white-heather-2.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-white-heather-3.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-white-heather-4.webp",
+          "/images/products/alo-sway-bootcut-sweatpant-women-white-heather-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-white-heather",
+        "smartstoreUrl": null,
+        "cadCents": 15800,
+        "costKrw": 164000,
+        "priceKrw": 207600
+      }
+    ]
+  },
+  {
+    "slug": "alo-sway-full-zip-hoodie-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Sway Full Zip Hoodie",
+    "gender": "women",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": "47% 모달, 47% 면, 6% 엘라스테인",
+    "care": null,
+    "manufacturer": "Alo Yoga",
+    "cadCents": 16800,
+    "costKrw": 174000,
+    "priceKrw": 220300,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "Sway 풀 집 후디는 저절로 여유를 찾게 만드는 부드러움을 지녔습니다. 버터처럼 부드러운 코튼 모달 원단으로 만들어 신축성도 알맞습니다. 투웨이 지퍼와 엄지 구멍으로 마무리해 깔끔하고 미니멀하며, 옷장의 어떤 옷과도 잘 어울립니다. Sway 부츠컷 스웨트팬츠와 함께 입으면 벗고 싶지 않은 셋업 룩이 됩니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "압박감이 강해 몸에 밀착되는 핏 — 덜 조이게 입으려면 한 치수 크게 권장"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "버터처럼 부드러운 코튼 모달 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-java-brown"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-java-brown",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Athletic Heather Grey",
+        "colorKo": "Athletic 헤더 그레이",
+        "sku": "W3980R-ATHLETIC-HEATHER-GREY",
+        "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-athletic-heather-grey-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-full-zip-hoodie-women-athletic-heather-grey.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-athletic-heather-grey-2.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-athletic-heather-grey-3.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-athletic-heather-grey-4.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-athletic-heather-grey-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-athletic-heather-grey",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W3980R-BLACK",
+        "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-full-zip-hoodie-women-black.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-black-2.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-black-3.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-black-4.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-black-5.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-black-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-black",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Dark Ruby",
+        "colorKo": "다크 Ruby",
+        "sku": "W3980R-DARK-RUBY",
+        "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-dark-ruby-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-full-zip-hoodie-women-dark-ruby.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-dark-ruby-2.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-dark-ruby-3.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-dark-ruby-4.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-dark-ruby-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-dark-ruby",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Deep Gravel",
+        "colorKo": "딥 Gravel",
+        "sku": "W3980R-DEEP-GRAVEL",
+        "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-deep-gravel-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-full-zip-hoodie-women-deep-gravel.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-deep-gravel-2.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-deep-gravel-3.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-deep-gravel-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-deep-gravel",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Espresso",
+        "colorKo": "Espresso",
+        "sku": "W3980R-ESPRESSO",
+        "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-espresso-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-full-zip-hoodie-women-espresso.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-espresso-2.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-espresso-3.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-espresso-4.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-espresso-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-espresso",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Java Brown",
+        "colorKo": "자바 브라운",
+        "sku": "W3980R-JAVA-BROWN",
+        "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-java-brown-card.webp",
+        "detailImages": [
+          "/images/products/alo-sway-full-zip-hoodie-women-java-brown.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-java-brown-2.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-java-brown-3.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-java-brown-4.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-java-brown-5.webp",
+          "/images/products/alo-sway-full-zip-hoodie-women-java-brown-6.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-java-brown",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      }
+    ]
+  },
+  {
+    "slug": "alo-waffle-weekend-escape-mock-neck-long-sleeve-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Waffle Weekend Escape Mock Neck Long Sleeve",
+    "gender": "women",
+    "category": "accessory",
+    "originCountry": null,
+    "originNote": null,
+    "material": "68% 모달, 29% 폴리에스터, 3% 엘라스테인",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 16800,
+    "costKrw": 174000,
+    "priceKrw": 220300,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "산에서도, 스키를 탄 뒤에도, 어디서든 포근하게 입기 좋은 Waffle Weekend Escape 모크넥 롱슬리브는 고급스러운 필수 레이어입니다. 가볍고 통기성 좋은 와플 니트라 편안하고 따뜻합니다. 비니와 퍼퍼 재킷을 더해 겨울 분위기를 살려 보십시오.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "커프스와 밑단 리브가 몸에 붙는 디자인 — 더 붙게 입으려면 한 치수 작게 권장"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "작은 사각 질감으로 짜 약간의 보온과 무게감을 더한 부드러운 신축성 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w3678r-thermal-weekend-escape-mock-neck-long-sleeve-black"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w3678r-thermal-weekend-escape-mock-neck-long-sleeve-black",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W3678R-BLACK",
+        "cardImage": "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-black.webp",
+          "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-black-2.webp",
+          "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-black-3.webp",
+          "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-black-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3678r-thermal-weekend-escape-mock-neck-long-sleeve-black",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "W3678R-IVORY",
+        "cardImage": "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-ivory.webp",
+          "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-ivory-2.webp",
+          "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-ivory-3.webp",
+          "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-ivory-4.webp",
+          "/images/products/alo-waffle-weekend-escape-mock-neck-long-sleeve-women-ivory-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w3678r-thermal-weekend-escape-mock-neck-long-sleeve-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 16800,
+        "costKrw": 174000,
+        "priceKrw": 220300
+      }
+    ]
+  },
+  {
+    "slug": "alo-waffle-weekend-escape-wide-leg-pant-women",
+    "brand": "Alo Yoga",
+    "brandSlug": "alo",
+    "name": "Waffle Weekend Escape Wide Leg Pant",
+    "gender": "women",
+    "category": "accessory",
+    "originCountry": null,
+    "originNote": null,
+    "material": "68% 모달, 29% 폴리에스터, 3% 엘라스테인",
+    "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
+    "manufacturer": "Alo Yoga",
+    "cadCents": 18000,
+    "costKrw": 186000,
+    "priceKrw": 235500,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": "포근한 질감과 편안하고 여유로운 실루엣을 모두 갖췄습니다. Waffle Weekend Escape 팬츠는 입체적인 와플 니트 질감의 부드럽고 신축성 있는 원단으로 만들었습니다. 안쪽에 숨은 드로코드로 깔끔한 허리 밴드를 그대로 두고 핏을 조절할 수 있고, 지퍼 사이드 포켓이 소지품을 안전하게 지켜 줍니다. 와이드 레그 실루엣이라 여행하는 날부터 쉬는 날까지 편하게 입을 수 있습니다. 같은 소재의 스웨터와 함께 입으면 포근한 셋업이 됩니다.",
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "핏",
+          "values": [
+            "넉넉한 릴랙스드 핏 — 더 붙게 입으려면 한 치수 작게 권장",
+            "안쪽 기장 30인치(약 76cm)"
+          ]
+        },
+        {
+          "label": "원단",
+          "values": [
+            "부드럽고 신축성 있는 와플 니트 원단"
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-black"
+    },
+    "officialUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-black",
+    "sizes": [
+      "XXS",
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "variants": [
+      {
+        "color": "Black",
+        "colorKo": "블랙",
+        "sku": "W54499R-BLACK",
+        "cardImage": "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-black-card.webp",
+        "detailImages": [
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-black.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-black-2.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-black-3.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-black-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-black",
+        "smartstoreUrl": null,
+        "cadCents": 18000,
+        "costKrw": 186000,
+        "priceKrw": 235500
+      },
+      {
+        "color": "Dark Ruby",
+        "colorKo": "다크 Ruby",
+        "sku": "W54499R-DARK-RUBY",
+        "cardImage": "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-dark-ruby-card.webp",
+        "detailImages": [
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-dark-ruby.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-dark-ruby-2.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-dark-ruby-3.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-dark-ruby-4.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-dark-ruby",
+        "smartstoreUrl": null,
+        "cadCents": 18000,
+        "costKrw": 186000,
+        "priceKrw": 235500
+      },
+      {
+        "color": "Frosted Pearl",
+        "colorKo": "Frosted 펄",
+        "sku": "W54499R-FROSTED-PEARL",
+        "cardImage": "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-frosted-pearl-card.webp",
+        "detailImages": [
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-frosted-pearl.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-frosted-pearl-2.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-frosted-pearl-3.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-frosted-pearl-4.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-frosted-pearl-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-frosted-pearl",
+        "smartstoreUrl": null,
+        "cadCents": 18000,
+        "costKrw": 186000,
+        "priceKrw": 235500
+      },
+      {
+        "color": "Ivory",
+        "colorKo": "아이보리",
+        "sku": "W54499R-IVORY",
+        "cardImage": "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-ivory-card.webp",
+        "detailImages": [
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-ivory.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-ivory-2.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-ivory-3.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-ivory-4.webp",
+          "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-ivory-5.webp"
+        ],
+        "officialUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-ivory",
+        "smartstoreUrl": null,
+        "cadCents": 18000,
+        "costKrw": 186000,
+        "priceKrw": 235500
       }
     ]
   }

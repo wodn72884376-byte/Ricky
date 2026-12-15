@@ -277,7 +277,7 @@ export type SettingRow = {
   updated_at: string;
 }
 
-/** 스토어 노출용 뷰 — 원가/마진 제외, 재고 신선도 게이트 적용 */
+/** 스토어 노출용 뷰 — 원가/마진 제외, 마지막 확인 재고 기준 판매 가능 판정 */
 export type StoreVariantRow = {
   variant_id: string;
   product_id: string;
@@ -317,12 +317,24 @@ export type InquiryRow = {
   customer_id: string | null;
   contact_email: string;
   order_id: string | null;
+  /** 자사 orders 테이블에 없는 외부 주문번호 (네이버 스마트스토어 주문번호 등) */
+  external_order_no: string | null;
   category: InquiryCategory;
   subject: string;
   body: string;
   status: InquiryStatus;
   created_at: string;
   updated_at: string;
+}
+
+export type InquiryAttachmentRow = {
+  id: string;
+  inquiry_id: string;
+  storage_path: string;
+  file_name: string;
+  mime_type: 'image/jpeg' | 'image/png' | 'image/webp';
+  size_bytes: number;
+  created_at: string;
 }
 
 export type InquiryReplyRow = {
@@ -399,6 +411,71 @@ export type IntakeRequestRow = {
   finished_at: string | null;
 }
 
+/* ── 20261214000024: CS 에이전트 전용 테이블 5종 ── */
+export type CsNaverProductMapRow = {
+  id: string;
+  channel_product_no: string;
+  origin_product_no: string;
+  product_id: string | null;
+  variant_id: string | null;
+  color_ko: string | null;
+  product_name_naver: string | null;
+  synced_at: string;
+}
+
+export type CsProductFitProfileRow = {
+  id: string;
+  product_id: string;
+  brand_slug: string;
+  fit_type: 'slim' | 'regular' | 'relaxed' | 'oversized';
+  chest_offset_cm: number;
+  size_bands: Json;
+  layering_note: string | null;
+  verified_by: string | null;
+  updated_at: string;
+}
+
+export type CsNaverOrdersCacheRow = {
+  product_order_id: string;
+  order_id: string;
+  orderer_name_hash: string;
+  phone_last4: string;
+  product_name: string;
+  option_text: string | null;
+  order_status: string;
+  delivery_company: string | null;
+  tracking_number: string | null;
+  ordered_at: string;
+  updated_at: string;
+}
+
+export type CsSessionRow = {
+  id: string;
+  channel: 'naver_qna' | 'naver_inquiry' | 'naver_talktalk' | 'kakao_channel';
+  external_user_id: string;
+  current_product_id: string | null;
+  current_color_ko: string | null;
+  pending_follow_up: 'sizing_preference' | 'order_verification' | 'product_identification' | null;
+  customer_profile: Json;
+  bot_paused_until: string | null;
+  pause_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CsMessageRow = {
+  id: string;
+  session_id: string;
+  external_msg_id: string | null;
+  role: 'customer' | 'agent_draft' | 'agent_sent' | 'human_operator';
+  content: string;
+  sizing_result: Json | null;
+  status: 'received' | 'pending_approval' | 'scheduled' | 'sent' | 'escalated' | 'rejected';
+  scheduled_send_at: string | null;
+  sent_at: string | null;
+  created_at: string;
+}
+
 /**
  * `interface`가 아니라 `type`이어야 한다. postgrest-js의 `GenericSchema` 제약은
  * 인덱스 시그니처 호환을 요구하는데, interface는 암묵적 인덱스 시그니처를 얻지 못한다.
@@ -409,6 +486,11 @@ export type Database = {
     Tables: {
       admin_users: TableDef<AdminUserRow>;
       brands: TableDef<BrandRow>;
+      cs_messages: TableDef<CsMessageRow>;
+      cs_naver_orders_cache: TableDef<CsNaverOrdersCacheRow>;
+      cs_naver_product_map: TableDef<CsNaverProductMapRow>;
+      cs_product_fit_profiles: TableDef<CsProductFitProfileRow>;
+      cs_sessions: TableDef<CsSessionRow>;
       customers: TableDef<CustomerRow>;
       fx_rates: TableDef<FxRateRow>;
       inventory: TableDef<InventoryRow>;
@@ -424,6 +506,7 @@ export type Database = {
       supplier_listings: TableDef<SupplierListingRow>;
       stock_reports: TableDef<StockReportRow>;
       inquiries: TableDef<InquiryRow>;
+      inquiry_attachments: TableDef<InquiryAttachmentRow>;
       intake_requests: TableDef<IntakeRequestRow>;
       inquiry_replies: TableDef<InquiryReplyRow>;
       wishlists: TableDef<WishlistRow>;

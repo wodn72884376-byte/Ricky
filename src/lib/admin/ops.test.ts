@@ -3,6 +3,7 @@ import {
   applySettingInput,
   centsToCadInput,
   flattenSetting,
+  groupManualUrls,
   isShipmentLate,
   kstMonth,
   listingFreshness,
@@ -229,9 +230,38 @@ describe('주문매입 판매 가능 판정 (store_variants 와 같은 기준)',
     expect(supplierSellability({ availability: 'discontinued', last_success_at: recent }, opts)).toBe('sold_out');
     expect(supplierSellability({ availability: 'unknown', last_success_at: recent }, opts)).toBe('unknown');
   });
-  it('확인이 오래됐으면 재고 있음이어도 팔지 않는다', () => {
-    expect(supplierSellability({ availability: 'in_stock', last_success_at: '2026-10-06T05:00:00Z' }, opts)).toBe('stale');
+  it('확인이 6시간을 넘겨도 마지막 확인이 재고 있음이면 판매 가능이다 (2026-12-15 신선도 게이트 제거)', () => {
+    expect(supplierSellability({ availability: 'in_stock', last_success_at: '2026-10-06T05:00:00Z' }, opts)).toBe('sellable');
+    expect(supplierSellability({ availability: 'in_stock', last_success_at: '2026-09-01T00:00:00Z' }, opts)).toBe('sellable');
     expect(supplierSellability({ availability: 'in_stock', last_success_at: null }, opts)).toBe('never');
     expect(supplierSellability(null, opts)).toBe('unlisted');
+  });
+});
+
+describe('groupManualUrls — 패시브 수집용 상품 URL 단위 묶기', () => {
+  it('같은 상품 URL 의 여러 옵션을 1줄로 묶고 fresh 는 제외한다', () => {
+    const out = groupManualUrls([
+      { brand: '룰루레몬', product: 'Define Jacket', productStatus: 'draft', product_url: 'https://shop.lululemon.com/en-ca/p/define/p1?color=1', last_success_at: '2026-12-14T01:00:00Z', fail_count: 1, freshness: 'stale' },
+      { brand: '룰루레몬', product: 'Define Jacket', productStatus: 'draft', product_url: 'https://shop.lululemon.com/en-ca/p/define/p1?color=2', last_success_at: '2026-12-14T02:00:00Z', fail_count: 3, freshness: 'failing' },
+      { brand: '아크테릭스', product: 'Atom Hoody', productStatus: 'active', product_url: 'https://arcteryx.com/ca/en/shop/atom', last_success_at: '2026-12-14T11:50:00Z', fail_count: 0, freshness: 'fresh' },
+    ]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({
+      brand: '룰루레몬',
+      product: 'Define Jacket',
+      variantCount: 2,
+      worstFreshness: 'failing',
+      maxFail: 3,
+      lastSuccessAt: '2026-12-14T02:00:00Z',
+    });
+  });
+
+  it('판매 중(active) 상품을 비공개(draft)보다 위로 올리고 activeOnly 필터를 지원한다', () => {
+    const rows = [
+      { brand: '룰루레몬', product: 'Draft Item', productStatus: 'draft', product_url: 'https://shop.lululemon.com/en-ca/p/draft/p1', last_success_at: null, fail_count: 5, freshness: 'failing' as const },
+      { brand: '폴로', product: 'Active Item', productStatus: 'active', product_url: 'https://www.ralphlauren.ca/p/active/100.html', last_success_at: '2026-12-14T01:00:00Z', fail_count: 0, freshness: 'stale' as const },
+    ];
+    expect(groupManualUrls(rows).map((r) => r.product)).toEqual(['Active Item', 'Draft Item']);
+    expect(groupManualUrls(rows, { activeOnly: true }).map((r) => r.product)).toEqual(['Active Item']);
   });
 });

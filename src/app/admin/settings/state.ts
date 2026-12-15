@@ -31,9 +31,9 @@ export const SETTING_LABELS: Record<string, { title: string; lead: string; field
     },
   },
   stock_freshness: {
-    title: '재고 신선도',
-    lead: '공식몰 재고 확인이 이 시간보다 오래되면 결제를 막는다 (CLAUDE.md 규칙 6).',
-    fields: { hours: '임계 시간' },
+    title: '재고 확인 경보',
+    lead: '모니터링 경보 기준 시간입니다. 초과해도 결제는 막지 않습니다.',
+    fields: { hours: '경보 기준 시간' },
   },
   monitor: {
     title: '공급처 수집',

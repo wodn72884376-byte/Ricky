@@ -35,7 +35,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     entry('/about', 0.6, 'monthly'),
     entry('/guide/customs', 0.6, 'monthly'),
-    entry('/guide/sizing', 0.6, 'monthly'),
     entry('/guide/inspection', 0.6, 'monthly'),
     entry('/support', 0.5, 'weekly'),
 

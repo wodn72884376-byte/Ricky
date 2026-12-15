@@ -18,12 +18,14 @@ import type { CatalogProduct } from '@/lib/catalog';
 const CHECKED = '2026-11-09';
 
 /** 한 칸: cm 범위·단일값, 또는 공식 표가 인치면 인치 값 */
-type Cell = number | [number, number] | { in: number | [number, number] };
+type Cell = number | string | [number, number] | { in: number | [number, number] };
 
 export type SizeChart = {
   kind: 'body' | 'garment';
   /** 표 위 한 줄 — 무엇을 잰 표인지 */
   title: string;
+  /** 첫 열 머리. 기본 '사이즈' */
+  rowHeader?: string;
   columns: string[];
   rows: { size: string; cells: Cell[] }[];
   notes: string[];
@@ -35,7 +37,7 @@ const inch = (v: number | [number, number]): Cell => ({ in: v });
 /** 칸 → 화면 문자열. cm 정수로 반올림한다. 범위는 `81–84`. */
 export function formatCell(c: Cell): string {
   const cm = (n: number) => Math.round(n * 2.54);
-  if (typeof c === 'number') return String(c);
+  if (typeof c === 'number' || typeof c === 'string') return String(c);
   if (Array.isArray(c)) return `${c[0]}–${c[1]}`;
   const v = c.in;
   return Array.isArray(v) ? `${cm(v[0])}–${cm(v[1])}` : String(cm(v));
@@ -87,21 +89,49 @@ const ARCTERYX_WOMEN: SizeChart = {
 };
 
 // ── Canada Goose ────────────────────────────────────────────────
-// 성인 여성 표준: Canada Goose Generations(공식 리세일) 사이즈 가이드 — 인치 표기.
-// 성인 남성 표준은 공식 출처의 전체 표를 아직 확보하지 못했다 → 싣지 않는다.
+// 성인 여성: canadagoose.com 상품 페이지 SIZE CHART → WOMEN'S SIZE GUIDE, NORTH AMERICA, CM
+// (Shelburne Parka 3802WT 에서 운영자가 저장한 화면, 2026-12-14). 공식몰이 cm 로 주므로 그대로 적는다.
+// 예전 값(Generations 인치 표)과 XS–XL 이 일치하고 2XS·2XL 이 더 있다.
+// 성인 남성: 같은 SIZE CHART → MEN'S SIZE GUIDE (Original fit), NORTH AMERICA, CM
+// (Lodge Hoodie 5078M 에서 운영자가 저장한 화면, 2026-12-14).
 const CANADA_GOOSE_WOMEN: SizeChart = {
   kind: 'body',
-  title: '여성 표준 핏 — 신체 치수 (cm)',
+  title: '여성 — 신체 치수 (cm)',
   columns: ['가슴둘레', '허리둘레', '엉덩이둘레', '소매길이'],
   rows: [
-    { size: 'XS', cells: [inch([32, 33]), inch([26, 27]), inch([36, 37]), inch([29.5, 30.5])] },
-    { size: 'S', cells: [inch([34, 35]), inch([28, 29]), inch([38, 39]), inch([30, 31])] },
-    { size: 'M', cells: [inch([36, 37]), inch([30, 31]), inch([40, 41]), inch([30.5, 31.5])] },
-    { size: 'L', cells: [inch([38, 40]), inch([32, 34]), inch([42, 44]), inch([31, 32])] },
-    { size: 'XL', cells: [inch([41, 43]), inch([35, 37]), inch([45, 47]), inch([31.5, 32.5])] },
+    { size: '2XS', cells: [[76, 79], [61, 64], [86, 89], [74, 75]] },
+    { size: 'XS', cells: [[81, 84], [66, 69], [91, 94], [76, 77]] },
+    { size: 'S', cells: [[86, 89], [71, 74], [97, 99], [78, 79]] },
+    { size: 'M', cells: [[91, 94], [76, 79], [102, 104], [80, 81]] },
+    { size: 'L', cells: [[98, 102], [83, 86], [108, 112], [81, 82]] },
+    { size: 'XL', cells: [[105, 109], [90, 94], [116, 119], [83, 84]] },
+    { size: '2XL', cells: [[114, 119], [99, 104], [124, 130], [85, 86]] },
   ],
-  notes: [BODY_NOTE, '공식 표는 인치이며 cm 는 환산 후 반올림한 값입니다.', BETWEEN_LARGER],
-  source: { label: 'Canada Goose 공식 사이즈 가이드', url: 'https://generations.canadagoose.com/pages/size-guide', checked: CHECKED },
+  notes: [BODY_NOTE, BETWEEN_LARGER],
+  source: {
+    label: 'Canada Goose 공식몰 사이즈 가이드',
+    url: 'https://www.canadagoose.com/en-ca/products/shelburne-parka-tonal-disc-3802wt',
+    checked: '2026-12-14',
+  },
+};
+
+const CANADA_GOOSE_MEN: SizeChart = {
+  ...CANADA_GOOSE_WOMEN,
+  title: '남성 — 신체 치수 (cm)',
+  rows: [
+    { size: '2XS', cells: [[84, 86], [66, 69], [84, 86], [82, 83]] },
+    { size: 'XS', cells: [[89, 91], [71, 74], [89, 91], [84, 85]] },
+    { size: 'S', cells: [[94, 97], [76, 79], [94, 97], [86, 87]] },
+    { size: 'M', cells: [[99, 102], [81, 84], [99, 102], [88, 89]] },
+    { size: 'L', cells: [[105, 109], [88, 91], [105, 109], [90, 91]] },
+    { size: 'XL', cells: [[113, 117], [95, 99], [113, 117], [91, 93]] },
+    { size: '2XL', cells: [[122, 127], [104, 109], [122, 127], [93, 95]] },
+    { size: '3XL', cells: [[132, 137], [114, 119], [132, 137], [96, 97]] },
+  ],
+  source: {
+    ...CANADA_GOOSE_WOMEN.source,
+    url: 'https://www.canadagoose.com/en-ca/products/lodge-hoodie-black-disc-5078mb',
+  },
 };
 
 /*
@@ -175,6 +205,323 @@ const lululemonVest = (gender: 'men' | 'women', url: string): SizeChart => ({
   source: { label: 'lululemon 공식 상품 페이지', url, checked: CHECKED },
 });
 
+// ── lululemon — 여성 Size guide (cm) ──────────────────────────────
+// 공식몰 상품 페이지 Size guide 를 운영자가 저장한 화면(2026-12-14). 범주마다 같은 표가 나온다.
+//   상의  Polartec 200 Series Fleece Half Zip — Chest
+//   하의  Unrestricted Power High-Rise Tight 25" — Waist · Hip
+//   브라  Focuser Scoop-Neck Bra Nulu — Band · Under bust
+// 공식 표는 숫자(0–20)와 알파벳을 나란히 적는다. 사이즈는 공식몰 표기를 따르므로
+// (운영자 결정 2026-12-14) 숫자로 파는 상품은 숫자 행, 알파벳으로 파는 상품은 알파벳 행이다.
+// 알파벳 행에서 XL 은 12·14 두 줄이다 — 공식 표가 그렇게 적는다.
+// 브라는 숫자↔알파벳 대응이 상의와 다르다(브라 4 = XXS, 상의 4 = XS). 공식 표 그대로다.
+const LULU_SOURCE = { label: 'lululemon 공식몰 사이즈 가이드', url: 'https://shop.lululemon.com/en-ca', checked: '2026-12-14' };
+
+type LuluRow = { num: string; alpha: string; cells: Cell[] };
+type LuluTable = { title: string; columns: string[]; rows: LuluRow[]; notes: string[] };
+
+const LULU_WOMEN_TOPS: LuluTable = {
+  title: '여성 상의 — 신체 치수 (cm)',
+  columns: ['가슴둘레'],
+  rows: [
+    { num: '0', alpha: 'XXXS', cells: [72.4] },
+    { num: '2', alpha: 'XXS', cells: [76.2] },
+    { num: '4', alpha: 'XS', cells: [[78.7, 81.3]] },
+    { num: '6', alpha: 'S', cells: [[83.8, 86.4]] },
+    { num: '8', alpha: 'M', cells: [[88.9, 91.4]] },
+    { num: '10', alpha: 'L', cells: [[94, 97.8]] },
+    { num: '12', alpha: 'XL', cells: [101.6] },
+    { num: '14', alpha: 'XL', cells: [106.7] },
+    { num: '16', alpha: '1X', cells: [114.3] },
+    { num: '18', alpha: '1X', cells: [119.4] },
+    { num: '20', alpha: '2X', cells: [[124.5, 129.5]] },
+  ],
+  notes: [BODY_NOTE],
+};
+
+const LULU_WOMEN_BOTTOMS: LuluTable = {
+  title: '여성 하의 — 신체 치수 (cm)',
+  columns: ['허리둘레', '엉덩이둘레'],
+  rows: [
+    { num: '0', alpha: 'XXXS', cells: [54.6, 80] },
+    { num: '2', alpha: 'XXS', cells: [58.4, 83.8] },
+    { num: '4', alpha: 'XS', cells: [[61, 63.5], [86.4, 88.9]] },
+    { num: '6', alpha: 'S', cells: [[66, 68.6], [91.4, 94]] },
+    { num: '8', alpha: 'M', cells: [[71.1, 73.7], [96.5, 99.1]] },
+    { num: '10', alpha: 'L', cells: [[76.2, 80], [101.6, 105.4]] },
+    { num: '12', alpha: 'XL', cells: [83.8, 109.2] },
+    { num: '14', alpha: 'XL', cells: [88.9, 114.3] },
+    { num: '16', alpha: '1X', cells: [99.1, 119.4] },
+    { num: '18', alpha: '1X', cells: [104.1, 124.5] },
+    { num: '20', alpha: '2X', cells: [109.2, 129.5] },
+  ],
+  notes: [BODY_NOTE],
+};
+
+const LULU_WOMEN_BRA: LuluTable = {
+  title: '여성 브라 — 신체 치수 (cm)',
+  columns: ['밴드', '밑가슴둘레'],
+  rows: [
+    { num: '2', alpha: 'XXS', cells: ['28', 63.3] },
+    { num: '4', alpha: 'XXS', cells: ['28/30', 65.8] },
+    { num: '6', alpha: 'XS', cells: ['30/32', 70.8] },
+    { num: '8', alpha: 'S', cells: ['32/34', 74.4] },
+    { num: '10', alpha: 'M', cells: ['34/36', 78] },
+    { num: '12', alpha: 'L', cells: ['36/38', 83.4] },
+    { num: '14', alpha: 'XL', cells: ['38/40', 88.8] },
+    { num: '16', alpha: '1X', cells: ['40/42', 94.3] },
+  ],
+  notes: [BODY_NOTE, '밴드는 미국 브라 밴드 표기(인치)입니다. 밑가슴둘레는 가슴 바로 아래 갈비뼈 둘레입니다.'],
+};
+
+/** 상품이 파는 표기(숫자/알파벳)를 행 이름으로 세우고 다른 쪽은 첫 열에 남긴다. */
+function luluChart(t: LuluTable, sizes: readonly string[]): SizeChart {
+  return dualChart(t, sizes, LULU_SOURCE);
+}
+
+/** 숫자·알파벳을 나란히 적는 공식 표 — 룰루레몬, 폴로 여성 */
+function dualChart(t: LuluTable, sizes: readonly string[], source: SizeChart['source']): SizeChart {
+  const numeric = sizes.some((x) => /^\d+$/.test(x));
+  const chart: SizeChart = {
+    kind: 'body',
+    title: t.title,
+    columns: [numeric ? '알파벳 사이즈' : '숫자 사이즈', ...t.columns],
+    rows: t.rows.map((r) => ({ size: numeric ? r.num : r.alpha, cells: [numeric ? r.alpha : r.num, ...r.cells] })),
+    notes: t.notes,
+    source,
+  };
+  return onlySizes(chart, sizes);
+}
+
+// ── Polo Ralph Lauren — 여성 Body Measurements (cm) ────────────────
+// ralphlauren.ca 상품 페이지 Size Guide → BODY → Clothing, POLO RALPH LAUREN, CM
+// (Leather-Trim Shearling Aviator Jacket 648806 에서 운영자가 저장한 화면, 2026-12-14).
+// 알파벳 하나가 숫자 둘에 걸친다(XXS = 000·00 …). 표에 적힌 값 그대로다(18 의 가슴 113.03 포함).
+const POLO_WOMEN_BODY: LuluTable = {
+  title: '여성 — 신체 치수 (cm)',
+  columns: ['가슴둘레', '허리둘레', '엉덩이둘레'],
+  rows: [
+    { num: '000', alpha: 'XXS', cells: [77.5, 59.7, 85.1] },
+    { num: '00', alpha: 'XXS', cells: [80.1, 62.2, 87.6] },
+    { num: '0', alpha: 'XS', cells: [82.6, 64.8, 90.2] },
+    { num: '2', alpha: 'XS', cells: [85.1, 67.3, 92.7] },
+    { num: '4', alpha: 'S', cells: [87.6, 69.9, 95.3] },
+    { num: '6', alpha: 'S', cells: [90.2, 72.4, 97.8] },
+    { num: '8', alpha: 'M', cells: [92.7, 74.9, 100.3] },
+    { num: '10', alpha: 'M', cells: [95.3, 77.5, 102.9] },
+    { num: '12', alpha: 'L', cells: [99.1, 81.3, 106.7] },
+    { num: '14', alpha: 'L', cells: [102.9, 85.1, 110.5] },
+    { num: '16', alpha: 'XL', cells: [108, 90.2, 115.6] },
+    { num: '18', alpha: 'XL', cells: [113.03, 95.3, 120.7] },
+    { num: '20', alpha: 'XXL', cells: [118.1, 100.3, 125.7] },
+    { num: '22', alpha: 'XXL', cells: [123.2, 105.4, 130.8] },
+  ],
+  notes: [
+    BODY_NOTE,
+    'Polo Ralph Lauren 은 슬림하고 모던한 핏으로 디자인합니다. 여유 있게 입으시려면 한 사이즈 크게 고르십시오 (브랜드 공식 안내).',
+  ],
+};
+const POLO_WOMEN_SOURCE = {
+  label: 'Ralph Lauren 공식몰 사이즈 가이드',
+  url: 'https://www.ralphlauren.ca/women-clothing/leather-trim-shearling-aviator-jacket/648806.html',
+  checked: '2026-12-14',
+};
+
+// ── Alo Yoga — 여성 사이즈 가이드 ──────────────────────────────────
+// 공식몰 상품 페이지 Size Guide 의 원본 데이터(Builder.io `size-guide-women`, 국가 South Korea · cm).
+// 운영자 승인으로 2026-12-14 1회 받았다. Bottoms 표·Length Guide 는 운영자가 보낸 화면과 칸마다 맞췄다.
+// 한국 사이즈·미국 사이즈는 공식 표의 행을 그대로 옮긴 것이다.
+const ALO_CHECKED = '2026-12-14';
+const ALO_SOURCE = { label: 'Alo Yoga 공식몰 사이즈 가이드', url: 'https://www.aloyoga.com/en-ca', checked: ALO_CHECKED };
+const ALO_KR_US = ['한국 사이즈', '미국 사이즈'];
+
+const ALO_WOMEN_TOPS: SizeChart = {
+  kind: 'body',
+  title: '여성 브라·상의 — 신체 치수 (cm)',
+  columns: [...ALO_KR_US, '가슴둘레', '밑가슴둘레', '허리둘레'],
+  rows: [
+    { size: 'XXS', cells: ['44', '00-0', [76, 81.5], [63.5, 66], [59.5, 62]] },
+    { size: 'XS', cells: ['44-55', '2-4', [81.5, 86.5], [68.5, 71], [63.5, 67.5]] },
+    { size: 'S', cells: ['55', '4-6', [86.5, 91.5], [71, 73.5], [68.5, 72.5]] },
+    { size: 'M', cells: ['66', '8-10', [91.5, 96.5], [76, 80], [73.5, 77.5]] },
+    { size: 'L', cells: ['77', '12-14', [96.5, 101.5], [81.5, 85], [78.5, 85]] },
+    { size: 'XL', cells: ['88', '16-18', [101.5, 108], [86.5, 91.5], [86.5, 92.5]] },
+    { size: 'XXL', cells: ['99', '20-22', [108, 115.5], [91.5, 96.5], [94, 101.5]] },
+  ],
+  notes: [BODY_NOTE],
+  source: ALO_SOURCE,
+};
+
+const ALO_WOMEN_JACKETS: SizeChart = {
+  kind: 'body',
+  title: '여성 재킷·스웨트셔츠 — 신체 치수 (cm)',
+  columns: [...ALO_KR_US, '가슴둘레', '밑가슴둘레', '허리둘레'],
+  rows: [
+    { size: 'XXS', cells: ['44', '00-0', [76, 81.5], [63.5, 66], [59.5, 62]] },
+    { size: 'XS', cells: ['44-55', '2-4', [81.5, 86.5], [68.5, 71], [63.5, 67.5]] },
+    { size: 'S', cells: ['55', '4-6', [86.5, 91.5], [71, 73.5], [68.5, 72.5]] },
+    { size: 'M', cells: ['66', '8-10', [91.5, 96.5], [76, 80], [73.5, 77.5]] },
+    { size: 'L', cells: ['77', '12-14', [96.5, 101.5], [81.5, 85], [78.5, 85]] },
+    { size: 'XL', cells: ['88', '16-18', [101.5, 108], [86.5, 91.5], [86.5, 92.5]] },
+    { size: 'XXL', cells: ['99', '20-22', [108, 115.5], [91.5, 96.5], [94, 101.5]] },
+  ],
+  notes: [BODY_NOTE],
+  source: ALO_SOURCE,
+};
+
+const ALO_WOMEN_BOTTOMS: SizeChart = {
+  kind: 'body',
+  title: '여성 하의 — 신체 치수 (cm)',
+  columns: [...ALO_KR_US, '허리둘레', '엉덩이둘레'],
+  rows: [
+    { size: 'XXS', cells: ['44', '0-00', [59.5, 62], [84, 86.5]] },
+    { size: 'XS', cells: ['44-55', '2-4', [63.5, 67.5], [87.5, 91.5]] },
+    { size: 'S', cells: ['55', '4-6', [68.5, 72.5], [92.5, 96.5]] },
+    { size: 'M', cells: ['66', '8-10', [73.5, 77.5], [98, 101.5]] },
+    { size: 'L', cells: ['77', '12-14', [78.5, 85], [103, 108]] },
+    { size: 'XL', cells: ['88', '16-18', [86.5, 92.5], [109, 115.5]] },
+    { size: 'XXL', cells: ['99', '20-22', [94, 101.5], [117, 124.5]] },
+  ],
+  notes: [BODY_NOTE],
+  source: ALO_SOURCE,
+};
+
+/** 밑가슴 밴드(미국 / 한국) × 컵 → 알로 사이즈. 한국 밴드가 없는 칸은 공식 표에도 없다. */
+const ALO_WOMEN_BRA: SizeChart = {
+  kind: 'body',
+  title: '브라 사이즈 환산 — 밴드 × 컵',
+  rowHeader: '컵',
+  columns: ['밴드 28', '밴드 30', '밴드 32 / 70', '밴드 34 / 75', '밴드 36 / 80', '밴드 38 / 85', '밴드 40 / 90'],
+  rows: [
+    { size: 'A컵', cells: ['XS', 'XS', 'XS/S', 'S/M', 'M', 'L', 'XL'] },
+    { size: 'B컵', cells: ['XS', 'XS', 'XS/S', 'S/M', 'M/L', 'L/XL', 'XL/2XL'] },
+    { size: 'C컵', cells: ['S', 'S', 'S/M', 'M/L', 'L', 'XL', 'XL/2XL'] },
+    { size: 'D컵', cells: ['S', 'S', 'S/M', 'M/L', 'L', 'XL', 'XL/2XL'] },
+  ],
+  notes: ['평소 입는 브라 사이즈(밑가슴 밴드와 컵)로 알로 사이즈를 찾는 표입니다.', '열 머리는 미국 밴드 / 한국 밴드입니다. 28·30 은 한국 표기가 없습니다.', '두 사이즈가 함께 적힌 칸은 어느 쪽도 맞습니다.'],
+  source: ALO_SOURCE,
+};
+
+/** 같은 상품도 길이(FULL · 7/8 · CAPRI)마다 별도 상품이다. 이 표는 길이별 안쪽 기장이다. */
+const ALO_LENGTH: SizeChart = {
+  kind: 'garment',
+  title: '길이 가이드 — 안쪽 기장 (cm)',
+  rowHeader: '길이',
+  columns: ['안쪽 기장', '떨어지는 위치'],
+  rows: [
+    { size: 'FULL', cells: [[71, 73.5], '발목 아래'] },
+    { size: '7/8', cells: [[61, 63.5], '발목 위'] },
+    { size: 'CAPRI', cells: [[53.5, 54.5], '종아리 아래쪽'] },
+  ],
+  notes: ['길이마다 다른 상품입니다. 상품명에 적힌 길이(예: 7/8)를 확인해 주십시오.'],
+  source: ALO_SOURCE,
+};
+
+// ── Polo Ralph Lauren — 남성 의류 신체 치수 ─────────────────────
+// ralphlauren.ca 상품 페이지 Size Chart → Body Measurements → Clothing, CM
+// (Cable-Knit Cotton Polo Sweater 에서 운영자가 저장한 화면, 2026-12-14).
+// 공식 표가 소수 둘째 자리까지 cm 로 주므로 그대로 적는다 (인치 환산값이다).
+// 드레스 셔츠·수트·스포츠 코트·하의는 이 표가 아니다 — 지금 카탈로그에는 없다.
+// ralphlauren.ca 아동 상품(Cable-Knit Cotton Sweater, Boys 8-20/Girls 7-16) Size Guide → BODY → Clothing, CM
+// 유아(2T–7)와 주니어(S–XL) 두 표. 주니어는 남아·여아의 숫자 사이즈가 서로 다르다.
+const POLO_KIDS_SOURCE = { label: 'Ralph Lauren 공식몰 사이즈 가이드', url: 'https://www.ralphlauren.ca/', checked: '2026-12-14' };
+const POLO_KIDS_NOTES = [
+  BODY_NOTE,
+  '공용(유니섹스) 상품은 남아 사이즈 기준입니다. 평소 폴로 여아 사이즈를 입는다면 한 사이즈 작게 고르시길 권합니다 (브랜드 공식 안내).',
+  '모든 치수는 근사치입니다.',
+];
+const POLO_KIDS_COLUMNS = ['남아', '여아', '키', '몸무게 (kg)', '허리둘레'];
+
+const POLO_KIDS_LITTLE: SizeChart = {
+  kind: 'body',
+  title: '아동 (남아 1.5–6세 · 여아 1.5–6.5세) — 신체 치수 (cm)',
+  rowHeader: '공용',
+  columns: POLO_KIDS_COLUMNS,
+  rows: [
+    { size: '2T', cells: ['2T', '2T', [88, 93], [13, 14], 50] },
+    { size: '3T', cells: ['3T', '3T', [94, 100], [14, 16], 51] },
+    { size: '4', cells: ['4', '4', [102, 108], [16, 18], 52] },
+    { size: '5', cells: ['5', '5', [109, 116], [18, 20], 53] },
+    { size: '6', cells: ['6', '6', [117, 123], [20, 22], 55] },
+    { size: '7', cells: ['7', '6X', [124, 134], [22, 25], 56] },
+  ],
+  notes: POLO_KIDS_NOTES,
+  source: POLO_KIDS_SOURCE,
+};
+
+const POLO_KIDS_BIG: SizeChart = {
+  kind: 'body',
+  title: '주니어 (남아 6–14세 · 여아 7–14세) — 신체 치수 (cm)',
+  rowHeader: '공용',
+  columns: POLO_KIDS_COLUMNS,
+  rows: [
+    { size: 'S (8)', cells: ['S (8)', 'M (8/10)', [136, 138], [25, 28], 58] },
+    { size: 'M (10/12)', cells: ['M (10/12)', 'L (12/14)', [140, 149], [28, 39], [61, 64]] },
+    { size: 'L (14/16)', cells: ['L (14/16)', 'XL (16)', [150, 161], [40, 52], [66, 69]] },
+    { size: 'XL (18/20)', cells: ['XL (18/20)', '-', [163, 174], [52, 62], [71, 74]] },
+  ],
+  notes: POLO_KIDS_NOTES,
+  source: POLO_KIDS_SOURCE,
+};
+
+// 같은 출처, 베이비 상품(Polo Bear Cable Cotton Full-Zip Sweater, Baby Boy) → Baby Size Guide · Apparel
+const POLO_BABY: SizeChart = {
+  kind: 'body',
+  title: '베이비 — 신체 치수 (cm)',
+  columns: ['키', '몸무게 (kg)', '허리둘레'],
+  rows: [
+    { size: 'Preemie', cells: ['46 이하', '2.7 이하', 40] },
+    { size: 'Newborn', cells: [[46, 53], [2.7, 4], 41] },
+    { size: '3M', cells: [[53, 60], [4, 6], 43] },
+    { size: '6M', cells: [[62, 68], [6, 8], 44] },
+    { size: '9M', cells: [[70, 74], [9, 10], 46] },
+    { size: '12M', cells: [[75, 79], [10, 11], 47] },
+    { size: '18M', cells: [[80, 83], [11, 12], 48] },
+    { size: '24M', cells: [[85, 90], [12, 13], 50] },
+    { size: 'One Size (9M-24M)', cells: [[70, 90], [9, 13], [46, 50]] },
+  ],
+  notes: [
+    BODY_NOTE,
+    '폴로 베이비 옷은 작게 나옵니다. 망설여지면 한 사이즈 크게 고르십시오 (브랜드 공식 안내).',
+    '영아용(NB–24M)은 둥근 아기 체형에, 유아용(2T–5)은 활동량이 많아진 날씬한 체형에 맞춰 재단합니다.',
+    '사이즈는 나이와 일치하지 않습니다. 두 사이즈 사이라면 큰 쪽을 고르십시오.',
+    '모든 치수는 근사치입니다.',
+  ],
+  source: POLO_KIDS_SOURCE,
+};
+
+/** 상품 사이즈로 유아·주니어 표를 고른다. 어느 쪽인지 모르면 둘 다. */
+function poloKidsCharts(sizes: readonly string[]): SizeChart[] {
+  const s = sizes.map((x) => x.trim().toUpperCase());
+  if (s.some((x) => /^(PREEMIE|NEWBORN|NB|\d{1,2}M)$|^ONE SIZE \(9M/.test(x))) return [onlySizes(POLO_BABY, sizes)];
+  const little = s.some((x) => /^(2T|3T|4|5|6|6X|7)$/.test(x));
+  const big = s.some((x) => /^(S|M|L|XL)\b|^(8|10|12|14|16|18|20)\b/.test(x));
+  const out: SizeChart[] = [];
+  if (little || !big) out.push(onlySizes(POLO_KIDS_LITTLE, sizes));
+  if (big || !little) out.push(POLO_KIDS_BIG);
+  return out;
+}
+
+const POLO_MEN_BODY: SizeChart = {
+  kind: 'body',
+  title: '남성 의류 — 신체 치수 (cm)',
+  columns: ['가슴둘레', '목둘레', '소매길이', '허리둘레'],
+  rows: [
+    { size: 'XXS', cells: [[71.12, 78.74], [30.48, 31.75], [76.2, 78.74], [55.88, 63.5]] },
+    { size: 'XS', cells: [[78.7, 86.4], [33, 34.29], [78.74, 81.28], [63.5, 71.12]] },
+    { size: 'S', cells: [[88.9, 94], [35.6, 36.8], [81.3, 83.8], [71.12, 78.74]] },
+    { size: 'M', cells: [[96.5, 101.6], [38.1, 39.4], [86.4, 88.9], [78.7, 86.4]] },
+    { size: 'L', cells: [[106.7, 114.3], [40.6, 41.9], [88.9, 91.4], [88.9, 96.5]] },
+    { size: 'XL', cells: [[116.8, 121.9], [43.2, 44.5], [91.4, 94], [101.6, 106.7]] },
+    { size: 'XXL', cells: [[124.5, 132.1], [45.7, 47], [94, 96.5], [109.2, 114.3]] },
+  ],
+  notes: [BODY_NOTE, '드레스 셔츠·수트·스포츠 코트·하의는 별도 표를 따릅니다.', '모든 치수는 근사값입니다 (브랜드 공식 안내).'],
+  source: {
+    label: 'Ralph Lauren 공식 사이즈 차트',
+    url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-polo-sweater-/650001.html',
+    checked: '2026-12-14',
+  },
+};
+
 // ── Polo Ralph Lauren — 상품 페이지 'Size medium has …' (인치, 옷 실측) ──
 type PoloFit = { url: string; length: number; shoulder?: number; chest?: number; sleeve: number; model: string; fit?: string };
 const POLO: Record<string, PoloFit> = {
@@ -214,26 +561,59 @@ function poloChart(p: CatalogProduct, f: PoloFit): SizeChart {
   };
 }
 
-/** 이 상품에 보여 줄 사이즈표. 공식 출처가 없으면 null — 섹션을 만들지 않는다. */
-export function sizeChartFor(p: CatalogProduct): SizeChart | null {
+/**
+ * 이 상품에 보여 줄 사이즈표들. 공식 출처가 없으면 빈 배열 — 섹션을 만들지 않는다.
+ * 신체 치수 표(이 몸이면 이 사이즈)가 먼저, 옷 실측(한 벌을 잰 값)이 다음이다.
+ */
+export function sizeChartsFor(p: CatalogProduct): SizeChart[] {
   const apparel = p.category === 'outerwear' || p.category === 'top';
 
   if (p.brandSlug === 'arcteryx' && apparel) {
-    if (p.gender === 'men') return onlySizes(ARCTERYX_MEN, p.sizes);
-    if (p.gender === 'women') return onlySizes(ARCTERYX_WOMEN, p.sizes);
+    if (p.gender === 'men') return [onlySizes(ARCTERYX_MEN, p.sizes)];
+    if (p.gender === 'women') return [onlySizes(ARCTERYX_WOMEN, p.sizes)];
   }
   if (p.brandSlug === 'canada-goose') {
-    if (p.gender === 'women') return onlySizes(CANADA_GOOSE_WOMEN, p.sizes);
-    if (p.gender === 'kids') return p.sizes.includes('2-3') ? CANADA_GOOSE_KIDS : CANADA_GOOSE_YOUTH;
-    return null; // 남성 표준 — 공식 표 미확보
+    if (p.gender === 'women') return [onlySizes(CANADA_GOOSE_WOMEN, p.sizes)];
+    if (p.gender === 'kids') return [p.sizes.includes('2-3') ? CANADA_GOOSE_KIDS : CANADA_GOOSE_YOUTH];
+    if (p.gender === 'men') return [onlySizes(CANADA_GOOSE_MEN, p.sizes)];
+    return [];
   }
-  if (p.brandSlug === 'nobis' && p.gender === 'men') return onlySizes(NOBIS_MEN, p.sizes);
+  if (p.brandSlug === 'nobis' && p.gender === 'men') return [onlySizes(NOBIS_MEN, p.sizes)];
   if (p.brandSlug === 'lululemon' && /trail-running-vest/.test(p.slug) && p.officialUrl) {
-    if (p.gender === 'men' || p.gender === 'women') return lululemonVest(p.gender, p.officialUrl);
+    if (p.gender === 'men' || p.gender === 'women') return [lululemonVest(p.gender, p.officialUrl)];
   }
-  const polo = POLO[p.slug];
-  if (polo) return poloChart(p, polo);
-  return null;
+  if (p.brandSlug === 'lululemon' && p.gender === 'women' && p.category !== 'accessory') {
+    // 카탈로그 분류가 어긋난 상품이 있어(조거가 top, 하프집이 bottom) 이름으로 가른다.
+    if (/(^|-)bra(lette)?(-|$)/.test(p.slug)) return [luluChart(LULU_WOMEN_BRA, p.sizes)];
+    const upper = /half-zip|hoodie|jacket|tank-top|windbreaker/.test(p.slug);
+    if (!upper && /(^|-)(tight|pant|short|jogger|trouser|sweatpant)(-|$)/.test(p.slug)) {
+      return [luluChart(LULU_WOMEN_BOTTOMS, p.sizes)];
+    }
+    return [luluChart(LULU_WOMEN_TOPS, p.sizes)];
+  }
+  if (p.brandSlug === 'alo' && p.gender === 'women') {
+    if (p.category === 'bottom') return [onlySizes(ALO_WOMEN_BOTTOMS, p.sizes), ALO_LENGTH];
+    if (/(^|-)bra(-|$)/.test(p.slug)) return [onlySizes(ALO_WOMEN_TOPS, p.sizes), ALO_WOMEN_BRA];
+    if (p.category === 'outerwear' || /hoodie|pullover|sweatshirt|zip|coverup/.test(p.slug)) {
+      return [onlySizes(ALO_WOMEN_JACKETS, p.sizes)];
+    }
+    if (apparel) return [onlySizes(ALO_WOMEN_TOPS, p.sizes)];
+  }
+  if (p.brandSlug === 'polo') {
+    const charts: SizeChart[] = [];
+    if (p.gender === 'men' && apparel) charts.push(onlySizes(POLO_MEN_BODY, p.sizes));
+    if (p.gender === 'women' && apparel) charts.push(dualChart(POLO_WOMEN_BODY, p.sizes, POLO_WOMEN_SOURCE));
+    if (p.gender === 'kids' && apparel) charts.push(...poloKidsCharts(p.sizes));
+    const polo = POLO[p.slug];
+    if (polo) charts.push(poloChart(p, polo));
+    return charts;
+  }
+  return [];
+}
+
+/** 첫 번째 표 (없으면 null). */
+export function sizeChartFor(p: CatalogProduct): SizeChart | null {
+  return sizeChartsFor(p)[0] ?? null;
 }
 
 /**
@@ -241,7 +621,8 @@ export function sizeChartFor(p: CatalogProduct): SizeChart | null {
  * 표기가 달라 못 맞춘 것이지 표가 틀린 게 아니다.
  */
 function onlySizes(chart: SizeChart, sizes: readonly string[]): SizeChart {
-  const want = new Set(sizes.map((s) => s.toUpperCase().replace(/^3XL$/, 'XXXL').replace(/^2XL$/, 'XXL')));
-  const rows = chart.rows.filter((r) => want.has(r.size.toUpperCase().replace(/^3XL$/, 'XXXL').replace(/^2XL$/, 'XXL')));
+  const norm = (x: string) => x.toUpperCase().replace(/^3XL$/, 'XXXL').replace(/^2XL$/, 'XXL').replace(/^2XS$/, 'XXS');
+  const want = new Set(sizes.map(norm));
+  const rows = chart.rows.filter((r) => want.has(norm(r.size)));
   return rows.length > 0 ? { ...chart, rows } : chart;
 }

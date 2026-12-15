@@ -6,8 +6,8 @@
  * Supabase 프로젝트 없이 검증할 수 있는 유일한 방법이다. 실제 DDL·제약·뷰를
  * 그대로 쓰므로, 여기서 통과하면 Supabase에서도 같은 결과가 나온다.
  *
- * **이 스크립트가 답해야 하는 질문은 하나다** — 신선도 게이트가 정말로 작동하는가.
- * 오래된 재고로 결제를 여는 것이 이 시스템에서 가장 비싼 버그다 (PROJECT.md §6.5).
+ * **이 스크립트가 답해야 하는 질문은 하나다** — store_variants 뷰가 마지막 확인 재고 기준으로
+ * 판매 가능 여부를 정확히 판정하는가 (2026-12-15 6시간 신선도 게이트 제거).
  *
  * 사용: npm run db:stock-check
  */
@@ -166,20 +166,26 @@ const gate = await one(`
 `);
 console.log(`\nstore_variants: 전체 ${gate.total} · 구매 가능 ${gate.purchasable} · 차단 ${gate.blocked}`);
 
-// ── 신선도 게이트가 정말 작동하는가 ──────────────────────────────
-// 방금 넣은 재고를 7시간 전으로 되돌린다. 기본 임계는 6시간이다.
+// ── 신선도 게이트 제거 검증 (2026-12-15) ─────────────────────────
+// 방금 넣은 재고를 7시간 전으로 되돌려도 마지막 확인이 재고 있음이면 판매 가능이어야 한다.
 await q(`update supplier_listings set last_success_at = now() - interval '7 hours'`);
-const stale = await one(`select count(*) filter (where purchasable)::int as purchasable from store_variants`);
+const older = await one(`select count(*) filter (where purchasable)::int as purchasable from store_variants`);
+
+// 확인 기록이 아예 없으면(last_success_at null) 판매 불가여야 한다.
+await q(`update supplier_listings set last_success_at = null`);
+const unconfirmed = await one(`select count(*) filter (where purchasable)::int as purchasable from store_variants`);
 
 // 다시 방금 시각으로 돌린다.
 await q(`update supplier_listings set last_success_at = now()`);
 const fresh = await one(`select count(*) filter (where purchasable)::int as purchasable from store_variants`);
 
-console.log(`신선도 게이트: 7시간 전 → 구매 가능 ${stale.purchasable} · 방금 → ${fresh.purchasable}`);
+console.log(`재고 판정: 7시간 전 → 구매 가능 ${older.purchasable} · 미확인(null) → ${unconfirmed.purchasable} · 방금 → ${fresh.purchasable}`);
 
 const failures = [];
-if (stale.purchasable !== 0) failures.push('임계(6h)를 넘긴 재고로 결제가 열린다 — PROJECT.md §6.5 위반');
-if (fresh.purchasable === 0) failures.push('신선한 in_stock인데도 결제가 열리지 않는다');
+if (older.purchasable === 0) failures.push('7시간 전 확인된 in_stock 재고가 막혔다 — 신선도 게이트가 남아 있다');
+if (older.purchasable !== fresh.purchasable) failures.push(`7시간 전(${older.purchasable})과 방금(${fresh.purchasable})의 구매 가능 수가 다르다`);
+if (unconfirmed.purchasable !== 0) failures.push('한 번도 확인되지 않은(last_success_at null) 재고로 결제가 열린다');
+if (fresh.purchasable === 0) failures.push('확인된 in_stock인데도 결제가 열리지 않는다');
 if (gate.total === 0) failures.push('store_variants가 비어 있다');
 
 // 확인된 적 없는 variant는 구매 가능이면 안 된다.

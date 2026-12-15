@@ -106,6 +106,46 @@ export function normalizeTicketNo(raw: string): string | null {
 }
 
 /** 종료된 문의에는 답을 이어 쓸 수 없다 (20260831000016 정책과 같은 조건) */
+export const INQUIRY_ATTACHMENT_BUCKET = 'inquiry-attachments';
+export const INQUIRY_ATTACHMENT_MAX_FILES = 5;
+export const INQUIRY_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
+export const INQUIRY_ATTACHMENT_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export type InquiryAttachmentMime = (typeof INQUIRY_ATTACHMENT_MIME_TYPES)[number];
+
+/** URL 쿼리(?category=return 등)에서 유효한 문의 유형만 안전하게 꺼낸다. */
+export function parseInquiryCategory(raw: string | string[] | null | undefined): InquiryCategory {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value) return 'general';
+  const normalized = value.trim().toLowerCase();
+  return (CATEGORY_VALUES as readonly string[]).includes(normalized)
+    ? (normalized as InquiryCategory)
+    : 'general';
+}
+
+export function extensionForAttachmentMime(mime: InquiryAttachmentMime): string {
+  if (mime === 'image/png') return 'png';
+  if (mime === 'image/webp') return 'webp';
+  return 'jpg';
+}
+
+/** 첨부 이미지 메타 검증 (클라이언트 미리보기·서버 액션 공용). */
+export function validateInquiryAttachments(
+  files: readonly { name: string; type: string; size: number }[],
+): string | null {
+  if (files.length > INQUIRY_ATTACHMENT_MAX_FILES) {
+    return `사진은 최대 ${INQUIRY_ATTACHMENT_MAX_FILES}장까지 첨부하실 수 있습니다.`;
+  }
+  for (const file of files) {
+    if (!(INQUIRY_ATTACHMENT_MIME_TYPES as readonly string[]).includes(file.type)) {
+      return 'JPG, PNG, WebP 형식의 이미지 파일만 첨부하실 수 있습니다.';
+    }
+    if (file.size <= 0 || file.size > INQUIRY_ATTACHMENT_MAX_BYTES) {
+      return '사진 한 장의 크기는 5MB 이하로 첨부해 주십시오.';
+    }
+  }
+  return null;
+}
+
 export function canReplyToInquiry(status: InquiryStatus): boolean {
   return status !== 'closed';
 }

@@ -4,6 +4,7 @@ import { ButtonLink } from '@/components/ui/button';
 import { formatKoDate, formatKoDateTime } from '@/lib/date';
 import { createClient } from '@/lib/supabase/server';
 import {
+  INQUIRY_ATTACHMENT_BUCKET,
   INQUIRY_STATUS_KO,
   canReplyToInquiry,
   inquiryCategoryKo,
@@ -49,6 +50,8 @@ type Thread = {
   createdAt: string;
   contactEmail: string;
   orderNo: string | null;
+  externalOrderNo: string | null;
+  attachments: { id: string; fileName: string; url: string }[];
   replies: { id: string; author: 'customer' | 'operator'; body: string; createdAt: string }[];
 };
 
@@ -59,19 +62,12 @@ async function loadThread(ticketNo: string): Promise<Thread | null> {
     const { data: inquiry } = await supabase
       .from('inquiries')
       // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃고 결과가 무너진다.
-      .select('id, ticket_no, status, category, subject, body, created_at, contact_email, order_id')
+      .select('id, ticket_no, status, category, subject, body, created_at, contact_email, order_id, external_order_no')
       .eq('ticket_no', ticketNo)
       .maybeSingle();
     if (!inquiry) return null;
 
-    /*
-      답변 이력과 연결된 주문은 따로 읽는다. PostgREST 임베드를 쓰려면 손으로 유지하는
-      `supabase/types.ts` 의 `Relationships` 가 채워져 있어야 하는데 비어 있어서
-      반환 타입이 조용히 무너진다. `npm run db:types` 로 갈아탄 뒤 합칠 것.
-
-      둘 다 RLS 가 본인 것만 통과시킨다(`inquiry_replies_self_read` · `orders_self_read`).
-    */
-    const [{ data: replies }, { data: order }] = await Promise.all([
+    const [{ data: replies }, { data: order }, { data: rawAttachments }] = await Promise.all([
       supabase
         .from('inquiry_replies')
         .select('id, author, body, created_at')
@@ -80,7 +76,22 @@ async function loadThread(ticketNo: string): Promise<Thread | null> {
       inquiry.order_id
         ? supabase.from('orders').select('order_no').eq('id', inquiry.order_id).maybeSingle()
         : Promise.resolve({ data: null }),
+      supabase
+        .from('inquiry_attachments')
+        .select('id, file_name, storage_path')
+        .eq('inquiry_id', inquiry.id)
+        .order('created_at'),
     ]);
+
+    const attachments: Thread['attachments'] = [];
+    for (const att of rawAttachments ?? []) {
+      const { data: signed } = await supabase.storage
+        .from(INQUIRY_ATTACHMENT_BUCKET)
+        .createSignedUrl(att.storage_path, 3600);
+      if (signed?.signedUrl) {
+        attachments.push({ id: att.id, fileName: att.file_name, url: signed.signedUrl });
+      }
+    }
 
     return {
       id: inquiry.id,
@@ -92,6 +103,8 @@ async function loadThread(ticketNo: string): Promise<Thread | null> {
       createdAt: inquiry.created_at,
       contactEmail: inquiry.contact_email,
       orderNo: order?.order_no ?? null,
+      externalOrderNo: inquiry.external_order_no ?? null,
+      attachments,
       replies: (replies ?? []).map((r) => ({
         id: r.id,
         author: r.author,
@@ -145,11 +158,39 @@ export default async function InquiryThreadPage({ params }: PageProps<'/support/
               >
                 {thread.orderNo}
               </Link>
+            ) : thread.externalOrderNo ? (
+              <span data-numeric className="text-ink">{thread.externalOrderNo}</span>
             ) : (
               <span className="text-muted-text">없음</span>
             )}
           </Row>
         </dl>
+
+        {thread.attachments.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-product font-bold text-ink">첨부 사진</h2>
+            <ul className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
+              {thread.attachments.map((att) => (
+                <li key={att.id}>
+                  <a
+                    href={att.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={att.url}
+                      alt={att.fileName}
+                      className="aspect-square w-full object-cover"
+                    />
+                  </a>
+                  <p className="mt-2 truncate text-meta text-muted-text">{att.fileName}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="mt-16">
           <h2 className="text-editorial font-bold text-ink">주고받은 이야기</h2>

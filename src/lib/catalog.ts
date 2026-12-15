@@ -4,7 +4,8 @@
  * DB를 붙이면 이 함수들의 속만 `store_variants` 뷰 조회로 바꾸면 된다 —
  * 호출하는 쪽은 그대로다. `product_variants` 직접 조회는 원가 노출이다 (PROJECT.md §3.1).
  */
-import { CATALOG, type CatalogProduct, type CatalogVariant } from './catalog.generated';
+import { CATALOG as GENERATED, type CatalogProduct, type CatalogVariant } from './catalog.generated';
+import { koProductName } from './product-name-ko';
 import { swatchHex } from './color-swatch';
 import { addedAtOf, isNewProduct } from './new-products';
 import { BRAND_COLUMNS, type CategoryEntry, type Gender } from './nav';
@@ -14,6 +15,21 @@ import type { CartLine } from './cart-store';
 import type { ProductCardProps } from '@/components/store/product-card';
 
 export type { CatalogProduct, CatalogVariant };
+
+/**
+ * 스토어가 보는 카탈로그. 상품명은 한국어 발음 표기로 바꾸고(`아톰 후디`) 영문 원명은 `nameEn` 에 둔다
+ * (운영자 요청 2026-12-06, `product-name-ko.ts`). 생성 파일·DB·수집기·관리자는 영문 그대로다.
+ *
+ * **원가(`cadCents`·`costKrw`)는 여기서 뺀다** (CLAUDE.md 규칙 1). 상품 상세가 상품 객체를 통째로
+ * 클라이언트 컴포넌트에 넘기므로, 남겨 두면 HTML 에 원가가 실려 나간다 (실측 2026-12-06).
+ * 스토어는 원가를 쓰지 않는다 — 시드·관리자는 생성 파일을 직접 읽는다.
+ */
+const CATALOG: (CatalogProduct & { nameEn: string })[] = GENERATED.map(({ cadCents: _c, costKrw: _k, ...p }) => ({
+  ...p,
+  name: koProductName(p.name),
+  nameEn: p.name,
+  variants: p.variants.map(({ cadCents: _vc, costKrw: _vk, ...v }) => v),
+})) as (CatalogProduct & { nameEn: string })[];
 
 /**
  * 색상별 판매가. 코치는 소재가 다르면 값이 다르므로 상품 하나에 가격 하나가 아니다.
@@ -223,7 +239,8 @@ export function searchProducts(query: string): CatalogProduct[] {
   const terms = q.split(/\s+/);
   return CATALOG.filter((p) => {
     const haystack = [
-      p.name, p.brand, p.category,
+      // 영문으로 검색해도 찾는다 — 공식몰 이름을 아는 손님은 영문으로 친다
+      p.name, p.nameEn, p.brand, p.category,
       ...p.variants.flatMap((v) => [v.color, v.colorKo]),
     ].join(' ').toLowerCase();
     return terms.every((t) => haystack.includes(t));

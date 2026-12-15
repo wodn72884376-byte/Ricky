@@ -11,7 +11,7 @@
  * **가격 공식은 src/lib/pricing 과 같아야 한다.** 여기 상수를 고치면 거기도 고친다.
  */
 import { mkdir, writeFile, rm, readFile, rename, stat } from 'node:fs/promises';
-import { readFileSync, unlinkSync } from 'node:fs';
+import { readdirSync, readFileSync, unlinkSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -19,7 +19,8 @@ import { colourKey, parseAll } from './parse-arcteryx.mjs';
 import { parseNewBrands, parseWarnings } from './parse-brands.mjs';
 import { coachSpecs } from './coach-specs.mjs';
 import { countryCode, loadArcteryxDetails } from './arcteryx-details.mjs';
-import { brandDetails } from './brand-details.mjs';
+import { aloMaterialCare, brandDetails } from './brand-details.mjs';
+import { officialSizes } from './official-sizes.mjs';
 import { computeStorePrice } from '../src/lib/pricing/index.ts';
 
 
@@ -615,6 +616,8 @@ const FABRIC_KO = [
   [/\bcanvas\b/gi, '캔버스'], [/\bstraw\b/gi, '스트로'], [/\blinen\b/gi, '린넨'],
   [/\bsilk\b/gi, '실크'], [/\bviscose\b/gi, '비스코스'], [/\bacrylic\b/gi, '아크릴'],
   [/\brecycled\b/gi, '리사이클'], [/\bfabric\b/gi, '패브릭'],
+  [/\brayon\b/gi, '레이온'], [/\bspandex\b/gi, '스판덱스'], [/\bmodal\b/gi, '모달'],
+  [/\bexterior:/gi, '겉감:'], [/\binterior:/gi, '안감:'],
   [/refined pebble/gi, '리파인드 페블'], [/polished pebble/gi, '폴리시드 페블'],
   [/natural grain/gi, '내추럴 그레인'], [/\bpebbled?\b/gi, '페블'],
   [/\bshiny smooth\b/gi, '샤이니 스무스'], [/\bsmooth\b/gi, '스무스'],
@@ -704,6 +707,7 @@ const MANUFACTURER = {
   'canada-goose': 'Canada Goose',
   nobis: 'Nobis',
   tumi: 'TUMI',
+  alo: 'Alo Yoga',
 };
 
 // ── 이미지 변환 ───────────────────────────────────────────────────
@@ -1105,13 +1109,17 @@ for (const p of others) {
   // 대표 가격은 첫 색상의 값이다 — 카드에 쓰는 이미지와 같은 색상이어야 한다
   const lead = variants[0];
   warnStrayColors(productSlug, variants.map((v) => v.color));
+  // 알로는 details.txt 의 `Fabrication` 목록에서 혼용률·세탁 줄을 가른다 (scripts/brand-details.mjs)
+  const alo = p.brandSlug === 'alo' ? aloMaterialCare(p.detailsText, (w) => warnings.push(`${p.brand} ${p.name}: ${w}`)) : null;
   const material =
     p.brandSlug === 'coach' ? ko(coachMaterial(priced[0].detailsText))
     : p.brandSlug === 'polo' ? ko(poloMaterial(p.detailsText))
+    : alo ? ko(alo.material)
     : ko(lululemonMaterialCare(p.detailsText).material);
   const care =
     p.brandSlug === 'polo' ? ko(poloCare(p.detailsText))
     : p.brandSlug === 'lululemon' ? ko(lululemonMaterialCare(p.detailsText).care)
+    : alo ? alo.care
     : null;
   // 원본 폴더에 없으면 공식몰에서 걷어 온 값으로 채운다
   const collected = collectedDisclosure[productSlug] ?? {};
@@ -1175,6 +1183,83 @@ for (const p of others) {
  * 코드가 없는 브랜드는 SKU 머리에 브랜드명이 들어가 있어(`LULULEMON-…`) 뺀다.
  * 등록 단계의 중복 판정은 스크래핑 src/details/dedupe.ts 다 — 이건 그걸 지나친 것의 마지막 그물이다.
  */
+/*
+ * 모델 착용 컷 (운영자 2026-12-14). 원본은 `모델착용/{남자,여자}/<상품>-<색상>-{m|w}-<번호>.{jpg,png}`.
+ * 상품 상세 갤러리에서 **모델 컷 먼저, 공식 사진 다음**이다. 카드(목록)는 공식 사진 그대로 —
+ * 그래서 detailImages 에 섞지 않고 modelImages 로 따로 둔다(카드 호버가 detailImages[1] 을 쓴다).
+ * 이름이 카탈로그와 다른 파일은 scripts/model-shots.json 에서 잇는다. 못 이으면 경고만 낸다.
+ */
+{
+  const MODEL_DIR = join(ROOT, '모델착용');
+  let aliases = {};
+  try {
+    aliases = JSON.parse(await readFile(join(ROOT, 'scripts/model-shots.json'), 'utf8'));
+  } catch {
+    // 연결표가 없으면 이름이 정확히 맞는 것만 붙는다
+  }
+  const byBase = new Map();
+  for (const p of catalog) {
+    for (const v of p.variants) byBase.set(v.cardImage.replace('/images/products/', '').replace(/-card\.webp$/, ''), v);
+  }
+  const shots = new Map(); // base → [{ n, file }]
+  const unmatched = [];
+  for (const sub of ['남자', '여자']) {
+    let files = [];
+    try {
+      files = readdirSync(join(MODEL_DIR, sub));
+    } catch {
+      continue;
+    }
+    for (const f of files) {
+      const m = f.match(/^(.*?)(?:-[mw])?-(\d+)\.(jpe?g|png|webp|avif)$/i);
+      if (!m) continue;
+      const base = byBase.has(m[1]) ? m[1] : aliases[m[1]];
+      if (!base || !byBase.has(base)) {
+        unmatched.push(`${sub}/${f}`);
+        continue;
+      }
+      if (!shots.has(base)) shots.set(base, []);
+      shots.get(base).push({ n: Number(m[2]), file: join(MODEL_DIR, sub, f) });
+    }
+  }
+  let n = 0;
+  for (const [base, list] of shots) {
+    list.sort((a, b) => a.n - b.n);
+    const v = byBase.get(base);
+    v.modelImages = [];
+    for (const [i, s] of list.entries()) {
+      const out = `${base}-model-${i + 1}`;
+      await toDetail(s.file, join(STAGE_IMG, out));
+      v.modelImages.push(`/images/products/${out}.webp`);
+      converted++;
+      n++;
+    }
+  }
+  if (n) console.log(`모델 착용 컷: 옵션 ${shots.size}개에 ${n}장`);
+  if (unmatched.length) {
+    warnings.push(`모델 착용 컷 ${unmatched.length}장이 카탈로그 색상과 안 맞아 빠졌다 (scripts/model-shots.json 에 이으면 붙는다): ${unmatched.join(', ')}`);
+  }
+}
+
+/*
+ * 사이즈는 공식몰 표기를 따른다 (운영자 결정 2026-12-14, scripts/official-sizes.mjs).
+ * 위에서 브랜드마다 넣은 사이즈는 공식몰 수집 기록이 아직 없는 상품의 자리표시다.
+ */
+{
+  const official = await officialSizes(ROOT);
+  let changed = 0;
+  for (const p of catalog) {
+    // 캐나다구스 아동·청소년은 나이를 붙인 표기를 유지한다 (운영자 결정 2026-12-14, preferences #16).
+    // 폴로 아동은 공식몰 표기 자체가 나이 척도(2T·4·S (8))라 그대로 따른다.
+    if (p.gender === 'kids' && p.brandSlug !== 'polo') continue;
+    const got = official.get(p.slug);
+    if (!got) continue;
+    if (got.join('/') !== p.sizes.join('/')) changed++;
+    p.sizes = got;
+  }
+  if (changed) console.log(`사이즈를 공식몰 표기로 맞춤: ${changed}개 상품`);
+}
+
 {
   const owners = new Map();
   for (const p of catalog) {
@@ -1214,6 +1299,8 @@ const types = `export type CatalogVariant = {
   sku: string;
   cardImage: string;
   detailImages: string[];
+  /** 우리 모델 착용 컷. 상세 스튜디오가 대표·착용 컷으로 쓴다. 웹 갤러리·카드에는 쓰지 않는다(공식 사진 유지) */
+  modelImages?: string[];
   /**
    * 이 색상의 공식몰 페이지. 색상마다 PDP 가 다른 브랜드(캐나다구스)에서만 채워진다.
    * null 이면 상품 단위 officialUrl 로 떨어진다 — 그 판단은 읽는 쪽이 한다.

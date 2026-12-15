@@ -48,6 +48,8 @@ export function ScrollTop() {
       className={cn(
         'flex size-11 items-center justify-center',
         'rounded-inverted bg-ink text-paper',
+        // 흰 테두리 — 흰 지면에서는 보이지 않고, 반전 푸터(검정) 위에 올 때만 버튼 경계가 된다
+        'border border-paper',
         'hover:bg-[#0a0a0a]',
         'transition-all duration-300',
         show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'

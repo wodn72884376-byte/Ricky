@@ -103,6 +103,12 @@ const MATERIAL_WORDS = [
 export function swatchHex(colorName: string): string | null {
   let s = colorName.toLowerCase();
   for (const w of MATERIAL_WORDS) s = s.replaceAll(w, ' ');
+  /*
+   * 캐나다구스는 색상 앞에 디스크가 붙는다 — `Black Disc / North Star White`.
+   * 디스크는 로고 패치 색이지 옷 색이 아니다. 떼지 않으면 흰 조끼가 검정 칩이 되고
+   * `Classic Disc / Black` 은 칩이 아예 없어 카드에 한 색만 보였다 (운영자 지적 2026-12-14).
+   */
+  s = s.replace(/^\s*(?:classic|black|tonal|white)\s+disc\s*\/\s*/, '');
   // `A / B`처럼 두 색이면 앞의 것을 대표로 본다
   s = s.split('/')[0]!;
 

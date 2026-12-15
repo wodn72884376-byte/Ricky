@@ -74,13 +74,13 @@ export function ProductOptions({
   const mine = stock?.filter((c) => c.color === variant.color) ?? [];
 
   /*
-   * 화면에 그릴 사이즈.
+   * 화면에 그릴 사이즈 — 공식몰 표기 그대로다 (운영자 결정 2026-12-14).
    *
-   * 카탈로그 사이즈는 `details.txt` 에서 온 값이라 빠지는 게 있다 — 실측: 공식몰이
-   * 파는 XXL 이 카탈로그엔 없어 DB 에는 들어갔는데 고객이 고를 수가 없었다.
-   * 재고가 말해 주는 사이즈를 합친다. 순서는 카탈로그를 먼저 두고 새 것을 뒤에 붙인다.
+   * 카탈로그 사이즈는 공식몰 수집 결과에서 온다(scripts/official-sizes.mjs). 예전에는 재고 기록의
+   * 사이즈를 뒤에 덧붙였는데, DB 에 남은 옛 옵션(룰루레몬의 손으로 넣은 XS–XL, 화면 읽기가
+   * 주워 온 `7`·`11`)까지 고객 화면에 나왔다. 재고는 판매 가능 여부만 말한다.
    */
-  const sizes = [...product.sizes, ...mine.map((c) => c.size).filter((s) => !product.sizes.includes(s))];
+  const sizes = product.sizes;
   /**
    * 이 색상에서 살 수 있는 사이즈. **아직 모르면 null 이다.**
    *
@@ -183,9 +183,6 @@ export function ProductOptions({
         ) : allSoldOut ? (
           <p className="mt-3 text-meta text-muted-text">지금은 재입고를 기다리는 중입니다</p>
         ) : null}
-        <Link href="/guide/sizing" className="mt-3 inline-flex text-meta text-muted-text underline underline-offset-4">
-          사이즈 & 핏
-        </Link>
         {error && <p role="alert" className="mt-3 text-label text-error">{error}</p>}
       </fieldset>
 

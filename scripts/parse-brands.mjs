@@ -248,12 +248,24 @@ const POLO_SIZES = {
   women: ['XS', 'S', 'M', 'L', 'XL'],
 };
 
+/**
+ * 폴로 아동 폴더 → 성별·자리표시 사이즈. 공식몰 분류(남아·여아·베이비)를 폴더로 둔다.
+ * 사이즈는 공식몰 수집 기록이 생기면 그 표기로 바뀐다 (import-catalog 의 공식 사이즈 단계).
+ * 자리표시는 공식 사이즈 가이드의 척도다 (src/lib/size-charts.ts POLO_KIDS_* · POLO_BABY).
+ */
+const POLO_KIDS_DIRS = {
+  'KIDS(boys)': ['2T', '3T', '4', '5', '6', '7', 'S (8)', 'M (10/12)', 'L (14/16)', 'XL (18/20)'],
+  'KIDS(girls)': ['2T', '3T', '4', '5', '6', '6X', 'S (7)', 'M (8/10)', 'L (12/14)', 'XL (16)'],
+  'KIDS(baby)': ['3M', '6M', '9M', '12M', '18M', '24M'],
+};
+
 export async function parsePolo() {
   const src = join(ROOT, '폴로');
   const out = [];
 
   for (const genderDir of await dirs(src)) {
-    const gender = genderDir === '남성' ? 'men' : genderDir === '여성' ? 'women' : null;
+    const kidsSizes = POLO_KIDS_DIRS[genderDir];
+    const gender = genderDir === '남성' ? 'men' : genderDir === '여성' ? 'women' : kidsSizes ? 'kids' : null;
     if (!gender) continue;
 
     for (const name of await dirs(join(src, genderDir))) {
@@ -306,7 +318,9 @@ export async function parsePolo() {
         name,
         gender,
         category: poloCategory(name),
-        sizes: POLO_SIZES[gender],
+        sizes: kidsSizes ?? POLO_SIZES[gender],
+        // 같은 이름이 남아·여아·베이비에 다 있다(`Cable-Knit Cotton Sweater`) — slug 에서 가른다
+        ...(kidsSizes ? { slugGender: `kids ${genderDir.slice(5, -1)}` } : {}),
         detailsText: details,
         colors,
       });
@@ -692,6 +706,79 @@ export async function parseNobis() {
   return out;
 }
 
+// ── 알로 ─────────────────────────────────────────────────────────
+
+/**
+ * 요가·애슬레저 브랜드다. 폴더 모양은 노비스와 같다 — `알로/{남성|여성}/{상품}/{색상}/`.
+ * 공식몰은 색상마다 상품이 따로지만, 받아 올 때 스타일 코드로 한 상품 폴더에 모은다
+ * (스크래핑 dedupe.ts). 카테고리는 상품명이 말한다.
+ */
+function aloCategory(name) {
+  if (/Sock|Cap|Hat|Beanie|Bag|Tote|Mat|Bottle|Headband|Scrunchie|Thong|Underwear|Glove/i.test(name)) return 'accessory';
+  if (/Jacket|Coat|Puffer|Bomber|Parka|Vest|Shacket|Windbreaker/i.test(name)) return 'outerwear';
+  if (/Legging|Pant|Short|Jogger|Sweatpant|Trouser|Capri|Skirt|Bike|Flare|Tight/i.test(name)) return 'bottom';
+  return 'top';
+}
+
+/** 사이즈는 노비스처럼 표준 전개만 둔다 — 실제 판매 사이즈는 재고 수집이 채운다 */
+const ALO_SIZES = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+export async function parseAlo() {
+  const src = join(ROOT, '알로');
+  const out = [];
+
+  for (const genderDir of await dirs(src)) {
+    const gender = genderDir === '남성' ? 'men' : genderDir === '여성' ? 'women' : null;
+    if (!gender) continue;
+
+    for (const name of await dirs(join(src, genderDir))) {
+      const productDir = join(src, genderDir, name);
+      const details = await readText(join(productDir, 'details.txt'));
+      const priceCad = priceCadOf(details);
+      const category = aloCategory(name);
+      const colors = [];
+
+      for (const folder of await dirs(productDir)) {
+        const colorDir = join(productDir, folder);
+        const files = (await readdir(colorDir)).filter(isImage);
+        if (files.length === 0) continue;
+        // 폴더는 `/` 를 못 쓴다 — 색상은 `,`, 숫자 분수는 `∕`(U+2215)로 들어온다 (intake.ts safeName)
+        const shown = folder.replace(/,/g, ' / ');
+        colors.push({
+          key: folder,
+          color: shown,
+          label: shown,
+          material: null,
+          priceCad,
+          styleNo: styleNoOf(details),
+          dir: colorDir,
+          images: [...files].sort((a, b) => trailingNum(a) - trailingNum(b)),
+        });
+      }
+
+      if (colors.length === 0) {
+        parseWarnings.push(`알로 ${genderDir}/${name}: 색상 폴더가 없어 건너뜀`);
+        continue;
+      }
+      if (!priceCad) {
+        parseWarnings.push(`알로 ${genderDir}/${name}: details.txt 에 가격(<n>CAD)이 없다 — 건너뛰게 된다`);
+      }
+
+      out.push({
+        brand: 'Alo Yoga',
+        brandSlug: 'alo',
+        name: name.replace(/^(Men|Women)'s\s+/i, '').replace(/\u2215/g, '/').trim(),
+        gender,
+        category,
+        sizes: category === 'accessory' ? ['ONE SIZE'] : ALO_SIZES,
+        detailsText: details,
+        colors,
+      });
+    }
+  }
+  return out;
+}
+
 // ── 투미 ─────────────────────────────────────────────────────────
 
 /** 여행 가방 브랜드다. 성별 층이 없다 — 룰루레몬과 같은 모양의 폴더를 쓴다. */
@@ -750,10 +837,10 @@ export async function parseTumi() {
 
 export async function parseNewBrands() {
   parseWarnings.length = 0;
-  const [coach, polo, lulu, goose, nobis, tumi] = await Promise.all([
-    parseCoach(), parsePolo(), parseLululemon(), parseCanadaGoose(), parseNobis(), parseTumi(),
+  const [coach, polo, lulu, goose, nobis, tumi, alo] = await Promise.all([
+    parseCoach(), parsePolo(), parseLululemon(), parseCanadaGoose(), parseNobis(), parseTumi(), parseAlo(),
   ]);
-  return [...coach, ...polo, ...lulu, ...goose, ...nobis, ...tumi];
+  return [...coach, ...polo, ...lulu, ...goose, ...nobis, ...tumi, ...alo];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

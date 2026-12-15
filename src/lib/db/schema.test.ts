@@ -453,3 +453,55 @@ describe('확장 브랜드', () => {
     expect(rows[0]!.n).toBe(0);
   });
 });
+
+describe('6시간 신선도 게이트 제거 (20261215000026_remove_freshness_gate.sql)', () => {
+  async function seedOnDemandVariant(availability: string, lastSuccessSql: string) {
+    const { rows } = await db.query<{ variant_id: string }>(`
+      with b as (select id from brands where slug = 'lululemon'),
+      p as (
+        insert into products (brand_id, name, slug, category, origin_country, status,
+                              material, care, manufacturer, as_contact)
+        select b.id, 'Define Jacket', 'lulu-gate-' || gen_random_uuid(), 'outerwear', 'VN', 'active',
+               '나일론 81%', '찬물 세탁', 'lululemon', 'RICKY 고객센터' from b
+        returning id, brand_id
+      ),
+      v as (
+        insert into product_variants (product_id, sku, size, color, cost_cad_cents, price_krw, stock_type)
+        select p.id, 'SKU-' || gen_random_uuid(), '4', 'Black', 12800, 199000, 'on_demand' from p
+        returning id
+      )
+      insert into supplier_listings (variant_id, brand_id, product_url, availability, last_success_at)
+      select v.id, p.brand_id, 'https://shop.lululemon.com/en-ca/p/define/' || v.id, $1::availability_state, ${lastSuccessSql}
+      from v, p
+      returning variant_id
+    `, [availability]);
+    return rows[0]!.variant_id;
+  }
+
+  it('6시간을 넘긴 in_stock 확인값도 store_variants.purchasable 이 true 다', async () => {
+    const vid = await seedOnDemandVariant('in_stock', `now() - interval '72 hours'`);
+    const { rows } = await db.query<{ purchasable: boolean }>(
+      `select purchasable from store_variants where variant_id = $1`,
+      [vid],
+    );
+    expect(rows[0]?.purchasable).toBe(true);
+  });
+
+  it('한 번도 확인되지 않은(last_success_at null) 옵션은 여전히 판매 불가다', async () => {
+    const vid = await seedOnDemandVariant('in_stock', 'null');
+    const { rows } = await db.query<{ purchasable: boolean }>(
+      `select purchasable from store_variants where variant_id = $1`,
+      [vid],
+    );
+    expect(rows[0]?.purchasable).toBe(false);
+  });
+
+  it('공식몰 품절(out_of_stock)은 여전히 판매 불가다', async () => {
+    const vid = await seedOnDemandVariant('out_of_stock', 'now()');
+    const { rows } = await db.query<{ purchasable: boolean }>(
+      `select purchasable from store_variants where variant_id = $1`,
+      [vid],
+    );
+    expect(rows[0]?.purchasable).toBe(false);
+  });
+});

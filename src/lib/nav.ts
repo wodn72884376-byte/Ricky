@@ -79,14 +79,15 @@ const BAGS: CategoryEntry[] = [
 
 export const BRAND_COLUMNS: BrandColumn[] = [
   { slug: 'arcteryx', label: "Arc'teryx", categories: APPAREL },
-  { slug: 'lululemon', label: 'lululemon', categories: APPAREL },
-  { slug: 'coach', label: 'Coach', categories: LEATHER_GOODS },
-  { slug: 'polo', label: 'Polo Ralph Lauren', short: 'Polo', categories: APPAREL },
-  { slug: 'tommy', label: 'Tommy Hilfiger', short: 'Tommy', categories: APPAREL, comingSoon: true },
   { slug: 'canada-goose', label: 'Canada Goose', categories: OUTERWEAR_LED },
   { slug: 'nobis', label: 'Nobis', categories: OUTERWEAR_LED },
+  { slug: 'polo', label: 'Polo Ralph Lauren', short: 'Polo', categories: APPAREL },
+  { slug: 'lululemon', label: 'lululemon', categories: APPAREL },
+  { slug: 'alo', label: 'Alo Yoga', short: 'Alo', categories: APPAREL },
+  { slug: 'coach', label: 'Coach', categories: LEATHER_GOODS },
   // 재고는 확장(사람의 브라우저)으로만 들어온다 — 공식몰이 서버 요청을 막는다
   { slug: 'tumi', label: 'TUMI', categories: BAGS, comingSoon: true },
+  { slug: 'tommy', label: 'Tommy Hilfiger', short: 'Tommy', categories: APPAREL, comingSoon: true },
 ];
 
 /** 헤더 3행·푸터처럼 좁은 줄에서 쓰는 표기 */

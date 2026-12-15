@@ -229,6 +229,42 @@
       "Strategic fabric placement for mobility and thermal comfort"
     ]
   },
+  "canada-goose-lodge-hoodie-men": {
+    "description": "Warm and windproof but compressing to almost nothing, the Lodge Hoodie is ideal for backcountry activities and lightweight packing. The full feature hood, drop down tail and extra nylon ripstop shell provide further protections, helping to keep valuable body heat in.",
+    "lines": [
+      "Adjustable down-filled hood",
+      "Packs into right interior zipper pocket",
+      "Storm flap underneath two-way zipper",
+      "Power Stretch® cuffs",
+      "High-low hem with interior drawcord",
+      "Three exterior pockets: one zippered chest pocket, two zippered hand pockets",
+      "Two interior pockets: one zippered security pocket, one mesh drop-in pocket",
+      "0°C to -15°C | TEI 2"
+    ]
+  },
+  "canada-goose-murray-parka-men": {
+    "description": "The Murray Parka is crafted from our signature Arctic Tech®, a durable fabric that’s core to our heritage. With an intentionally relaxed fit for effortless layering and ample pockets for ensuring your essentials are in easy reach.",
+    "lines": [
+      "Adjustable fixed hood",
+      "Rib knit cuffs",
+      "Two fleece-lined side entry pockets with hidden snap closure, welt pocket and sleeve bellow pocket with pen slot",
+      "One interior zippered security welt pocket, one drop-in pocket",
+      "-15°C to -25°C | TEI 4"
+    ]
+  },
+  "canada-goose-wyndham-parka-men": {
+    "description": "The Wyndham Parka is crafted from our signature Arctic Tech®, a fabric rooted in history within our story to provide maximum cold-weather protection. Featuring double-stacked zippered pockets for maximum storage while keeping a sleek exterior.",
+    "lines": [
+      "Removable hood is adjustable two ways",
+      "Placket with snap closures over two-way zipper",
+      "Tricot-lined chin guard",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Recessed rib-knit cuffs",
+      "Zippered fleece-lined hand pockets with double-entry capabilities",
+      "One interior zippered security pocket, two mesh drop-in pockets",
+      "-10°C to -20°C | TEI 3"
+    ]
+  },
   "canada-goose-freestyle-vest-women": {
     "description": "The Freestyle Vest is crafted in our signature Arctic Tech® for a dry touch, water-repellent finish. It features a slightly longer back hem for added coverage and brushed tricot lining at the collar for softness around the face.",
     "lines": [
@@ -1248,7 +1284,7 @@
       "Continuous drawcord",
       "No inseam for a smooth stride",
       "Side drop-in pockets",
-      "Pass a lightweight layer though the back waistband pocket under the bartack when you're in a pinch",
+      "Pass a lightweight layer through the back waistband pocket under the bartack to stow it away mid-run",
       "Reflective design elements",
       "Sleek and Weightless Nulux™ Fabric",
       "Weightless coverage",
@@ -1374,16 +1410,18 @@
   "lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve": {
     "description": null,
     "lines": [
-      "Medium Support, B–D Cups",
+      "Fit",
+      "Intended to provide support for B–G cups",
       "Intended for medium-impact activities",
       "Back crossover straps are placed to clear shoulder blades for minimal distractions and have varied widths for dimension",
       "Lightweight elastic underband is thoughtfully constructed with low-profile seams for optimal comfort",
       "Pockets for optional, removable cups",
-      "Sweat-Wicking Fabric",
+      "Smooth, Sweat-Wicking Fabric",
       "Sweat-wicking",
       "Smooth",
       "Four-way stretch",
-      "Quick-drying"
+      "Quick-drying",
+      "Added elastane improves stretch and shape retention"
     ]
   },
   "lululemon-flexyflex-strappy-longline-yoga-bra-light-support-a-c-cups": {
@@ -1671,6 +1709,734 @@
       "Four-way stretch",
       "Weighty drape",
       "Machine washable. Water drops can easily mark this fabric—a simple wash will remove them"
+    ]
+  },
+  "canada-goose-mystique-puffer-women": {
+    "description": "Loved on film sets and city streets, the Mystique Puffer offers the iconic style’s recognizable, floor-length look in a lightweight puffer construction. Featuring a removable hood, ample pockets, and full coverage warmth. The Mystique is crafted from Lumina, a super soft, ultra-lightweight fabric with a subtle sheen finish.",
+    "lines": [
+      "Removable hood",
+      "Two-way zipper",
+      "Recessed rib-knit cuffs",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Two exterior zippered hand pockets, two upper welt pockets with hidden snap closures",
+      "Two interior drop-in pockets",
+      "-15°C to -25°C | TEI 4"
+    ]
+  },
+  "canada-goose-junction-parka-women": {
+    "description": "The Junction Parka is crafted from Enduraluxe, making it water-repellent, highly durable, and lightweight. This style features a removable hood and interior drawcord at the hem to customize the fit and lock in warmth. When the hood is removed the zipper can be tucked away for a clean-finish collar.",
+    "lines": [
+      "Removable down-filled hood, adjustable two ways",
+      "Down-filled placket with hidden snap closures over two-way zipper",
+      "High-abrasion areas are reinforced with CORDURA® fabric for added durability",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Rib-knit cuffs",
+      "Interior drawcord at hem",
+      "Two fleece-lined zippered hand pockets, one zippered security pocket underneath placket",
+      "Two interior drop-in pockets",
+      "-10°C to -20°C | TEI 3"
+    ]
+  },
+  "canada-goose-montgomery-jacket-women": {
+    "description": "The Montgomery Jacket is crafted from Lumina, a super soft, ultra-lightweight fabric with a subtle sheen finish. It features an adjustable hood, distinct A-line silhouette, and drawcord at the waist for a modern, personalized fit.",
+    "lines": [
+      "Fixed snorkel hood with adjustable drawcord",
+      "Placket with hidden coin snaps over two-way zipper",
+      "Drawcord at waist",
+      "Recessed rib-knit cuffs",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Two exterior zippered hand pockets",
+      "Two interior drop-in pockets",
+      "-10°C to -20°C | TEI 3"
+    ]
+  },
+  "canada-goose-crofton-enduraluxe-puffer-men": {
+    "description": "The Crofton Puffer is an all-season essential that packs into itself for easy travel. This version of the Crofton is crafted from EnduraLuxe for its premium feel and performance qualities. It features an adjustable hood and a drawcord at the hem to customize the fit and lock in warmth.",
+    "lines": [
+      "Packable into interior left pocket. Converts into a zippered bag with a carrying strap",
+      "Down-filled adjustable hood with drawcord",
+      "Two-way zipper",
+      "Interior drawcord at hem",
+      "Recessed rib-knit cuffs",
+      "Removable interior backpack straps for hands-free carrying capabilities",
+      "Two fleece-lined zippered hand pockets",
+      "Two interior mesh drop-in pockets",
+      "-15°C to -25°C | TEI 4"
+    ]
+  },
+  "canada-goose-alberni-reversible-fleece-bomber-men": {
+    "description": "The Alberni Reversible Fleece Bomber is crafted from Kind High Pile Fleece reversing to Cotton Nylon Bold Ripstop for two looks in one. The Alberni is lightly insulated for an extra cozy feel and protection from the cold.",
+    "lines": [
+      "Raglan sleeves",
+      "Side A:",
+      "Kind High Pile Fleece with Ripstop enforcements on shoulders, cuffs, hem, and pocket openings",
+      "Two hand pockets with hidden snap closure",
+      "Side B:",
+      "Cotton Nylon Mini Ripstop",
+      "Two side-entry hand pockets with hidden snap closure",
+      "made in europe"
+    ]
+  },
+  "canada-goose-sterling-puffer-coat-men": {
+    "description": "The Sterling Puffer Coat is made from Plain Weave Poly, a durable fabric with a matte finish that delivers wind-resistant and water-repellant protection. Featuring wide baffles, this classic style includes a cinchable hood and hem for complete customization.",
+    "lines": [
+      "Fixed hood with hidden cord lock",
+      "Placket with hidden snap closures over two-way zipper",
+      "Exposed bottom snap",
+      "Elastic drawcord at hem",
+      "Elasticized cuffs",
+      "Two exterior zippered welt pockets",
+      "One interior zippered security pocket, one drop-in pocket",
+      "-15°C to -25°C | TEI 4"
+    ]
+  },
+  "canada-goose-seymour-parka-men": {
+    "description": "The Seymour Parka is made from our signature Arctic Tech®, a fabric deep rooted in our history, with a durable, water-repellent finish, designed to protect against the elements. With a quilt-through design and our distinctive snorkel hood to shield you against the cold in style.",
+    "lines": [
+      "Adjustable snorkel hood",
+      "Tricot-lined chin guard",
+      "Placket with hidden snap closures over zipper",
+      "Interior backpack straps for hands-free carrying",
+      "Recessed rib knit cuffs reinforced with CORDURA®",
+      "Two exterior zippered pockets",
+      "One interior zippered security pocket, one drop-in pocket",
+      "-10°C to -20°C | TEI 3"
+    ]
+  },
+  "canada-goose-trillium-parka-women": {
+    "description": "The Trillium Parka is crafted from Arctic Tech®, a fabric rooted in history within our story to provide maximum cold-weather protection. With an elasticized back waist, you can cinch the internal drawcord for a more emphasized look. Featuring a sleek exterior, this style has ample pocket storage—four on the front and three inside.",
+    "lines": [
+      "Down-filled snorkel hood is adjustable two ways",
+      "Placket with snap-closures over two-way zipper",
+      "Waist features interior drawcord to customize fit",
+      "Tricot-lined chin guard",
+      "Recessed rib-knit cuffs",
+      "Back of the waist is elasticized for enhanced fit and comfort",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Two fleece-lined upper hand pockets, two lower patch pockets with snap closures",
+      "3 interior pockets: 1 security pocket with zipper closure and 2 mesh drop-in pockets",
+      "-15°C to -25°C | TEI 4"
+    ]
+  },
+  "canada-goose-abbott-hoodie-women": {
+    "description": "The Abbott Hoodie is crafted from Feather Light, an abrasion-resistant fabric with a subtle shine that delivers water-repellent, wind-resistant protection. The down-filled hood features an adjustable drawcord that tucks away for a clean look.",
+    "lines": [
+      "Packable into interior left pocket. Converts into a zippered bag with a carrying strap",
+      "Adjustable down-filled hood",
+      "Two-way zipper",
+      "Elasticized cuffs",
+      "Underarm gussets prevent constriction and increase mobility",
+      "Two exterior pockets with hidden snap-button closures",
+      "5°C to -5°C | TEI 1"
+    ]
+  },
+  "canada-goose-chilliwack-puffer-women": {
+    "description": "The Chilliwack Puffer is crafted from EnduraLuxe, a matte finish fabric with subtle texture that delivers water-repellent protection. It features our signature snorkel hood, a slightly cropped length, and a drawcord at the bottom hem to customize the fit and lock in warmth.",
+    "lines": [
+      "Adjustable down-filled hood",
+      "Placket with hidden snap closure over two-way zipper",
+      "Recessed rib-knit cuffs",
+      "Interior drawcord at hem",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Two fleece-lined zippered hand pockets, one zippered pocket on sleeve",
+      "One interior drop-in pocket",
+      "0°C to -15°C | TEI 2"
+    ]
+  },
+  "canada-goose-montgomery-coat-women": {
+    "description": "The Montgomery Coat is crafted from Lumina, a super soft, ultra-lightweight fabric with a subtle sheen finish. It features a cinchable hood, distinct A-line silhouette and drawcord at the waist for a modern, personalized fit.",
+    "lines": [
+      "Fixed snorkel hood with adjustable drawcord",
+      "Placket with hidden coin snaps over two-way zipper",
+      "Drawcord at waist",
+      "Recessed rib-knit cuffs",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Two exterior zippered hand pockets",
+      "Two interior drop-in pockets",
+      "-10°C to -20°C | TEI 3"
+    ]
+  },
+  "canada-goose-clair-coat-women": {
+    "description": "The Clair Coat is crafted with Aira, a two-way stretch fabric with a matte finish designed to move with you. It features a subtle A-line silhouette and shaping seams at the bust and back of the coat.",
+    "lines": [
+      "Adjustable snorkel hood",
+      "Two-way zipper",
+      "Sueded tricot chin guard",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Power Stretch® cuffs",
+      "Two fleece-lined zippered hand pockets",
+      "One interior zippered security pocket",
+      "0°C to -15°C | TEI 2"
+    ]
+  },
+  "canada-goose-aethera-jacket-women": {
+    "description": "The Aethera Jacket is made from Ultra Light Ripstop, a durable downproof fabric designed to withstand against high winds, light rain, and snow. Ideal for travel, this style is packable into the right side pocket.",
+    "lines": [
+      "Adjustable hem",
+      "Two zippered front pockets",
+      "Packable pocket on wearer’s right side",
+      "One interior zippered security pocket, one drop-in pocket",
+      "5°C to -5°C | TEI 1"
+    ]
+  },
+  "canada-goose-fallon-puffer-coat-women": {
+    "description": "The Fallon Puffer Coat is crafted from our featherlight Plain Weave Poly, a durable fabric that delivers wind-resistant and water-repellent protection. This streamlined style features customizable details to adapt to your warmth and expression. Intentionally designed with an oversized silhouette, consider sizing down for a relaxed fit.",
+    "lines": [
+      "Fixed hood with adjustable drawcords",
+      "Two-way zipper",
+      "Interior drawcord at waist",
+      "Elastic cuffs",
+      "Two exterior zippered pockets",
+      "One interior zippered security pocket, one drop-in pocket",
+      "-15°C to -25°C | TEI 4"
+    ]
+  },
+  "canada-goose-chelsea-parka-women": {
+    "description": "The Chelsea Parka is crafted from Arctic Tech®, a fabric rooted in history within our story to provide maximum cold-weather protection. Featuring customizable details and classic quilting, this style has fleece-lined pockets and brushed tricot around the face for softness where it counts.",
+    "lines": [
+      "Removable hood is adjustable two ways",
+      "Two-way zipper",
+      "Waist features interior drawcord to customize fit",
+      "Tricot-lined chin guard",
+      "Recessed rib-knit cuffs",
+      "Interior backpack straps for hands-free carrying capabilities",
+      "Two exterior fleece-lined zippered hand pockets",
+      "One interior zippered security pocket, two mesh drop-in pockets",
+      "-10°C to -20°C | TEI 3"
+    ]
+  },
+  "polo-water-resistant-packable-hooded-jacket-women": {
+    "description": null,
+    "lines": [
+      "Slightly relaxed fit. Intended to hit at the hip.",
+      "Size medium has a 25.25\" back body length and a 34.25\" sleeve length. Body length is taken from the high point of shoulder. Sleeve length is taken from the center back of the neck and changes 0.75\" between sizes.",
+      "Zip-off drawstring hood. Two-way full-zip front with a flap at the top that prevents chafing.",
+      "Long sleeves with elasticized cuffs. Two front waist zip pockets.",
+      "Packs into the interior back pocket, which has a drawstring closure as the carrying loop. Fully lined and filled.",
+      "Signature Pony embroidered at the left chest and printed at the packable bag.",
+      "This product is made with recycled polyester,",
+      "Shell and lining: 100% nylon. Fill: 100% recycled polyester. Machine washable. Imported.",
+      "Model is 5'10\" (178 cm) and wears a size small.",
+      "Style Number: 100029516"
+    ]
+  },
+  "polo-cable-knit-cotton-sweater-kids-boys": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has a 22\" body length (front and back) and a 20.5\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Crewneck.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 616515"
+    ]
+  },
+  "polo-polo-bear-cable-cotton-full-zip-sweater-kids-boys": {
+    "description": null,
+    "lines": [
+      "Shell: 100% cotton (exclusive of decoration).",
+      "Machine washable.",
+      "Size medium has a 21.5\" body length (front and back) and a 20.5\" sleeve length.",
+      "Mockneck with striped facing.",
+      "Full-zip front. Zipper pull custom-developed with a “Polo” logo.",
+      "Long sleeves with rib-knit cuffs.",
+      "Polo Bear and “Polo” embroidered at the left chest.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100099149"
+    ]
+  },
+  "polo-the-iconic-flag-sweater-kids-boys": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "100% cotton. Machine washable.",
+      "By choosing our cotton products, you're supporting our investment in the Better Cotton™ mission to help cotton communities survive and thrive, while protecting and restoring the environment.",
+      "This product is sourced via a system of mass balance and therefore may not contain Better Cotton™. Visit bettercotton.org/massbalance for more information about mass balance.",
+      "Size medium has a 21.5\" body length (front and back) and a 20.5\" sleeve length.",
+      "Crewneck.",
+      "Long sleeves with rib-knit cuffs.",
+      "Historical American flag intarsia-knit at the front. Embroidered stars.",
+      "“RL” embroidered at the left hem. Rib-knit hem.",
+      "Imported.",
+      "Style Number: 444545"
+    ]
+  },
+  "polo-cable-knit-cotton-sweater-vest-kids-boys": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has a 21.5\" body length (front and back).",
+      "Signature embroidered Pony at the left chest.",
+      "Rib-knit V-neck, armholes, and hem.",
+      "Imported.",
+      "Style Number: 571232"
+    ]
+  },
+  "polo-cable-knit-cotton-v-neck-cardigan-kids-boys": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has a 22\" body length (front and back) and a 20.75\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "V-neck.",
+      "Buttoned placket.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 652399"
+    ]
+  },
+  "polo-cable-knit-cotton-polo-sweater-kids-boys": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has a 21.5\" body length (front and back).",
+      "Signature embroidered Pony at the left chest.",
+      "Rib-knit Polo collar.",
+      "Three-button placket.",
+      "Short sleeves with rib-knit armbands.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100047108"
+    ]
+  },
+  "polo-striped-cable-knit-cotton-sweater-kids-boys": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has a 22\" body length (front and back) and a 20.5\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Crewneck.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100108693"
+    ]
+  },
+  "polo-cable-knit-cotton-quarter-zip-sweater-kids-boys": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has a 21.5\" body length (front and back) and a 20.5\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Rib-knit mockneck with striped facing.",
+      "Quarter-zip placket.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 628600"
+    ]
+  },
+  "polo-down-parka-kids-boys": {
+    "description": null,
+    "lines": [
+      "Shell and hood fill: 100% polyester. Hood lining and upper body lining: 70% polyester, 30% acrylic. Sleeve lining and lower body lining: 100% nylon. Body fill and sleeve fill: 75% duck down, 25% duck feathers.",
+      "Machine washable.",
+      "650 fill power. Fill power measures the loft of the down and ranges from 450 to 1,000 for apparel.",
+      "Size medium has a 26.5\" front body length, a 25.5\" back body length, and a 29.5\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Rubber “Polo Ralph Lauren” shield patch with our signature Pony at the left sleeve.",
+      "Teddy fleece–lined hood with a built-in brim. Full-zip front with a snapped storm placket. Zipper pull custom-developed with a \"Polo” logo. Long sleeves with interior ribbed cuffs.",
+      "Two chest snapped pockets. Two front waist snapped pockets. Snaps custom-developed with a “Polo Ralph Lauren” logo.",
+      "Signature name tag label at the interior. Fully lined and filled. Teddy fleece lining at the hood and upper body.",
+      "Imported.",
+      "Style Number: 100085589"
+    ]
+  },
+  "polo-the-colden-packable-quilted-jacket-kids-boys": {
+    "description": null,
+    "lines": [
+      "Shell and lining: 100% nylon. Fill: 100% polyester.",
+      "Machine washable.",
+      "Size medium has a 21.5\" front body length, a 20.5\" back body length, and a 29\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Signature Pony embroidered at the left chest and packable bag.",
+      "Mockneck. Full-zip front with a flap at the top that prevents chafing. Zipper pulls custom-developed with a “Polo” logo.",
+      "Long sleeves with elasticized cuffs. Two front waist zip pockets. Elasticized sides at the hem.",
+      "Signature name tag label at the interior. Fully lined and filled.",
+      "Comes with a drawstring storage pouch.",
+      "Imported.",
+      "Style Number: 100085381"
+    ]
+  },
+  "polo-the-gorham-down-vest-kids-boys": {
+    "description": null,
+    "lines": [
+      "Shell: 100% polyester. Lining: 100% nylon. Fill: 75% duck down, 25% duck feathers.",
+      "Machine washable.",
+      "650 fill power. Fill power measures the loft of the down and ranges from 450 to 1,000 for apparel.",
+      "Size medium has a 22.5\" front body length and a 21.5\" back body length.",
+      "Signature embroidered Pony at the left chest.",
+      "Mockneck. Full-zip front with a flap at the top that prevents chafing.",
+      "Left chest zip pocket. Two front waist zip pockets. Elasticized hem at the sides.",
+      "Signature name tag label at the interior. Fully lined and filled.",
+      "Imported.",
+      "Style Number: 100045157"
+    ]
+  },
+  "polo-fleece-collared-sweatshirt-kids-boys": {
+    "description": null,
+    "lines": [
+      "84% cotton, 16% polyester.",
+      "Machine washable.",
+      "Size medium has a 23\" body length (front and back) and a 28.5\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Signature embroidered Pony at the left chest.",
+      "Straight collar. Quarter-zip placket.",
+      "Long sleeves with ribbed cuffs.",
+      "Kangaroo pocket.",
+      "Ribbed hem.",
+      "Imported.",
+      "Style Number: 100031253"
+    ]
+  },
+  "polo-hooded-barn-jacket-kids-boys": {
+    "description": null,
+    "lines": [
+      "Shell and fill: 100% polyester. Trim: 100% cotton. Lining: 100% nylon.",
+      "Machine washable.",
+      "Size medium has a 23\" front body length, a 22\" back body length, and a 28.75\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Signature embroidered Pony at the left chest.",
+      "Button-off hood. Corduroy point collar. Snapped placket. Signature snaps. Corduroy trim throughout.",
+      "Long sleeves. Two front waist snapped pockets.",
+      "Double vent with concealed snapped closures.",
+      "Signature name tag label at the interior. Fully lined and filled.",
+      "Imported.",
+      "Style Number: 100027907"
+    ]
+  },
+  "polo-mini-cable-cotton-cardigan-kids-girls": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has an 18.5\" body length (front and back) and a 20\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Crewneck.",
+      "Buttoned placket. Grosgrain trim along the underplacket.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 658170"
+    ]
+  },
+  "polo-polo-bear-mini-cable-cotton-cardigan-kids-girls": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has an 18.5\" body length (front and back) and a 20\" sleeve length.",
+      "Crewneck.",
+      "Buttoned placket. Buttons custom-developed with a “Ralph Lauren” logo. Grosgrain trim along the underplacket.",
+      "Long sleeves with rib-knit cuffs.",
+      "Polo Bear and “Polo” embroidered at the left chest.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100099513"
+    ]
+  },
+  "polo-cable-knit-cotton-sweater-kids-girls": {
+    "description": null,
+    "lines": [
+      "100% cotton. Machine washable.",
+      "By choosing our cotton products, you're supporting our investment in the Better Cotton™ mission to help cotton communities survive and thrive, while protecting and restoring the environment.",
+      "This product is sourced via a system of mass balance and therefore may not contain Better Cotton™. Visit bettercotton.org/massbalance for more information about mass balance.",
+      "Size medium has an 18.5\" body length (front and back) and a 19.5\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Crewneck.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 652138"
+    ]
+  },
+  "polo-cable-cotton-sweater-skirt-kids-girls": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium sweater has an 18.5\" body length (front and back) and a 17\" sleeve length.",
+      "Size medium skirt has a 13\" length.",
+      "Sweater: signature embroidered Pony at the left chest; rib-knit sailor collar; long sleeves with rib-knit cuffs; rib-knit hem.",
+      "Skirt: signature embroidered Pony at the right hem; rib-knit waistband and hem.",
+      "Imported.",
+      "Style Number: 100108547"
+    ]
+  },
+  "polo-knit-hooded-toggle-coat-kids-girls": {
+    "description": null,
+    "lines": [
+      "Shell: 52% polyester, 23% wool, 14% cotton, 11% viscose. Lining: 100% polyester.",
+      "Dry clean.",
+      "Size medium has an 18.75\" front body length, a 17.75\" back body length, and a 25.75\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Hood.",
+      "Four toggle-and-loop closures at the placket.",
+      "Long sleeves. Adjustable buttoned tabs at the cuffs.",
+      "Two front waist patch pockets.",
+      "Fully lined.",
+      "Imported.",
+      "Style Number: 100109399"
+    ]
+  },
+  "polo-cable-knit-cotton-v-neck-sweater-kids-girls": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has an 18\" body length (front and back) and a 16\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Rib-knit V-neck.",
+      "Long dropped-shoulder sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100080074"
+    ]
+  },
+  "polo-mini-cable-cotton-polo-sweater-kids-girls": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has a 17.25\" body length (front and back).",
+      "Signature embroidered Pony at the left chest.",
+      "Rib-knit Polo collar.",
+      "Three-button placket.",
+      "Short sleeves with rib-knit armbands.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 662094"
+    ]
+  },
+  "polo-fleece-full-zip-hoodie-kids-girls": {
+    "description": null,
+    "lines": [
+      "60% cotton, 40% polyester.",
+      "Machine washable.",
+      "Size medium has a 20\" front body length and a 27\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Signature embroidered Pony at the left chest.",
+      "Hood. Full-zip front.",
+      "Long dropped-shoulder sleeves with ribbed cuffs.",
+      "Split kangaroo pocket.",
+      "Ribbed hem.",
+      "Imported.",
+      "Style Number: 100062851"
+    ]
+  },
+  "polo-p-layer-1-utility-jacket-kids-girls": {
+    "description": null,
+    "lines": [
+      "Shell: 64% cotton, 36% nylon. Lining: 100% nylon. Machine washable.",
+      "The fit of this unisex P-Layer jacket is based on Ralph Lauren’s boys’ sizing (sizes 8–20). It runs comparable to Ralph Lauren’s girls’ sizing (sizes 7–16).",
+      "We suggest customers who typically order Ralph Lauren’s girls’ small or medium to order their usual size. Customers who typically order Ralph Lauren’s girls’ large or extra-large should order a size large.",
+      "Size medium has a 25.5\" front body length, a 26.25\" back body length, and a 29\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Hood. Full-zip front. Hook-and-loop storm placket. Long sleeves. Adjustable hook-and-loop cuffs. Rubber shield patch with our signature Pony and \"Polo\" at the left sleeve.",
+      "Two chest welt pockets. Two front waist snapped pockets. Interior drawcord waist.",
+      "Fully lined. \"P Layer\" and our signature Pony name tag and print at the interior.",
+      "This jacket can be zipped onto any “P-Layer 2” piece (sold separately).",
+      "Imported.",
+      "Style Number: 628601"
+    ]
+  },
+  "polo-cotton-corduroy-down-jacket-kids-girls": {
+    "description": null,
+    "lines": [
+      "Shell: 100% cotton. Top collar: 70% polyester, 30% acrylic. Lining: 100% nylon. Fill: 75% duck down, 25% duck feathers.",
+      "Machine washable.",
+      "650 fill power. Fill power measures the loft of the down and ranges from 450 to 1,000 for apparel.",
+      "Size medium has a 21\" front body length, a 20\" back body length, and a 28\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Signature embroidered Pony at the left chest.",
+      "Teddy fleece point collar. Full-zip front. Long sleeves with elasticized cuffs. Two front waist zip pockets. Interior left chest pocket.",
+      "Elasticized hem. Signature name tag label at the interior. Fully lined and filled.",
+      "Imported.",
+      "Coloring may rub off onto fabrics and upholstery.",
+      "Style Number: 100058800"
+    ]
+  },
+  "polo-polo-bear-cable-cotton-full-zip-sweater-kids-baby": {
+    "description": null,
+    "lines": [
+      "Shell: 100% cotton (exclusive of decoration).",
+      "Machine washable.",
+      "Size 9 months has an 11.75\" body length (front and back) and a 9.25\" sleeve length.",
+      "Mockneck with striped facing.",
+      "Full-zip front. Zipper pull custom-developed with a “Polo” logo.",
+      "Long sleeves with folded rib-knit cuffs.",
+      "Polo Bear and “Polo” embroidered at the left chest.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100099247"
+    ]
+  },
+  "polo-polo-bear-cotton-sweater-kids-baby": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size 9 months has a 12.25\" body length (front and back) and a 9.25\" sleeve length.",
+      "Crewneck. Two-button placket at the left shoulder. Buttons custom-developed with a “Ralph Lauren” logo.",
+      "Long sleeves with rib-knit cuffs.",
+      "Polo Bear intarsia-knit at the center front. Embroidered details.",
+      "“RL” cross-stitched above the left hem. Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100108713"
+    ]
+  },
+  "polo-cable-knit-cotton-sweater-kids-baby": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "100% cotton.",
+      "Machine washable.",
+      "Size 9 months has a 12.25\" body length (front and back) and a 9.25\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Crewneck. Buttoned placket at the left shoulder.",
+      "Long sleeves with folded rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 603879"
+    ]
+  },
+  "polo-cable-knit-cotton-cardigan-kids-baby": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size 9 months has an 11\" body length (front and back) and a 13\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Rib-knit Polo collar. Buttoned placket. Buttons custom-developed with a “Polo Ralph Lauren” logo.",
+      "Long sleeves with folded rib-knit cuffs.",
+      "Two front waist welt pockets.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100108719"
+    ]
+  },
+  "polo-polo-bear-sweater-kids-baby": {
+    "description": null,
+    "lines": [
+      "Shell: 100% cotton. Decoration: 90% cotton, 8% wool, 1% cashmere, 1% other fibers.",
+      "Machine washable.",
+      "Size 9 months has a 12.25\" body length (front and back) and a 9.25\" sleeve length.",
+      "Crewneck. Two-button placket at the left shoulder. Buttons custom-developed with a “Ralph Lauren” logo.",
+      "Long sleeves with folded rib-knit cuffs.",
+      "Polo Bear intarsia-knit at the center front. Embroidered details.",
+      "“RL” cross-stitched above the left hem.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100093643"
+    ]
+  },
+  "polo-cotton-v-neck-cardigan-kids-baby": {
+    "description": null,
+    "lines": [
+      "Overall Fit",
+      "Based on User Reviews",
+      "Runs Small",
+      "Runs Large",
+      "100% cotton.",
+      "Machine washable.",
+      "Size 9 months has an 11.75\" body length (front and back) and a 9\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "V-neck. Buttoned placket.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 365328"
+    ]
+  },
+  "polo-cable-knit-cotton-v-neck-cardigan-kids-baby": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size 9 months has an 11.75\" body length (front and back) and a 9\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "V-neck.",
+      "Buttoned placket.",
+      "Long sleeves with folded, rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 652498"
+    ]
+  },
+  "polo-cable-knit-cotton-shawl-cardigan-kids-baby": {
+    "description": null,
+    "lines": [
+      "100% cotton. Machine washable.",
+      "By choosing our cotton products, you're supporting our investment in the Better Cotton™ mission to help cotton communities survive and thrive, while protecting and restoring the environment.",
+      "This product is sourced via a system of mass balance and therefore may not contain Better Cotton™. Visit bettercotton.org/massbalance for more information about mass balance.",
+      "Size 9 months has an 11.75\" body length (front and back) and a 9.25\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Shawl collar. Buttoned placket. Braided faux-leather buttons.",
+      "Long sleeve with folded rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100063156"
+    ]
+  },
+  "polo-the-gorham-down-hooded-jacket-kids-baby": {
+    "description": null,
+    "lines": [
+      "This product is made with recycled polyester.",
+      "Shell and hood fill: 100% polyester (recycled). Lining: 100% nylon. Body fill and sleeve fill: 75% duck down, 25% duck feathers. Machine washable.",
+      "650 fill power. Fill power measures the loft of the down and ranges from 450 to 1,000 for apparel.",
+      "Size 9 months has a 13.25\" front body length, a 12.5\" back body length, and a 14.75\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Signature embroidered Pony at the left chest.",
+      "Mockneck. Snap-off hood. Full-zip front with a flap at the top that prevents chafing.",
+      "Long sleeves with elasticized cuffs. Two front waist zip pockets. Elasticized sides at the hem.",
+      "Signature name tag label at the interior. Fully lined and filled.",
+      "Imported.",
+      "Style Number: 100045159"
+    ]
+  },
+  "polo-the-colden-packable-quilted-jacket-kids-baby": {
+    "description": null,
+    "lines": [
+      "Shell and lining: 100% nylon. Fill: 100% polyester.",
+      "Machine washable.",
+      "Size 9 months has a 13\" front body length, a 12.25\" back body length, and a 14.75\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Signature Pony embroidered at the left chest and packable bag.",
+      "Mockneck. Full-zip front with a flap at the top that prevents chafing. Zipper pulls custom-developed with a “Polo” logo.",
+      "Long sleeves with elasticized cuffs. Two front waist zip pockets. Elasticized sides at the hem.",
+      "Signature name tag label at the interior. Fully lined and filled.",
+      "Comes with a drawstring storage pouch.",
+      "Imported.",
+      "Style Number: 100096547"
+    ]
+  },
+  "polo-hooded-barn-jacket-kids-baby": {
+    "description": null,
+    "lines": [
+      "Shell and fill: 100% polyester (recycled). Trim: 100% cotton. Lining: 100% nylon. Machine washable.",
+      "Machine washable.",
+      "Size 9 months has a 13.75\" front body length, a 13\" back body length, and a 14.5\" sleeve length. Sleeve length is taken from the center back of the neck.",
+      "Signature embroidered Pony at the left chest.",
+      "Corduroy point collar. Button-off hood. Snapped placket. Snaps custom-developed with a “Ralph Lauren” logo. Corduroy trim throughout.",
+      "Long sleeves. Two front waist snapped pockets.",
+      "Double vent with concealed snapped closures.",
+      "Signature name tag label at the interior. Fully lined and filled.",
+      "Imported.",
+      "Style Number: 100028015"
     ]
   }
 }

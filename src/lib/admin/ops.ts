@@ -53,21 +53,17 @@ export function purchaseTotalCents(p: {
   return p.unit_cost_cad_cents * p.qty + p.gst_cad_cents + p.handling_fee_cad_cents;
 }
 
-// ── 공급처 신선도 (규칙 6) ────────────────────────────────────────────────────
+// ── 공급처 모니터링 경보 · 판매 가능 판정 ─────────────────────────────────────
 
 export type Freshness = 'fresh' | 'stale' | 'never' | 'failing';
 
 /**
- * 공급처 리스팅 하나의 상태.
+ * 공급처 리스팅 하나의 모니터링 상태 (경보용 — 결제를 막지 않는다, 2026-12-15 결정).
  *
- * - `failing` — 연속 실패가 경보 기준 이상. 마지막 성공값이 남아 있어도 **그 값으로 팔지 않는다**(규칙 6).
- *   그래서 신선해 보여도 failing 이 이긴다.
+ * - `failing` — 연속 실패가 경보 기준 이상.
  * - `never`   — 한 번도 성공하지 못했다.
- * - `stale`   — 마지막 성공이 임계(기본 6h)보다 오래됐다. 결제가 막힌다.
- * - `fresh`   — 임계 안.
- *
- * 경계: 정확히 임계 시각이면 이미 stale 이다. store_variants 뷰가 `last_success_at > now() - hours` 로
- * 판정하므로 같은 기준이어야 한다 — 관리자 화면이 '확인됨'인데 스토어는 결제를 막는 일이 없게.
+ * - `stale`   — 마지막 성공이 모니터링 기준 시간(기본 6h)보다 오래됐다.
+ * - `fresh`   — 기준 시간 안.
  */
 export function listingFreshness(
   l: { last_success_at: string | null; fail_count: number },
@@ -104,18 +100,16 @@ export const SELLABLE_AVAILABILITY = ['in_stock', 'low_stock'] as const;
 export type Sellability = 'sellable' | 'sold_out' | 'unknown' | 'stale' | 'never' | 'unlisted';
 
 /**
- * 주문매입 옵션 하나를 지금 팔 수 있는가 — **store_variants 뷰의 `purchasable` 과 같은 판정**(규칙 6).
- * 신선도가 먼저다: 확인이 오래됐으면 공식몰 표기가 무엇이든 팔지 않는다.
- * 연속 실패는 여기서 따로 보지 않는다(뷰도 보지 않는다). 화면이 실패 횟수를 옆에 병기한다.
+ * 주문매입 옵션 하나를 지금 팔 수 있는가 — **store_variants 뷰의 `purchasable` 과 같은 판정**.
+ * 6시간 신선도 게이트는 제거됐다(2026-12-15): 한 번이라도 확인된 마지막 재고 표기로 판정한다.
+ * 한 번도 확인되지 않았거나(`never`) 공식몰 미등록(`unlisted`)이면 팔지 않는다.
  */
 export function supplierSellability(
   listing: { availability: string; last_success_at: string | null } | null,
-  opts: { hours: number; now?: Date },
+  _opts?: { hours?: number; now?: Date },
 ): Sellability {
   if (!listing) return 'unlisted';
-  const f = listingFreshness({ last_success_at: listing.last_success_at, fail_count: 0 }, { hours: opts.hours, maxFail: Infinity, now: opts.now });
-  if (f === 'never') return 'never';
-  if (f === 'stale') return 'stale';
+  if (!listing.last_success_at || Number.isNaN(new Date(listing.last_success_at).getTime())) return 'never';
   if ((SELLABLE_AVAILABILITY as readonly string[]).includes(listing.availability)) return 'sellable';
   if (listing.availability === 'unknown') return 'unknown';
   return 'sold_out';
@@ -151,6 +145,91 @@ export function summarizeByBrand(
   }
   const trouble = (s: BrandMonitorSummary) => s.failing + s.stale + s.never;
   return [...map.values()].sort((a, b) => trouble(b) - trouble(a) || a.brand.localeCompare(b.brand));
+}
+
+export type ManualUrlGroup = {
+  brand: string;
+  product: string;
+  productStatus: string;
+  productUrl: string;
+  variantCount: number;
+  worstFreshness: Exclude<Freshness, 'fresh'>;
+  maxFail: number;
+  lastSuccessAt: string | null;
+};
+
+const FRESHNESS_SEVERITY: Record<Exclude<Freshness, 'fresh'>, number> = {
+  failing: 0,
+  never: 1,
+  stale: 2,
+};
+
+function canonicalUrlKey(url: string): string {
+  try {
+    const u = new URL(url);
+    return `${u.origin}${u.pathname}`.toLowerCase();
+  } catch {
+    return url.toLowerCase();
+  }
+}
+
+/**
+ * 패시브 수집용 직접 열기 링크 목록 — 문제가 있는 리스팅을 상품 URL 단위로 1줄씩 묶는다.
+ *
+ * 옵션(색상×사이즈) 단위 표는 같은 상품 URL 이 수십 줄 반복돼 사람이 하나씩 열기 어렵다.
+ * 판매 중(`active`) 상품을 먼저 두고, 그 안에서 연속 실패 → 확인 전 → 오래된 순으로 정렬한다.
+ */
+export function groupManualUrls(
+  rows: {
+    brand: string;
+    product: string;
+    productStatus: string;
+    product_url: string;
+    last_success_at: string | null;
+    fail_count: number;
+    freshness: Freshness;
+  }[],
+  opts: { activeOnly?: boolean } = {},
+): ManualUrlGroup[] {
+  const map = new Map<string, ManualUrlGroup>();
+  for (const r of rows) {
+    if (r.freshness === 'fresh') continue;
+    if (opts.activeOnly && r.productStatus !== 'active') continue;
+    const key = canonicalUrlKey(r.product_url);
+    const cur = map.get(key);
+    if (!cur) {
+      map.set(key, {
+        brand: r.brand,
+        product: r.product,
+        productStatus: r.productStatus,
+        productUrl: r.product_url,
+        variantCount: 1,
+        worstFreshness: r.freshness,
+        maxFail: r.fail_count,
+        lastSuccessAt: r.last_success_at,
+      });
+      continue;
+    }
+    cur.variantCount += 1;
+    if (r.productStatus === 'active') cur.productStatus = 'active';
+    if (FRESHNESS_SEVERITY[r.freshness] < FRESHNESS_SEVERITY[cur.worstFreshness]) {
+      cur.worstFreshness = r.freshness;
+    }
+    if (r.fail_count > cur.maxFail) cur.maxFail = r.fail_count;
+    if (r.last_success_at && (!cur.lastSuccessAt || r.last_success_at > cur.lastSuccessAt)) {
+      cur.lastSuccessAt = r.last_success_at;
+    }
+  }
+  return [...map.values()].sort((a, b) => {
+    const activeDiff = (a.productStatus === 'active' ? 0 : 1) - (b.productStatus === 'active' ? 0 : 1);
+    if (activeDiff !== 0) return activeDiff;
+    const sevDiff = FRESHNESS_SEVERITY[a.worstFreshness] - FRESHNESS_SEVERITY[b.worstFreshness];
+    if (sevDiff !== 0) return sevDiff;
+    const ta = a.lastSuccessAt ? new Date(a.lastSuccessAt).getTime() : 0;
+    const tb = b.lastSuccessAt ? new Date(b.lastSuccessAt).getTime() : 0;
+    if (ta !== tb) return ta - tb;
+    return a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product);
+  });
 }
 
 // ── 매출·마진 (규칙 7: 주문 시점 환율 스냅샷) ─────────────────────────────────

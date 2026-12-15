@@ -60,7 +60,7 @@ export default async function AdminInventoryPage({ searchParams }: PageProps<'/a
   const view = typeof sp.view === 'string' ? sp.view : '';
   const brand = typeof sp.brand === 'string' ? sp.brand : '';
 
-  const header = <AdminHeader title="재고" lead="공식몰 재고를 실시간으로 확인한 결과입니다. 확인이 끊긴 옵션은 결제가 막힙니다." />;
+  const header = <AdminHeader title="재고" lead="공식몰에서 마지막으로 확인한 재고입니다." />;
   if (!hasSupabaseEnv()) return <>{header}<NoDatabase what="재고" /></>;
   await requireAdminPage('/admin/inventory');
 
@@ -114,9 +114,9 @@ export default async function AdminInventoryPage({ searchParams }: PageProps<'/a
       {!error && (
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           <StatCard label="판매 중인 옵션" value={all.length.toLocaleString('ko-KR')} unit="개" />
-          <StatCard label="지금 판매 가능" value={sellable.toLocaleString('ko-KR')} unit="개" note={`${settings.freshnessHours}시간 안에 재고 확인`} />
+          <StatCard label="지금 판매 가능" value={sellable.toLocaleString('ko-KR')} unit="개" note="마지막 확인 기준 재고 있음" />
           <StatCard label="공식몰 품절" value={soldOut.toLocaleString('ko-KR')} unit="개" />
-          <StatCard label="확인 안 됨 — 결제 막힘" value={blocked.toLocaleString('ko-KR')} unit="개" alert={blocked > 0} href="/admin/monitoring" />
+          <StatCard label="확인 안 됨" value={blocked.toLocaleString('ko-KR')} unit="개" alert={blocked > 0} href="/admin/monitoring" />
         </div>
       )}
 

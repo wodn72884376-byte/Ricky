@@ -36,7 +36,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="ko" className="h-full antialiased">
-      <body className="flex min-h-full flex-col bg-paper text-ink">{children}</body>
+      {/* 브라우저 확장(ColorZilla 의 cz-shortcut-listen 등)이 body 에 속성을 붙여 hydration 경고가 난다 — body 속성만 무시한다 */}
+      <body className="flex min-h-full flex-col bg-paper text-ink" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

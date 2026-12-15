@@ -5,7 +5,7 @@ import { InvertedChip } from '@/components/ui/states';
 import { formatKoDateTime } from '@/lib/date';
 import { hasSupabaseEnv } from '@/lib/env';
 import { createClient } from '@/lib/supabase/server';
-import { INQUIRY_STATUS_KO, inquiryCategoryKo } from '@/lib/support/inquiry';
+import { INQUIRY_ATTACHMENT_BUCKET, INQUIRY_STATUS_KO, inquiryCategoryKo } from '@/lib/support/inquiry';
 import { setInquiryStatus } from './actions';
 import { ReplyForm } from './reply-form';
 
@@ -36,16 +36,12 @@ export default async function AdminInquiryPage({ params }: PageProps<'/admin/inq
   const { data: inquiry } = await supabase
     .from('inquiries')
     // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃는다.
-    .select('id, ticket_no, created_at, updated_at, category, subject, body, status, contact_email, order_id')
+    .select('id, ticket_no, created_at, updated_at, category, subject, body, status, contact_email, order_id, external_order_no')
     .eq('id', id)
     .maybeSingle();
   if (!inquiry) notFound();
 
-  /*
-    답변 이력과 연결된 주문번호는 따로 읽는다. PostgREST 임베드를 쓰려면 손으로 유지하는
-    `types.ts` 의 `Relationships` 가 채워져 있어야 하는데 비어 있어서 반환 타입이 무너진다.
-  */
-  const [{ data: replies }, { data: order }] = await Promise.all([
+  const [{ data: replies }, { data: order }, { data: rawAttachments }] = await Promise.all([
     supabase
       .from('inquiry_replies')
       .select('id, author, body, created_at')
@@ -54,7 +50,22 @@ export default async function AdminInquiryPage({ params }: PageProps<'/admin/inq
     inquiry.order_id
       ? supabase.from('orders').select('order_no').eq('id', inquiry.order_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase
+      .from('inquiry_attachments')
+      .select('id, file_name, storage_path')
+      .eq('inquiry_id', id)
+      .order('created_at'),
   ]);
+
+  const attachments: { id: string; fileName: string; url: string }[] = [];
+  for (const att of rawAttachments ?? []) {
+    const { data: signed } = await supabase.storage
+      .from(INQUIRY_ATTACHMENT_BUCKET)
+      .createSignedUrl(att.storage_path, 3600);
+    if (signed?.signedUrl) {
+      attachments.push({ id: att.id, fileName: att.file_name, url: signed.signedUrl });
+    }
+  }
 
   // 메일 앱에서 바로 열리도록 접수번호를 제목에 넣는다 — 회신이 어느 건인지 알아야 한다
   const mailto = `mailto:${inquiry.contact_email}?subject=${encodeURIComponent(
@@ -96,6 +107,8 @@ export default async function AdminInquiryPage({ params }: PageProps<'/admin/inq
             <Link href={`/admin/orders?q=${order.order_no}`} data-numeric className="text-ink underline underline-offset-4">
               {order.order_no}
             </Link>
+          ) : inquiry.external_order_no ? (
+            <span data-numeric className="text-ink">{inquiry.external_order_no}</span>
           ) : (
             <span className="text-muted-text">없음</span>
           )}
@@ -108,6 +121,27 @@ export default async function AdminInquiryPage({ params }: PageProps<'/admin/inq
         <p className="mt-4 max-w-[var(--measure-prose)] whitespace-pre-wrap text-body leading-relaxed text-ink">
           {inquiry.body}
         </p>
+
+        {attachments.length > 0 && (
+          <div className="mt-8">
+            <h3 className="text-product font-bold text-ink">첨부 사진 ({attachments.length}장)</h3>
+            <ul className="mt-4 grid max-w-[var(--measure-prose)] grid-cols-2 gap-4 md:grid-cols-3">
+              {attachments.map((att) => (
+                <li key={att.id}>
+                  <a href={att.url} target="_blank" rel="noopener noreferrer" className="block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={att.url}
+                      alt={att.fileName}
+                      className="aspect-square w-full object-cover"
+                    />
+                  </a>
+                  <p className="mt-2 truncate text-meta text-muted-text">{att.fileName}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       <section className="mt-12">

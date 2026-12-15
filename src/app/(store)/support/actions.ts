@@ -1,11 +1,19 @@
 'use server';
 
+import { randomUUID } from 'node:crypto';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { createClient } from '@/lib/supabase/server';
-import { InquirySchema, type InquiryState } from '@/lib/support/inquiry';
+import {
+  INQUIRY_ATTACHMENT_BUCKET,
+  InquirySchema,
+  extensionForAttachmentMime,
+  validateInquiryAttachments,
+  type InquiryAttachmentMime,
+  type InquiryState,
+} from '@/lib/support/inquiry';
 
 /**
- * 1:1 문의 접수.
+ * 1:1 문의 접수 (사진 첨부 및 스마트스토어 외부 주문번호 보존 포함).
  *
  * **회원 전용**이다 (2026-08-29). `inquiries.customer_id` 가 not null 이고
  * insert 정책이 `customer_id = auth.uid()` 를 요구한다.
@@ -24,32 +32,51 @@ export async function submitInquiry(
     return { status: 'error', message: '로그인이 풀렸습니다. 다시 로그인한 뒤 보내 주십시오.' };
   }
 
-  const parsed = InquirySchema.safeParse(Object.fromEntries(formData));
+  // 텍스트 필드와 첨부 파일을 분리한다 (FormData.getAll 로 복수 파일 수신)
+  const rawFields = {
+    email: formData.get('email'),
+    category: formData.get('category'),
+    orderNo: formData.get('orderNo'),
+    subject: formData.get('subject'),
+    body: formData.get('body'),
+  };
+
+  const parsed = InquirySchema.safeParse(rawFields);
+  const fieldErrors: Record<string, string> = {};
   if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
       const key = String(issue.path[0] ?? '');
       if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
     }
+  }
+
+  const files = formData
+    .getAll('attachments')
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+  const attachmentError = validateInquiryAttachments(files);
+  if (attachmentError) {
+    fieldErrors.attachments = attachmentError;
+  }
+
+  if (!parsed.success || attachmentError) {
     return { status: 'error', message: '입력을 확인해 주십시오.', fieldErrors };
   }
 
   const { email, category, orderNo, subject, body } = parsed.data;
+  const trimmedOrderNo = orderNo?.trim() || '';
   const supabase = await createClient();
 
   /*
-    주문번호는 선택값이다. 적어 주셨는데 못 찾으면 **문의를 거절하지 않고 연결만 포기한다** —
-    오타 하나로 쓴 글을 돌려보내는 것이 주문 연결보다 나쁘다. 본문에 주문번호가 남아 있으므로
-    운영자가 손으로 이을 수 있다.
-
+    주문번호는 선택값이다. 자사 orders 에 있으면 order_id 로 연결하고,
+    없으면(네이버 스마트스토어 주문번호 등) external_order_no 에 그대로 보존한다.
     RLS(`orders_self_read`)가 본인 주문만 통과시키므로 남의 주문번호로는 아무것도 못 찾는다.
   */
   let orderId: string | null = null;
-  if (orderNo) {
+  if (trimmedOrderNo) {
     const { data } = await supabase
       .from('orders')
       .select('id')
-      .eq('order_no', orderNo)
+      .eq('order_no', trimmedOrderNo)
       .maybeSingle();
     orderId = data?.id ?? null;
   }
@@ -61,18 +88,75 @@ export async function submitInquiry(
       contact_email: email,
       category,
       order_id: orderId,
+      external_order_no: orderId ? null : trimmedOrderNo || null,
       subject,
       body,
     })
-    .select('ticket_no')
+    .select('id, ticket_no')
     .single();
 
-  if (error || !data?.ticket_no) {
-    // 원문을 화면에 흘리지 않는다. 사용자가 할 수 있는 일만 말한다.
+  if (error || !data?.id || !data?.ticket_no) {
     return {
       status: 'error',
       message: '문의를 접수하지 못했습니다. 잠시 후 다시 시도해 주십시오.',
     };
+  }
+
+  // 클레임 증빙 사진이 있으면 비공개 Storage 버킷에 올리고 inquiry_attachments 에 기록한다.
+  if (files.length > 0) {
+    const uploadedPaths: string[] = [];
+    const attachmentRows: {
+      inquiry_id: string;
+      storage_path: string;
+      file_name: string;
+      mime_type: InquiryAttachmentMime;
+      size_bytes: number;
+    }[] = [];
+
+    for (const file of files) {
+      const mime = file.type as InquiryAttachmentMime;
+      const ext = extensionForAttachmentMime(mime);
+      const storagePath = `${user.id}/${data.id}/${randomUUID()}.${ext}`;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+
+      const { error: uploadError } = await supabase.storage
+        .from(INQUIRY_ATTACHMENT_BUCKET)
+        .upload(storagePath, bytes, {
+          contentType: mime,
+          upsert: false,
+        });
+
+      if (uploadError) {
+        if (uploadedPaths.length > 0) {
+          await supabase.storage.from(INQUIRY_ATTACHMENT_BUCKET).remove(uploadedPaths);
+        }
+        return {
+          status: 'error',
+          message: `문의(${data.ticket_no})는 접수되었으나 사진 첨부에 실패했습니다. 문의 상세 화면에서 다시 알려 주십시오.`,
+        };
+      }
+
+      uploadedPaths.push(storagePath);
+      attachmentRows.push({
+        inquiry_id: data.id,
+        storage_path: storagePath,
+        file_name: file.name.slice(0, 200) || `attachment.${ext}`,
+        mime_type: mime,
+        size_bytes: file.size,
+      });
+    }
+
+    const { error: metaError } = await supabase
+      .from('inquiry_attachments')
+      .insert(attachmentRows);
+
+    if (metaError) {
+      await supabase.storage.from(INQUIRY_ATTACHMENT_BUCKET).remove(uploadedPaths);
+      return {
+        status: 'error',
+        message: `문의(${data.ticket_no})는 접수되었으나 첨부 기록 저장에 실패했습니다.`,
+      };
+    }
   }
 
   return { status: 'ok', ticketNo: data.ticket_no };

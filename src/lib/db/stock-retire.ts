@@ -38,7 +38,7 @@ export type ObservedListing = {
 
 export type CleanupPlan = {
   /** 페이지에서 사라진 색상·사이즈. `at` 은 그 페이지를 읽은 시각 */
-  discontinue: { id: string; at: string; why: 'colour' | 'size' }[];
+  discontinue: { id: string; at: string; why: 'colour' | 'size' | 'gone' }[];
   /** 아무도 수집하지 않는 주소 */
   deactivate: { id: string; why: 'superseded' | 'abandoned' }[];
 };
@@ -54,6 +54,13 @@ export function planListingCleanup(input: {
   now: Date;
   /** 이 기간 넘게 성공이 없고 수집 대상도 아니면 방치로 본다 */
   abandonDays?: number;
+  /**
+   * 공식몰이 404 를 돌려준 주소 → 그 시각 (2026-12-14).
+   * 알로처럼 색상마다 주소가 따로인 사이트는 색상을 내리면 그 주소만 404 가 된다.
+   * 차단(429)과 달리 '없다'는 확정 응답이라 단종으로 적는다. 그 뒤에 같은 주소가 다시 읽히면
+   * 404 는 낡은 답이므로 무시하고, 적재 upsert 가 옵션을 되살린다.
+   */
+  gone?: ReadonlyMap<string, string>;
 }): CleanupPlan {
   const abandonMs = (input.abandonDays ?? 7) * 86_400_000;
 
@@ -86,6 +93,14 @@ export function planListingCleanup(input: {
   for (const l of input.active) {
     const top = latestAt.get(l.product_url);
     const success = l.last_success_at ? Date.parse(l.last_success_at) : NaN;
+
+    const goneIso = input.gone?.get(l.product_url);
+    const goneAt = goneIso ? Date.parse(goneIso) : NaN;
+    // 404 가 그 주소의 마지막 소식이면 단종. 그보다 뒤에 읽혔거나 성공했으면 404 는 지난 일이다
+    if (Number.isFinite(goneAt) && !(top !== undefined && top >= goneAt) && !(Number.isFinite(success) && success > goneAt)) {
+      plan.discontinue.push({ id: l.id, at: new Date(goneAt).toISOString(), why: 'gone' });
+      continue;
+    }
 
     if (top !== undefined) {
       // 이 주소는 이번에 읽혔다

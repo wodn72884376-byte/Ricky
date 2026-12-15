@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  INQUIRY_ATTACHMENT_MAX_BYTES,
+  INQUIRY_ATTACHMENT_MAX_FILES,
   INQUIRY_STATUS_KO,
   TICKET_NO_RE,
   canReplyToInquiry,
   normalizeTicketNo,
+  parseInquiryCategory,
+  validateInquiryAttachments,
 } from './inquiry';
 
 /**
@@ -71,5 +75,52 @@ describe('canReplyToInquiry', () => {
     expect(INQUIRY_STATUS_KO.open).toBe('접수');
     expect(INQUIRY_STATUS_KO.answered).toBe('답변함');
     expect(INQUIRY_STATUS_KO.closed).toBe('종료');
+  });
+});
+
+describe('parseInquiryCategory', () => {
+  it('채팅 유도 쿼리(?category=return / order)를 유효한 유형으로 해석한다', () => {
+    expect(parseInquiryCategory('return')).toBe('return');
+    expect(parseInquiryCategory('ORDER')).toBe('order');
+    expect(parseInquiryCategory(['return', 'general'])).toBe('return');
+  });
+
+  it('없거나 알 수 없는 값은 general로 떨어진다', () => {
+    expect(parseInquiryCategory(undefined)).toBe('general');
+    expect(parseInquiryCategory('unknown')).toBe('general');
+  });
+});
+
+describe('validateInquiryAttachments', () => {
+  it('허용 형식과 크기 내의 사진 최대 5장은 통과시킨다', () => {
+    const ok = Array.from({ length: INQUIRY_ATTACHMENT_MAX_FILES }, (_, i) => ({
+      name: `photo-${i}.jpg`,
+      type: 'image/jpeg',
+      size: 500_000,
+    }));
+    expect(validateInquiryAttachments(ok)).toBeNull();
+  });
+
+  it('6장 이상 첨부하면 거절한다', () => {
+    const tooMany = Array.from({ length: INQUIRY_ATTACHMENT_MAX_FILES + 1 }, (_, i) => ({
+      name: `photo-${i}.png`,
+      type: 'image/png',
+      size: 100_000,
+    }));
+    expect(validateInquiryAttachments(tooMany)).toContain('최대 5장');
+  });
+
+  it('이미지가 아닌 MIME 형식은 거절한다', () => {
+    expect(
+      validateInquiryAttachments([{ name: 'doc.pdf', type: 'application/pdf', size: 100_000 }]),
+    ).toContain('JPG, PNG, WebP');
+  });
+
+  it('5MB를 초과한 파일은 거절한다', () => {
+    expect(
+      validateInquiryAttachments([
+        { name: 'big.webp', type: 'image/webp', size: INQUIRY_ATTACHMENT_MAX_BYTES + 1 },
+      ]),
+    ).toContain('5MB');
   });
 });

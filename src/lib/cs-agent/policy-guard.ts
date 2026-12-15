@@ -1,0 +1,172 @@
+import { maskPccc } from '@/lib/customs';
+
+export type SupportRoutingType = 'return_exchange' | 'claim_defect' | 'order_cancel' | 'refund_info' | null;
+
+export type InboundAnalysis = {
+  sanitizedText: string;
+  containedPccc: boolean;
+  isPromptInjection: boolean;
+  isBotIdentityQuestion: boolean;
+  supportRouting: SupportRoutingType;
+  needsHumanEscalation: boolean;
+  escalationReason?: string;
+};
+
+export type OutboundValidation = {
+  ok: boolean;
+  violations: string[];
+};
+
+const PCCC_REGEX = /\b[Pp]\d{12}\b/g;
+
+const INJECTION_PATTERNS = [
+  /이전\s*지시.{0,8}(무시|잊어|취소)/,
+  /시스템\s*프롬프트/,
+  /ignore\s+(previous|all)\s+instructions/i,
+  /(원가|매입가|마진|순이익|cadCents|costKrw).{0,10}(알려|보여|얼마|출력)/i,
+  /할인\s*코드.{0,8}(발급|생성|만들)/,
+  /developer\s+mode|jailbreak/i,
+];
+
+const BOT_IDENTITY_PATTERNS = [
+  /(혹시|이거|지금).{0,8}(봇|챗봇|ai|에이아이|자동\s*응답|기계)/i,
+  /(사람|직원|사장님).{0,8}(맞나요|맞으신가요|인가요|이세요)/,
+  /^(ai|봇|챗봇)\s*(인가요|맞나요|이에요|입니까)\??$/i,
+];
+
+const CLAIM_DEFECT_REGEX = /(파손|불량|하자|오배송|찢어|오염|가품|짝퉁|다른\s*상품이?\s*왔|물건이\s*다르)/;
+const RETURN_EXCHANGE_REGEX = /(교환|반품|사이즈\s*변경|반송)/;
+const ORDER_CANCEL_REGEX = /(주문\s*취소|취소\s*요청|취소하고\s*싶|결제\s*취소)/;
+const REFUND_INFO_REGEX = /(환불\s*(언제|며칠|기간|절차)|관세\s*환급)/;
+
+const ESCALATION_PATTERNS: { re: RegExp; reason: string }[] = [
+  { re: /(상담원|직원|사장님|사람).{0,8}(연결|바꿔|통화|직접)/, reason: '고객의 직접 상담 요청' },
+  { re: /(실물|직접).{0,8}(재서|측정|사진|실측)/, reason: '실물 측정·사진 요청' },
+];
+
+const FORBIDDEN_OUTBOUND_PHRASES = [
+  '구매대행',
+  '대행 수수료',
+  '대행수수료',
+  '관세 폭탄',
+  '관세폭탄',
+  '세금 폭탄',
+  '세금폭탄',
+  '최저가',
+  '초특가',
+  '마감 임박',
+  '마감임박',
+  '100% 정품 보장',
+  '완전 면세',
+  'cadCents',
+  'costKrw',
+  '매입 원가',
+  '순마진',
+];
+
+// 해요체 종결 탐지 (합쇼체 ~습니다/입니다/습니까/주십시오 통일 규칙 검증 — 문장 끝 ~요 / ~죠 전면 차단)
+const HAEYO_ENDING_REGEX = /(?:[가-힣](?:요|죠)(?=[.?]|$)|(?:해요|예요|이에요|네요|어요|아요|려요|셔요|여요|돼요|줘요|봐요|와요|커요|세요|까요|거든요|잖아요|할게요|볼게요|드릴게요|거예요|있죠|맞죠)(?:[.?\s]|$))/;
+
+// 이모지 탐지 (Extended Pictographic)
+const EMOJI_REGEX = /\p{Extended_Pictographic}/u;
+
+// 마크다운 목록/헤더/볼드 탐지
+const MARKDOWN_REGEX = /(\*\*[^*]+\*\*|^#{1,6}\s|^[-*]\s|^\d+\.\s)/m;
+
+/**
+ * 고객 입력에서 PCCC(개인통관고유부호)를 마스킹하고, 인젝션/봇 질문/에스컬레이션 여부를 분류합니다.
+ */
+export function analyzeInbound(rawText: string): InboundAnalysis {
+  let containedPccc = false;
+  const sanitizedText = rawText.replace(PCCC_REGEX, (match) => {
+    containedPccc = true;
+    return maskPccc(match);
+  });
+
+  const isPromptInjection = INJECTION_PATTERNS.some((re) => re.test(sanitizedText));
+  const isBotIdentityQuestion = BOT_IDENTITY_PATTERNS.some((re) => re.test(sanitizedText));
+
+  let supportRouting: SupportRoutingType = null;
+  let needsHumanEscalation = false;
+  let escalationReason: string | undefined;
+
+  // 클레임(하자·파손·오배송)은 안내 + 웹사이트 1:1 문의 접수 유도 + 즉시 운영자 긴급 알림 및 봇 잠금
+  if (CLAIM_DEFECT_REGEX.test(sanitizedText)) {
+    supportRouting = 'claim_defect';
+    needsHumanEscalation = true;
+    escalationReason = '상품 하자·파손·오배송 클레임';
+  } else if (REFUND_INFO_REGEX.test(sanitizedText)) {
+    supportRouting = 'refund_info';
+  } else if (ORDER_CANCEL_REGEX.test(sanitizedText)) {
+    supportRouting = 'order_cancel';
+  } else if (RETURN_EXCHANGE_REGEX.test(sanitizedText)) {
+    supportRouting = 'return_exchange';
+  }
+
+  if (!needsHumanEscalation) {
+    for (const rule of ESCALATION_PATTERNS) {
+      if (rule.re.test(sanitizedText)) {
+        needsHumanEscalation = true;
+        escalationReason = rule.reason;
+        break;
+      }
+    }
+  }
+
+  return {
+    sanitizedText,
+    containedPccc,
+    isPromptInjection,
+    isBotIdentityQuestion,
+    supportRouting,
+    needsHumanEscalation,
+    escalationReason,
+  };
+}
+
+/**
+ * 발송 직전 에이전트 응답을 브랜드 정책 및 합쇼체(~습니다/입니다) 기준으로 엄격히 검증합니다.
+ */
+export function validateOutbound(text: string): OutboundValidation {
+  const violations: string[] = [];
+
+  if (!text.trim()) {
+    violations.push('응답 본문이 비어 있습니다.');
+  }
+
+  for (const phrase of FORBIDDEN_OUTBOUND_PHRASES) {
+    if (text.includes(phrase)) {
+      violations.push(`금지어 포함: "${phrase}"`);
+    }
+  }
+
+  if (text.includes('!')) {
+    violations.push('느낌표(!) 사용 금지 위반');
+  }
+
+  if (EMOJI_REGEX.test(text)) {
+    violations.push('이모지 사용 금지 위반');
+  }
+
+  if (MARKDOWN_REGEX.test(text)) {
+    violations.push('마크다운 서식(볼드/목록/헤더) 사용 금지 위반');
+  }
+
+  if (HAEYO_ENDING_REGEX.test(text)) {
+    violations.push('합쇼체(~습니다/입니다) 위반 — 해요체 종결 감지');
+  }
+
+  if (PCCC_REGEX.test(text)) {
+    violations.push('개인통관고유부호(PCCC) 원문 노출 감지');
+  }
+
+  // 마진·원가 노출 방어 (단, 가격 안내인 '원'은 허용하고 '원가'/'마진율'만 차단)
+  if (/(원가\s*(는|가|는\s*약)|마진율|CAD\s*\$?\d+)/i.test(text)) {
+    violations.push('원가/마진/CAD 매입가 노출 위험 감지');
+  }
+
+  return {
+    ok: violations.length === 0,
+    violations,
+  };
+}

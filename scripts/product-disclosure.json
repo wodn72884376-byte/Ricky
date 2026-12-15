@@ -102,6 +102,8 @@
   "canada-goose-lodge-hoodie-men": {
     "material": "100% Polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
     "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
     "source": "collected"
   },
   "canada-goose-macmillan-parka-men": {
@@ -112,11 +114,15 @@
   "canada-goose-murray-parka-men": {
     "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
     "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
     "source": "collected"
   },
   "canada-goose-wyndham-parka-men": {
-    "material": "83% Recycled polyester, 17% Organic cotton / 충전재: 80% Duck Down, 20% Feathers",
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
     "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
     "source": "collected"
   },
   "canada-goose-freestyle-vest-women": {
@@ -522,7 +528,7 @@
     "source": "collected"
   },
   "lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve": {
-    "material": "Bra: 77% Nylon (recycled), 23% Elastane",
+    "material": "Body: 77% Nylon (recycled), 23% Elastane",
     "care": "Machine Wash Cold",
     "source": "collected"
   },
@@ -611,6 +617,284 @@
   "lululemon-softstreme-high-rise-pant-regular": {
     "material": "Knuckle Side Pocket: 90% Polyester (recycled), 10% Lycra Elastane",
     "care": "Machine washable.",
+    "source": "collected"
+  },
+  "canada-goose-mystique-puffer-women": {
+    "material": "100% Recycled Polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Cool iron if needed. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-junction-parka-women": {
+    "material": "750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-montgomery-jacket-women": {
+    "material": "100% Recycled Polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Cool iron if needed. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-crofton-enduraluxe-puffer-men": {
+    "material": "750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-alberni-reversible-fleece-bomber-men": {
+    "material": "52% Recycled wool, 39% Recycled polyester, 5% Recycled polyamide, 4% Other",
+    "care": "Cool iron if needed. Dry clean only.",
+    "region": "Europe",
+    "source": "collected"
+  },
+  "canada-goose-sterling-puffer-coat-men": {
+    "material": "100% Polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°c) gentle cycle. Do not bleach. Tumble dry low. Cool iron if needed. dry clean",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-seymour-parka-men": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-trillium-parka-women": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-abbott-hoodie-women": {
+    "material": "100% Recycled polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-chilliwack-puffer-women": {
+    "material": "750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Cool iron if needed. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-montgomery-coat-women": {
+    "material": "100% Recycled Polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Cool iron if needed. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-clair-coat-women": {
+    "material": "87% Recycled polyamide, 13% Elastine / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C). Do not bleach. Tumble dry low. Do not iron. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-aethera-jacket-women": {
+    "material": "750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°C) gentle cycle. Do not bleach. Tumble dry low. Cool iron if needed. Do not dry clean.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-fallon-puffer-coat-women": {
+    "material": "100% Polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers",
+    "care": "Machine wash cold (30°c) gentle cycle. Do not bleach. Tumble dry low. Cool iron if needed. dry clean",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "canada-goose-chelsea-parka-women": {
+    "material": "84% Recycled polyester, 16% Organic cotton / 충전재: 625 Fill Power Responsibly Sourced Down, 80% Down, 20% Feathers",
+    "care": "Dry clean only.",
+    "origin": "canada",
+    "originText": "made in canada",
+    "source": "collected"
+  },
+  "polo-water-resistant-packable-hooded-jacket-women": {
+    "material": "Shell and lining: 100% nylon. Fill: 100% recycled polyester.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-sweater-kids-boys": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-polo-bear-cable-cotton-full-zip-sweater-kids-boys": {
+    "material": "Shell: 100% cotton (exclusive of decoration).",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-the-iconic-flag-sweater-kids-boys": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-sweater-vest-kids-boys": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-v-neck-cardigan-kids-boys": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-polo-sweater-kids-boys": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-striped-cable-knit-cotton-sweater-kids-boys": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-quarter-zip-sweater-kids-boys": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-down-parka-kids-boys": {
+    "material": "Shell and hood fill: 100% polyester / 충전재: Body fill and sleeve fill: 75% duck down, 25% duck feathers",
+    "source": "collected"
+  },
+  "polo-the-colden-packable-quilted-jacket-kids-boys": {
+    "material": "Shell and lining: 100% nylon. Fill: 100% polyester.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-the-gorham-down-vest-kids-boys": {
+    "material": "Shell: 100% polyester. Lining: 100% nylon. Fill: 75% duck down, 25% duck feathers.",
+    "care": "Machine washable.650 fill power.",
+    "source": "collected"
+  },
+  "polo-fleece-collared-sweatshirt-kids-boys": {
+    "material": "84% cotton, 16% polyester.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-hooded-barn-jacket-kids-boys": {
+    "material": "Shell and fill: 100% polyester. Trim: 100% cotton. Lining: 100% nylon.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-mini-cable-cotton-cardigan-kids-girls": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-polo-bear-mini-cable-cotton-cardigan-kids-girls": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-sweater-kids-girls": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-cotton-sweater-skirt-kids-girls": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-knit-hooded-toggle-coat-kids-girls": {
+    "material": "Shell: 52% polyester, 23% wool, 14% cotton, 11% viscose. Lining: 100% polyester.",
+    "care": "Dry clean.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-v-neck-sweater-kids-girls": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-mini-cable-cotton-polo-sweater-kids-girls": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-fleece-full-zip-hoodie-kids-girls": {
+    "material": "60% cotton, 40% polyester.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-p-layer-1-utility-jacket-kids-girls": {
+    "material": "Shell: 64% cotton, 36% nylon. Lining: 100% nylon.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cotton-corduroy-down-jacket-kids-girls": {
+    "material": "Shell: 100% cotton. Top collar: 70% polyester, 30% acrylic. Lining: 100% nylon. Fill: 75% duck down, 25% duck feathers.",
+    "care": "Machine washable.650 fill power.",
+    "source": "collected"
+  },
+  "polo-polo-bear-cable-cotton-full-zip-sweater-kids-baby": {
+    "material": "Shell: 100% cotton (exclusive of decoration).",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-polo-bear-cotton-sweater-kids-baby": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-sweater-kids-baby": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-cardigan-kids-baby": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-polo-bear-sweater-kids-baby": {
+    "material": "Shell: 100% cotton. Decoration: 90% cotton, 8% wool, 1% cashmere, 1% other fibers.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cotton-v-neck-cardigan-kids-baby": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-v-neck-cardigan-kids-baby": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-cable-knit-cotton-shawl-cardigan-kids-baby": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-the-gorham-down-hooded-jacket-kids-baby": {
+    "material": "Shell and hood fill: 100% polyester (recycled). Lining: 100% nylon. Body fill and sleeve fill: 75% duck down, 25% duck feathers.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-the-colden-packable-quilted-jacket-kids-baby": {
+    "material": "Shell and lining: 100% nylon. Fill: 100% polyester.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
+  "polo-hooded-barn-jacket-kids-baby": {
+    "material": "Shell and fill: 100% polyester (recycled). Trim: 100% cotton. Lining: 100% nylon.",
+    "care": "Machine washable. Machine washable.",
     "source": "collected"
   },
   "nobis-alta-performance-shell-jacket-men": {

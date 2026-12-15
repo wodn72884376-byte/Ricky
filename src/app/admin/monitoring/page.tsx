@@ -5,7 +5,7 @@ import { StatCard } from '@/components/admin/stat-card';
 import { EmptyState, InvertedChip } from '@/components/ui/states';
 import { requireAdminPage } from '@/lib/admin/guard';
 import { AVAILABILITY_KO, FRESHNESS_KO, one } from '@/lib/admin/labels';
-import { listingFreshness, pipelineStalled, summarizeByBrand, type Freshness } from '@/lib/admin/ops';
+import { groupManualUrls, listingFreshness, pipelineStalled, summarizeByBrand, type Freshness } from '@/lib/admin/ops';
 import { loadOpsSettings } from '@/lib/admin/settings';
 import { formatElapsed } from '@/lib/date';
 import { hasSupabaseEnv } from '@/lib/env';
@@ -34,13 +34,15 @@ type ListingRow = {
   fail_count: number;
   tier: string;
   brands: { name: string } | { name: string }[] | null;
-  product_variants: { sku: string; products: { name: string } | { name: string }[] | null } | { sku: string; products: { name: string } | { name: string }[] | null }[] | null;
+  product_variants: { sku: string; products: { name: string; status: string } | { name: string; status: string }[] | null } | { sku: string; products: { name: string; status: string } | { name: string; status: string }[] | null }[] | null;
 };
 
 const PROBLEM_ORDER: Freshness[] = ['failing', 'never', 'stale'];
 
-export default async function AdminMonitoringPage() {
-  const header = <AdminHeader title="공급처 모니터링" lead="재고 확인이 끊긴 상품은 결제가 막힙니다. 문제 있는 것만 보여드립니다." />;
+export default async function AdminMonitoringPage({ searchParams }: PageProps<'/admin/monitoring'>) {
+  const sp = await searchParams;
+  const activeOnly = sp.scope === 'active';
+  const header = <AdminHeader title="공급처 모니터링" lead="공식몰 재고 수집 현황입니다. 결제는 막지 않으며, 오래 확인되지 않거나 실패한 항목만 보여드립니다." />;
   if (!hasSupabaseEnv()) return <>{header}<NoDatabase what="수집 현황" /></>;
   await requireAdminPage('/admin/monitoring');
 
@@ -53,7 +55,7 @@ export default async function AdminMonitoringPage() {
     fetchAll((from, to) =>
       supabase
         .from('supplier_listings')
-        .select('id, product_url, availability, last_checked_at, last_success_at, fail_count, tier, brands(name), product_variants(sku, products(name))')
+        .select('id, product_url, availability, last_checked_at, last_success_at, fail_count, tier, brands(name), product_variants(sku, products(name, status))')
         .eq('active', true)
         .order('id')
         .range(from, to),
@@ -65,16 +67,21 @@ export default async function AdminMonitoringPage() {
   const rows = (data ?? []) as unknown as ListingRow[];
   const flat = rows.map((r) => {
     const variant = one(r.product_variants);
+    const prod = one(variant?.products);
     return {
       ...r,
       brand: one(r.brands)?.name ?? '브랜드 없음',
       sku: variant?.sku ?? '',
-      product: one(variant?.products)?.name ?? '',
+      product: prod?.name ?? '',
+      productStatus: prod?.status ?? 'draft',
       freshness: listingFreshness(r, opts),
     };
   });
 
   const summary = summarizeByBrand(flat, opts);
+  const manualUrls = groupManualUrls(flat, { activeOnly });
+  const activeManualCount = groupManualUrls(flat, { activeOnly: true }).length;
+  const allManualCount = activeOnly ? groupManualUrls(flat).length : manualUrls.length;
   const problems = flat
     .filter((r) => r.freshness !== 'fresh')
     .sort((a, b) => PROBLEM_ORDER.indexOf(a.freshness) - PROBLEM_ORDER.indexOf(b.freshness) || b.fail_count - a.fail_count)
@@ -143,6 +150,63 @@ export default async function AdminMonitoringPage() {
                 </tr>
               ))}
             </AdminTable>
+          </section>
+
+          <section className="mt-12">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <h2 className="text-editorial font-bold text-ink">직접 열기 목록 (패시브 수집용)</h2>
+                <InvertedChip>{manualUrls.length}</InvertedChip>
+              </div>
+              <div className="flex items-center gap-4 text-meta">
+                <Link
+                  href="/admin/monitoring"
+                  className={cn(!activeOnly ? 'font-bold text-ink underline underline-offset-4' : 'text-muted-text')}
+                >
+                  전체 ({allManualCount})
+                </Link>
+                <Link
+                  href="/admin/monitoring?scope=active"
+                  className={cn(activeOnly ? 'font-bold text-ink underline underline-offset-4' : 'text-muted-text')}
+                >
+                  판매 중만 ({activeManualCount})
+                </Link>
+              </div>
+            </div>
+            <p className="mt-1 text-meta text-muted-text">
+              같은 상품 URL을 하나로 묶었습니다. 판매 중 상품이 먼저 오며, 링크를 열면 확장이 자동으로 재고를 수집합니다.
+            </p>
+            {manualUrls.length === 0 ? (
+              <p className="mt-6 text-body text-ink">
+                {activeOnly ? '판매 중인 상품 중 직접 열기가 필요한 항목이 없습니다.' : '직접 열기가 필요한 상품이 없습니다.'}
+              </p>
+            ) : (
+              <AdminTable head={<><Th>판매</Th><Th>상태</Th><Th>브랜드</Th><Th>상품</Th><Th numeric>옵션 수</Th><Th>마지막 확인</Th><Th>공식몰</Th></>}>
+                {manualUrls.map((m) => (
+                  <tr key={m.productUrl} className="border-b border-outline">
+                    <Td className={cn('whitespace-nowrap', m.productStatus === 'active' ? 'font-bold text-ink' : 'text-muted-text')}>
+                      {m.productStatus === 'active' ? '판매 중' : '비공개'}
+                    </Td>
+                    <Td className={cn('whitespace-nowrap font-bold', m.worstFreshness === 'never' ? 'text-muted-text' : 'text-sale')}>
+                      {FRESHNESS_KO[m.worstFreshness]}
+                    </Td>
+                    <Td className="whitespace-nowrap">{m.brand}</Td>
+                    <Td>
+                      <a href={m.productUrl} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">
+                        {m.product || m.productUrl}
+                      </a>
+                    </Td>
+                    <Td numeric>{m.variantCount}</Td>
+                    <Td className="whitespace-nowrap text-muted-text">{m.lastSuccessAt ? formatElapsed(m.lastSuccessAt) : '없음'}</Td>
+                    <Td>
+                      <a href={m.productUrl} target="_blank" rel="noopener noreferrer" className="text-meta font-bold text-ink underline underline-offset-4">
+                        열기
+                      </a>
+                    </Td>
+                  </tr>
+                ))}
+              </AdminTable>
+            )}
           </section>
 
           <section className="mt-12">

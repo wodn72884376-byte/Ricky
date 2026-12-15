@@ -52,3 +52,6 @@ supabase/전체적용.sql
 
 # 카탈로그에서 다시 만드는 목록 (npm run urls)
 공식몰-url.csv
+
+# 상세페이지 내보내기 결과 (상세이미지/scripts/export.py — 다시 만들 수 있다)
+/상세이미지/export/

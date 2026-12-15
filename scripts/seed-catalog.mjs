@@ -48,32 +48,15 @@ const { computeStorePrice } = await import('../src/lib/pricing/index.ts');
 const COMMIT = process.argv.includes('--commit');
 const NEW_ONLY = process.argv.includes('--new-only');
 
-/** 수집 결과에서 상품별로 실제 관측된 사이즈를 모은다. 없으면 빈 맵이다. */
+/**
+ * 공식몰이 지금 파는 사이즈 (scripts/official-sizes.mjs — 상품마다 가장 최근 스냅숏 하나).
+ * 예전에는 모든 스냅숏을 합쳤다. 그러면 단종된 사이즈와 화면 읽기가 주워 온 가짜 사이즈
+ * (룰루레몬 `5`·`7`·`11`)가 옵션으로 계속 살아남았다.
+ */
 async function observedSizes() {
-  const { readdir, readFile } = await import('node:fs/promises');
-  const { join } = await import('node:path');
-  const dir = join(ROOT, '스크래핑', 'data');
-  const out = new Map();
-  let files;
-  try {
-    files = (await readdir(dir)).filter((f) => f.startsWith('연동-') && f.endsWith('.json')).sort();
-  } catch {
-    return out; // 수집 결과가 아직 없다 — 카탈로그 사이즈만 쓴다
-  }
-  for (const f of files) {
-    let payload;
-    try {
-      payload = JSON.parse(await readFile(join(dir, f), 'utf8'));
-    } catch {
-      continue;
-    }
-    for (const v of payload.variants ?? []) {
-      const set = out.get(v.slug) ?? new Set();
-      for (const s of v.sizes ?? []) set.add(canonicalSize(s.label));
-      out.set(v.slug, set);
-    }
-  }
-  return out;
+  const { officialSizes } = await import('./official-sizes.mjs');
+  const map = await officialSizes(ROOT);
+  return new Map([...map].map(([slug, sizes]) => [slug, new Set(sizes.map(canonicalSize))]));
 }
 
 // ── 올릴 것 계산 ─────────────────────────────────────────────────

@@ -9,7 +9,7 @@
  * 브랜드·호스트 표는 스크래핑/src/config/brands.ts 의 캐나다 공식몰(`ca`)과 같아야 한다.
  */
 
-export type IntakeBrand = 'arcteryx' | 'lululemon' | 'coach' | 'canadagoose' | 'tommy' | 'polo' | 'tumi' | 'nobis';
+export type IntakeBrand = 'arcteryx' | 'lululemon' | 'coach' | 'canadagoose' | 'tommy' | 'polo' | 'tumi' | 'nobis' | 'alo';
 
 /**
  * 받아 오는 방법.
@@ -31,12 +31,16 @@ const HOSTS: Record<string, IntakeBrand> = {
   'ca.tumi.com': 'tumi',
   'www.tumi.ca': 'tumi',
   'nobis.com': 'nobis',
+  'www.aloyoga.com': 'alo',
+  'aloyoga.com': 'alo',
 };
 
 /** 스크래핑/src/details/intake.ts 의 LAYOUT 과 같은 목록. 거기에 브랜드가 늘면 여기도 늘린다 */
 export const INTAKE_MODE: Record<IntakeBrand, IntakeMode> = {
   arcteryx: 'server',
   nobis: 'server',
+  // Shopify — 노비스와 같은 길이다. 서버가 `<상품 URL>.js` 를 바로 받는다 (2026-12-13 실측)
+  alo: 'server',
   coach: 'server',
   canadagoose: 'extension',
   lululemon: 'extension',
@@ -55,6 +59,7 @@ export const BRAND_LABEL: Record<IntakeBrand, string> = {
   polo: 'Polo Ralph Lauren',
   tumi: 'TUMI',
   nobis: 'Nobis',
+  alo: 'Alo Yoga',
 };
 
 /** 추적용 쿼리(utm 등)와 #조각을 뗀다. 색상을 가르는 쿼리(`?color=`·`?variant=`)는 남긴다 */

@@ -1,5 +1,6 @@
 import { DocDefs, DocNote, DocSection, DocShell, P, RelatedDocs } from '@/components/store/prose-page';
 import { getSessionUser } from '@/lib/supabase/auth';
+import { parseInquiryCategory } from '@/lib/support/inquiry';
 import { InquiryForm } from './inquiry-form';
 import { MyInquiries } from './my-inquiries';
 import { SupportFaq } from './faq';
@@ -16,8 +17,11 @@ export const metadata = {
  * 로그인 벽을 페이지 전체에 세우지 않는 이유: 문의의 대부분은 FAQ 에 답이 있고,
  * 그걸 보려고 로그인을 요구하면 답을 찾아온 사람을 돌려보내는 셈이다.
  */
-export default async function SupportPage() {
-  const user = await getSessionUser();
+export default async function SupportPage({ searchParams }: PageProps<'/support'>) {
+  const [user, sp] = await Promise.all([getSessionUser(), searchParams]);
+  const defaultCategory = parseInquiryCategory(sp.category);
+  const defaultOrderNo =
+    typeof sp.orderNo === 'string' ? sp.orderNo.trim().slice(0, 40) : '';
 
   return (
     <DocShell
@@ -54,7 +58,12 @@ export default async function SupportPage() {
           줄이는 것이 이 자리의 목적이다 — 로그인한 사람에게만, 있을 때만 보인다.
         */}
         {user && <MyInquiries />}
-        <InquiryForm signedIn={user !== null} defaultEmail={user?.email ?? ''} />
+        <InquiryForm
+          signedIn={user !== null}
+          defaultEmail={user?.email ?? ''}
+          defaultCategory={defaultCategory}
+          defaultOrderNo={defaultOrderNo}
+        />
       </DocSection>
 
       <RelatedDocs

@@ -6,8 +6,11 @@ import { Container } from './container';
 /**
  * 글로벌 푸터 (docs/IA.md §2).
  *
- * 배경 틴트 없음, 상단 보더 없음 — 푸터는 그저 타입이 조밀해진 여백이다 (DESIGN.md §4).
- * 패딩 20px 상단 / 48px 하단 — 비대칭, 하단이 넉넉하다.
+ * 반전 블랙 지면 (운영자 결정 2026-12-13, .omd/preferences.md #31). DESIGN.md §4 는 흰 배경이었다.
+ * 지면이 검정이라 상단 헤어라인은 뺐다 — 경계는 색 반전이 만든다.
+ * 고지 문단은 `#5d5d5d` 가 검정 위에서 3.19:1 로 AA 미달이라 흰색 70%(#b3b3b3, 10.0:1)를 쓴다.
+ * 포커스 링도 검정이면 사라지므로 이 안에서만 흰색으로 바꾼다.
+ * 패딩 40px 상단 / 64px 하단 — 비대칭, 하단이 넉넉하다.
  *
  * 법적 고지 문구에 한해 `~합니다` 종결을 허용한다 (§10).
  */
@@ -28,7 +31,6 @@ const COLUMNS = [
     heading: 'GUIDE',
     links: [
       { label: '관세 안내', href: '/guide/customs' },
-      { label: '사이즈 가이드', href: '/guide/sizing' },
       { label: '검수와 정품', href: '/guide/inspection' },
     ],
   },
@@ -54,7 +56,7 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-outline">
+    <footer className="mt-24 bg-ink text-paper [&_:focus-visible]:outline-paper">
       <Container className="pb-16 pt-10">
         {/*
           좌: 사업자·정책 고지 (큰 비중). 우: 링크 컬럼.
@@ -62,9 +64,9 @@ export function SiteFooter() {
         */}
         <div className="flex flex-col gap-12 lg:flex-row lg:gap-16">
           <div className="flex flex-col gap-3 lg:w-[38%] lg:shrink-0">
-            <p className="text-nav font-extrabold tracking-tight text-ink">RICKY</p>
+            <p className="text-nav font-extrabold tracking-tight text-paper">RICKY</p>
             {/* 사업자 정보는 src/lib/business.ts 한 곳에서 고친다 */}
-            <p className="text-meta leading-relaxed text-muted-text">
+            <p className="text-meta leading-relaxed text-paper/70">
               상호 {BUSINESS.name}({BUSINESS.nameKo}) · 대표 {BUSINESS.owner}
               <br />
               소재지 {BUSINESS.address}
@@ -76,11 +78,11 @@ export function SiteFooter() {
                 ? [BUSINESS.phone && `전화 ${BUSINESS.phone}`, BUSINESS.email && `이메일 ${BUSINESS.email}`].filter(Boolean).join(' · ')
                 : '문의 고객센터 1:1 문의 · 카카오톡 채널'}
             </p>
-            <p className="text-meta leading-relaxed text-muted-text">
+            <p className="text-meta leading-relaxed text-paper/70">
               RICKY는 캐나다 현지 공식 매장에서 상품을 직접 매입해 판매하는 독립 사업자입니다.
               각 브랜드의 공식 수입사·총판·대리점이 아니며, 브랜드와 직접적인 제휴 관계는 없습니다.
             </p>
-            <p className="text-meta leading-relaxed text-muted-text">
+            <p className="text-meta leading-relaxed text-paper/70">
               판매가에 한국 관세·부가세는 포함되어 있지 않으며, 통관 시 수취인이 납부합니다.
               국제 배송 중 발생한 파손·분실에 대한 1차 책임은 RICKY가 부담합니다.
             </p>
@@ -89,13 +91,13 @@ export function SiteFooter() {
           <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
             {COLUMNS.map((column) => (
               <nav key={column.heading} aria-label={column.heading}>
-                <h2 className="text-label font-bold text-ink">{column.heading}</h2>
+                <h2 className="text-label font-bold text-paper">{column.heading}</h2>
                 <ul className="mt-1 flex flex-col">
                   {column.links.map((link) => (
                     <li key={link.label}>
                       <Link
                         href={link.href}
-                        className="flex min-h-11 items-center text-label font-normal text-ink no-underline hover:underline"
+                        className="flex min-h-11 items-center text-label font-normal text-paper no-underline hover:underline"
                       >
                         {link.label}
                       </Link>
