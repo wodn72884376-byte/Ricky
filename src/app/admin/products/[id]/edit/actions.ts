@@ -5,6 +5,7 @@ import { hasSupabaseEnv } from '@/lib/env';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { originNoteFor } from '@/lib/disclosure';
 import { createClient } from '@/lib/supabase/server';
+import { priceAnchorsFor } from '@/lib/admin/price-anchors';
 import { computeStorePrice } from '@/lib/pricing';
 import type { ProductCategory, ProductGender, ProductStatus, StockType } from '@/lib/supabase/types';
 import {
@@ -97,8 +98,14 @@ export async function updateProduct(
     return { status: 'error', message: '이 상품의 옵션을 읽지 못했습니다.' };
   }
 
+  // 시세 기준 브랜드(아크테릭스)는 정발가·경쟁가에 맞춘다 — 수정 화면 미리보기·재고 적재와 같은 값
   const priced = repricing
-    ? computeStorePrice(Math.round(Number(input.unitCostCad) * 100), input.category, input.brandSlug)
+    ? computeStorePrice(
+        Math.round(Number(input.unitCostCad) * 100),
+        input.category,
+        input.brandSlug,
+        await priceAnchorsFor(supabase, id, input.krRetailKrw ? Number(input.krRetailKrw) : null),
+      )
     : null;
 
   // 새로 생기는 조합이 물려받을 값. 다시 계산하지 않는다면 기존 옵션의 값을 따른다.

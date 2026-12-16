@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { ColourPriceTable } from '@/components/admin/colour-price-table';
 import type { AdminProductRow } from '@/lib/admin/product-row';
+import { priceAnchorsFor } from '@/lib/admin/price-anchors';
 import { ButtonLink } from '@/components/ui/button';
 import { hasSupabaseEnv } from '@/lib/env';
 import { BRAND_COLUMNS } from '@/lib/nav';
@@ -146,6 +147,8 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
   const pm = pricedRows[0]?.products;
   const priceManual = (Array.isArray(pm) ? pm[0]?.price_manual : pm?.price_manual) === true;
 
+  const anchors = await priceAnchorsFor(supabase, id, product.kr_retail_krw);
+
   return (
     <>
       <ProductForm
@@ -158,6 +161,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
           variantCount: live.length,
           slug: product.slug ?? '',
           priceManual,
+          competitorTotalKrw: anchors.competitorTotalKrw,
         }}
       />
       <ColourPriceTable

@@ -69,7 +69,10 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
   // 판매가는 여기서 산출한다. 화면이 보낸 값을 쓰지 않는다.
   // 재고 적재(price-sync)와 같은 공식이다 — 다르면 다음 적재 때 판매가가 조용히 바뀐다.
   const unitCostCadCents = Math.round(input.unitCostCad * 100);
-  const formula = computeStorePrice(unitCostCadCents, input.category, input.brandSlug);
+  // 새 상품은 경쟁가가 아직 없다 — 정발가만 시세로 넘긴다 (아크테릭스)
+  const formula = computeStorePrice(unitCostCadCents, input.category, input.brandSlug, {
+    krRetailKrw: input.krRetailKrw ? Number(input.krRetailKrw) : null,
+  });
   const { priceKrw } = formula;
 
   const supabase = await createClient();

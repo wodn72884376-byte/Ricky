@@ -18,6 +18,15 @@
  * 관리자 화면의 마진은 정가 기준 보수값이고, 세일 중에 사면 그만큼 더 남는다.
  * 세일 표기 없이 한 색상만 싼 경우는 정가를 모르므로 관측가를 쓴다(수집 리포트가 경고한다).
  *
+ * ## 배송비도 같이 정한다 (2026-12-15)
+ * 판매가 공식이 배송비 구간까지 정한다. 예전엔 판매가만 옮기고 `products.shipping_krw` 는 등록 때 값으로
+ * 남아서, 판매가는 30만 원대인데 배송비는 79,000 인 상품이 생겼다(12개 실측). 이제 상품마다 옵션들의
+ * 공식 배송비 중 가장 많은 값을 배송비로 쓴다. 사람이 정한 판매가(`price_manual`)면 배송비도 둔다.
+ *
+ * ## 시세 기준 브랜드 (아크테릭스)
+ * 정발가(`kr_retail_krw`)·경쟁사 최저 합계를 `anchors` 로 받아 computeStorePrice 에 넘긴다.
+ * 오래된 경쟁가를 거르는 것은 호출부 몫이다.
+ *
  * ## 무엇은 건드리지 않는가
  * - 선매입(`preheld`): 이미 산 물건이다. 공식몰가가 바뀌어도 우리 원가는 그대로다.
  * - 관측가가 없는 것(수집 실패): 지어내지 않는다.
@@ -25,7 +34,7 @@
  *
  * 판매가는 고객에게 통합 단일가로만 나간다 (CLAUDE.md 규칙 1). 금액은 전부 정수다 (규칙 2).
  */
-import { computeStorePrice } from '../pricing';
+import { computeStorePrice, type PriceAnchors } from '../pricing';
 
 export type PriceSyncRow = {
   variantId: string;
@@ -47,7 +56,14 @@ export type PriceSyncRow = {
   listCadCents?: number | null;
   /** 관리자가 판매가를 직접 정한 상품(products.price_manual). 판매가는 두고 원가만 따라간다 */
   priceManual?: boolean;
+  /** 상품 id 와 지금 DB 배송비(products.shipping_krw) — 배송비를 같이 맞출 때 */
+  productId?: string;
+  productShippingKrw?: number | null;
+  /** 시세 기준 브랜드의 정발가·경쟁가 */
+  anchors?: PriceAnchors;
 };
+
+export type ShippingChange = { productId: string; before: number | null; after: number };
 
 export type PriceChange = {
   variantId: string;
@@ -59,9 +75,10 @@ export type PriceChange = {
 
 export function planPriceSync(
   rows: readonly PriceSyncRow[],
-): { changes: PriceChange[]; skipped: { variantId: string; reason: string }[] } {
+): { changes: PriceChange[]; skipped: { variantId: string; reason: string }[]; shipping: ShippingChange[] } {
   const changes: PriceChange[] = [];
   const skipped: { variantId: string; reason: string }[] = [];
+  const shipVotes = new Map<string, { before: number | null; votes: Map<number, number> }>();
 
   for (const r of rows) {
     if (r.stockType !== 'on_demand') continue;
@@ -69,10 +86,13 @@ export function planPriceSync(
     if (observed == null || observed <= 0) continue;
 
     // 사람이 정한 판매가는 그대로 둔다 — 공식으로 되돌리면 고친 의미가 없다 (20261116000022)
-    const price =
-      r.priceManual && r.priceKrw != null
-        ? r.priceKrw
-        : computeStorePrice(observed, r.category ?? '', r.brandSlug ?? '').priceKrw;
+    const formula = computeStorePrice(observed, r.category ?? '', r.brandSlug ?? '', r.anchors ?? {});
+    const price = r.priceManual && r.priceKrw != null ? r.priceKrw : formula.priceKrw;
+    if (r.productId && !r.priceManual) {
+      const e = shipVotes.get(r.productId) ?? { before: r.productShippingKrw ?? null, votes: new Map() };
+      e.votes.set(formula.shippingKrw, (e.votes.get(formula.shippingKrw) ?? 0) + 1);
+      shipVotes.set(r.productId, e);
+    }
     if (observed === r.costCadCents && price === r.priceKrw) continue;
 
     const up =
@@ -87,7 +107,40 @@ export function planPriceSync(
       after: { cost_cad_cents: observed, price_krw: price },
     });
   }
-  return { changes, skipped };
+  const shipping: ShippingChange[] = [];
+  for (const [productId, e] of shipVotes) {
+    // 가장 많은 값, 같으면 낮은 배송비
+    const after = [...e.votes].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]![0];
+    if (after !== e.before) shipping.push({ productId, before: e.before, after });
+  }
+  return { changes, skipped, shipping };
+}
+
+/** 경쟁가를 판매가에 쓰는 기간 — 이보다 오래된 값은 시세로 보지 않는다 */
+export const COMPETITOR_MAX_AGE_DAYS = 30;
+
+export type CompetitorPriceRow = {
+  price_krw: number;
+  shipping_krw: number;
+  tax_included: boolean | null;
+  confirmed: boolean;
+  checked_at: string;
+};
+
+/**
+ * 판매가 상한이 될 경쟁사 최저 합계(판매가 + 배송비). 없으면 null.
+ * 사람이 같은 상품이라고 확인했고(confirmed), 30일 안에 봤고, 관부가세 포함가가 아닌 것만 —
+ * 포함가는 우리(관부가세 별도)와 그대로 비교할 수 없다.
+ */
+export function competitorTotalKrw(rows: readonly CompetitorPriceRow[], now = new Date()): number | null {
+  const since = now.getTime() - COMPETITOR_MAX_AGE_DAYS * 86_400_000;
+  let best: number | null = null;
+  for (const r of rows) {
+    if (!r.confirmed || r.tax_included === true || Date.parse(r.checked_at) < since) continue;
+    const t = r.price_krw + r.shipping_krw;
+    if (best == null || t < best) best = t;
+  }
+  return best;
 }
 
 /** 판매가의 기준이 되는 공식몰가 — 세일 중이면 정가, 아니면 표시가 */

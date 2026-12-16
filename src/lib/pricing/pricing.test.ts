@@ -6,6 +6,7 @@ import {
   computeStorePrice,
   storeMargin,
   computeSalePrice,
+  STORE_PRICING,
 } from '@/lib/pricing';
 
 const CAD_KRW = 1000;
@@ -85,17 +86,17 @@ describe('순마진 (Stripe 수수료·환전비 반영)', () => {
   });
 });
 
-describe('스마트스토어 판매가 — 환율 1,000원 고정 · GST 환급 · 수수료 6% 판매가 기준', () => {
-  it('아우터는 순마진 10%: 원가 ÷ 0.84', async () => {
+describe('스마트스토어 판매가 — 환율 960원 고정 · GST 환급 · 배대지 없음 · 수수료 6.63%', () => {
+  it('아우터는 순마진 10%: 원가 ÷ 0.8337', async () => {
     const { computeStorePrice } = await import('@/lib/pricing');
-    // CAD 900 + 6 = 906,000원 → ÷ 0.84 = 1,078,571.4 → 1,078,600
-    expect(computeStorePrice(90_000, 'outerwear')).toEqual({ costKrw: 906_000, marginRate: 0.1, priceKrw: 1_078_600, shippingKrw: 79_000 });
+    // CAD 900 × 960 = 864,000원 → ÷ (1 − 0.0663 − 0.1) = 1,036,344 → 1,036,400
+    expect(computeStorePrice(90_000, 'outerwear', 'polo')).toEqual({ costKrw: 864_000, marginRate: 0.1, priceKrw: 1_036_400, shippingKrw: 79_000 });
   });
 
-  it('상의·가방·소품은 순마진 15%: 원가 ÷ 0.79', async () => {
+  it('상의·가방·소품은 순마진 15%: 원가 ÷ 0.7837', async () => {
     const { computeStorePrice } = await import('@/lib/pricing');
-    // CAD 128 + 6 = 134,000원 → ÷ 0.79 = 169,620.3 → 169,700
-    expect(computeStorePrice(12_800, 'top').priceKrw).toBe(169_700);
+    // CAD 128 × 960 = 122,880원 → ÷ 0.7837 = 156,794.7 → 156,800
+    expect(computeStorePrice(12_800, 'top').priceKrw).toBe(156_800);
     expect(computeStorePrice(12_800, 'bag').marginRate).toBe(0.15);
   });
 
@@ -117,20 +118,20 @@ describe('스마트스토어 판매가 — 환율 1,000원 고정 · GST 환급 
   });
 });
 
-describe('배송비 포함 마진 — 캐나다구스·코치', () => {
-  it('캐나다구스 180만 원 이상은 4%: Langford CAD 1,695', async () => {
+describe('배송비 포함 마진 — 캐나다구스·코치 6%', () => {
+  it('캐나다구스 180만 원 이상은 5%: Mystique CAD 1,795', async () => {
     const { computeStorePrice } = await import('@/lib/pricing');
-    // 원가 1,701,000 + 운임 23,000 = 1,724,000
-    // 5%: ÷0.89 − 99,000 = 1,838,100 (180만 이상) → 4%: ÷0.90 − 99,000 = 1,816,555.6 → 1,816,600
-    expect(computeStorePrice(169_500, 'outerwear', 'canada-goose')).toEqual({
-      costKrw: 1_701_000, marginRate: 0.04, priceKrw: 1_816_600, shippingKrw: 99_000,
+    // 원가 1,795 × 960 = 1,723,200 + 운임 23,000 = 1,746,200
+    // 6%: ÷0.8737 − 99,000 = 1,899,700 (180만 이상) → 5%: ÷0.8837 − 99,000 = 1,877,010 → 1,877,100
+    expect(computeStorePrice(179_500, 'outerwear', 'canada-goose')).toEqual({
+      costKrw: 1_723_200, marginRate: 0.05, priceKrw: 1_877_100, shippingKrw: 99_000,
     });
   });
 
-  it('캐나다구스 180만 원 아래는 5%: Garson Vest CAD 650', async () => {
+  it('캐나다구스 180만 원 아래는 6%: Garson Vest CAD 650', async () => {
     const { computeStorePrice } = await import('@/lib/pricing');
-    // (656,000 + 23,000) ÷ 0.89 − 99,000 = 663,921.3 → 664,000
-    expect(computeStorePrice(65_000, 'outerwear', 'canada-goose')).toMatchObject({ marginRate: 0.05, priceKrw: 664_000, shippingKrw: 99_000 });
+    // (624,000 + 23,000) ÷ 0.8737 − 99,000 = 641,529 → 641,600
+    expect(computeStorePrice(65_000, 'outerwear', 'canada-goose')).toMatchObject({ marginRate: 0.06, priceKrw: 641_600, shippingKrw: 99_000 });
   });
 
   it('판매가 + 배송비 기준으로 순마진이 남는다', async () => {
@@ -151,28 +152,93 @@ describe('배송비 포함 마진 — 캐나다구스·코치', () => {
 
   it('다른 브랜드 가방은 상품 마진 15% 그대로', async () => {
     const { computeStorePrice } = await import('@/lib/pricing');
-    expect(computeStorePrice(19_900, 'bag', 'tumi')).toMatchObject({ marginRate: 0.15, priceKrw: 259_500, shippingKrw: 49_000 });
+    expect(computeStorePrice(19_900, 'bag', 'tumi')).toMatchObject({ marginRate: 0.15, priceKrw: 243_800, shippingKrw: 49_000 });
   });
 });
 
 describe('storeMargin — 관리자 목록의 순마진', () => {
   it('공식 판매가를 넣으면 목표 마진이 나온다 — 아우터 10%', () => {
-    const p = computeStorePrice(44800, 'outerwear', 'arcteryx');
-    const m = storeMargin({ priceKrw: p.priceKrw, shippingKrw: p.shippingKrw, cadCents: 44800, category: 'outerwear', brandSlug: 'arcteryx' });
-    expect(m.costKrw).toBe(454000);
+    const p = computeStorePrice(44800, 'outerwear', 'polo');
+    const m = storeMargin({ priceKrw: p.priceKrw, shippingKrw: p.shippingKrw, cadCents: 44800, category: 'outerwear', brandSlug: 'polo' });
+    expect(m.costKrw).toBe(430_080);
     expect(m.rate).toBeCloseTo(0.1, 3);
     expect(m.targetRate).toBe(0.1);
   });
 
-  it('캐나다구스는 배송비·운임까지 넣고 5%', () => {
+  it('캐나다구스는 배송비·운임까지 넣고 6%', () => {
     const p = computeStorePrice(44800, 'outerwear', 'canada-goose');
     const m = storeMargin({ priceKrw: p.priceKrw, shippingKrw: p.shippingKrw, cadCents: 44800, category: 'outerwear', brandSlug: 'canada-goose' });
-    expect(m.rate).toBeCloseTo(0.05, 3);
+    expect(m.rate).toBeCloseTo(0.06, 3);
   });
 
   it('판매가를 원가 아래로 내리면 음수', () => {
-    const m = storeMargin({ priceKrw: 400000, shippingKrw: 79000, cadCents: 44800, category: 'outerwear', brandSlug: 'arcteryx' });
-    expect(m.netKrw).toBe(400000 * 0.94 - 454000);
+    const m = storeMargin({ priceKrw: 400000, shippingKrw: 79000, cadCents: 44800, category: 'outerwear', brandSlug: 'polo' });
+    expect(m.netKrw).toBe(Math.round(400000 * 0.9337 - 430_080));
     expect(m.rate).toBeLessThan(0);
+  });
+});
+
+describe('시세 기준 — 아크테릭스 (2026-12-15)', () => {
+  // 원가 CAD × 960 + 운임 9,500 을 (판매가 + 배송비)의 (1 − 6.63% − 순마진) 으로 나눈다
+  it('정발가·경쟁가가 없으면 배송비 포함 순마진 15%', () => {
+    // (864,000 + 9,500) ÷ 0.7837 = 1,114,584 → 1,114,600 = 1,035,600 + 79,000
+    expect(computeStorePrice(90_000, 'outerwear', 'arcteryx')).toEqual({
+      costKrw: 864_000, marginRate: 0.15, priceKrw: 1_035_600, shippingKrw: 79_000, basis: 'margin',
+    });
+  });
+
+  it('정발가보다 3% 싸게 — Alpha Jacket 정발 1,090,000 → 합계 1,057,300', () => {
+    const p = computeStorePrice(90_000, 'outerwear', 'arcteryx', { krRetailKrw: 1_090_000 });
+    expect(p).toMatchObject({ priceKrw: 978_300, shippingKrw: 79_000, basis: 'retail' });
+    expect(p.marginRate).toBeCloseTo(0.1075, 4);
+  });
+
+  it('경쟁가보다 1% 싸게 — Beta Jacket 경쟁 합계 648,000 → 641,500', () => {
+    expect(computeStorePrice(52_000, 'outerwear', 'arcteryx', { competitorTotalKrw: 648_000 })).toMatchObject({
+      priceKrw: 562_500, shippingKrw: 79_000, basis: 'competitor',
+    });
+  });
+
+  it('시세가 15% 판매가보다 높으면 15% 에서 멈춘다 — 시세를 따라 올리지 않는다', () => {
+    expect(computeStorePrice(90_000, 'outerwear', 'arcteryx', { competitorTotalKrw: 1_211_000 })).toMatchObject({
+      priceKrw: 1_035_600, basis: 'margin',
+    });
+  });
+
+  it('정발가·경쟁가 중 낮은 쪽에 맞춘다', () => {
+    const p = computeStorePrice(90_000, 'outerwear', 'arcteryx', { krRetailKrw: 1_090_000, competitorTotalKrw: 1_211_000 });
+    expect(p.basis).toBe('retail');
+  });
+
+  it('맞추다가 5% 아래로 가면 5% 에서 멈춘다 — CA$380 상의, 경쟁 합계 400,000', () => {
+    // (364,800 + 9,500) ÷ 0.8837 = 423,560 → 423,600 (경쟁가 −1% 396,000 은 5% 아래)
+    const p = computeStorePrice(38_000, 'top', 'arcteryx', { competitorTotalKrw: 400_000 });
+    expect(p).toEqual({ costKrw: 364_800, marginRate: 0.05, priceKrw: 393_600, shippingKrw: 30_000, basis: 'floor' });
+  });
+
+  it('합계가 배송비 구간 틈(430,000~479,100)에 들면 낮은 배송비로 받는다', () => {
+    // CA$380 상의 15%: (364,800 + 9,500) ÷ 0.7837 = 477,606 → 477,700
+    // 79,000 이면 판매가 398,700 (40만 아래라 79,000 구간이 아니다) → 447,700 + 30,000
+    const p = computeStorePrice(38_000, 'top', 'arcteryx');
+    expect(p).toMatchObject({ priceKrw: 447_700, shippingKrw: 30_000 });
+  });
+
+  it('남는 순이익이 표시한 순마진과 같다', () => {
+    for (const anchors of [{}, { krRetailKrw: 1_090_000 }, { competitorTotalKrw: 429_000 }]) {
+      for (const [cad, cat] of [[90_000, 'outerwear'], [38_000, 'top'], [26_000, 'top']] as const) {
+        const p = computeStorePrice(cad, cat, 'arcteryx', anchors);
+        const total = p.priceKrw + p.shippingKrw;
+        const net = (total * (1 - STORE_PRICING.feeRate) - p.costKrw - 9_500) / total;
+        expect(net).toBeGreaterThanOrEqual(STORE_PRICING.anchored.arcteryx!.floor - 1e-9);
+        expect(net).toBeCloseTo(p.marginRate, 3);
+      }
+    }
+  });
+
+  it('storeMargin 도 배송비 포함으로 재고, 목표는 바닥 5%', () => {
+    const p = computeStorePrice(52_000, 'outerwear', 'arcteryx', { competitorTotalKrw: 648_000 });
+    const m = storeMargin({ ...p, cadCents: 52_000, category: 'outerwear', brandSlug: 'arcteryx' });
+    expect(m.rate).toBeCloseTo(p.marginRate, 3);
+    expect(m.targetRate).toBe(0.05);
   });
 });

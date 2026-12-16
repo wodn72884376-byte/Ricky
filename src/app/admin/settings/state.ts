@@ -9,10 +9,10 @@ export const SETTING_LABELS: Record<string, { title: string; lead: string; field
   pricing: {
     title: '매입',
     lead:
-      '매입 기록에 쓰는 값. 판매가 공식(환율 1,000원 고정 · 수수료 6% · 목표 마진)은 코드(src/lib/pricing STORE_PRICING)에 있어 여기서 바뀌지 않습니다.',
+      '매입 기록에 쓰는 값. 판매가 공식(환율 960원 고정 · 수수료 6.63% · 배대지 없음 · 목표 마진)은 코드(src/lib/pricing STORE_PRICING)에 있어 여기서 바뀌지 않습니다.',
     fields: {
       gst_rate: 'GST (알버타 0.05) — 매입 GST 자동 계산',
-      handling_fee_cad_cents: '배대지 수수료 기본값 (cent, 600 = CA$6)',
+      handling_fee_cad_cents: '배대지 수수료 기본값 (cent). 공식몰 주문을 직접 받아 보내므로 0',
     },
   },
   customs: {

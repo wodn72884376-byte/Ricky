@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin/guard';
+import { priceAnchorsFor } from '@/lib/admin/price-anchors';
 import { computeStorePrice } from '@/lib/pricing';
 import { createClient } from '@/lib/supabase/server';
 
@@ -55,12 +56,13 @@ export async function updateProductInline(
   // 판매가·원가는 옵션 단위다
   const { data: product, error: pErr } = await supabase
     .from('products')
-    .select('category, brands(slug), product_variants(id, color, active, price_krw, cost_cad_cents)')
+    .select('category, kr_retail_krw, brands(slug), product_variants(id, color, active, price_krw, cost_cad_cents)')
     .eq('id', id)
     .single();
   if (pErr || !product) return { ok: false, message: '상품을 불러오지 못했습니다.' };
   const row = product as unknown as {
     category: string;
+    kr_retail_krw: number | null;
     brands: { slug: string } | { slug: string }[] | null;
     product_variants: { id: string; color: string; active: boolean; price_krw: number | null; cost_cad_cents: number | null }[];
   };
@@ -91,14 +93,19 @@ export async function updateProductInline(
     // 비우면 공식으로 되돌린다 — 원가를 아는 옵션만
     const known = variants.filter((x) => x.cost_cad_cents != null);
     if (known.length === 0) return { ok: false, message: '원가가 없어 공식 판매가를 낼 수 없습니다.' };
-    for (const x of known) {
-      const price = computeStorePrice(x.cost_cad_cents!, row.category, brandSlug).priceKrw;
-      const { error } = await supabase.from('product_variants').update({ price_krw: price }).eq('id', x.id);
+    const anchors = await priceAnchorsFor(supabase, id, row.kr_retail_krw);
+    const formula = known.map((x) => ({ id: x.id, ...computeStorePrice(x.cost_cad_cents!, row.category, brandSlug, anchors) }));
+    for (const f of formula) {
+      const { error } = await supabase.from('product_variants').update({ price_krw: f.priceKrw }).eq('id', f.id);
       if (error) return { ok: false, message: '저장하지 못했습니다.' };
     }
-    await supabase.from('products').update({ price_manual: false }).eq('id', id);
+    // 배송비도 공식 값으로 — 판매가와 한 쌍이다(배송비 포함 마진). 옵션마다 다르면 가장 많은 값
+    const votes = new Map<number, number>();
+    for (const f of formula) votes.set(f.shippingKrw, (votes.get(f.shippingKrw) ?? 0) + 1);
+    const shipping = [...votes].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]![0];
+    await supabase.from('products').update({ price_manual: false, shipping_krw: shipping }).eq('id', id);
     revalidatePath('/admin/products');
-    const prices = [...new Set(known.map((x) => computeStorePrice(x.cost_cad_cents!, row.category, brandSlug).priceKrw))];
+    const prices = [...new Set(formula.map((f) => f.priceKrw))];
     return { ok: true, value: prices.length === 1 ? String(prices[0]) : '' };
   }
   if (!/^\d{1,9}$/.test(v)) return { ok: false, message: '판매가는 원 단위 정수입니다.' };

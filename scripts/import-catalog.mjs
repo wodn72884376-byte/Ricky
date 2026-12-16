@@ -189,8 +189,8 @@ function slug(s) {
 }
 
 /** 판매가·배송비. 계산은 computeStorePrice 가 한다. */
-function priceFromCad(cad, category, brandSlug = '') {
-  const r = computeStorePrice(Math.round(cad * 100), category, brandSlug);
+function priceFromCad(cad, category, brandSlug = '', anchors = {}) {
+  const r = computeStorePrice(Math.round(cad * 100), category, brandSlug, anchors);
   return { costKrw: r.costKrw, priceKrw: r.priceKrw, shippingKrw: r.shippingKrw };
 }
 
@@ -934,7 +934,9 @@ for (const p of arcteryx) {
     엑셀에서는 CAD 원가와 한국 정발가만 가져온다.
   */
   const productCad = sheet ? sheet.cad : folderCad;
-  const auto = priceFromCad(productCad, category, 'arcteryx');
+  // 아크테릭스는 시세 기준이다 — 정발가를 넘긴다. 경쟁가는 DB 에만 있어 재고 적재(load-stock)가 마저 맞춘다.
+  const anchors = { krRetailKrw: sheet?.krRetailKrw ?? null };
+  const auto = priceFromCad(productCad, category, 'arcteryx', anchors);
   const productPriceKrw = auto.priceKrw;
   const productCostKrw = auto.costKrw;
   const variants = [];
@@ -970,7 +972,7 @@ for (const p of arcteryx) {
       절반은 틀린 값으로 판다.
     */
     const colourCad = p.priceFile?.byColour?.[colourKey(c.color)] ?? null;
-    const colourPrice = colourCad === null ? null : priceFromCad(colourCad, category, 'arcteryx');
+    const colourPrice = colourCad === null ? null : priceFromCad(colourCad, category, 'arcteryx', anchors);
 
     variants.push({
       color: c.color,

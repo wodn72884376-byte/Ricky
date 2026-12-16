@@ -20,7 +20,7 @@ export const DEFAULT_OPS_SETTINGS: OpsSettings = {
   freshnessHours: 6,
   maxFail: 3,
   gstRate: 0.05,
-  handlingFeeCents: 600,
+  handlingFeeCents: 0,
 };
 
 const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);

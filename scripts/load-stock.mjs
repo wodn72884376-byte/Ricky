@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { mergePayloads, toLoadInput } from '../src/lib/db/stock-load.ts';
 import { canonicalSize, listingRows } from '../src/lib/db/seed-rows.ts';
 import { latestReportTag, reportsToPrune, summarizeReport } from '../src/lib/db/stock-report.ts';
-import { latestObserved, planPriceSync } from '../src/lib/db/price-sync.ts';
+import { COMPETITOR_MAX_AGE_DAYS, competitorTotalKrw, latestObserved, planPriceSync } from '../src/lib/db/price-sync.ts';
 import { planListingCleanup } from '../src/lib/db/stock-retire.ts';
 
 // 프로젝트 경로에 한글이 포함되므로 URL.pathname 대신 fileURLToPath를 쓴다
@@ -210,7 +210,7 @@ let varErr = null;
 for (let from = 0; ; from += 1000) {
   const { data, error } = await db
     .from('product_variants')
-    .select('id, sku, size, color, stock_type, cost_cad_cents, price_krw, products!inner(slug, brand_id, category, price_manual, brands(slug))')
+    .select('id, sku, size, color, stock_type, cost_cad_cents, price_krw, products!inner(id, slug, brand_id, category, price_manual, shipping_krw, kr_retail_krw, brands(slug))')
     .range(from, from + 999);
   if (error) { varErr = error; break; }
   dbVariants.push(...data);
@@ -282,12 +282,38 @@ if (missing.length > 8) console.log(`    … 외 ${missing.length - 8}행`);
 
 /*
  * 공식몰 가격으로 판매가를 정한다 (src/lib/db/price-sync.ts · src/lib/pricing computeStorePrice).
- * 2026-11-16 운영자 결정: 전 상품 같은 공식 — 환율 1,000원 고정, GST 환급, 수수료 6%,
- * 순마진 아우터 10% · 그 외 15%. 원가가 그대로여도 옛 공식의 판매가면 새 공식으로 옮긴다.
+ * 2026-11-16 운영자 결정: 전 상품 같은 공식 — 환율 1,000원 고정, GST 환급, 수수료 6.63%(2026-12-15),
+ * 순마진은 브랜드마다(STORE_PRICING). 원가가 그대로여도 옛 공식의 판매가면 새 공식으로 옮긴다.
  * 2026-10-09 사장님 결정: "재고수집은 가격과 색상별 재고를 업데이트하는 것" — PROJECT.md §6.6.
  */
+/*
+ * 시세 기준 브랜드(아크테릭스)는 정발가·경쟁가에 맞춘다 (src/lib/pricing computeStorePrice 3).
+ * 경쟁가는 사람이 같은 상품이라고 확인했고(confirmed), 30일 안에 본 것만, 관부가세 포함가가 아닌
+ * 것만 쓴다 — 포함가는 우리(관부가세 별도)와 그대로 비교할 수 없다.
+ */
+const competitorTotal = new Map();
+{
+  const since = new Date(Date.now() - COMPETITOR_MAX_AGE_DAYS * 86_400_000).toISOString();
+  const { data, error } = await db
+    .from('competitor_prices')
+    .select('product_id, price_krw, shipping_krw, tax_included, confirmed, checked_at')
+    .eq('confirmed', true)
+    .gte('checked_at', since);
+  if (error) {
+    console.log(`경쟁가를 읽지 못했다 — 정발가만으로 정한다 (${error.message})`);
+  } else {
+    const byProduct = new Map();
+    for (const c of data) byProduct.set(c.product_id, [...(byProduct.get(c.product_id) ?? []), c]);
+    for (const [pid, rows] of byProduct) {
+      const t = competitorTotalKrw(rows);
+      if (t != null) competitorTotal.set(pid, t);
+    }
+    console.log(`경쟁가: 확인된 ${COMPETITOR_MAX_AGE_DAYS}일 이내 ${competitorTotal.size}개 상품`);
+  }
+}
+
 const observed = latestObserved(listings);
-const { changes: priceChanges, skipped: priceSkipped } = planPriceSync(
+const { changes: priceChanges, skipped: priceSkipped, shipping: shippingChanges } = planPriceSync(
   [...observed.values()].map((l) => {
     const v = dbVariantById.get(l.variant_id);
     return {
@@ -303,6 +329,12 @@ const { changes: priceChanges, skipped: priceSkipped } = planPriceSync(
       onSale: l.on_sale === true,
       listCadCents: l.list_price_cad_cents,
       priceManual: v?.products?.price_manual === true,
+      productId: v?.products?.id,
+      productShippingKrw: v?.products?.shipping_krw ?? null,
+      anchors: {
+        krRetailKrw: v?.products?.kr_retail_krw ?? null,
+        competitorTotalKrw: competitorTotal.get(v?.products?.id) ?? null,
+      },
     };
   }),
 );
@@ -316,6 +348,13 @@ for (const c of priceChanges.slice(0, 10)) {
   );
 }
 if (priceChanges.length > 10) console.log(`    … 외 ${priceChanges.length - 10}개`);
+{
+  const slugOf = new Map(dbVariants.map((v) => [v.products.id, v.products.slug]));
+  console.log(`배송비 연동: 바뀔 상품 ${shippingChanges.length}개`);
+  for (const c of shippingChanges.slice(0, 10))
+    console.log(`    ${slugOf.get(c.productId) ?? c.productId}: ₩${c.before == null ? '—' : c.before.toLocaleString('ko-KR')} → ₩${c.after.toLocaleString('ko-KR')}`);
+  if (shippingChanges.length > 10) console.log(`    … 외 ${shippingChanges.length - 10}개`);
+}
 
 /*
  * 고칠 길이 없는 리스팅 정리 (src/lib/db/stock-retire.ts, 2026-11-10).
@@ -515,5 +554,18 @@ if (priceChanges.length > 0) {
     if (error) console.error(`  가격 변동 기록 실패: ${error.message}`);
   }
   console.log(`판매가 ${updated}개 옵션 갱신${failed ? ` · 실패 ${failed}` : ''} — 스마트스토어 가격 확인 대기 ${events.length}건`);
+}
+// ── 배송비 연동 ──────────────────────────────────────────────────
+// 판매가와 같은 공식이 정한 배송비. 스마트스토어 배송비도 따로 바꿔야 한다.
+if (shippingChanges.length > 0) {
+  const groups = new Map();
+  for (const c of shippingChanges) groups.set(c.after, [...(groups.get(c.after) ?? []), c.productId]);
+  let done = 0;
+  for (const [after, ids] of groups) {
+    const { error } = await db.from('products').update({ shipping_krw: after }).in('id', ids);
+    if (error) console.error(`  배송비 갱신 실패: ${error.message}`);
+    else done += ids.length;
+  }
+  console.log(`배송비 ${done}개 상품 갱신 — 스마트스토어 배송비도 바꿔야 한다`);
 }
 console.log('\n완료. 스토어 노출 여부는 store_variants 뷰가 요청 시점에 판정한다.');

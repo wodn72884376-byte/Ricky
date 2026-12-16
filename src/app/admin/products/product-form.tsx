@@ -122,6 +122,14 @@ export const EMPTY_DEFAULTS: FormDefaults = {
   publish: 'draft',
 };
 
+/** 시세 기준 브랜드에서 무엇이 판매가를 정했나 (computeStorePrice basis) */
+const BASIS_LABEL = {
+  margin: '순마진 15% (시세보다 쌈)',
+  retail: '정발가 −3%',
+  competitor: '경쟁사 최저 −1%',
+  floor: '바닥 5% — 시세 못 맞춤',
+} as const;
+
 const num = (v: string) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
@@ -168,7 +176,14 @@ export function ProductForm({
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   defaults?: FormDefaults;
   /** 수정 화면에서만. 지금 저장돼 있는 값 — 폼이 되돌릴 수 없는 것들을 대신 보여준다 */
-  current?: { priceKrw: number; variantCount: number; slug: string; priceManual?: boolean };
+  current?: {
+    priceKrw: number;
+    variantCount: number;
+    slug: string;
+    priceManual?: boolean;
+    /** 확인된 30일 이내 경쟁사 최저 합계 — 시세 기준 브랜드(아크테릭스)의 상한 */
+    competitorTotalKrw?: number | null;
+  };
 }) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const [calc, setCalc] = useState<FormDefaults>(defaults);
@@ -182,7 +197,11 @@ export function ProductForm({
   // ── 실시간 산출 ───────────────────────────────────────────────
   const cadCents = Math.round(num(calc.unitCostCad) * 100);
   const repricing = cadCents > 0;
-  const store = computeStorePrice(Math.max(cadCents, 0), calc.category, calc.brandSlug);
+  // 시세 기준 브랜드(아크테릭스)는 정발가·경쟁가에 맞춘다 — 저장 액션·재고 적재와 같은 값을 넘긴다
+  const store = computeStorePrice(Math.max(cadCents, 0), calc.category, calc.brandSlug, {
+    krRetailKrw: num(calc.krRetailKrw) || null,
+    competitorTotalKrw: current?.competitorTotalKrw ?? null,
+  });
 
   // 수정 중에 매입가를 비워 두면 판매가는 지금 값 그대로다.
   const priceKrw = repricing ? store.priceKrw : (current?.priceKrw ?? 0);
@@ -612,9 +631,10 @@ export function ProductForm({
               <dl className="mt-4">
                 {repricing ? (
                   <>
-                    <Line label="매입가 + 배대지" value={formatCad(cadCents + STORE_PRICING.handlingCad * 100)} />
+                    <Line label="매입가" value={formatCad(cadCents + STORE_PRICING.handlingCad * 100)} />
                     <Line label={`원화 원가 (환율 ${STORE_PRICING.cadKrwRate.toLocaleString('ko-KR')}원)`} value={formatKrw(store.costKrw)} />
-                    <Line label="목표 순마진" value={`${pct(store.marginRate)}%`} />
+                    <Line label="목표 순마진" value={`${(store.marginRate * 100).toFixed(1)}%`} />
+                    {store.basis && <Line label="판매가 기준" value={BASIS_LABEL[store.basis]} />}
                   </>
                 ) : (
                   <Line label="원가" value="입력 안 함" />

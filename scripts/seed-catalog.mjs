@@ -331,6 +331,8 @@ for (let from = 0; ; from += 1000) {
  */
 const categoryOf = new Map(products.map((p) => [p.slug, p.category]));
 const brandOf = new Map(CATALOG.map((p) => [p.slug, p.brandSlug]));
+// 아크테릭스는 시세 기준 — 정발가를 넘긴다. 경쟁가는 재고 적재(load-stock)가 마저 맞춘다.
+const retailOf = new Map(CATALOG.map((p) => [p.slug, p.krRetailKrw ?? null]));
 let kept = 0;
 const variantPayload = variants.map(({ product_slug, ...rest }) => {
   const product_id = productId.get(product_slug);
@@ -341,7 +343,9 @@ const variantPayload = variants.map(({ product_slug, ...rest }) => {
     ...rest,
     product_id,
     cost_cad_cents: live.cost_cad_cents,
-    price_krw: computeStorePrice(live.cost_cad_cents, categoryOf.get(product_slug) ?? '', brandOf.get(product_slug) ?? '').priceKrw,
+    price_krw: computeStorePrice(live.cost_cad_cents, categoryOf.get(product_slug) ?? '', brandOf.get(product_slug) ?? '', {
+      krRetailKrw: retailOf.get(product_slug),
+    }).priceKrw,
   };
 });
 if (kept > 0) console.log(`공식몰에서 본 원가 ${kept}개 옵션은 그 원가로 판매가를 계산한다`);
