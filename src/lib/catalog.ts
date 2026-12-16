@@ -24,9 +24,22 @@ export type { CatalogProduct, CatalogVariant };
  * 클라이언트 컴포넌트에 넘기므로, 남겨 두면 HTML 에 원가가 실려 나간다 (실측 2026-12-06).
  * 스토어는 원가를 쓰지 않는다 — 시드·관리자는 생성 파일을 직접 읽는다.
  */
+/**
+ * 폴로 아동은 공식몰이 Boys · Girls · Baby 로 나눈다. 옷만 봐서는 갈래를 모르고, 같은 이름이
+ * 갈래마다 따로 있으며(`Cable-Knit Cotton Sweater` 는 세 갈래), 사이즈 범위도 다르다
+ * (남아 2T~XL(18/20) · 여아 2T~XL(16) · 베이비 3M~24M). 그래서 이름 뒤에 붙인다 (운영자 2026-12-15).
+ * 표기는 운영자 지정대로 라틴 단수형이다. 이름 자체에 붙여 카드·상세·장바구니·주문이 같은 이름을 쓴다.
+ */
+const KIDS_LINE: Record<string, string> = { boys: 'Boy', girls: 'Girl', baby: 'Baby' };
+
+export function kidsLineOf(slug: string): string | null {
+  const m = /-kids-(boys|girls|baby)$/.exec(slug);
+  return m ? KIDS_LINE[m[1]!]! : null;
+}
+
 const CATALOG: (CatalogProduct & { nameEn: string })[] = GENERATED.map(({ cadCents: _c, costKrw: _k, ...p }) => ({
   ...p,
-  name: koProductName(p.name),
+  name: [koProductName(p.name), kidsLineOf(p.slug)].filter(Boolean).join(' '),
   nameEn: p.name,
   variants: p.variants.map(({ cadCents: _vc, costKrw: _vk, ...v }) => v),
 })) as (CatalogProduct & { nameEn: string })[];

@@ -32,6 +32,7 @@ export function ProductFilterBar({
   onTabChange,
   sort,
   onSortChange,
+  label,
   className,
 }: {
   tabs: CategoryTab[];
@@ -39,6 +40,8 @@ export function ProductFilterBar({
   onTabChange: (value: string | null) => void;
   sort: SortKey;
   onSortChange: (value: SortKey) => void;
+  /** 탭 줄 왼쪽 끝의 이름(`카테고리`). 성별 줄과 함께 쓸 때 두 줄을 구분한다. */
+  label?: string;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -70,6 +73,7 @@ export function ProductFilterBar({
     >
       {/* 카테고리 탭 — 모바일에서는 가로 스크롤 (§8) */}
       {/* 스크롤바는 감춘다 — 레일과 같은 이유다 (2026-09-02). 탭 자체가 넘친다는 단서다 */}
+      {label && <FilterLabel>{label}</FilterLabel>}
       <div className="-mx-1 flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((tab) => {
           const active = activeTab === tab.value;
@@ -141,5 +145,15 @@ export function ProductFilterBar({
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * 필터 줄의 이름 (운영자 요청 2026-12-15). 정보를 싣는 보조 텍스트라 Muted Text(#5d5d5d)다.
+ * 폭을 고정해 성별 줄과 카테고리 줄의 탭이 같은 세로선에서 시작한다.
+ */
+export function FilterLabel({ children }: { children: string }) {
+  return (
+    <span className="flex h-12 w-20 shrink-0 items-center text-meta text-muted-text">{children}</span>
   );
 }

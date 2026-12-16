@@ -95,3 +95,16 @@ describe('mixedByGender · genderTabs — 브랜드 목록 성별 섞기', () =>
     expect(genderTabs([{ gender: 'kids' }, { gender: 'women' }])).toEqual(['women', 'kids']);
   });
 });
+
+describe('kidsLineOf — 폴로 아동 갈래 표기', () => {
+  it('슬러그 끝의 갈래를 Boy / Girl / Baby 로', async () => {
+    const { kidsLineOf, allProducts } = await import('@/lib/catalog');
+    expect(kidsLineOf('polo-cable-knit-cotton-sweater-kids-boys')).toBe('Boy');
+    expect(kidsLineOf('polo-cable-knit-cotton-sweater-kids-girls')).toBe('Girl');
+    expect(kidsLineOf('polo-cable-knit-cotton-sweater-kids-baby')).toBe('Baby');
+    expect(kidsLineOf('canada-goose-crofton-hoodie-kids')).toBeNull();
+    const kids = allProducts().filter((p) => /-kids-(boys|girls|baby)$/.test(p.slug));
+    expect(kids.length).toBeGreaterThan(0);
+    expect(kids.every((p) => / (Boy|Girl|Baby)$/.test(p.name))).toBe(true);
+  });
+});

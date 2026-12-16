@@ -116,7 +116,9 @@ export function ProductOptions({
 
   return (
     <>
-      {/* 색상 — 스와치는 링크다. URL이 바뀌어야 공유했을 때 같은 색이 열린다. */}
+      {/* 색상 — 스와치는 링크다. URL이 바뀌어야 공유했을 때 같은 색이 열린다.
+          `replace` 다 (운영자 요청 2026-12-15). 색을 고를 때마다 히스토리가 쌓이면
+          뒤로가기가 이전 색으로 돌아가서, 목록으로 나가려면 고른 횟수만큼 눌러야 했다. */}
       {product.variants.length > 1 && (
         <div className="mt-8">
           <p className="text-util text-ink">
@@ -127,6 +129,7 @@ export function ProductOptions({
               <Link
                 key={v.sku}
                 href={`/products/${product.slug}?color=${i}`}
+                replace
                 scroll={false}
                 aria-current={i === colorIndex ? 'true' : undefined}
                 className={cn(

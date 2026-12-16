@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ProductFilterBar, type CategoryTab, type SortKey } from './product-filter-bar';
+import { FilterLabel, ProductFilterBar, type CategoryTab, type SortKey } from './product-filter-bar';
 import type { Gender } from '@/lib/nav';
 import { cn } from '@/lib/utils/cn';
 
@@ -68,7 +68,9 @@ export function LinkedFilterBar({
       {genderTabs.length > 0 && (
         // 카테고리 탭과 같은 규격(16px · 웨이트+밑줄)이다. 위아래 두 줄이 같은 문법이어야
         // 둘 다 필터로 읽힌다. 줄 사이 경계는 카테고리 바의 상단 룰이 맡는다.
-        <div role="group" aria-label="성별" className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div role="group" aria-label="성별" className="flex items-center gap-4">
+          <FilterLabel>성별</FilterLabel>
+          <div className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {genderTabs.map((tab) => {
             const active = gender === tab.value;
             return (
@@ -88,6 +90,7 @@ export function LinkedFilterBar({
               </button>
             );
           })}
+          </div>
         </div>
       )}
       <ProductFilterBar
@@ -96,6 +99,7 @@ export function LinkedFilterBar({
         onTabChange={(value) => push({ category: value })}
         sort={sort}
         onSortChange={(value) => push({ sort: value })}
+        label={genderTabs.length > 0 ? '카테고리' : undefined}
       />
     </div>
   );
