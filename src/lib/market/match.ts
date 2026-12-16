@@ -94,6 +94,8 @@ export function normName(s: string): string {
     .toLowerCase()
     .replace(/자켓/g, '재킷')
     .replace(/후드(?!티)/g, '후디')
+    // `스웨터 & 스커트`(우리) = `스웨터 앤 스커트`(랄프로렌 코리아) — 기호가 지워지기 전에 맞춘다
+    .replace(/\s*&\s*|\s+앤\s+|\s+and\s+/g, '앤')
     .replace(/[^0-9a-z가-힣]/g, '');
 }
 
@@ -103,6 +105,24 @@ export function genderOfText(text: string): 'men' | 'women' | null {
   const w = /여성|여자|우먼스|\bWOMEN'?S?\b|\bWOMAN\b/.test(up);
   return m === w ? null : m ? 'men' : 'women';
 }
+
+/**
+ * 아동 갈래 — 폴로 아동은 공식몰이 Boys · Girls · Baby 로 나누고 사이즈 범위가 다르다.
+ * 랄프로렌 코리아 표기: `폴로 키즈 남아 8-18세` · `여아 7-16세` · `랄프 로렌 베이비 여아`.
+ * 베이비가 먼저다 — `베이비 여아` 는 여아가 아니라 베이비 갈래다.
+ */
+export function kidsLineOfText(text: string): 'boys' | 'girls' | 'baby' | null {
+  if (/베이비|\bBABY\b|\d+\s*(?:M|개월)\b/i.test(text)) return 'baby';
+  const b = /남아|\bBOYS?\b/i.test(text);
+  const g = /여아|\bGIRLS?\b/i.test(text);
+  return b === g ? null : b ? 'boys' : 'girls';
+}
+
+/** 아동 상품 표기. 성인 남성 목록이 아동 상품에 붙지 않게(캐나다구스 크로프톤 후디 키즈 ≠ 남성 크로프톤). */
+export const isKidsText = (text: string) =>
+  /키즈|아동|주니어|유아|베이비|남아|여아|\bKIDS?\b|\bYOUTH\b|\bJUNIOR\b|\bBOYS?\b|\bGIRLS?\b|\bBABY\b/i.test(text);
+
+const kidsLineOfSlug = (slug: string) => (slug.match(/-kids-(boys|girls|baby)$/)?.[1] ?? null) as 'boys' | 'girls' | 'baby' | null;
 
 const genderOf = (p: CatalogProduct) => p.gender ?? p.slug.match(/-(men|women)$/)?.[1] ?? null;
 
@@ -162,6 +182,12 @@ export function matchByName(o: Offer, idx: MatchIndex): Match | null {
     if (!title.includes(n.key) || !mentions(o.text, n.product.brand)) continue;
     const pg = genderOf(n.product);
     if ((pg === 'men' || pg === 'women') && pg !== g) continue;
+    // 아동 상품은 판매처가 성인(남성·여성)으로 적고 아동 표기가 없으면 다른 상품이다
+    if (pg === 'kids' && g && !isKidsText(o.title)) continue;
+    // 아동 갈래가 다르면 다른 상품이다(남아 8-18세 숄 카디건 ≠ 베이비 숄 카디건). 판매처가 갈래를 안 적었으면 넘긴다.
+    const pl = kidsLineOfSlug(n.product.slug);
+    const tl = pl ? kidsLineOfText(o.title) : null;
+    if (pl && tl && pl !== tl) continue;
     if (!best.length || n.key.length > best[0].key.length) best = [n];
     else if (n.key.length === best[0].key.length && !best.some((b) => b.product.id === n.product.id)) best.push(n);
   }
@@ -182,15 +208,17 @@ export type RetailRow = {
 };
 
 export function planRetail(matched: { offer: Offer; match: Match }[]): RetailRow[] {
-  const byProduct = new Map<string, { product: CatalogProduct; offers: Offer[] }>();
+  const byProduct = new Map<string, { product: CatalogProduct; offers: Offer[]; byName: boolean }>();
   for (const { offer, match } of matched) {
-    if (offer.overseas || offer.bundle || match.byName) continue;
-    const e = byProduct.get(match.product.id) ?? { product: match.product, offers: [] };
+    // 이름으로 찾은 줄은 공식 판매처 것만 받는다 — 일반 판매처 이름 매칭은 엉뚱한 상품이 많다
+    if (offer.overseas || offer.bundle || (match.byName && offer.official !== true)) continue;
+    const e = byProduct.get(match.product.id) ?? { product: match.product, offers: [], byName: false };
     e.offers.push(offer);
+    if (match.byName) e.byName = true;
     byProduct.set(match.product.id, e);
   }
   const rows: RetailRow[] = [];
-  for (const { product, offers } of byProduct.values()) {
+  for (const { product, offers, byName } of byProduct.values()) {
     const count = new Map<number, Offer[]>();
     for (const o of offers) {
       const v = o.listPriceKrw ?? o.priceKrw;
@@ -198,13 +226,15 @@ export function planRetail(matched: { offer: Offer; match: Match }[]): RetailRow
     }
     // 가장 많이 나온 값. 같으면 큰 값(정가 위로 붙여 파는 곳은 드물고, 할인가는 흔하다).
     const [value, who] = [...count.entries()].sort((a, b) => b[1].length - a[1].length || b[0] - a[0])[0];
-    const official = who.some((o) => o.mall && mentions(o.mall, product.brand));
+    // 네이버 인증 공식 판매처(Apify 표시)이거나 판매처 이름에 브랜드명이 있으면 공식으로 본다
+    const official = who.some((o) => o.official === true || (!!o.mall && mentions(o.mall, product.brand)));
     rows.push({
       product,
       proposedKrw: value,
       agree: who.length,
       sellers: offers.length,
-      confident: who.length >= 2 || official,
+      // 이름으로 찾은 상품은 사람이 확인한다 — 1위가 다른 상품일 수 있다(아톰 후디 → 아톰 SV 후디)
+      confident: !byName && (who.length >= 2 || official),
       malls: [...new Set(who.map((o) => o.mall ?? '?'))],
       capturedAt: who.map((o) => o.capturedAt).sort().at(-1)!,
     });

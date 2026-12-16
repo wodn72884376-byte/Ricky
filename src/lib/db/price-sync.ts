@@ -23,7 +23,7 @@
  * 남아서, 판매가는 30만 원대인데 배송비는 79,000 인 상품이 생겼다(12개 실측). 이제 상품마다 옵션들의
  * 공식 배송비 중 가장 많은 값을 배송비로 쓴다. 사람이 정한 판매가(`price_manual`)면 배송비도 둔다.
  *
- * ## 시세 기준 브랜드 (아크테릭스)
+ * ## 시세 상한 (모든 브랜드, 2026-12-16)
  * 정발가(`kr_retail_krw`)·경쟁사 최저 합계를 `anchors` 로 받아 computeStorePrice 에 넘긴다.
  * 오래된 경쟁가를 거르는 것은 호출부 몫이다.
  *
@@ -59,7 +59,7 @@ export type PriceSyncRow = {
   /** 상품 id 와 지금 DB 배송비(products.shipping_krw) — 배송비를 같이 맞출 때 */
   productId?: string;
   productShippingKrw?: number | null;
-  /** 시세 기준 브랜드의 정발가·경쟁가 */
+  /** 정발가·경쟁가 — 모든 브랜드의 시세 상한 */
   anchors?: PriceAnchors;
 };
 

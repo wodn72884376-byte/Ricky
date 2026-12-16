@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState, useTransition } from 'react';
 import { ADMIN_BUTTON, ADMIN_BUTTON_INVERTED, AdminTable, Td, Th } from '@/components/admin/admin-ui';
 import type { CatalogProduct } from '@/lib/market/match';
 import { isMarketCapture, type MarketCapture } from '@/lib/market/naver-capture';
-import { analyze, type Plan, type PlanProduct } from '@/lib/market/plan';
+import { analyze, analyzeOffers, type Plan, type PlanProduct } from '@/lib/market/plan';
+import { isApifyNaverItems, offersFromApify, type ApifyNaverItem } from '@/lib/market/apify';
 import type { SearchGroup } from '@/lib/market/search-links';
 import { formatKrw } from '@/lib/money';
 import { cn } from '@/lib/utils/cn';
@@ -40,17 +41,26 @@ export function MarketClient({ groups, catalog }: { groups: SearchGroup[]; catal
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
     const captures: MarketCapture[] = [];
+    const apify: ApifyNaverItem[] = [];
     for (const f of Array.from(files)) {
       try {
         const json = JSON.parse(await f.text());
         if (isMarketCapture(json)) captures.push(json);
+        else if (isApifyNaverItems(json)) apify.push(...json);
       } catch {
         /* 아래에서 알린다 */
       }
     }
     setResult(null);
+    // Apify(zen-studio/naver-shopping-scraper)에서 내려받은 결과 JSON. 캡처와 섞여 오면 캡처를 먼저 본다.
+    if (!captures.length && apify.length) {
+      const offers = offersFromApify(apify);
+      setNote(`Apify 결과 ${apify.length.toLocaleString()}개 · 판매처 가격 ${offers.length.toLocaleString()}개를 읽었습니다.`);
+      setPlan(analyzeOffers(offers, catalog));
+      return;
+    }
     if (!captures.length) {
-      setNote('시세수집 파일이 아닙니다. 확장에서 「파일로 저장」한 RICKY-시세-….json 을 골라 주십시오.');
+      setNote('시세수집 파일이 아닙니다. 확장에서 「파일로 저장」한 RICKY-시세-….json 이나 Apify 결과 JSON 을 골라 주십시오.');
       return;
     }
     setNote(`파일 ${captures.length}개 · 카드 ${captures.reduce((n, c) => n + c.cards.length, 0).toLocaleString()}개를 읽었습니다.`);
@@ -101,7 +111,7 @@ export function MarketClient({ groups, catalog }: { groups: SearchGroup[]; catal
         {groups.map((g) => (
           <details key={g.brand} open={g.monthly} className="mt-5 border-b border-outline pb-4">
             <summary className="cursor-pointer text-body font-bold text-ink">
-              {g.ko} <span className="font-normal text-muted-text">{g.links.length}개 · {g.monthly ? '매달 — 판매가가 이 시세를 따릅니다' : '가끔 — 정발가 표시용'}</span>
+              {g.ko} <span className="font-normal text-muted-text">{g.links.length}개 · {g.monthly ? '매달 — 판매가가 이 시세를 따릅니다' : '수집 안 함'}</span>
             </summary>
             <ol className="mt-3 grid gap-x-8 gap-y-1 text-body md:grid-cols-2 xl:grid-cols-3">
               {g.links.map((l) => (
@@ -138,6 +148,9 @@ export function MarketClient({ groups, catalog }: { groups: SearchGroup[]; catal
             ? '확장이 연결되어 있습니다.'
             : '확장 「RICKY 시세수집」이 연결되지 않았습니다. 확장을 새로고침(↻)한 뒤 이 화면을 새로고침하거나, 저장한 파일을 고르십시오.'}
         </p>
+        <p className="mt-1 text-meta text-muted-text">
+          Apify(zen-studio/naver-shopping-scraper) 결과도 받습니다 — 실행 화면의 Export에서 JSON 으로 내려받아 「파일 고르기」로 고르십시오.
+        </p>
         {note && <p role="status" className="mt-3 text-body text-ink">{note}</p>}
       </section>
 
@@ -146,7 +159,7 @@ export function MarketClient({ groups, catalog }: { groups: SearchGroup[]; catal
           {result.ok ? (
             <>
               <p className="text-body text-ink">
-                정발가 {result.retail}개 · 경쟁가 {result.competitors}건을 반영했습니다. 아크테릭스 {result.repriced}개 상품의 판매가를 다시 냈고, 옵션 {result.changedVariants}개가 바뀌었습니다.
+                정발가 {result.retail}개 · 경쟁가 {result.competitors}건을 반영했습니다. {result.repriced}개 상품의 판매가를 다시 냈고, 옵션 {result.changedVariants}개가 바뀌었습니다.
                 {result.manual.length > 0 && ` 판매가를 직접 정한 상품 ${result.manual.length}개는 그대로 뒀습니다.`}
               </p>
               <button
@@ -254,7 +267,7 @@ export function MarketClient({ groups, catalog }: { groups: SearchGroup[]; catal
               <p className="mt-1 text-meta text-muted-text">참고용입니다. 국내 재고 할인은 판매가 상한에 넣지 않습니다.</p>
               <AdminTable head={<><Th>상품</Th><Th>판매처</Th><Th numeric>그쪽 합계</Th><Th numeric>우리 합계</Th></>}>
                 {plan.cheaper.map((x) => (
-                  <tr key={`${x.product.id}|${x.offer.mall}|${x.offer.priceKrw}`} className="border-b border-outline">
+                  <tr key={`${x.product.id}|${x.offer.mall}|${x.offer.title}|${x.offer.priceKrw}`} className="border-b border-outline">
                     <Td>{x.product.name} <span className="text-muted-text">{gLabel(x.product)}</span></Td>
                     <Td>{x.offer.mall ?? '—'}</Td>
                     <Td numeric>{formatKrw(x.offer.priceKrw + (x.offer.shippingKrw ?? 0))}</Td>

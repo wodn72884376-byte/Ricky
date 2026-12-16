@@ -287,7 +287,7 @@ if (missing.length > 8) console.log(`    … 외 ${missing.length - 8}행`);
  * 2026-10-09 사장님 결정: "재고수집은 가격과 색상별 재고를 업데이트하는 것" — PROJECT.md §6.6.
  */
 /*
- * 시세 기준 브랜드(아크테릭스)는 정발가·경쟁가에 맞춘다 (src/lib/pricing computeStorePrice 3).
+ * 모든 브랜드가 정발가·경쟁가를 넘지 않게 내려간다 (src/lib/pricing computeStorePrice 시세 상한, 2026-12-16).
  * 경쟁가는 사람이 같은 상품이라고 확인했고(confirmed), 30일 안에 본 것만, 관부가세 포함가가 아닌
  * 것만 쓴다 — 포함가는 우리(관부가세 별도)와 그대로 비교할 수 없다.
  */

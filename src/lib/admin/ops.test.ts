@@ -85,7 +85,7 @@ describe('월별 매출·마진', () => {
     expect(kstMonth('2026-09-30T14:59:00Z')).toBe('2026-09');
   });
 
-  // 폴로 상의: CA$100 → 원가 100 × 1,000 = 100,000 (배대지 없음) · 목표 15%
+  // 폴로 상의: CA$100 → 원가 100 × 1,000 = 100,000 (배대지 없음) · 목표는 (판매가 + 배송비)의 하한 5%
   const item = (over: Partial<ReportOrder['items'][number]> = {}): ReportOrder['items'][number] => ({
     qty: 1, unit_price_krw: 200_000, cost_snapshot_cad_cents: 10_000, category: 'top', brand_slug: 'polo', ...over,
   });
@@ -100,10 +100,10 @@ describe('월별 매출·마진', () => {
     expect(m).toMatchObject({
       orders: 1, revenueKrw: 220_000, goodsKrw: 200_000, costedRevenueKrw: 220_000,
       feeKrw: 14_586, costKrw: 100_000, freightKrw: 15_000, netKrw: 90_414,
-      targetNetKrw: 30_000, uncostedOrders: 0, unfreightedOrders: 0,
+      targetNetKrw: 11_000, uncostedOrders: 0, unfreightedOrders: 0,
     });
     expect(netMarginRate(m)).toBeCloseTo(90_414 / 220_000);
-    expect(targetNetMarginRate(m)).toBeCloseTo(30_000 / 220_000);
+    expect(targetNetMarginRate(m)).toBeCloseTo(0.05);
   });
 
   it('결제 전·취소·환불은 매출에서 뺀다', () => {
@@ -131,19 +131,11 @@ describe('월별 매출·마진', () => {
     expect(m).toMatchObject({ freightKrw: 0, netKrw: 105_414, unfreightedOrders: 1 });
   });
 
-  it('목표 마진은 판매가 공식과 같다 — 아우터 10%', () => {
-    const [m] = monthlyReport([order({ items: [item({ category: 'outerwear' })] })]);
-    expect(m.targetNetKrw).toBe(20_000);
-  });
-
-  it('아크테릭스(시세 기준)는 (판매가 + 배송비)에 바닥 5% 를 목표로 본다', () => {
-    const [m] = monthlyReport([order({ items: [item({ brand_slug: 'arcteryx', category: 'outerwear' })] })]);
-    expect(m.targetNetKrw).toBe(11_000); // 220,000 × 5%
-  });
-
-  it('캐나다구스·코치는 (판매가 + 배송비)에 6%', () => {
-    const [m] = monthlyReport([order({ items: [item({ brand_slug: 'canada-goose', category: 'outerwear' })] })]);
-    expect(m.targetNetKrw).toBe(13_200); // 220,000 × 6%
+  it('모든 브랜드가 시세를 따르므로 목표는 (판매가 + 배송비)의 하한 5% 다 (2026-12-16)', () => {
+    for (const brand_slug of ['polo', 'arcteryx', 'canada-goose', 'coach']) {
+      const [m] = monthlyReport([order({ items: [item({ brand_slug, category: 'outerwear' })] })]);
+      expect(m.targetNetKrw).toBe(11_000); // 220,000 × 5%
+    }
   });
 
   it('배송비는 상품 금액 비율로 나눠 붙인다', () => {
@@ -153,8 +145,8 @@ describe('월별 매출·마진', () => {
         items: [item({ brand_slug: 'coach', category: 'bag' }), item({ unit_price_krw: 100_000 })],
       }),
     ]);
-    // 코치 (200,000 + 배송비 2/3 13,333.3) × 6% = 12,800 · 폴로 100,000 × 15% = 15,000
-    expect(m.targetNetKrw).toBe(27_800);
+    // 코치 (200,000 + 배송비 2/3 13,333.3) × 5% = 10,666.7 · 폴로 (100,000 + 6,666.7) × 5% = 5,333.3
+    expect(m.targetNetKrw).toBe(16_000);
   });
 
   it('수량을 먼저 곱하고 한 번만 환산한다', () => {

@@ -150,7 +150,7 @@ export function computeNetMargin(input: NetMarginInput): NetMargin {
  *    에서 남긴다(경쟁가 ÷ CAD ≈ 1,075 · 1,085원, 2026-11-07 비교). 상품 마진 10~15% 로는 11개 전부가
  *    6~17% 비쌌다. 이 방식이면 상품만 보면 원가 아래일 수 있다 — **스마트스토어에서 상품마다
  *    배송비를 받아야 한다(묶음배송 할인 없음).** 두 벌에 배송비를 한 번 받으면 두 번째는 손해다.
- * 3) 시세 기준 — 아크테릭스 (2026-12-15 운영자 결정)
+ * 3) 시세 기준 마진 — 아크테릭스 (2026-12-15 운영자 결정)
  *      배송비 포함 순마진 15% 로 계산하되, 합계(판매가 + 배송비)가
  *        - 한국 정발가보다 3% 싸고 (관부가세는 고객이 따로 내므로 세금 없이 비교한다)
  *        - 경쟁사 최저 합계보다 1% 싸도록 낮춘다.
@@ -158,6 +158,14 @@ export function computeNetMargin(input: NetMarginInput): NetMargin {
  *      정발가·경쟁가가 없으면(또는 경쟁가가 오래됐으면 — 호출부가 거른다) 15% 그대로다.
  *    예전엔 상품 마진 10~15% 에 배송비 79,000(실제 운임 약 9,500)을 따로 받아 순마진이 14~25% 였고,
  *    30~60만 원대 후디·자켓이 경쟁사·정발가보다 10~30% 비쌌다.
+ *
+ *
+ * ## 시세 상한 — 모든 브랜드 (2026-12-16 운영자 결정)
+ * 위 1)~3) 으로 낸 합계(판매가 + 배송비)가 정발가 −3% 나 경쟁사 최저 합계 −1% 보다 비싸면 그 값까지
+ * 내린다. 순마진이 5% 아래로 가면 5% 에서 멈춘다. 시세를 따라 **올리지는 않는다.**
+ * 시세가 없으면 1)~3) 의 가격 그대로다. 아크테릭스는 3) 의 규칙이고 나머지는 marketCap 이다(값은 같다).
+ * 순마진은 전부 (판매가 + 배송비) 기준이다 — 받은 배송비 − 실제 운임 추정이 이익에 들어간다.
+ * 그래서 상품 마진 브랜드(폴로 등)의 15% 는 합계로 다시 재면 약 19~20% 다.
  *
  * - 실제 운임은 아직 정해지지 않아 추정치다(estimatedShipCostKrw). 운임표가 나오면 바꾼다.
  * - 환율은 960원 고정이다 (2026-12-15 운영자 결정, 1,000원에서 내림). 시장 환율(약 930원)에
@@ -190,21 +198,31 @@ export const STORE_PRICING = {
   shippingInclusiveMargin: { 'canada-goose': 0.06, coach: 0.06 } as Record<string, number>,
   /** 배송비 포함 마진에서, 이 판매가 이상이면 낮춘 마진을 쓴다 (기본 마진으로 계산한 판매가 기준) */
   premiumTier: { 'canada-goose': { fromKrw: 1_800_000, margin: 0.05 } } as Record<string, { fromKrw: number; margin: number }>,
-  /** 시세(정발가·경쟁가) 기준으로 파는 브랜드 */
+  /** 시세 기준 마진으로 파는 브랜드 — 시세가 없을 때도 배송비 포함 마진으로 계산한다 */
   anchored: {
     arcteryx: { margin: 0.15, floor: 0.05, underRetail: 0.03, underCompetitor: 0.01 },
   } as Record<string, AnchoredRule>,
+  /** 나머지 브랜드의 시세 상한 (2026-12-16 운영자 결정). margin 은 쓰지 않는다 — 기본 가격은 1)·2) 다 */
+  marketCap: { floor: 0.05, underRetail: 0.03, underCompetitor: 0.01 } as Omit<AnchoredRule, 'margin'>,
   /**
    * 실제 운임 추정 (원/점). 우리 배송비 설정(기본 5,000 + 500g당 4,500)에 무게를 넣은 값이다 —
    * 캐나다구스는 파카 2kg, 코치는 가방 900g, 아크테릭스는 자켓 500g 으로 잡았다. 운임표가 나오면 바꾼다.
+   * 폴로·룰루레몬·알로는 의류라 아크테릭스와 같게, 투미·노비스는 캐나다구스와 같게 잡았다(2026-12-16).
    */
-  estimatedShipCostKrw: { 'canada-goose': 23_000, coach: 14_000, arcteryx: 9_500 } as Record<string, number>,
+  estimatedShipCostKrw: {
+    'canada-goose': 23_000, nobis: 23_000, tumi: 23_000, coach: 14_000,
+    arcteryx: 9_500, polo: 9_500, lululemon: 9_500, alo: 9_500,
+  } as Record<string, number>,
   roundToKrw: 100,
 } as const;
 
-/** 시세 기준 브랜드가 판매가를 맞추는 값들 (원). 없으면 null */
+/** 판매가를 맞추는 시세 (원). 없으면 null */
 export type PriceAnchors = {
-  /** 한국 공식몰 정발가 (products.kr_retail_krw) */
+  /**
+   * 한국 정발가 (products.kr_retail_krw). 관부가세 포함 국내 가격이다.
+   * 2026-12-16 운영자 결정: 네이버 쇼핑 국내 판매처 취소선 정가의 다수결이 정본이다(「시세」 반영).
+   * 공식몰 수집(코치·폴로 kr-prices, 아크테릭스 엑셀)은 빈 칸만 채운다.
+   */
   krRetailKrw?: number | null;
   /** 경쟁사 최저 합계 (판매가 + 배송비). 오래된 값은 넘기지 않는다 */
   competitorTotalKrw?: number | null;
@@ -212,11 +230,12 @@ export type PriceAnchors = {
 
 export type StorePrice = {
   costKrw: number;
+  /** (판매가 + 배송비) 기준 순마진 — storeMargin 의 rate 와 같다 */
   marginRate: number;
   priceKrw: number;
   shippingKrw: number;
-  /** 시세 기준 브랜드만: 무엇이 판매가를 정했나 */
-  basis?: 'margin' | 'retail' | 'competitor' | 'floor';
+  /** 무엇이 판매가를 정했나 — 기본 마진 · 정발가 · 경쟁가 · 하한 */
+  basis: 'margin' | 'retail' | 'competitor' | 'floor';
 };
 
 /** 배송비 구간 경계 — competitorShippingKrw 와 같아야 한다 */
@@ -229,7 +248,7 @@ const SHIPPING_BANDS: Array<[number, number]> = [
 /**
  * @param cadCents  공식몰 표시가(세전, CAD cent)
  * @param brandSlug 카탈로그 브랜드 슬러그(`canada-goose` · `coach` …)
- * @param anchors   시세 기준 브랜드(아크테릭스)의 정발가·경쟁가. 다른 브랜드는 보지 않는다
+ * @param anchors   정발가·경쟁가 — 모든 브랜드가 이 값을 넘지 않게 내린다 (시세 상한)
  */
 export function computeStorePrice(
   cadCents: number,
@@ -242,12 +261,16 @@ export function computeStorePrice(
   const keep = 1 - cfg.feeRate;
   const freight = cfg.estimatedShipCostKrw[brandSlug] ?? 0;
 
+  const ctx = { costKrw, keep, freight, category, brandSlug, cfg };
   const anchored = cfg.anchored[brandSlug];
+  if (anchored) return capToMarket(splitTotal(totalForMargin(anchored.margin, ctx), ctx), anchored, anchors, ctx);
+
   const inclusive = cfg.shippingInclusiveMargin[brandSlug];
-  if (inclusive === undefined && !anchored) {
+  const rule = cfg.marketCap;
+  if (inclusive === undefined) {
     const marginRate = cfg.marginByCategory[category] ?? cfg.defaultMarginRate;
     const priceKrw = ceilTo(costKrw / (keep - marginRate), cfg.roundToKrw);
-    return { costKrw, marginRate, priceKrw, shippingKrw: competitorShippingKrw(brandSlug, category, priceKrw) };
+    return capToMarket({ priceKrw, shippingKrw: competitorShippingKrw(brandSlug, category, priceKrw) }, rule, anchors, ctx);
   }
 
   /*
@@ -268,44 +291,51 @@ export function computeStorePrice(
     return best!;
   };
 
-  if (anchored) return anchoredPrice(anchored, anchors, { costKrw, keep, freight, category, brandSlug, cfg });
-
-  let marginRate = inclusive!;
-  let r = solve(marginRate);
+  let r = solve(inclusive);
   const tier = cfg.premiumTier[brandSlug];
-  if (tier && r.priceKrw >= tier.fromKrw) {
-    marginRate = tier.margin;
-    r = solve(marginRate);
+  if (tier && r.priceKrw >= tier.fromKrw) r = solve(tier.margin);
+  return capToMarket(r, rule, anchors, ctx);
+}
+
+type PriceCtx = { costKrw: number; keep: number; freight: number; category: string; brandSlug: string; cfg: typeof STORE_PRICING };
+
+/** 합계(판매가 + 배송비)가 이 순마진이 되는 가장 낮은 합계 */
+const totalForMargin = (margin: number, { costKrw, freight, keep, cfg }: PriceCtx) =>
+  ceilTo((costKrw + freight) / (keep - margin), cfg.roundToKrw);
+
+/** 합계의 (판매가 + 배송비) 기준 순마진 */
+const rateOfTotal = (total: number, { costKrw, freight, keep }: PriceCtx) =>
+  Math.round(((total * keep - costKrw - freight) / total) * 10_000) / 10_000;
+
+/**
+ * 합계를 판매가와 배송비로 나눈다.
+ * 배송비 구간이 판매가 40만 원에서 30,000 → 79,000 으로 뛰어서, 판매가로 풀면 합계 430,000~479,100 이
+ * 만들어지지 않는다 — 시세가 그 사이에 있으면 47.9만 원으로 밀려 올라간다(Atom Hoody 실측). 그래서
+ * **가장 높은 배송비 구간부터 맞춰 보고, 판매가가 그 구간 아래로 떨어지면 한 단계 낮은 배송비로 받는다**
+ * (예: 410,800 + 30,000). 캐나다구스·노비스처럼 배송비가 고정이면 어느 구간이든 같다.
+ */
+function splitTotal(total: number, { brandSlug, category, cfg }: PriceCtx): { priceKrw: number; shippingKrw: number } {
+  for (const [lo] of [...SHIPPING_BANDS].reverse()) {
+    const ship = competitorShippingKrw(brandSlug, category, lo);
+    if (total - ship >= lo) return { priceKrw: total - ship, shippingKrw: ship };
   }
-  return { costKrw, marginRate, ...r };
+  const ship = competitorShippingKrw(brandSlug, category, 0);
+  return { priceKrw: Math.max(total - ship, cfg.roundToKrw), shippingKrw: ship };
 }
 
 /**
- * 시세 기준 판매가 — computeStorePrice 3)
- *
- * 합계(판매가 + 배송비)를 먼저 정하고 나눈다. 배송비 구간이 판매가 40만 원에서 30,000 → 79,000 으로
- * 뛰어서, 판매가로 풀면 합계 430,000~479,100 이 만들어지지 않는다 — 시세가 그 사이에 있으면
- * 47.9만 원으로 밀려 올라간다(Atom Hoody 실측). 그래서 **가장 높은 배송비 구간부터 맞춰 보고,
- * 판매가가 그 구간 아래로 떨어지면 한 단계 낮은 배송비로 받는다** (예: 410,800 + 30,000).
+ * 시세 상한 — 합계가 정발가 −3% · 경쟁사 최저 합계 −1% 중 낮은 값보다 비싸면 그 값까지 내린다.
+ * 내리다가 순마진이 하한 아래로 가면 하한에서 멈춘다(그 상품은 시세를 못 맞춘다).
+ * 기본 가격이 이미 하한 근처(캐나다구스 5% 구간)면 하한 가격이 더 비쌀 수 있다 — 그때는 기본 가격 그대로다.
  */
-function anchoredPrice(
-  rule: AnchoredRule,
+function capToMarket(
+  base: { priceKrw: number; shippingKrw: number },
+  rule: Omit<AnchoredRule, 'margin'>,
   anchors: PriceAnchors,
-  ctx: { costKrw: number; keep: number; freight: number; category: string; brandSlug: string; cfg: typeof STORE_PRICING },
+  ctx: PriceCtx,
 ): StorePrice {
-  const { costKrw, keep, freight, category, brandSlug, cfg } = ctx;
-  const totalFor = (margin: number) => ceilTo((costKrw + freight) / (keep - margin), cfg.roundToKrw);
-  const rateOf = (total: number) => Math.round(((total * keep - costKrw - freight) / total) * 10_000) / 10_000;
-  const split = (total: number) => {
-    for (const [lo] of [...SHIPPING_BANDS].reverse()) {
-      const ship = competitorShippingKrw(brandSlug, category, lo);
-      if (total - ship >= lo) return { priceKrw: total - ship, shippingKrw: ship };
-    }
-    const ship = competitorShippingKrw(brandSlug, category, 0);
-    return { priceKrw: Math.max(total - ship, cfg.roundToKrw), shippingKrw: ship };
-  };
-
-  const base = totalFor(rule.margin);
+  const { costKrw, cfg } = ctx;
+  const baseTotal = base.priceKrw + base.shippingKrw;
   const caps: Array<['retail' | 'competitor', number]> = [];
   if (anchors.krRetailKrw && anchors.krRetailKrw > 0)
     caps.push(['retail', floorTo(anchors.krRetailKrw * (1 - rule.underRetail), cfg.roundToKrw)]);
@@ -313,29 +343,19 @@ function anchoredPrice(
     caps.push(['competitor', floorTo(anchors.competitorTotalKrw * (1 - rule.underCompetitor), cfg.roundToKrw)]);
   const cap = caps.reduce<['retail' | 'competitor', number] | null>((x, y) => (!x || y[1] < x[1] ? y : x), null);
 
-  if (!cap || base <= cap[1]) return { costKrw, marginRate: rule.margin, ...split(base), basis: 'margin' };
-  if (rateOf(cap[1]) >= rule.floor) return { costKrw, marginRate: rateOf(cap[1]), ...split(cap[1]), basis: cap[0] };
-  return { costKrw, marginRate: rule.floor, ...split(totalFor(rule.floor)), basis: 'floor' };
-}
-
-/** 순마진을 (판매가 + 배송비)에 매기는 브랜드인가 (캐나다구스·코치·시세 기준 아크테릭스) */
-export function isShippingInclusive(brandSlug: string, cfg = STORE_PRICING): boolean {
-  return cfg.shippingInclusiveMargin[brandSlug] !== undefined || cfg.anchored[brandSlug] !== undefined;
+  if (!cap || baseTotal <= cap[1]) return { costKrw, marginRate: rateOfTotal(baseTotal, ctx), ...base, basis: 'margin' };
+  if (rateOfTotal(cap[1], ctx) >= rule.floor) return { costKrw, marginRate: rateOfTotal(cap[1], ctx), ...splitTotal(cap[1], ctx), basis: cap[0] };
+  const floorTotal = totalForMargin(rule.floor, ctx);
+  if (floorTotal >= baseTotal) return { costKrw, marginRate: rateOfTotal(baseTotal, ctx), ...base, basis: 'floor' };
+  return { costKrw, marginRate: rule.floor, ...splitTotal(floorTotal, ctx), basis: 'floor' };
 }
 
 /**
- * 이 상품의 목표 순마진율 — computeStorePrice 가 판매가를 정할 때 쓰는 값과 같다.
- * 배송비 포함 브랜드는 (판매가 + 배송비)에, 나머지는 판매가에 곱하는 비율이다.
- * 캐나다구스 할증 구간은 판매가(5% 로 계산한 값)로 판정하므로 여기서도 판매가를 받는다.
- * 시세 기준 브랜드는 시세가 판매가를 정하므로 **바닥(5%)** 을 목표로 본다 — 그 아래만 경고한다.
+ * 이 상품의 목표 순마진율 — (판매가 + 배송비) 기준. 모든 브랜드가 시세를 따르므로(2026-12-16)
+ * **하한(5%)** 을 목표로 본다 — 그 아래만 경고한다. 시세가 없을 때의 기본 가격은 이보다 높다.
  */
-export function targetMarginRate(priceKrw: number, category: string, brandSlug: string, cfg = STORE_PRICING): number {
-  const anchored = cfg.anchored[brandSlug];
-  if (anchored) return anchored.floor;
-  const inclusive = cfg.shippingInclusiveMargin[brandSlug];
-  if (inclusive === undefined) return cfg.marginByCategory[category] ?? cfg.defaultMarginRate;
-  const tier = cfg.premiumTier[brandSlug];
-  return tier && priceKrw >= tier.fromKrw ? tier.margin : inclusive;
+export function targetMarginRate(brandSlug: string, cfg = STORE_PRICING): number {
+  return (cfg.anchored[brandSlug] ?? cfg.marketCap).floor;
 }
 
 export type StoreMargin = {
@@ -352,11 +372,8 @@ export type StoreMargin = {
 /**
  * 지금 판매가·배송비·원가로 남는 순이익 — 관리자 상품 목록에서 판매가를 고칠 때 바로 보여 준다.
  *
- * computeStorePrice 를 거꾸로 푼 것이라, **공식 판매가를 넣으면 목표 마진이 그대로 나온다.**
- *   상품 마진 브랜드:   순이익 = 판매가 × (1 − 수수료) − 원가,             비율 = 순이익 ÷ 판매가
- *     (배송비는 받은 만큼 운임으로 나간다고 본다 — 운임이 정해지면 바꾼다)
- *   배송비 포함 브랜드: 순이익 = (판매가 + 배송비) × (1 − 수수료) − 원가 − 실제 운임 추정,
- *                       비율 = 순이익 ÷ (판매가 + 배송비)
+ * computeStorePrice 를 거꾸로 푼 것이라, **공식 판매가를 넣으면 공식의 marginRate 가 그대로 나온다.**
+ *   순이익 = (판매가 + 배송비) × (1 − 수수료) − 원가 − 실제 운임 추정,  비율 = 순이익 ÷ (판매가 + 배송비)
  */
 export function storeMargin(
   input: { priceKrw: number; shippingKrw: number; cadCents: number; category: string; brandSlug: string },
@@ -364,21 +381,12 @@ export function storeMargin(
 ): StoreMargin {
   const costKrw = Math.round((input.cadCents / 100 + cfg.handlingCad) * cfg.cadKrwRate);
   const keep = 1 - cfg.feeRate;
-  if (!isShippingInclusive(input.brandSlug, cfg)) {
-    const netKrw = Math.round(input.priceKrw * keep - costKrw);
-    return {
-      costKrw,
-      netKrw,
-      rate: input.priceKrw > 0 ? netKrw / input.priceKrw : 0,
-      targetRate: targetMarginRate(input.priceKrw, input.category, input.brandSlug, cfg),
-    };
-  }
   const revenue = input.priceKrw + input.shippingKrw;
   const netKrw = Math.round(revenue * keep - costKrw - (cfg.estimatedShipCostKrw[input.brandSlug] ?? 0));
   return {
     costKrw,
     netKrw,
     rate: revenue > 0 ? netKrw / revenue : 0,
-    targetRate: targetMarginRate(input.priceKrw, input.category, input.brandSlug, cfg),
+    targetRate: targetMarginRate(input.brandSlug, cfg),
   };
 }

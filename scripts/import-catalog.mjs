@@ -1092,7 +1092,10 @@ for (const p of others) {
       converted++;
     }
 
-    const { costKrw, priceKrw, shippingKrw } = priceFromCad(c.priceCad, p.category, p.brandSlug);
+    // 정발가가 있으면 그 아래로 맞춘다 — 모든 브랜드 시세 상한 (2026-12-16, src/lib/pricing)
+    const { costKrw, priceKrw, shippingKrw } = priceFromCad(c.priceCad, p.category, p.brandSlug, {
+      krRetailKrw: krPrices[productSlug]?.krw ?? null,
+    });
     if (variants.length === 0) leadShippingKrw = shippingKrw;
     variants.push({
       color: c.label,
@@ -1324,7 +1327,7 @@ const header = `/**
  *   - originCountry: 실물 라벨 또는 그 상품의 공식몰 표기(규칙 5). 없으면 null. 브랜드 국적으로 추정 금지.
  *     캐나다산이 아니면 CKFTA 관세 면제를 받을 수 없다 (PROJECT.md §3.3).
  *   - weightG: 배송비 산정에 필요하다. 실측하거나 공식몰 스펙에서 가져온다.
- *   - krRetailKrw: 아크테릭스만 있다. 나머지는 한국 정발가 확인 후 채운다.
+ *   - krRetailKrw: 아크테릭스(가격표 엑셀)·코치·폴로(kr-prices.json)만 있다. 판매가가 이 값 −3% 를 넘지 않는다.
  *   - shippingKrw: 경쟁사식 배송비(computeStorePrice)다. 실제 운임이 정해지면 바꾼다.
  *   - smartstoreUrl: scripts/smartstore-urls.json 에 채운다. 없으면 구매 버튼 대신 안내가 뜬다.
  *     색상마다 스토어 상품을 따로 등록했으면 byColor 로 적는다 — 그러면 고객이 색을 다시 안 고른다.

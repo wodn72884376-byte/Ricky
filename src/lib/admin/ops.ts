@@ -5,7 +5,7 @@
  * 금액은 전부 정수다 — CAD 는 cent, KRW 는 원 (규칙 2).
  */
 
-import { STORE_PRICING, isShippingInclusive, targetMarginRate } from '@/lib/pricing';
+import { STORE_PRICING, targetMarginRate } from '@/lib/pricing';
 
 // ── 금액 입력 ────────────────────────────────────────────────────────────────
 
@@ -335,16 +335,15 @@ export function monthlyReport(orders: ReportOrder[], cfg = STORE_PRICING): Month
     else freight = Math.round((o.freight_cad_cents / 100) * fx);
 
     /*
-     * 목표 순이익 — 판매가 공식이 노린 값. 배송비는 상품 금액 비율로 나눠 붙인다.
-     * 배송비 포함 브랜드는 (판매가 + 배송비)에, 나머지는 판매가에 목표율을 곱한다(computeStorePrice).
+     * 목표 순이익 — 판매가 공식의 하한(5%)을 (판매가 + 배송비)에 곱한다(targetMarginRate).
+     * 모든 브랜드가 시세를 따르므로(2026-12-16) 시세에 맞춰 내린 상품도 이 아래로는 가지 않는다.
+     * 배송비는 상품 금액 비율로 나눠 붙인다.
      */
     let target = 0;
     for (const it of o.items) {
       const g = goodsOf(it);
       const share = goods > 0 ? (o.shipping_krw * g) / goods : 0;
-      const brand = it.brand_slug ?? '';
-      const base = isShippingInclusive(brand, cfg) ? g + share : g;
-      target += base * targetMarginRate(it.unit_price_krw, it.category ?? '', brand, cfg);
+      target += (g + share) * targetMarginRate(it.brand_slug ?? '', cfg);
     }
 
     m.costedRevenueKrw += o.total_krw;

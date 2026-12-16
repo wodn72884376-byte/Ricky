@@ -122,9 +122,9 @@ export const EMPTY_DEFAULTS: FormDefaults = {
   publish: 'draft',
 };
 
-/** 시세 기준 브랜드에서 무엇이 판매가를 정했나 (computeStorePrice basis) */
+/** 무엇이 판매가를 정했나 (computeStorePrice basis) */
 const BASIS_LABEL = {
-  margin: '순마진 15% (시세보다 쌈)',
+  margin: '기본 마진 (시세보다 쌈)',
   retail: '정발가 −3%',
   competitor: '경쟁사 최저 −1%',
   floor: '바닥 5% — 시세 못 맞춤',
@@ -181,7 +181,7 @@ export function ProductForm({
     variantCount: number;
     slug: string;
     priceManual?: boolean;
-    /** 확인된 30일 이내 경쟁사 최저 합계 — 시세 기준 브랜드(아크테릭스)의 상한 */
+    /** 확인된 30일 이내 경쟁사 최저 합계 — 판매가 상한 */
     competitorTotalKrw?: number | null;
   };
 }) {
@@ -197,7 +197,7 @@ export function ProductForm({
   // ── 실시간 산출 ───────────────────────────────────────────────
   const cadCents = Math.round(num(calc.unitCostCad) * 100);
   const repricing = cadCents > 0;
-  // 시세 기준 브랜드(아크테릭스)는 정발가·경쟁가에 맞춘다 — 저장 액션·재고 적재와 같은 값을 넘긴다
+  // 정발가·경쟁가를 넘지 않게 맞춘다(모든 브랜드) — 저장 액션·재고 적재와 같은 값을 넘긴다
   const store = computeStorePrice(Math.max(cadCents, 0), calc.category, calc.brandSlug, {
     krRetailKrw: num(calc.krRetailKrw) || null,
     competitorTotalKrw: current?.competitorTotalKrw ?? null,
@@ -633,7 +633,7 @@ export function ProductForm({
                   <>
                     <Line label="매입가" value={formatCad(cadCents + STORE_PRICING.handlingCad * 100)} />
                     <Line label={`원화 원가 (환율 ${STORE_PRICING.cadKrwRate.toLocaleString('ko-KR')}원)`} value={formatKrw(store.costKrw)} />
-                    <Line label="목표 순마진" value={`${(store.marginRate * 100).toFixed(1)}%`} />
+                    <Line label="공식 순마진" value={`${(store.marginRate * 100).toFixed(1)}%`} />
                     {store.basis && <Line label="판매가 기준" value={BASIS_LABEL[store.basis]} />}
                   </>
                 ) : (

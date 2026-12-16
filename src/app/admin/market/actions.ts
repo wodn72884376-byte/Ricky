@@ -10,7 +10,7 @@ import { createClient } from '@/lib/supabase/server';
  *
  *   정발가 → products.kr_retail_krw
  *   경쟁가 → competitor_prices (사람이 확인함 = confirmed)
- *   그다음 시세를 따르는 브랜드(아크테릭스) 상품의 판매가·배송비를 공식으로 다시 낸다.
+ *   그다음 그 상품들의 판매가·배송비를 공식으로 다시 낸다 — 모든 브랜드가 시세를 넘지 않게 내린다(2026-12-16).
  *   직접 정한 판매가(price_manual)는 건드리지 않는다.
  *
  * 값은 브라우저가 해석해 보낸 것이다 — 여기서 다시 검사한다.
@@ -105,7 +105,7 @@ export async function applyMarket(retail: RetailInput[], competitors: Competitor
   let changedVariants = 0;
   const manual: string[] = [];
   for (const id of ids) {
-    const r = await repriceProduct(supabase, id, { onlyAnchored: true });
+    const r = await repriceProduct(supabase, id);
     if (!r.ok) continue;
     if (r.skipped === 'manual') manual.push(id);
     if (r.skipped) continue;

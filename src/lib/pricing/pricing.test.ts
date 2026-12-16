@@ -7,6 +7,7 @@ import {
   storeMargin,
   computeSalePrice,
   STORE_PRICING,
+  targetMarginRate,
 } from '@/lib/pricing';
 
 const CAD_KRW = 1000;
@@ -90,14 +91,18 @@ describe('스마트스토어 판매가 — 환율 960원 고정 · GST 환급 ·
   it('아우터는 순마진 10%: 원가 ÷ 0.8337', async () => {
     const { computeStorePrice } = await import('@/lib/pricing');
     // CAD 900 × 960 = 864,000원 → ÷ (1 − 0.0663 − 0.1) = 1,036,344 → 1,036,400
-    expect(computeStorePrice(90_000, 'outerwear', 'polo')).toEqual({ costKrw: 864_000, marginRate: 0.1, priceKrw: 1_036_400, shippingKrw: 79_000 });
+    // marginRate 는 (판매가 + 배송비) 기준이다: (1,115,400 × 0.9337 − 864,000 − 9,500) ÷ 1,115,400
+    expect(computeStorePrice(90_000, 'outerwear', 'polo')).toEqual({
+      costKrw: 864_000, marginRate: 0.1506, priceKrw: 1_036_400, shippingKrw: 79_000, basis: 'margin',
+    });
   });
 
   it('상의·가방·소품은 순마진 15%: 원가 ÷ 0.7837', async () => {
     const { computeStorePrice } = await import('@/lib/pricing');
     // CAD 128 × 960 = 122,880원 → ÷ 0.7837 = 156,794.7 → 156,800
     expect(computeStorePrice(12_800, 'top').priceKrw).toBe(156_800);
-    expect(computeStorePrice(12_800, 'bag').marginRate).toBe(0.15);
+    // 운임 추정이 없는 브랜드는 배송비가 그대로 이익으로 잡힌다
+    expect(computeStorePrice(12_800, 'bag').basis).toBe('margin');
   });
 
   it('수수료를 떼고 나면 정한 마진이 남는다', async () => {
@@ -124,14 +129,16 @@ describe('배송비 포함 마진 — 캐나다구스·코치 6%', () => {
     // 원가 1,795 × 960 = 1,723,200 + 운임 23,000 = 1,746,200
     // 6%: ÷0.8737 − 99,000 = 1,899,700 (180만 이상) → 5%: ÷0.8837 − 99,000 = 1,877,010 → 1,877,100
     expect(computeStorePrice(179_500, 'outerwear', 'canada-goose')).toEqual({
-      costKrw: 1_723_200, marginRate: 0.05, priceKrw: 1_877_100, shippingKrw: 99_000,
+      costKrw: 1_723_200, marginRate: 0.05, priceKrw: 1_877_100, shippingKrw: 99_000, basis: 'margin',
     });
   });
 
   it('캐나다구스 180만 원 아래는 6%: Garson Vest CAD 650', async () => {
     const { computeStorePrice } = await import('@/lib/pricing');
     // (624,000 + 23,000) ÷ 0.8737 − 99,000 = 641,529 → 641,600
-    expect(computeStorePrice(65_000, 'outerwear', 'canada-goose')).toMatchObject({ marginRate: 0.06, priceKrw: 641_600, shippingKrw: 99_000 });
+    const p = computeStorePrice(65_000, 'outerwear', 'canada-goose');
+    expect(p).toMatchObject({ priceKrw: 641_600, shippingKrw: 99_000 });
+    expect(p.marginRate).toBeCloseTo(0.06, 3);
   });
 
   it('판매가 + 배송비 기준으로 순마진이 남는다', async () => {
@@ -140,8 +147,8 @@ describe('배송비 포함 마진 — 캐나다구스·코치 6%', () => {
       const p = computeStorePrice(cad, 'outerwear', brand);
       const rev = p.priceKrw + p.shippingKrw;
       const net = (rev * (1 - STORE_PRICING.feeRate) - p.costKrw - STORE_PRICING.estimatedShipCostKrw[brand]!) / rev;
-      expect(net).toBeGreaterThanOrEqual(p.marginRate - 1e-9);
-      expect(net).toBeLessThan(p.marginRate + 0.002);
+      expect(net).toBeGreaterThanOrEqual(0.05 - 1e-9);
+      expect(net).toBeCloseTo(p.marginRate, 3);
     }
   });
 
@@ -150,19 +157,20 @@ describe('배송비 포함 마진 — 캐나다구스·코치 6%', () => {
     expect(computeStorePrice(19_900, 'bag', 'coach')).toMatchObject({ priceKrw: 200_100, shippingKrw: 49_000 });
   });
 
-  it('다른 브랜드 가방은 상품 마진 15% 그대로', async () => {
+  it('다른 브랜드 가방은 상품 마진 15% 그대로 — 합계 기준으로 재면 배송비 이익까지 들어간다', async () => {
     const { computeStorePrice } = await import('@/lib/pricing');
-    expect(computeStorePrice(19_900, 'bag', 'tumi')).toMatchObject({ marginRate: 0.15, priceKrw: 243_800, shippingKrw: 49_000 });
+    // 191,040 ÷ 0.7837 = 243,800 · 합계 292,800 → (292,800 × 0.9337 − 191,040 − 23,000) ÷ 292,800
+    expect(computeStorePrice(19_900, 'bag', 'tumi')).toMatchObject({ marginRate: 0.2027, priceKrw: 243_800, shippingKrw: 49_000 });
   });
 });
 
 describe('storeMargin — 관리자 목록의 순마진', () => {
-  it('공식 판매가를 넣으면 목표 마진이 나온다 — 아우터 10%', () => {
+  it('공식 판매가를 넣으면 공식의 marginRate 가 나온다 — 목표는 하한 5%', () => {
     const p = computeStorePrice(44800, 'outerwear', 'polo');
     const m = storeMargin({ priceKrw: p.priceKrw, shippingKrw: p.shippingKrw, cadCents: 44800, category: 'outerwear', brandSlug: 'polo' });
     expect(m.costKrw).toBe(430_080);
-    expect(m.rate).toBeCloseTo(0.1, 3);
-    expect(m.targetRate).toBe(0.1);
+    expect(m.rate).toBeCloseTo(p.marginRate, 3);
+    expect(m.targetRate).toBe(0.05);
   });
 
   it('캐나다구스는 배송비·운임까지 넣고 6%', () => {
@@ -172,8 +180,8 @@ describe('storeMargin — 관리자 목록의 순마진', () => {
   });
 
   it('판매가를 원가 아래로 내리면 음수', () => {
-    const m = storeMargin({ priceKrw: 400000, shippingKrw: 79000, cadCents: 44800, category: 'outerwear', brandSlug: 'polo' });
-    expect(m.netKrw).toBe(Math.round(400000 * 0.9337 - 430_080));
+    const m = storeMargin({ priceKrw: 340000, shippingKrw: 30000, cadCents: 44800, category: 'outerwear', brandSlug: 'polo' });
+    expect(m.netKrw).toBe(Math.round(370000 * 0.9337 - 430_080 - 9_500));
     expect(m.rate).toBeLessThan(0);
   });
 });
@@ -240,5 +248,62 @@ describe('시세 기준 — 아크테릭스 (2026-12-15)', () => {
     const m = storeMargin({ ...p, cadCents: 52_000, category: 'outerwear', brandSlug: 'arcteryx' });
     expect(m.rate).toBeCloseTo(p.marginRate, 3);
     expect(m.targetRate).toBe(0.05);
+  });
+});
+
+describe('시세 상한 — 모든 브랜드 (2026-12-16)', () => {
+  const net = (p: { priceKrw: number; shippingKrw: number; costKrw: number }, freight: number) => {
+    const total = p.priceKrw + p.shippingKrw;
+    return (total * (1 - STORE_PRICING.feeRate) - p.costKrw - freight) / total;
+  };
+
+  it('시세가 없으면 지금 가격 그대로다', () => {
+    expect(computeStorePrice(44_800, 'outerwear', 'polo', {})).toMatchObject({ priceKrw: 515_900, basis: 'margin' });
+  });
+
+  it('정발가보다 비싸면 정발가 −3% 로 내린다 — 폴로 니트 정발 499,000', () => {
+    // 기본 15%: 원가 34,000 × 9.6 = 326,400 ÷ 0.7837 = 416,500 + 79,000 = 495,500 (정발가 −3% 484,000 초과)
+    const p = computeStorePrice(34_000, 'top', 'polo', { krRetailKrw: 499_000 });
+    expect(p.priceKrw + p.shippingKrw).toBe(484_000);
+    expect(p).toMatchObject({ priceKrw: 405_000, shippingKrw: 79_000, basis: 'retail' });
+    expect(net(p, 9_500)).toBeCloseTo(p.marginRate, 3);
+  });
+
+  it('경쟁가 −1% 가 더 낮으면 그쪽이다 — 룰루레몬', () => {
+    const p = computeStorePrice(14_800, 'top', 'lululemon', { krRetailKrw: 239_000, competitorTotalKrw: 200_000 });
+    expect(p.priceKrw + p.shippingKrw).toBe(198_000);
+    expect(p.basis).toBe('competitor');
+  });
+
+  it('내리다가 5% 아래로 가면 5% 에서 멈춘다 — 폴로 재킷 정발 899,000', () => {
+    const p = computeStorePrice(85_000, 'outerwear', 'polo', { krRetailKrw: 899_000 });
+    expect(p.basis).toBe('floor');
+    expect(p.marginRate).toBe(0.05);
+    expect(net(p, 9_500)).toBeGreaterThanOrEqual(0.05 - 1e-9);
+    expect(p.priceKrw + p.shippingKrw).toBeGreaterThan(Math.floor((899_000 * 0.97) / 100) * 100);
+  });
+
+  it('시세가 더 비싸도 올리지 않는다', () => {
+    expect(computeStorePrice(44_800, 'outerwear', 'polo', { krRetailKrw: 2_000_000 })).toMatchObject({ priceKrw: 515_900, basis: 'margin' });
+  });
+
+  it('캐나다구스 5% 구간처럼 이미 하한이면 그대로다 — 하한 가격이 더 비싸도 올리지 않는다', () => {
+    const base = computeStorePrice(179_500, 'outerwear', 'canada-goose');
+    const p = computeStorePrice(179_500, 'outerwear', 'canada-goose', { krRetailKrw: 1_500_000 });
+    expect(p.priceKrw + p.shippingKrw).toBeLessThanOrEqual(base.priceKrw + base.shippingKrw);
+    expect(p.basis).toBe('floor');
+  });
+
+  it('코치도 6% 에서 5% 까지만 내려간다', () => {
+    const p = computeStorePrice(32_000, 'bag', 'coach', { krRetailKrw: 300_000 });
+    expect(p.basis).toBe('floor');
+    expect(net(p, 14_000)).toBeGreaterThanOrEqual(0.05 - 1e-9);
+  });
+
+  it('하한은 브랜드마다 5% — 목표 순마진도 같다', () => {
+    for (const b of ['polo', 'lululemon', 'alo', 'tumi', 'nobis', 'coach', 'canada-goose', 'arcteryx']) {
+      expect(targetMarginRate(b)).toBe(0.05);
+      expect(STORE_PRICING.estimatedShipCostKrw[b]).toBeGreaterThan(0);
+    }
   });
 });

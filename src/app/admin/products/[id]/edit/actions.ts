@@ -98,7 +98,7 @@ export async function updateProduct(
     return { status: 'error', message: '이 상품의 옵션을 읽지 못했습니다.' };
   }
 
-  // 시세 기준 브랜드(아크테릭스)는 정발가·경쟁가에 맞춘다 — 수정 화면 미리보기·재고 적재와 같은 값
+  // 정발가·경쟁가를 넘지 않게 맞춘다(모든 브랜드) — 수정 화면 미리보기·재고 적재와 같은 값
   const priced = repricing
     ? computeStorePrice(
         Math.round(Number(input.unitCostCad) * 100),

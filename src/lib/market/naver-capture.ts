@@ -49,6 +49,11 @@ export type Offer = {
   capturedAt: string;
   /** 매칭용 원문(상품명·글자 전부). */
   text: string;
+  /**
+   * 네이버가 인증한 브랜드 공식 판매처인가 (Apify 결과의 `officialCertifiedMallType` · `isOfficialMall`).
+   * 판매처 이름에 브랜드명이 없어도(`더현대` 아님, `TUMI 투미` 같은 공식몰) 정발가 근거로 본다. 캡처에는 없다.
+   */
+  official?: boolean;
 };
 
 const PRICE_G = /(\d{1,3}(?:,\d{3})+)\s*원/g;

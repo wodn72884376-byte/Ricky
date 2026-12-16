@@ -17,7 +17,7 @@ export const metadata = { title: '시세' };
  * 2) 확장 「RICKY 시세수집」이 사장님이 본 네이버 쇼핑 화면을 모은다(스크래핑/price-extension).
  * 3) 이 화면이 확장에서 바로 불러온다(파일로 저장한 것을 끌어다 놓아도 된다).
  *    해석·매칭은 브라우저에서 한다 — 캡처는 수 MB 라 서버로 보내지 않는다.
- * 4) 체크한 줄만 반영 → 아크테릭스 판매가를 다시 낸다 (actions.ts).
+ * 4) 체크한 줄만 반영 → 그 상품들의 판매가를 다시 낸다 (actions.ts). 모든 브랜드가 시세를 넘지 않게 내린다.
  *
  * 원가·마진과 같이 관리자 전용이다 (CLAUDE.md 규칙 1).
  */
@@ -25,7 +25,7 @@ export default async function AdminMarketPage() {
   const header = (
     <AdminHeader
       title="시세"
-      lead="네이버 쇼핑에서 본 정발가·경쟁가를 불러와 반영합니다. 아크테릭스 판매가는 이 값을 따릅니다."
+      lead="네이버 쇼핑에서 본 정발가·경쟁가를 불러와 반영합니다. 판매가가 정발가 −3%·경쟁가 −1% 보다 비싸면 그 값까지 내립니다(순마진 5% 하한)."
     />
   );
   if (!hasSupabaseEnv()) return <>{header}<NoDatabase what="시세" /></>;

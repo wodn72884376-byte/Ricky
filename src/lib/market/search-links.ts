@@ -3,19 +3,19 @@
  * 상품을 등록하거나 지우면 목록도 따라 바뀐다(관리자 「시세」 화면이 매번 DB 에서 그린다).
  *
  * 남녀 이름이 같은 상품은 검색 한 번이면 둘 다 나온다 — 이름으로 묶는다.
- * 아크테릭스가 먼저다: 판매가가 시세를 따르는 브랜드는 아크테릭스뿐이다(computeStorePrice 3).
- * 나머지는 정발가(스토어의 취소선 가격)만 채우므로 가끔이면 된다. 노비스는 뺀다(운영자 2026-12-15).
+ * 모든 브랜드 판매가가 시세를 넘지 않게 내려가므로(2026-12-16 운영자 결정) 전부 매달 본다.
+ * 노비스는 뺀다(운영자 2026-12-15).
  */
 import { koProductName } from '../product-name-ko';
 
 export const SEARCH_BRANDS: { slug: string; ko: string; monthly: boolean }[] = [
   { slug: 'arcteryx', ko: '아크테릭스', monthly: true },
-  { slug: 'canada-goose', ko: '캐나다구스', monthly: false },
-  { slug: 'tumi', ko: '투미', monthly: false },
-  { slug: 'coach', ko: '코치', monthly: false },
-  { slug: 'polo', ko: '폴로 랄프로렌', monthly: false },
-  { slug: 'lululemon', ko: '룰루레몬', monthly: false },
-  { slug: 'alo', ko: '알로 요가', monthly: false },
+  { slug: 'canada-goose', ko: '캐나다구스', monthly: true },
+  { slug: 'tumi', ko: '투미', monthly: true },
+  { slug: 'coach', ko: '코치', monthly: true },
+  { slug: 'polo', ko: '폴로 랄프로렌', monthly: true },
+  { slug: 'lululemon', ko: '룰루레몬', monthly: true },
+  { slug: 'alo', ko: '알로 요가', monthly: true },
 ];
 
 export type SearchLink = { query: string; url: string; slugs: string[] };

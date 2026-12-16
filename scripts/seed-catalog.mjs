@@ -36,6 +36,11 @@
  * `slug`·`sku` 로 upsert 한다. 운영자가 `/admin` 에서 고친 값이 있으면 **되돌아간다** —
  * 카탈로그가 원본이라는 전제이므로 의도된 동작이지만, 실행 전에 무엇이 바뀌는지
  * 미리보기로 확인해라.
+ *
+ * **예외 — 정발가(`kr_retail_krw`)는 DB 가 정본이다** (운영자 결정 2026-12-16).
+ * 정발가는 한 번 수집하면 바뀔 일이 거의 없고, 관리자 「시세」 화면(Apify·확장)에서 반영한 값이
+ * 모든 브랜드 판매가의 상한이 된다. 시드는 DB 가 비어 있을 때만 카탈로그 값으로 채우고,
+ * 있는 값을 덮거나 null 로 지우지 않는다. 판매가도 DB 의 정발가·경쟁가로 계산한다.
  */
 import { ROOT, adminClient, dbUnreachable, loadEnv } from './db-env.mjs';
 
@@ -124,7 +129,7 @@ const toActivate = brands.filter((b) => usedBrands.includes(b.slug) && !b.active
 if (toActivate.length > 0) console.log(`활성화할 브랜드: ${toActivate.join(', ')}`);
 
 // ── 현재 DB 상태와 비교 ──────────────────────────────────────────
-const { data: existing, error: exErr } = await db.from('products').select('slug, status');
+const { data: existing, error: exErr } = await db.from('products').select('slug, status, kr_retail_krw, price_manual');
 if (exErr) dbUnreachable('products 조회', exErr);
 
 const known = new Set(existing.map((p) => p.slug));
@@ -157,12 +162,14 @@ if (NEW_ONLY) {
    *     고시가 빈 채로 들어갔다(2026-11-07: 아크테릭스 7건 — 관리자 화면 '원산지·소재·취급주의 없음').
    *     값은 공식몰 상품 페이지 표기다(규칙 5). 칸마다 따로 본다 — 사람이 하나만 채웠어도 나머지는 채운다.
    */
-  const FILLABLE = ['official_url', 'origin_country', 'origin_note', 'material', 'care'];
+  const FILLABLE = ['official_url', 'origin_country', 'origin_note', 'material', 'care', 'kr_retail_krw'];
   /*
    * 수집값이 아니라 코드가 정하는 칸 — 브랜드와 상관없이 채운다.
    * origin_note 는 disclosure.ts 의 브랜드 단위 나열 표기다(2026-11-16 운영자 결정).
    */
   const CODE_DERIVED = new Set(['official_url', 'origin_note']);
+  /** 브랜드와 상관없이 빈 칸이면 채우는 칸. 정발가는 DB 가 정본이라 비었을 때만 채운다 (2026-12-16) */
+  const ANY_BRAND = new Set([...CODE_DERIVED, 'kr_retail_krw']);
   /*
    * 고시 칸은 **아크테릭스만** 자동으로 채운다. 아크테릭스 값은 상세 수집기가 공식몰의
    * Materials & Care 구획을 항목별로 읽어 온 것이다. 다른 브랜드는 페이지 문단을 통째로
@@ -195,7 +202,7 @@ if (NEW_ONLY) {
     if (!row) continue;
     const patch = {};
     for (const c of FILLABLE) {
-      if (!CODE_DERIVED.has(c) && !DISCLOSURE_AUTOFILL.has(brandOf.get(r.slug)) && !koreanReviewed.has(r.slug)) continue;
+      if (!ANY_BRAND.has(c) && !DISCLOSURE_AUTOFILL.has(brandOf.get(r.slug)) && !koreanReviewed.has(r.slug)) continue;
       if (r[c] == null && row[c] != null) patch[c] = row[c];
     }
     if (Object.keys(patch).length) fills.push({ id: r.id, slug: r.slug, patch });
@@ -262,6 +269,17 @@ if (updated.length > 0 && published > 0) {
   console.log('  주의: 덮어쓰기는 /admin 에서 수정한 값을 카탈로그 값으로 되돌린다');
 }
 
+{
+  // 정발가는 DB 가 정본 — 덮어쓰기 대상이 아니다 (파일 머리 주석, 2026-12-16)
+  const dbRetail = new Map(existing.map((p) => [p.slug, p.kr_retail_krw]));
+  const keep = updated.filter((p) => dbRetail.get(p.slug) != null && dbRetail.get(p.slug) !== p.kr_retail_krw).length;
+  const fill = updated.filter((p) => dbRetail.get(p.slug) == null && p.kr_retail_krw != null).length;
+  const guarded = updated.filter((p) => dbRetail.get(p.slug) != null && p.kr_retail_krw == null).length;
+  console.log(`  정발가: DB 값 유지 ${keep}개 (그중 카탈로그에 없어 예전엔 지워지던 ${guarded}개) · 빈 칸 채움 ${fill}개`);
+  const manual = updated.filter((p) => existing.find((e) => e.slug === p.slug)?.price_manual).length;
+  console.log(`  판매가를 직접 정한 상품 ${manual}개 — 판매가는 DB 값 그대로 둔다`);
+}
+
 if (!COMMIT) {
   console.log('\n미리보기다. 실제로 쓰려면 --commit 을 붙여라.');
   process.exit(0);
@@ -284,11 +302,23 @@ if (toActivate.length > 0) {
  * `null value in column "status" violates not-null` 로 죽는다(실측).
  */
 const statusOf = new Map(existing.map((p) => [p.slug, p.status]));
-const productPayload = products.map(({ brand_slug, status, ...rest }) => ({
-  ...rest,
-  brand_id: brandId.get(brand_slug),
-  status: statusOf.get(rest.slug) ?? status,
-}));
+// 정발가는 DB 가 정본이다 — 있으면 그대로 되돌려 넣고, 비었을 때만 카탈로그 값 (파일 머리 주석)
+const dbRetailOf = new Map(existing.filter((p) => p.kr_retail_krw != null).map((p) => [p.slug, p.kr_retail_krw]));
+let retailKept = 0;
+let retailFilled = 0;
+const productPayload = products.map(({ brand_slug, status, kr_retail_krw, ...rest }) => {
+  const dbRetail = dbRetailOf.get(rest.slug);
+  if (dbRetail != null && dbRetail !== kr_retail_krw) retailKept += 1;
+  if (dbRetail == null && kr_retail_krw != null && known.has(rest.slug)) retailFilled += 1;
+  return {
+    ...rest,
+    kr_retail_krw: dbRetail ?? kr_retail_krw,
+    brand_id: brandId.get(brand_slug),
+    status: statusOf.get(rest.slug) ?? status,
+  };
+});
+if (retailKept) console.log(`정발가 ${retailKept}개는 카탈로그와 달라도 DB 값을 지킨다`);
+if (retailFilled) console.log(`비어 있던 정발가 ${retailFilled}개를 카탈로그 값으로 채운다`);
 
 if (productPayload.length > 0) {
   const { error: pErr } = await db.from('products').upsert(productPayload, { onConflict: 'slug' });
@@ -331,12 +361,41 @@ for (let from = 0; ; from += 1000) {
  */
 const categoryOf = new Map(products.map((p) => [p.slug, p.category]));
 const brandOf = new Map(CATALOG.map((p) => [p.slug, p.brandSlug]));
-// 아크테릭스는 시세 기준 — 정발가를 넘긴다. 경쟁가는 재고 적재(load-stock)가 마저 맞춘다.
-const retailOf = new Map(CATALOG.map((p) => [p.slug, p.krRetailKrw ?? null]));
+// 판매가는 시세 상한을 따른다 — 정발가는 위에서 정한 값(DB 우선), 경쟁가는 DB 의 확인된 값 (2026-12-16)
+const retailOf = new Map(productPayload.map((p) => [p.slug, p.kr_retail_krw ?? null]));
+for (const p of CATALOG) if (!retailOf.has(p.slug)) retailOf.set(p.slug, dbRetailOf.get(p.slug) ?? p.krRetailKrw ?? null);
+const { competitorTotalKrw } = await import('../src/lib/db/price-sync.ts');
+const competitorRows = new Map();
+{
+  const { data, error } = await db
+    .from('competitor_prices')
+    .select('product_id, price_krw, shipping_krw, tax_included, confirmed, checked_at')
+    .eq('confirmed', true);
+  if (error) console.log(`경쟁가 표를 읽지 못해 정발가만으로 계산한다 (${error.message})`);
+  for (const r of data ?? []) competitorRows.set(r.product_id, [...(competitorRows.get(r.product_id) ?? []), r]);
+}
+/*
+ * 판매가를 직접 정한 상품(price_manual)은 DB 판매가를 그대로 둔다 (운영자 결정 2026-12-16).
+ * 시세 반영(repriceProduct)과 같은 규칙이다 — 시드만 공식으로 되돌리면 운영자가 정한 값이 사라진다.
+ */
+const manualSlugs = new Set(existing.filter((p) => p.price_manual).map((p) => p.slug));
+const dbPrice = new Map();
+if (manualSlugs.size) {
+  const ids = [...manualSlugs].map((slug) => productId.get(slug)).filter(Boolean);
+  const { data, error } = await db.from('product_variants').select('product_id, size, color, price_krw').in('product_id', ids);
+  if (error) dbUnreachable('직접 정한 판매가 조회', error);
+  for (const v of data) if (v.price_krw != null) dbPrice.set(`${v.product_id}|${v.size}|${v.color}`, v.price_krw);
+}
 let kept = 0;
+let manualKept = 0;
 const variantPayload = variants.map(({ product_slug, ...rest }) => {
   const product_id = productId.get(product_slug);
   const live = synced.get(`${product_id}|${rest.size}|${rest.color}`);
+  const manual = manualSlugs.has(product_slug) ? dbPrice.get(`${product_id}|${rest.size}|${rest.color}`) : undefined;
+  if (manual != null) {
+    manualKept += 1;
+    return { ...rest, product_id, cost_cad_cents: live?.cost_cad_cents ?? rest.cost_cad_cents, price_krw: manual };
+  }
   if (!live) return { ...rest, product_id };
   if (live.cost_cad_cents !== rest.cost_cad_cents) kept += 1;
   return {
@@ -345,10 +404,12 @@ const variantPayload = variants.map(({ product_slug, ...rest }) => {
     cost_cad_cents: live.cost_cad_cents,
     price_krw: computeStorePrice(live.cost_cad_cents, categoryOf.get(product_slug) ?? '', brandOf.get(product_slug) ?? '', {
       krRetailKrw: retailOf.get(product_slug),
+      competitorTotalKrw: competitorTotalKrw(competitorRows.get(product_id) ?? []),
     }).priceKrw,
   };
 });
 if (kept > 0) console.log(`공식몰에서 본 원가 ${kept}개 옵션은 그 원가로 판매가를 계산한다`);
+if (manualKept > 0) console.log(`판매가를 직접 정한 상품의 옵션 ${manualKept}개는 DB 판매가를 그대로 둔다`);
 
 /*
  * 한 번에 다 보내면 요청이 커져 타임아웃이 난다. 200 개씩 끊는다.

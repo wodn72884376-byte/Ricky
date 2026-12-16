@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
 import {
-  Chart, Chat, ChevronRight, Gear, Grid, Layers,
+  Box, Chart, Chat, ChevronRight, Gear, Grid, Layers,
   PanelLeft, Radar, Receipt, Tag,
 } from '@/components/ui/icons';
 import { isOpen, isOpenOnServer, subscribe, toggle } from '@/lib/sidebar-store';
@@ -20,7 +20,16 @@ import { cn } from '@/lib/utils/cn';
  * 선택 표시는 색이 아니라 **반전**이다. 컬러 좌측 보더를 쓰지 않는다.
  */
 
-const SECTIONS: { heading?: string; items: { href: string; label: string; Icon: typeof Grid }[] }[] = [
+/**
+ * 상세페이지 스튜디오 — 스토어 앱이 아니라 `상세이미지/` 의 정적 페이지다 (운영자 요청 2026-12-16).
+ * 사장님 PC 에서 `cd ~/스마일리키/상세이미지 && python3 -m http.server 3001` 로 띄워 둔 것을 새 탭으로 연다.
+ * 배포 서버에는 스튜디오가 없다 — 이 링크는 그 PC 에서만 열린다.
+ */
+const STUDIO_URL = 'http://localhost:3001';
+
+type NavItem = { href: string; label: string; Icon: typeof Grid; external?: boolean };
+
+const SECTIONS: { heading?: string; items: NavItem[] }[] = [
   { items: [{ href: '/admin', label: '대시보드', Icon: Grid }] },
   {
     heading: '카탈로그',
@@ -29,6 +38,7 @@ const SECTIONS: { heading?: string; items: { href: string; label: string; Icon: 
       { href: '/admin/inventory', label: '재고', Icon: Layers },
       { href: '/admin/purchases', label: '매입', Icon: Receipt },
       { href: '/admin/market', label: '시세', Icon: Chart },
+      { href: STUDIO_URL, label: '상세페이지 스튜디오', Icon: Box, external: true },
     ],
   },
   {
@@ -53,7 +63,7 @@ const SECTIONS: { heading?: string; items: { href: string; label: string; Icon: 
 export function AdminSidebar() {
   const pathname = usePathname();
   const open = useSyncExternalStore(subscribe, isOpen, isOpenOnServer);
-  const activeHref = SECTIONS.flatMap((sec) => sec.items.map((i) => i.href))
+  const activeHref = SECTIONS.flatMap((sec) => sec.items.filter((i) => !i.external).map((i) => i.href))
     .filter((h) => pathname === h || pathname.startsWith(`${h}/`))
     .sort((a, b) => b.length - a.length)[0];
 
@@ -83,27 +93,42 @@ export function AdminSidebar() {
               </p>
             )}
             <ul>
-              {section.items.map(({ href, label, Icon }) => {
+              {section.items.map(({ href, label, Icon, external }) => {
                 // 가장 길게 맞는 메뉴 하나만 활성 — `/admin` 이나 `/admin/monitoring` 이
                 // 하위 메뉴(`/admin/monitoring/report`)와 함께 켜지면 안 된다
                 const active = activeHref === href;
+                const className = cn(
+                  'mx-2 flex h-11 items-center gap-3 rounded-ghost px-3',
+                  'transition-colors duration-[var(--motion-quick)]',
+                  open ? 'justify-start' : 'justify-center',
+                  // 선택은 반전으로. 컬러 보더를 쓰지 않는다 (§6 Inverted)
+                  active ? 'bg-ink text-paper' : 'text-ink hover:bg-skeleton',
+                );
+                const body = (
+                  <>
+                    <Icon />
+                    {open ? (
+                      <span className="text-util">
+                        {label}
+                        {external && <span className="sr-only"> (새 탭)</span>}
+                      </span>
+                    ) : (
+                      <span className="sr-only">{label}</span>
+                    )}
+                  </>
+                );
                 return (
                   <li key={href}>
-                    <Link
-                      href={href}
-                      aria-current={active ? 'page' : undefined}
-                      title={open ? undefined : label}
-                      className={cn(
-                        'mx-2 flex h-11 items-center gap-3 rounded-ghost px-3',
-                        'transition-colors duration-[var(--motion-quick)]',
-                        open ? 'justify-start' : 'justify-center',
-                        // 선택은 반전으로. 컬러 보더를 쓰지 않는다 (§6 Inverted)
-                        active ? 'bg-ink text-paper' : 'text-ink hover:bg-skeleton',
-                      )}
-                    >
-                      <Icon />
-                      {open ? <span className="text-util">{label}</span> : <span className="sr-only">{label}</span>}
-                    </Link>
+                    {external ? (
+                      // 앱 밖의 페이지라 새 탭으로 연다 — 관리자 화면을 떠나지 않는다
+                      <a href={href} target="_blank" rel="noreferrer" title={open ? undefined : label} className={className}>
+                        {body}
+                      </a>
+                    ) : (
+                      <Link href={href} aria-current={active ? 'page' : undefined} title={open ? undefined : label} className={className}>
+                        {body}
+                      </Link>
+                    )}
                   </li>
                 );
               })}

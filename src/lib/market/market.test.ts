@@ -293,7 +293,7 @@ describe('searchGroups — 검색 목록', () => {
       { slug: 'tumi-dynamic-backpack', name: 'Dynamic Backpack', brand: 'tumi' },
       { slug: 'nobis-x', name: 'Kato', brand: 'nobis' },
     ]);
-    expect(groups.map((g) => [g.brand, g.monthly])).toEqual([['arcteryx', true], ['tumi', false]]);
+    expect(groups.map((g) => [g.brand, g.monthly])).toEqual([['arcteryx', true], ['tumi', true]]);
     expect(groups[0].links.map((l) => [l.query, l.slugs.length])).toEqual([
       ['아크테릭스 베타 SL 재킷', 1],
       ['아크테릭스 아톰 후디', 2],
@@ -328,5 +328,139 @@ describe('analyze — 시세 화면 검토표', () => {
       ['arcteryx-atom-hoody-women', 480000, true], // 공식 판매처 · 비어 있던 값
     ]);
     expect(plan.cheaper.map((x) => [x.offer.mall, x.ours])).toEqual([['더기어샵', 422500]]);
+  });
+});
+
+describe('offersFromApify — zen-studio/naver-shopping-scraper 결과', async () => {
+  const { offersFromApify, isApifyNaverItems } = await import('./apify');
+  const { analyzeOffers } = await import('./plan');
+  // 실제 결과(run f7AVduk4E8g9kBJvW)에서 쓰는 필드만 줄였다
+  const item = {
+    nvMid: 90014188560,
+    productName: '[아크테릭스][공식판매처] FW25 아톰 후디 남성 AJPFM09556',
+    catalogName: '아크테릭스 남성 아톰 후디 AJPFM09556',
+    mallName: '더기어샵 북한산성점',
+    salePrice: 480000,
+    discountedSalePrice: 384000,
+    productDeliveryInfo: { baseFee: 0 },
+    isOverseaProduct: false,
+    isCustomsDutySeparate: false,
+    productUrl: { pcUrl: 'https://smartstore.naver.com/main/products/12469677813' },
+    productPageUrl: 'https://smartstore.naver.com/main/products/12469677813',
+    keyword: '아크테릭스 아톰 후디',
+    scrapedAt: at,
+    catalogWinnerCandidates: [
+      { mallName: '포쉬서울', url: { pcUrl: 'https://smartstore.naver.com/main/products/13643219653' }, salePrice: 374850, discountedSalePrice: 374850, deliveryFee: 0 },
+    ],
+  };
+
+  it('할인가가 판매가, salePrice 가 정가다 · 최저가 후보도 한 줄', () => {
+    expect(isApifyNaverItems([item])).toBe(true);
+    expect(isApifyNaverItems({ kind: 'ricky-market-capture' })).toBe(false);
+    const [o, w] = offersFromApify([item]);
+    expect(o).toMatchObject({ mall: '더기어샵 북한산성점', priceKrw: 384000, listPriceKrw: 480000, shippingKrw: 0, overseas: false, taxIncluded: null });
+    expect(o!.url).toBe('https://smartstore.naver.com/main/products/12469677813');
+    expect(w).toMatchObject({ mall: '포쉬서울', priceKrw: 374850, listPriceKrw: null, shippingKrw: 0 });
+  });
+
+  it('해외 판매처: 관부가세 별도면 포함가가 아니다', () => {
+    const [o] = offersFromApify([{ ...item, isOverseaProduct: true, isCustomsDutySeparate: true, productDeliveryInfo: { baseFee: 39000 }, catalogWinnerCandidates: [] }]);
+    expect(o).toMatchObject({ overseas: true, taxIncluded: false, shippingKrw: 39000 });
+  });
+
+  it('품번으로 우리 상품에 붙는다', () => {
+    const plan = analyzeOffers(offersFromApify([item]), [{ ...ATOM_M, ourTotalKrw: 500000 }, { ...ATOM_W, ourTotalKrw: null }]);
+    expect(plan.matched).toBeGreaterThan(0);
+    expect(plan.competitors.every((c) => c.product.id === 'p1')).toBe(true);
+  });
+});
+
+describe('Apify sellers · 공식 판매처 (회계 재무 요청 2026-12-16)', async () => {
+  const { offersFromApify } = await import('./apify');
+  const { analyzeOffers } = await import('./plan');
+  const bundle = {
+    productName: '폴로 랄프 로렌 남성 바이스윙 재킷(MNPOOTW16020132250)',
+    catalogName: null,
+    mallName: '랄프로렌 코리아',
+    officialCertifiedMallType: 'OFFICIAL_BRAND_MALL',
+    isBrandStore: true,
+    salePrice: 369000,
+    discountedSalePrice: 369000,
+    productDeliveryInfo: { baseFee: 0 },
+    isOverseaProduct: false,
+    keyword: '폴로 랄프로렌 바이 스윙 재킷 남성',
+    scrapedAt: at,
+    sellers: [
+      { mallName: '랄프로렌 코리아', productName: '폴로 랄프 로렌 남성 바이스윙 재킷', price: 369000, listPrice: 369000, deliveryFee: 0, isOfficialMall: true, pcProductUrl: 'https://smartstore.naver.com/main/products/1' },
+      { mallName: '롯데백화점', productName: '[롯데백화점] 폴로 랄프로렌 남성 바이스윙 재킷', price: 351000, listPrice: 369000, deliveryFee: 0, isOfficialMall: false, pcProductUrl: 'https://www.lotteon.com/p/product/LE1' },
+    ],
+  };
+
+  it('sellers 를 판매처마다 한 줄로 풀고, 공식 표시를 옮긴다', () => {
+    const offers = offersFromApify([bundle]);
+    expect(offers.map((o) => [o.mall, o.priceKrw, o.listPriceKrw, o.official])).toEqual([
+      ['랄프로렌 코리아', 369000, null, true],
+      ['롯데백화점', 351000, 369000, false],
+    ]);
+  });
+
+  it('해외 묶음의 판매처는 해외로, 상품명의 관부가세 포함을 읽는다', () => {
+    const [, s] = offersFromApify([{ ...bundle, isOverseaProduct: true, officialCertifiedMallType: 'DEFAULT', isBrandStore: false,
+      sellers: [{ mallName: '런던 빅토리아가든', productName: '알로 요가 아콜레이드 풀오버 U3031RG (관부가세포함)', price: 250000, listPrice: 250000, deliveryFee: 10000 }] }]);
+    expect(s).toMatchObject({ overseas: true, taxIncluded: true, shippingKrw: 10000 });
+  });
+
+  it('공식 판매처는 이름으로도 찾되 미리 체크하지 않는다 (폴로 한국 품번은 캐나다 번호와 안 겹친다)', () => {
+    const plan = analyzeOffers(offersFromApify([bundle]), [{ ...POLO, krRetailKrw: null, ourTotalKrw: null }]);
+    expect(plan.retail).toHaveLength(1);
+    expect(plan.retail[0]).toMatchObject({ proposedKrw: 369000, checked: false });
+  });
+});
+
+describe('폴로 아동 이름 매칭 — 갈래 · & 표기 (본실행 130개 실측 2026-12-16)', async () => {
+  const { kidsLineOfText, normName } = await import('./match');
+  const { offersFromApify } = await import('./apify');
+  const SHAWL_BABY: CatalogProduct = { id: 'k1', slug: 'polo-cable-knit-cotton-shawl-cardigan-kids-baby', brand: 'polo', name: 'Cable-Knit Cotton Shawl Cardigan', krRetailKrw: null, skus: ['710'], gender: 'kids' };
+  const SKIRT_GIRL: CatalogProduct = { id: 'k2', slug: 'polo-cable-cotton-sweater-skirt-kids-girls', brand: 'polo', name: 'Cable Cotton Sweater & Skirt', krRetailKrw: null, skus: ['711'], gender: 'kids' };
+  const kidsIdx = buildIndex([SHAWL_BABY, SKIRT_GIRL]);
+  const official = (productName: string) =>
+    offersFromApify([{ productName, mallName: '랄프로렌 코리아', officialCertifiedMallType: 'OFFICIAL_BRAND_MALL', salePrice: 219000, discountedSalePrice: 219000, isOverseaProduct: false, scrapedAt: at }])[0]!;
+
+  it('갈래를 읽는다 — 베이비가 여아보다 먼저', () => {
+    expect(kidsLineOfText('폴로 키즈 남아 8-18세 숄 카디건')).toBe('boys');
+    expect(kidsLineOfText('폴로 키즈 여아 7-16세 미니 케이블 코튼 카디건')).toBe('girls');
+    expect(kidsLineOfText('랄프 로렌 베이비 여아 폴로 베어 카디건')).toBe('baby');
+    expect(kidsLineOfText('폴로 키즈 스웨터')).toBeNull();
+  });
+
+  it('갈래가 다르면 붙이지 않는다', () => {
+    expect(matchByName(official('폴로 키즈 남아 8-18세 케이블 니트 코튼 숄 카디건(CWPOSWEY6820658410)'), kidsIdx)).toBeNull();
+    expect(matchByName(official('랄프 로렌 베이비 케이블 니트 코튼 숄 카디건'), kidsIdx)?.product.id).toBe('k1');
+  });
+
+  it('아동 상품에 성인 목록을 붙이지 않는다 (본실행2 실측 — 크로프톤 후디 키즈 ≠ 남성 크로프톤)', () => {
+    const CROFTON_K: CatalogProduct = { id: 'k3', slug: 'canada-goose-crofton-hoodie-kids', brand: 'canada-goose', name: 'Crofton Hoodie', krRetailKrw: null, skus: ['5460K'], gender: 'kids' };
+    const idx = buildIndex([CROFTON_K]);
+    const overseas = (productName: string) =>
+      offersFromApify([{ productName, mallName: '세레나마켓', salePrice: 1048000, discountedSalePrice: 1048000, isOverseaProduct: true, scrapedAt: at }])[0]!;
+    expect(matchByName(overseas('캐나다구스 크로프톤 남성 경량 패딩 자켓 Crofton Hoodie EnduraLuxe'), idx)).toBeNull();
+    expect(matchByName(overseas('캐나다구스 크로프톤 후디 키즈 남아 Crofton Hoodie'), idx)?.product.id).toBe('k3');
+  });
+
+  it('& 와 앤 은 같은 말이다', () => {
+    expect(normName('스웨터 & 스커트')).toBe(normName('스웨터 앤 스커트'));
+    expect(matchByName(official('폴로 키즈 여아 2-6세 스트라이프 케이블 코튼 스웨터 앤 스커트(CWPO2STR2U20052250)'), kidsIdx)?.product.id).toBe('k2');
+  });
+});
+
+describe('analyzeOffers — 같은 목록 중복 (본실행2-0 화면 오류 2026-12-16)', async () => {
+  const { analyzeOffers } = await import('./plan');
+  const { offersFromApify } = await import('./apify');
+  it('같은 판매처의 같은 목록이 두 번 와도 한 줄이다', () => {
+    const item = { productName: '아크테릭스 아톰 후디 여성 경량 보온자켓', mallName: '엘브라더스', salePrice: 438900, discountedSalePrice: 438900, isOverseaProduct: true, scrapedAt: at };
+    const offers = offersFromApify([item, { ...item, productPageUrl: 'https://smartstore.naver.com/x/products/2' }]);
+    expect(offers.length).toBe(2);
+    const plan = analyzeOffers(offers, [{ ...ATOM_W, ourTotalKrw: null }] as any);
+    expect(plan.competitors.length).toBe(1);
   });
 });
