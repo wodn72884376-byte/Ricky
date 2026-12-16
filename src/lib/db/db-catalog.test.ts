@@ -52,6 +52,11 @@ describe('toDbCatalog', () => {
     expect(toDbCatalog([row({ status: 'archived' })], []).products).toEqual([]);
   });
 
+  it('보관 상품 slug 는 수집기가 건너뛰도록 따로 넘긴다', () => {
+    expect(toDbCatalog([row({ status: 'archived' })], []).archived).toEqual([row().slug]);
+    expect(toDbCatalog([row()], []).archived).toEqual([]);
+  });
+
   it('카탈로그 상품은 관리자 화면에서 바꾼 주소만 넘긴다', () => {
     const f = toDbCatalog(
       [row({ slug: 'arcteryx-alpha-sl-jacket-men', official_url: 'https://arcteryx.com/ca/en/shop/mens/alpha-sl-jacket-0287' })],

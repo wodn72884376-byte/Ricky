@@ -137,6 +137,13 @@ describe('mergeCatalog — 관리자 화면 상품을 카탈로그에 더한다'
     expect(m[0]!.officialUrl).toBe('https://arcteryx.com/ca/en/shop/mens/moved-0001');
   });
 
+  it('보관한 카탈로그 상품은 수집하지 않는다 (실측 2026-12-15 룰루레몬 클로 클립)', () => {
+    const slug = CATALOG[0]!.slug;
+    const m = mergeCatalog(CATALOG, { generatedAt: '', products: [], officialUrls: {}, archived: [slug] });
+    expect(m).toHaveLength(CATALOG.length - 1);
+    expect(m.some((p) => p.slug === slug)).toBe(false);
+  });
+
   it('파일이 없으면 카탈로그 그대로', () => {
     expect(mergeCatalog(CATALOG, null)).toHaveLength(CATALOG.length);
   });

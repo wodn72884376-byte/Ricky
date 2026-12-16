@@ -575,6 +575,10 @@ async function runOnce(reason) {
         // 이번 회차에 이미 막힌 사이트다 — 열지 않는다. 계속 두드리면 차단이 길어진다
         const err = DENIED_REASON + ' — 이번 회차는 이 사이트를 더 열지 않는다';
         out.push({ url: t.url, slug: t.slug, jsonld: [], error: err });
+        /*
+         * 열지 않은 페이지도 직접 열기 목록에 올린다 (운영자 결정 2026-12-15) — 차단이 하루 종일
+         * 갈 수 있어서, 급한 상품은 운영자가 직접 열어 패시브로 수집한다.
+         */
         runFailed.push({
           url: t.url,
           name: t.name || t.url,

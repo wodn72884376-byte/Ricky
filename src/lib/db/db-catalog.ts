@@ -46,6 +46,12 @@ export type DbCatalogFile = {
   products: DbCatalogProduct[];
   /** 카탈로그에 있는 상품의 공식몰 주소를 관리자 화면에서 바꾼 것 (slug → 주소) */
   officialUrls: Record<string, string>;
+  /**
+   * 보관(archived)한 상품 slug. 사진 폴더 카탈로그에 있는 상품도 수집기가 건너뛴다 —
+   * 실측(2026-12-15 룰루레몬 Extra Large Claw Hair Clip): 공식몰 품절로 내린 상품이
+   * 카탈로그에 남아 회차당 30페이지인 룰루레몬 수집 자리를 차지했다.
+   */
+  archived?: string[];
 };
 
 const one = <T>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
@@ -68,9 +74,13 @@ export function toDbCatalog(
   const known = new Map(catalog.map((p) => [p.slug, p.officialUrl]));
   const products: DbCatalogProduct[] = [];
   const officialUrls: Record<string, string> = {};
+  const archived: string[] = [];
 
   for (const r of rows) {
-    if (r.status === 'archived') continue;
+    if (r.status === 'archived') {
+      archived.push(r.slug);
+      continue;
+    }
     const brandSlug = one(r.brands)?.slug;
     if (!brandSlug) continue;
 
@@ -107,5 +117,5 @@ export function toDbCatalog(
     });
   }
 
-  return { generatedAt: now.toISOString(), products, officialUrls };
+  return { generatedAt: now.toISOString(), products, officialUrls, archived };
 }

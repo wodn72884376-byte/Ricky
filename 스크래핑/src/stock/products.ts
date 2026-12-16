@@ -41,7 +41,8 @@ export function mergeCatalog(
   db: DbCatalogFile | null,
 ): CatalogProduct[] {
   if (!db) return [...catalog];
-  const merged = catalog.map((p) =>
+  const archived = new Set(db.archived ?? []);
+  const merged = catalog.filter((p) => !archived.has(p.slug)).map((p) =>
     db.officialUrls?.[p.slug] ? { ...p, officialUrl: db.officialUrls[p.slug]! } : p,
   );
   const known = new Set(catalog.map((p) => p.slug));
