@@ -301,6 +301,26 @@ export type StoreVariantRow = {
   featured_rank: number | null;
 }
 
+/* ── 20261215000027: 경쟁사 가격 (관리자 전용 — CLAUDE.md 규칙 1) ── */
+
+export type CompetitorPriceRow = {
+  id: string;
+  product_id: string;
+  /** 판매처 (찰스월드 · 세레나마켓 …) */
+  mall: string;
+  title: string;
+  url: string;
+  price_krw: number;
+  shipping_krw: number;
+  /** 관부가세 포함가인가. 모르면 null */
+  tax_included: boolean | null;
+  /** 같은 상품이라고 사람이 확인했나 — 판매가 계산은 이것만 쓴다 */
+  confirmed: boolean;
+  /** manual · naver_capture · csv */
+  source: string;
+  checked_at: string;
+};
+
 type TableDef<Row> = {
   Row: Row;
   Insert: Partial<Row>;
@@ -492,6 +512,7 @@ export type Database = {
       cs_product_fit_profiles: TableDef<CsProductFitProfileRow>;
       cs_sessions: TableDef<CsSessionRow>;
       customers: TableDef<CustomerRow>;
+      competitor_prices: TableDef<CompetitorPriceRow>;
       fx_rates: TableDef<FxRateRow>;
       inventory: TableDef<InventoryRow>;
       listing_events: TableDef<ListingEventRow>;

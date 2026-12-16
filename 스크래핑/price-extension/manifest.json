@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "RICKY 시세수집",
+  "version": "1.4.0",
+  "description": "네이버 쇼핑에서 사장님이 직접 본 상품 카드만 모아 관리자 「시세」 화면으로 넘깁니다. 자동으로 페이지를 열거나 넘기지 않습니다.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "downloads"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://search.shopping.naver.com/*",
+        "https://msearch.shopping.naver.com/*",
+        "https://shopping.naver.com/*",
+        "https://search.naver.com/*",
+        "https://m.search.naver.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://localhost/admin*",
+        "http://127.0.0.1/admin*",
+        "https://smilericky.com/admin*",
+        "https://www.smilericky.com/admin*",
+        "https://*.netlify.app/admin*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "RICKY 시세수집",
+    "default_popup": "popup.html"
+  }
+}

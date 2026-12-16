@@ -179,7 +179,8 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
       transport: 'browser',
       sitemapUrls: [],
       isProductUrl: anyOf('/products/', '/goods/'),
-      searchUrl: (q) => `https://arcteryx.co.kr/search?keyword=${encodeURIComponent(q)}`,
+      // `/search?keyword=` 는 404 다(2026-12-15 실측). 검색은 전체 카테고리에 키워드를 붙인다.
+      searchUrl: (q) => `https://arcteryx.co.kr/products/category/all?search_keyword=${encodeURIComponent(q)}`,
       discoveryNote:
         '사이트맵에 내비게이션 26개만 있고 상품이 없다. SPA 라 국내 공식가는 검색 렌더링으로만 얻는다.',
     },

@@ -28,6 +28,7 @@ const SECTIONS: { heading?: string; items: { href: string; label: string; Icon: 
       { href: '/admin/products', label: '상품', Icon: Tag },
       { href: '/admin/inventory', label: '재고', Icon: Layers },
       { href: '/admin/purchases', label: '매입', Icon: Receipt },
+      { href: '/admin/market', label: '시세', Icon: Chart },
     ],
   },
   {

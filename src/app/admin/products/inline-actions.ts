@@ -2,8 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin/guard';
-import { priceAnchorsFor } from '@/lib/admin/price-anchors';
-import { computeStorePrice } from '@/lib/pricing';
+import { repriceProduct } from '@/lib/admin/reprice';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -69,7 +68,6 @@ export async function updateProductInline(
   const variants = row.product_variants.filter((v) => v.active && (colour === undefined || v.color === colour));
   if (variants.length === 0) return { ok: false, message: '판매 중인 옵션이 없습니다.' };
   const ids = variants.map((v) => v.id);
-  const brandSlug = (Array.isArray(row.brands) ? row.brands[0]?.slug : row.brands?.slug) ?? '';
 
   if (field === 'cost') {
     if (new Set(variants.map((v) => v.cost_cad_cents)).size > 1) {
@@ -90,23 +88,11 @@ export async function updateProductInline(
   }
   const v = digits(text);
   if (v === '') {
-    // 비우면 공식으로 되돌린다 — 원가를 아는 옵션만
-    const known = variants.filter((x) => x.cost_cad_cents != null);
-    if (known.length === 0) return { ok: false, message: '원가가 없어 공식 판매가를 낼 수 없습니다.' };
-    const anchors = await priceAnchorsFor(supabase, id, row.kr_retail_krw);
-    const formula = known.map((x) => ({ id: x.id, ...computeStorePrice(x.cost_cad_cents!, row.category, brandSlug, anchors) }));
-    for (const f of formula) {
-      const { error } = await supabase.from('product_variants').update({ price_krw: f.priceKrw }).eq('id', f.id);
-      if (error) return { ok: false, message: '저장하지 못했습니다.' };
-    }
-    // 배송비도 공식 값으로 — 판매가와 한 쌍이다(배송비 포함 마진). 옵션마다 다르면 가장 많은 값
-    const votes = new Map<number, number>();
-    for (const f of formula) votes.set(f.shippingKrw, (votes.get(f.shippingKrw) ?? 0) + 1);
-    const shipping = [...votes].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]![0];
-    await supabase.from('products').update({ price_manual: false, shipping_krw: shipping }).eq('id', id);
+    // 비우면 공식으로 되돌린다 — 원가를 아는 옵션만. 배송비도 공식 값으로(판매가와 한 쌍이다)
+    const r = await repriceProduct(supabase, id, { force: true });
+    if (!r.ok) return { ok: false, message: r.message };
     revalidatePath('/admin/products');
-    const prices = [...new Set(formula.map((f) => f.priceKrw))];
-    return { ok: true, value: prices.length === 1 ? String(prices[0]) : '' };
+    return { ok: true, value: r.prices.length === 1 ? String(r.prices[0]) : '' };
   }
   if (!/^\d{1,9}$/.test(v)) return { ok: false, message: '판매가는 원 단위 정수입니다.' };
   const price = Number(v);
