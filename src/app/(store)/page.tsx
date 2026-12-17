@@ -8,6 +8,8 @@ import { BrandMarquee } from '@/components/store/brand-marquee';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { BrandBento } from '@/components/store/brand-bento';
 import { HOME_BRAND_TILES } from '@/lib/home-bento';
+import { stockIndex } from '@/lib/stock-visibility.server';
+import { withStock } from '@/lib/stock-visibility';
 import { allProducts, bestSellers, categoryTabs, mixedByBrand, toCardProps } from '@/lib/catalog';
 
 /**
@@ -84,11 +86,16 @@ const PROMISES: PromiseCard[] = [
   },
 ];
 
-export default function Home() {
+/** 공식몰 재고 색인이 5분 캐시라 홈도 5분마다 다시 그린다 */
+export const revalidate = 300;
+
+export default async function Home() {
+  // 공식몰에서 단종·품절인 색상과 상품은 뺀다 — 재입고가 수집되면 다시 나온다 (2026-12-16)
+  const stocked = withStock(allProducts(), await stockIndex());
   // 브랜드를 번갈아 놓는다 — 카탈로그 순서 그대로면 첫 화면이 아크테릭스뿐이다
-  const products = mixedByBrand(allProducts()).map(toCardProps);
-  const best = bestSellers(6).map(toCardProps);
-  const tabs = categoryTabs(allProducts());
+  const products = mixedByBrand(stocked).map(toCardProps);
+  const best = bestSellers(6, stocked).map(toCardProps);
+  const tabs = categoryTabs(stocked);
 
   return (
     <>

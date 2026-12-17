@@ -5,7 +5,9 @@ import { ProductCard } from '@/components/store/product-card';
 import type { SortKey } from '@/components/store/product-filter-bar';
 import { ButtonLink } from '@/components/ui/button';
 import { EmptyResult } from '@/components/ui/states';
-import { bestSellers, categoryTabs, sortCards, toCardProps } from '@/lib/catalog';
+import { stockIndex } from '@/lib/stock-visibility.server';
+import { withStock } from '@/lib/stock-visibility';
+import { allProducts, bestSellers, categoryTabs, sortCards, toCardProps } from '@/lib/catalog';
 
 export const metadata = {
   title: 'BEST',
@@ -25,7 +27,8 @@ export default async function BestPage({ searchParams }: PageProps<'/best'>) {
   const category = typeof sp.category === 'string' ? sp.category : null;
   const sort = (typeof sp.sort === 'string' ? sp.sort : 'recommended') as SortKey;
 
-  const products = bestSellers(COUNT);
+  // 공식몰에서 단종·품절인 색상과 상품은 뺀다 — 재입고가 수집되면 다시 나온다 (2026-12-16)
+  const products = bestSellers(COUNT, withStock(allProducts(), await stockIndex()));
   const cards = products.map(toCardProps);
   const filtered = category ? cards.filter((p) => p.category === category) : cards;
   const visible = sortCards(filtered, sort);

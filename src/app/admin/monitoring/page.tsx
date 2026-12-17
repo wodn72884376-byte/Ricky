@@ -8,6 +8,7 @@ import { AVAILABILITY_KO, FRESHNESS_KO, one } from '@/lib/admin/labels';
 import { groupManualUrls, listingFreshness, pipelineStalled, summarizeByBrand, type Freshness } from '@/lib/admin/ops';
 import { loadOpsSettings } from '@/lib/admin/settings';
 import { formatElapsed } from '@/lib/date';
+import { ALERT_KIND_KO, edmontonTime, groupByEdmontonDay, kindOfKey } from '@/lib/db/health-alerts';
 import { hasSupabaseEnv } from '@/lib/env';
 import { createClient } from '@/lib/supabase/server';
 import { cn } from '@/lib/utils/cn';
@@ -39,6 +40,11 @@ type ListingRow = {
 
 const PROBLEM_ORDER: Freshness[] = ['failing', 'never', 'stale'];
 
+type HealthAlertRow = { id: string; key: string; kind: string; title: string; body: string; notified: boolean; raised_at: string };
+
+/** 「감시 알림」에 보여 줄 기간 */
+const ALERT_DAYS = 30;
+
 export default async function AdminMonitoringPage({ searchParams }: PageProps<'/admin/monitoring'>) {
   const sp = await searchParams;
   const activeOnly = sp.scope === 'active';
@@ -50,7 +56,7 @@ export default async function AdminMonitoringPage({ searchParams }: PageProps<'/
   const settings = await loadOpsSettings(supabase);
   const opts = { hours: settings.freshnessHours, maxFail: settings.maxFail };
 
-  const [{ data, error }, { count: reviewCount }, { data: lastCheck }] = await Promise.all([
+  const [{ data, error }, { count: reviewCount }, { data: lastCheck }, { data: alertData, error: alertError }] = await Promise.all([
     // 1,000행 상한을 넘는다 — 나눠 받는다 (lib/supabase/fetch-all.ts)
     fetchAll((from, to) =>
       supabase
@@ -62,7 +68,15 @@ export default async function AdminMonitoringPage({ searchParams }: PageProps<'/
     ),
     supabase.from('listing_events').select('*', { count: 'exact', head: true }).eq('needs_review', true).is('resolved_at', null),
     supabase.from('stock_checks').select('checked_at, status').order('checked_at', { ascending: false }).limit(1),
+    // 재고 감시(scripts/stock-health.mjs)가 남긴 경보 — 마이그레이션 20261216000028 전이면 표가 없다
+    supabase
+      .from('stock_health_alerts')
+      .select('id, key, kind, title, body, notified, raised_at')
+      .gte('raised_at', new Date(Date.now() - ALERT_DAYS * 86_400_000).toISOString())
+      .order('raised_at', { ascending: false })
+      .limit(500),
   ]);
+  const alertDays = groupByEdmontonDay((alertData ?? []) as HealthAlertRow[]);
 
   const rows = (data ?? []) as unknown as ListingRow[];
   const flat = rows.map((r) => {
@@ -134,6 +148,45 @@ export default async function AdminMonitoringPage({ searchParams }: PageProps<'/
               alert={stalled}
             />
           </div>
+
+          <section className="mt-12">
+            <h2 className="text-editorial font-bold text-ink">감시 알림</h2>
+            <p className="mt-1 text-meta text-muted-text">
+              재고 감시가 15분마다 점검해 새로 알린 이상입니다. 날짜와 시각은 MST(캘거리) 기준이며 최근 {ALERT_DAYS}일만 보여드립니다.
+            </p>
+            {alertError ? (
+              <p className="mt-6 text-body text-muted-text">감시 알림 기록을 읽지 못했습니다. 마이그레이션 20261216000028 이 적용됐는지 확인해 주십시오.</p>
+            ) : alertDays.length === 0 ? (
+              <p className="mt-6 text-body text-ink">최근 {ALERT_DAYS}일 동안 감시 알림이 없습니다.</p>
+            ) : (
+              <div className="mt-6 flex flex-col gap-8">
+                {alertDays.map((d) => (
+                  <div key={d.day}>
+                    <h3 className="flex items-center gap-3 border-b border-outline pb-2 text-body font-bold text-ink">
+                      {d.day}
+                      <span className="text-meta font-normal text-muted-text">{d.rows.length}건</span>
+                    </h3>
+                    <ul>
+                      {d.rows.map((a) => {
+                        const kind = ALERT_KIND_KO[kindOfKey(a.kind)] ?? a.kind;
+                        return (
+                          <li key={a.id} className={cn('flex flex-wrap gap-x-4 gap-y-1 border-b border-outline py-3', !a.notified && 'opacity-40')}>
+                            <span className="w-12 shrink-0 text-meta text-muted-text tabular-nums">{edmontonTime(a.raised_at)}</span>
+                            <span className="w-24 shrink-0 text-meta text-muted-text">{kind}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-meta font-bold text-sale">{a.title}</span>
+                              {a.body && <span className="mt-0.5 block break-all text-meta text-muted-text">{a.body}</span>}
+                              {!a.notified && <span className="mt-0.5 block text-meta text-muted-text">감시를 처음 켤 때 기억만 하고 알리지 않은 경보입니다.</span>}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
 
           <section className="mt-12">
             <h2 className="text-editorial font-bold text-ink">브랜드별</h2>

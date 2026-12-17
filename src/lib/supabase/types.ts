@@ -321,6 +321,20 @@ export type CompetitorPriceRow = {
   checked_at: string;
 };
 
+/** 재고 감시(scripts/stock-health.mjs)가 새로 알린 경보 — 관리자 모니터링 「감시 알림」 */
+export type StockHealthAlertRow = {
+  id: string;
+  /** 경보 키(stock-health.ts). 예전 health.log 에서 옮긴 줄은 `log:` 로 시작 */
+  key: string;
+  /** 키 접두어 — service-down · stale · gone · price-drop … */
+  kind: string;
+  title: string;
+  body: string;
+  /** 윈도우 알림을 띄웠나. 감시를 처음 켠 회차는 false */
+  notified: boolean;
+  raised_at: string;
+};
+
 type TableDef<Row> = {
   Row: Row;
   Insert: Partial<Row>;
@@ -513,6 +527,7 @@ export type Database = {
       cs_sessions: TableDef<CsSessionRow>;
       customers: TableDef<CustomerRow>;
       competitor_prices: TableDef<CompetitorPriceRow>;
+      stock_health_alerts: TableDef<StockHealthAlertRow>;
       fx_rates: TableDef<FxRateRow>;
       inventory: TableDef<InventoryRow>;
       listing_events: TableDef<ListingEventRow>;

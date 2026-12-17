@@ -27,6 +27,8 @@ export type ActiveListing = {
   last_success_at: string | null;
   /** 이 리스팅이 가리키는 옵션의 색상 (product_variants.color) */
   color: string;
+  /** 지금 적힌 공식몰 재고. 없으면 '판매 가능'으로 보고 판정한다 */
+  availability?: string;
 };
 
 export type ObservedListing = {
@@ -41,6 +43,11 @@ export type CleanupPlan = {
   discontinue: { id: string; at: string; why: 'colour' | 'size' | 'gone' }[];
   /** 아무도 수집하지 않는 주소 */
   deactivate: { id: string; why: 'superseded' | 'abandoned' }[];
+  /**
+   * 페이지는 열리는데 옵션을 하나도 못 읽은 주소의 '판매 가능' 리스팅 (2026-12-16).
+   * 단종이 아니라 **미확인(unknown)** 으로 내린다 — 판매만 닫고, 다시 읽히면 적재 upsert 가 되돌린다.
+   */
+  unconfirm: { id: string; at: string }[];
 };
 
 /** 한 페이지를 한 번 읽는 동안 생기는 시각 차이. 색상을 눌러 가며 읽어도 1분 안에 끝난다 */
@@ -61,6 +68,13 @@ export function planListingCleanup(input: {
    * 404 는 낡은 답이므로 무시하고, 적재 upsert 가 옵션을 되살린다.
    */
   gone?: ReadonlyMap<string, string>;
+  /**
+   * 페이지는 열렸는데 옵션 정보가 하나도 없던 주소 → 그 시각 (2026-12-16).
+   * 수집기가 **같은 사이트의 다른 페이지는 이번 회차에 읽어 냈을 때만** 싣는다 — 사이트 전체
+   * 마크업이 바뀐 경우를 여기로 흘려보내지 않기 위해서다. 그래도 단종이라 단정할 근거는 없으므로
+   * 미확인으로만 내린다. 실측: 코치 4개 가방이 며칠째 이 상태인데 마지막 '재고 있음'으로 남아 있었다.
+   */
+  unreadable?: ReadonlyMap<string, string>;
 }): CleanupPlan {
   const abandonMs = (input.abandonDays ?? 7) * 86_400_000;
 
@@ -87,7 +101,7 @@ export function planListingCleanup(input: {
     (coloursSeen.get(url) ?? coloursSeen.set(url, new Set()).get(url)!).add(c);
   }
 
-  const plan: CleanupPlan = { discontinue: [], deactivate: [] };
+  const plan: CleanupPlan = { discontinue: [], deactivate: [], unconfirm: [] };
   const now = input.now.getTime();
 
   for (const l of input.active) {
@@ -99,6 +113,20 @@ export function planListingCleanup(input: {
     // 404 가 그 주소의 마지막 소식이면 단종. 그보다 뒤에 읽혔거나 성공했으면 404 는 지난 일이다
     if (Number.isFinite(goneAt) && !(top !== undefined && top >= goneAt) && !(Number.isFinite(success) && success > goneAt)) {
       plan.discontinue.push({ id: l.id, at: new Date(goneAt).toISOString(), why: 'gone' });
+      continue;
+    }
+
+    const unreadIso = input.unreadable?.get(l.product_url);
+    const unreadAt = unreadIso ? Date.parse(unreadIso) : NaN;
+    // 404 와 같은 규칙 — 그보다 뒤에 읽혔거나 성공했으면 지난 일이다
+    if (
+      Number.isFinite(unreadAt) &&
+      !(top !== undefined && top >= unreadAt) &&
+      !(Number.isFinite(success) && success > unreadAt)
+    ) {
+      if (l.availability === undefined || l.availability === 'in_stock' || l.availability === 'low_stock') {
+        plan.unconfirm.push({ id: l.id, at: new Date(unreadAt).toISOString() });
+      }
       continue;
     }
 

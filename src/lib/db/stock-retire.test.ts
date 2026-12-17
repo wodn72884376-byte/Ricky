@@ -71,7 +71,7 @@ describe('planListingCleanup', () => {
       collectedUrls: new Set([polo]),
       now: NOW,
     });
-    expect(plan).toEqual({ discontinue: [], deactivate: [] });
+    expect(plan).toEqual({ discontinue: [], deactivate: [], unconfirm: [] });
   });
 
   it('옵션이 다른 주소에서 관측되면 옛 주소 리스팅을 끈다', () => {
@@ -107,7 +107,7 @@ describe('planListingCleanup', () => {
       collectedUrls: new Set(),
       now: NOW,
     });
-    expect(plan).toEqual({ discontinue: [], deactivate: [] });
+    expect(plan).toEqual({ discontinue: [], deactivate: [], unconfirm: [] });
   });
 });
 
@@ -162,6 +162,57 @@ describe('planListingCleanup — 공식몰 404 (2026-12-14)', () => {
       now: NOW,
       gone: new Map([[ALO, at404]]),
     });
-    expect(plan).toEqual({ discontinue: [], deactivate: [] });
+    expect(plan).toEqual({ discontinue: [], deactivate: [], unconfirm: [] });
+  });
+});
+
+describe('planListingCleanup — 옵션을 못 읽은 페이지 (2026-12-16)', () => {
+  const COACH = 'https://ca.coach.com/en/products/emily-shoulder-bag/CDW87.html';
+  const at = '2026-11-10T06:00:00.000Z';
+  const bag = (id: string, over: Partial<ActiveListing> = {}) =>
+    listing(id, `v-${id}`, 'Silver/Black', { product_url: COACH, last_success_at: '2026-11-07T05:00:00.000Z', availability: 'in_stock', ...over });
+
+  it('판매 가능으로 남은 리스팅을 미확인으로 내린다 — 단종이 아니다', () => {
+    const plan = planListingCleanup({
+      active: [bag('a'), bag('b', { availability: 'low_stock' })],
+      observed: [],
+      collectedUrls: new Set(),
+      now: NOW,
+      unreadable: new Map([[COACH, at]]),
+    });
+    expect(plan.unconfirm).toEqual([{ id: 'a', at: new Date(at).toISOString() }, { id: 'b', at: new Date(at).toISOString() }]);
+    expect(plan.discontinue).toEqual([]);
+    expect(plan.deactivate).toEqual([]);
+  });
+
+  it('이미 품절·단종·미확인이면 건드리지 않는다', () => {
+    const plan = planListingCleanup({
+      active: [bag('a', { availability: 'out_of_stock' }), bag('b', { availability: 'unknown' })],
+      observed: [],
+      collectedUrls: new Set(),
+      now: NOW,
+      unreadable: new Map([[COACH, at]]),
+    });
+    expect(plan).toEqual({ discontinue: [], deactivate: [], unconfirm: [] });
+  });
+
+  it('그 뒤에 다시 읽혔거나 성공했으면 지난 일이다', () => {
+    const later = '2026-11-10T07:00:00.000Z';
+    const reread = planListingCleanup({
+      active: [bag('a')],
+      observed: [seen('v-a', { product_url: COACH, last_checked_at: later })],
+      collectedUrls: new Set([COACH]),
+      now: NOW,
+      unreadable: new Map([[COACH, at]]),
+    });
+    expect(reread.unconfirm).toEqual([]);
+    const succeeded = planListingCleanup({
+      active: [bag('a', { last_success_at: later })],
+      observed: [],
+      collectedUrls: new Set(),
+      now: NOW,
+      unreadable: new Map([[COACH, at]]),
+    });
+    expect(succeeded.unconfirm).toEqual([]);
   });
 });

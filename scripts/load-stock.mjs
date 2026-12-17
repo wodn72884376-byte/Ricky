@@ -113,6 +113,13 @@ for (const p of payloads) {
     if (!goneUrls.has(g.url) || g.checkedAt > goneUrls.get(g.url)) goneUrls.set(g.url, g.checkedAt);
   }
 }
+// 페이지는 열렸는데 옵션을 하나도 못 읽은 주소 → 가장 최근 그 시각 (2026-12-16, stock-retire.ts)
+const unreadableUrls = new Map();
+for (const p of payloads) {
+  for (const g of p.unreadableUrls ?? []) {
+    if (!unreadableUrls.has(g.url) || g.checkedAt > unreadableUrls.get(g.url)) unreadableUrls.set(g.url, g.checkedAt);
+  }
+}
 const { linked } = toLoadInput(variants);
 const rows = listingRows(linked);
 
@@ -365,7 +372,7 @@ const activeListings = [];
 for (let from = 0; ; from += 1000) {
   const { data, error } = await db
     .from('supplier_listings')
-    .select('id, variant_id, product_url, last_success_at, product_variants!inner(color)')
+    .select('id, variant_id, product_url, last_success_at, availability, product_variants!inner(color)')
     .eq('active', true)
     .range(from, from + 999);
   if (error) dbUnreachable('리스팅을 읽지 못했다', error);
@@ -379,21 +386,24 @@ const cleanup = planListingCleanup({
     product_url: l.product_url,
     last_success_at: l.last_success_at,
     color: l.product_variants.color,
+    availability: l.availability,
   })),
   observed: listings,
   collectedUrls: new Set(variants.map((v) => v.supplierUrl).filter(Boolean)),
   now: new Date(),
   gone: goneUrls,
+  unreadable: unreadableUrls,
 });
 {
   const count = (xs, why) => xs.filter((x) => x.why === why).length;
   const urlOf = new Map(activeListings.map((l) => [l.id, l.product_url]));
   console.log(
     `리스팅 정리: 단종 ${cleanup.discontinue.length}행 (색상 ${count(cleanup.discontinue, 'colour')} · 사이즈 ${count(cleanup.discontinue, 'size')} · 페이지 없음(404) ${count(cleanup.discontinue, 'gone')})` +
-      ` · 끔 ${cleanup.deactivate.length}행 (다른 주소로 옮김 ${count(cleanup.deactivate, 'superseded')} · 수집 안 함 ${count(cleanup.deactivate, 'abandoned')})`,
+      ` · 끔 ${cleanup.deactivate.length}행 (다른 주소로 옮김 ${count(cleanup.deactivate, 'superseded')} · 수집 안 함 ${count(cleanup.deactivate, 'abandoned')})` +
+      ` · 미확인 ${cleanup.unconfirm.length}행 (옵션 못 읽음)`,
   );
   const perUrl = new Map();
-  for (const x of [...cleanup.discontinue.map((d) => ({ ...d, kind: '단종' })), ...cleanup.deactivate.map((d) => ({ ...d, kind: '끔' }))]) {
+  for (const x of [...cleanup.discontinue.map((d) => ({ ...d, kind: '단종' })), ...cleanup.deactivate.map((d) => ({ ...d, kind: '끔' })), ...cleanup.unconfirm.map((d) => ({ ...d, kind: '미확인' }))]) {
     const k = `${x.kind} ${urlOf.get(x.id)}`;
     perUrl.set(k, (perUrl.get(k) ?? 0) + 1);
   }
@@ -506,7 +516,26 @@ console.log(`stock_checks ${checks.length}행 기록 (중복 ${written.length - 
     if (error) console.error(`  리스팅 끄기 실패: ${error.message}`);
     else offDone += Math.min(100, off.length - i);
   }
-  console.log(`리스팅 정리: 단종 ${done}행 · 끔 ${offDone}행`);
+  /*
+   * 옵션을 못 읽은 페이지 — 판매만 닫는다 (2026-12-16). 성공이 아니므로 last_success_at 은 두고
+   * 확인 시각만 적는다. 다시 읽히면 위 upsert 가 실제 재고로 덮는다.
+   */
+  let unDone = 0;
+  const byUnAt = new Map();
+  for (const d of cleanup.unconfirm) byUnAt.set(d.at, [...(byUnAt.get(d.at) ?? []), d.id]);
+  for (const [at, ids] of byUnAt) {
+    for (let i = 0; i < ids.length; i += 100) {
+      const chunk = ids.slice(i, i + 100);
+      const { error } = await db.from('supplier_listings').update({ availability: 'unknown', last_checked_at: at }).in('id', chunk);
+      if (error) { console.error(`  미확인 처리 실패: ${error.message}`); continue; }
+      const { error: logErr } = await db
+        .from('stock_checks')
+        .insert(chunk.map((id) => ({ listing_id: id, checked_at: at, status: 'parse_error', availability: 'unknown' })));
+      if (logErr) console.error(`  미확인 관측 기록 실패: ${logErr.message}`);
+      unDone += chunk.length;
+    }
+  }
+  console.log(`리스팅 정리: 단종 ${done}행 · 끔 ${offDone}행 · 미확인 ${unDone}행`);
 }
 
 // ── 판매가 연동 ──────────────────────────────────────────────────

@@ -126,6 +126,8 @@
       put['h:' + hash(pageUrl())] = { page: pageUrl(), capturedAt: now, cards: cards.size, html: skeleton() };
     }
     if (Object.keys(put).length) await chrome.storage.local.set(put);
+    // 툴바 아이콘 배지로 '이 페이지에서 모은 카드 수'를 알린다 (background.js)
+    try { chrome.runtime.sendMessage({ type: 'scanned', cards: cards.size })?.catch?.(() => {}); } catch (e) {}
   }
 
   // 늦춤(debounce)이 아니라 조절(throttle)이다 — 네이버는 배너가 계속 돌아서 "잠잠해질 때"가 오지 않는다.

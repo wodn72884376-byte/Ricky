@@ -262,9 +262,10 @@ export function findProduct(slug: string) {
  * 지어낸 인기 순위보다 정직하고, 이 브랜드를 찾는 이유와도 맞는다.
  * 정발가를 아직 확인하지 못한 상품은 뒤로 보낸다.
  */
-export function bestSellers(n = 6) {
+export function bestSellers<P extends CatalogProduct>(n = 6, pool: readonly P[] = CATALOG as unknown as P[]) {
   const gap = (p: CatalogProduct) => (p.krRetailKrw ? p.krRetailKrw - p.priceKrw : -1);
-  return [...CATALOG].sort((a, b) => gap(b) - gap(a)).slice(0, n);
+  // pool — 공식몰 재고로 거른 목록(`withStock`)을 넘기면 빠진 상품 대신 다음 순위가 올라온다
+  return [...pool].sort((a, b) => gap(b) - gap(a)).slice(0, n);
 }
 
 export type ListSort = 'recommended' | 'price_low' | 'price_high' | 'discount' | 'newest';

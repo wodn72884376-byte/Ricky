@@ -33,7 +33,7 @@ import { diffStock } from './stock/diff.ts';
 import { allInStockBrands, brandDrops, renderStockReport, toStockCsv } from './stock/report.ts';
 import { sweep } from './stock/retention.ts';
 import { renderStockHtml } from './stock/html.ts';
-import { toSupabaseCsv, toSupabasePayload } from './stock/supabase.ts';
+import { toSupabaseCsv, toSupabasePayload, unreadablePages } from './stock/supabase.ts';
 import {
   catalogTargets,
   coverage,
@@ -590,6 +590,7 @@ async function stock(args: Args): Promise<void> {
       snapshot: tag,
       generatedAt: startedAt,
       gone: results.filter((r) => r.gone).map((r) => ({ url: r.productUrl, checkedAt: r.checkedAt })),
+      unreadable: unreadablePages(results),
     });
     const linkJson = join(DATA_DIR, `연동-${tag}.json`);
     const linkCsv = join(DATA_DIR, `연동-${tag}.csv`);

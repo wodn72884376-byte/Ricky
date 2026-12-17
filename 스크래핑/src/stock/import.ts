@@ -200,6 +200,7 @@ export function captureToStock(capture: StockCapture): ProductStock {
       productName: displayName,
       productCode: product.productCode,
       error: 'variant 정보가 없다 (사이즈·색상 마크업 변경 의심)',
+      noVariants: true,
     };
   }
 

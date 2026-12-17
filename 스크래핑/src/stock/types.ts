@@ -77,6 +77,11 @@ export type ProductStock = {
   checkedAt: string;
   /** 공식몰이 404 를 돌려줬다 — 단종됐거나 주소가 바뀌었다. 적재가 이 주소의 리스팅을 단종으로 적는다 */
   gone?: boolean;
+  /**
+   * 페이지는 열렸는데 사이즈·색상을 하나도 못 읽었다 (2026-12-16). 그것만으로는 단종인지
+   * 수집기 문제인지 모른다 — `unreadablePages` 가 같은 사이트의 다른 페이지와 견줘 가른다.
+   */
+  noVariants?: boolean;
 };
 
 /**

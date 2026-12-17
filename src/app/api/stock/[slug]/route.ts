@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { findProduct } from '@/lib/catalog';
+import { buildStockIndex, visibleVariants, type StockStatusRow } from '@/lib/stock-visibility';
 
 /**
  * 한 상품의 실시간 재고.
@@ -30,13 +32,27 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }
     .select('color, size, purchasable, supplier_checked_at, products!inner(slug)')
     .eq('products.slug', slug);
 
+  /*
+   * 보여 줄 색상 (운영자 요청 2026-12-16). 공식몰에서 단종·품절인 색상은 고르는 칸에서 뺀다.
+   * 목록 화면과 같은 규칙이다 (`stock-visibility.ts`). 못 읽으면 null — 화면은 전부 보여 준다.
+   */
+  const { data: status } = await db
+    .from('store_stock_status' as never)
+    .select('slug, product_status, color, sellable, checked')
+    .eq('slug', slug);
+  const product = findProduct(slug);
+  const kept = status && product
+    ? visibleVariants(slug, product.variants, buildStockIndex(status as unknown as StockStatusRow[]))
+    : undefined;
+  const visibleColors = kept === undefined ? null : (kept ?? []).map((v) => v.color);
+
   if (error) {
     /*
      * 재고를 모를 때 "있다"고 답하지 않는다 — 그 답으로 품절 상품이 팔린다.
      * 빈 목록은 화면에서 '재고를 확인하고 있어요'로 읽힌다.
      */
     return NextResponse.json(
-      { cells: [], degraded: true },
+      { cells: [], visibleColors, degraded: true },
       { status: 200, headers: { 'cache-control': 'no-store' } },
     );
   }
@@ -54,7 +70,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }
   );
 
   return NextResponse.json(
-    { cells, degraded: false },
+    { cells, visibleColors, degraded: false },
     { status: 200, headers: { 'cache-control': 'no-store' } },
   );
 }

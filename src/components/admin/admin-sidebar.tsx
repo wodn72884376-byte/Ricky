@@ -38,6 +38,7 @@ const SECTIONS: { heading?: string; items: NavItem[] }[] = [
       { href: '/admin/inventory', label: '재고', Icon: Layers },
       { href: '/admin/purchases', label: '매입', Icon: Receipt },
       { href: '/admin/market', label: '시세', Icon: Chart },
+      { href: '/admin/market/report', label: '가격 리포트', Icon: Chart },
       { href: STUDIO_URL, label: '상세페이지 스튜디오', Icon: Box, external: true },
     ],
   },

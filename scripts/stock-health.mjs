@@ -4,8 +4,10 @@
  * 사용:
  *   npm run stock:health              점검하고 새 경보만 알린다 (systemd 타이머가 15분마다 돌린다)
  *   npm run stock:health -- --dry     알리지 않고 지금 경보만 출력한다
+ *   npm run stock:health -- --backfill   예전 health.log 를 stock_health_alerts 표로 옮긴다(한 번만)
  *
- * 규칙은 src/lib/db/stock-health.ts. 이 파일은 읽기와 알림만 한다 — **DB 에 쓰지 않는다.**
+ * 규칙은 src/lib/db/stock-health.ts. 재고 데이터는 읽기만 한다. DB 에 쓰는 것은 새 경보 기록
+ * (stock_health_alerts — 관리자 모니터링 「감시 알림」이 날짜별로 보여 준다) 하나뿐이다.
  * 이미 알린 사건은 스크래핑/data/health-state.json 에 남겨 다시 알리지 않는다.
  * 처음 돌 때는 그때 있는 경보를 알리지 않고 기억만 한다 — 설치하자마자 묵은 경보가 쏟아지지 않게.
  */
@@ -16,6 +18,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { evaluateHealth, newAlerts, parseRuns } from '../src/lib/db/stock-health.ts';
+import { kindOfKey, logKey, parseHealthLog } from '../src/lib/db/health-alerts.ts';
 
 // 프로젝트 경로에 한글이 포함되므로 URL.pathname 대신 fileURLToPath를 쓴다
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -24,6 +27,7 @@ const STATE = join(DATA, 'health-state.json');
 const HEALTH_LOG = join(DATA, 'health.log');
 const CAPTURES = '/mnt/c/Users/kjw92/Downloads/재고수집';
 const DRY = process.argv.includes('--dry');
+const BACKFILL = process.argv.includes('--backfill');
 // systemd 서비스에는 윈도우 경로가 PATH 에 없다 — 절대 경로로 부른다
 const POWERSHELL = '/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/powershell.exe';
 
@@ -34,6 +38,54 @@ for (const name of ['.env', '.env.local']) {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)$/i);
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, '');
   }
+}
+
+function dbClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+/** 새 경보를 관리자 화면용 표에 남긴다. 실패해도 감시는 계속 돈다 — 알림·health.log 가 우선이다. */
+async function recordAlerts(list, notified, at) {
+  if (list.length === 0) return;
+  const db = dbClient();
+  if (!db) return;
+  const rows = list.map((a) => ({ key: a.key, kind: kindOfKey(a.key), title: a.title, body: a.body, notified, raised_at: at.toISOString() }));
+  const { error } = await db.from('stock_health_alerts').upsert(rows, { onConflict: 'key,raised_at', ignoreDuplicates: true });
+  if (error) console.warn(`감시 알림 기록 실패(마이그레이션 20261216000028 적용 전이면 정상): ${error.message}`);
+}
+
+/**
+ * 예전 health.log → stock_health_alerts. 실시간 기록이 시작된 뒤의 줄은 옮기지 않는다(같은 경보가 둘이 된다).
+ * 맨 처음 묶음은 감시를 처음 켠 회차 — 알리지 않고 기억만 한 것이라 notified=false.
+ */
+async function backfill() {
+  const db = dbClient();
+  if (!db) throw new Error('Supabase 환경변수 없음');
+  const lines = existsSync(HEALTH_LOG) ? parseHealthLog(readFileSync(HEALTH_LOG, 'utf8')) : [];
+  const { data: live, error: liveError } = await db
+    .from('stock_health_alerts')
+    .select('raised_at')
+    .not('key', 'like', 'log:%')
+    .order('raised_at', { ascending: true })
+    .limit(1);
+  if (liveError) throw new Error(liveError.message);
+  const until = live?.[0]?.raised_at ? new Date(live[0].raised_at).getTime() : Infinity;
+  const firstAt = lines[0]?.raisedAt;
+  const rows = lines
+    .filter((a) => new Date(a.raisedAt).getTime() < until)
+    .map((a) => ({ key: logKey(a), kind: a.kind, title: a.title, body: a.body, notified: a.raisedAt !== firstAt, raised_at: a.raisedAt }));
+  if (rows.length === 0) return console.log('옮길 줄이 없습니다.');
+  const { error } = await db.from('stock_health_alerts').upsert(rows, { onConflict: 'key,raised_at', ignoreDuplicates: true });
+  if (error) throw new Error(error.message);
+  console.log(`health.log ${lines.length}줄 중 ${rows.length}줄을 옮겼습니다 (처음 회차 ${rows.filter((r) => !r.notified).length}줄은 '알리지 않음').`);
+}
+
+if (BACKFILL) {
+  await backfill();
+  process.exit(0);
 }
 
 function serviceActive() {
@@ -89,10 +141,8 @@ function lululemonReads() {
 }
 
 async function activePriceDrops(since) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return { drops: [], error: 'Supabase 환경변수 없음' };
-  const db = createClient(url, key, { auth: { persistSession: false } });
+  const db = dbClient();
+  if (!db) return { drops: [], error: 'Supabase 환경변수 없음' };
   const { data, error } = await db
     .from('listing_events')
     .select('id, before, after, supplier_listings(product_variants(color, products(slug, status)))')
@@ -171,13 +221,18 @@ const alerts = evaluateHealth({
 });
 if (dbError) alerts.push({ key: 'db-unreachable', title: '감시가 DB 를 못 읽음', body: dbError.slice(0, 120) });
 
-// 판매가 하락은 '지난 점검 이후' 창이라 다음 점검에선 안 보인다 — 키를 따로 오래 기억한다
+/*
+ * 한 번 알리면 계속 기억하는 경보 — 사건이 끝났다가 다시 생기는 종류가 아니다.
+ *   판매가 하락: '지난 점검 이후' 창이라 다음 점검에선 안 보인다.
+ *   404 주소: 회차에 따라 목록에서 빠졌다 돌아온다 — 실측(2026-12-16) 이미 꺼 둔 알로 Dune Grass 가 다시 울렸다.
+ */
+const STICKY = (key) => key.startsWith('price-drop:') || key.startsWith('gone:');
 const seenDrops = new Set(state?.seenDrops ?? []);
 const { fresh, seen } = newAlerts(
-  alerts.filter((a) => !(a.key.startsWith('price-drop:') && seenDrops.has(a.key))),
+  alerts.filter((a) => !(STICKY(a.key) && seenDrops.has(a.key))),
   state?.seen ?? [],
 );
-for (const a of alerts) if (a.key.startsWith('price-drop:')) seenDrops.add(a.key);
+for (const a of alerts) if (STICKY(a.key)) seenDrops.add(a.key);
 
 const first = state === null;
 const stamp = now.toISOString().slice(0, 16).replace('T', ' ');
@@ -196,10 +251,11 @@ if (!first) {
   }
 }
 for (const a of fresh) appendFileSync(HEALTH_LOG, `${stamp} UTC  ${a.title} — ${a.body}\n`);
+await recordAlerts(fresh, !first, now);
 
 writeFileSync(
   STATE,
-  `${JSON.stringify({ checkedAt: now.toISOString(), seen, seenDrops: [...seenDrops].slice(-500) }, null, 2)}\n`,
+  `${JSON.stringify({ checkedAt: now.toISOString(), seen, seenDrops: [...seenDrops].slice(-2000) }, null, 2)}\n`,
 );
 if (first) console.log(`처음 실행 — 지금 경보 ${alerts.length}건은 알리지 않고 기억만 했다. 다음 점검부터 새 경보를 알린다.`);
 else console.log(`새 경보 ${fresh.length}건 · 알림 ${sent}건`);

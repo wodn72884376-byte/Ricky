@@ -1187,6 +1187,61 @@ describe('패시브 수집 모드 — 직접 연 공식몰 상품 페이지 자�
     expect(q2.map((x) => x.url)).toEqual([urlB]);
   });
 
+  it('직접 열기로 연 상품이 새 주소로 넘어가도 목록에서 빠지고 목록 주소로 저장된다 (룰루레몬 2026-12-16)', async () => {
+    const oldUrl = 'https://shop.lululemon.com/en-ca/p/hair-accessories/Extra-Large-Claw-Hair-Clip/_/prod11440065';
+    const newUrl = 'https://shop.lululemon.com/en-ca/p/extra-large-claw-hair-clip/swhqhnqjwm';
+    const otherUrl = 'https://shop.lululemon.com/en-ca/p/some-other-thing/abcdefghij';
+    const store: Record<string, unknown> = {
+      manualQueue: [{ url: oldUrl, slug: 'clip', brand: 'lululemon', name: 'Extra Large Claw Hair Clip', reason: 'x', at: '2026-12-16T00:00:00Z' }],
+    };
+    let currentTabUrl = '';
+    const chrome = {
+      runtime: { getURL: (p: string) => `chrome-extension://ricky/${p}`, onInstalled: { addListener() {} }, onStartup: { addListener() {} }, onMessage: { addListener() {} } },
+      alarms: { onAlarm: { addListener() {} }, create() {}, clear: async () => true },
+      action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
+      notifications: { create: async () => {}, clear: async () => true, onClicked: { addListener() {} } },
+      windows: { getAll: async () => [{ id: 1, focused: true }], get: async () => ({ id: 1 }), create: async () => ({ id: 2 }), update: async () => {}, remove: async () => {} },
+      permissions: { contains: async () => true },
+      storage: { local: {
+        get: async (k: string) => ({ [k]: store[k] }),
+        set: async (o: Record<string, unknown>) => { Object.assign(store, o); },
+        remove: async (k: string) => { delete store[k]; },
+      } },
+      downloads: { download: async () => 1 },
+      tabs: {
+        create: async (o: { url: string }) => { currentTabUrl = o.url; return { id: 42, windowId: 1 }; },
+        get: async () => ({ id: 42, url: currentTabUrl }),
+        remove: async () => {},
+        onUpdated: { addListener() {}, removeListener() {} },
+      },
+      scripting: {
+        executeScript: async (o: { files?: string[] }) => o.files ? [{ result: undefined }] : [{
+          result: { title: 'Extra Large Claw Hair Clip | lululemon Canada', jsonld: [JSON.stringify({ '@type': 'ProductGroup', name: 'Extra Large Claw Hair Clip' })], dom: { sizes: [] } },
+        }],
+      },
+    };
+    const fetchStub = async (u: string) => u.endsWith('targets.json')
+      ? { ok: true, status: 200, json: async () => ({ fp: 'tfp-3', targets: [{ url: oldUrl, slug: 'clip', brand: 'lululemon', name: 'Extra Large Claw Hair Clip' }] }) }
+      : { ok: false, status: 404, text: async () => '' };
+    const api = new Function(
+      'chrome', 'fetch',
+      `${AUTH_WALL_SOURCE}\nconst TARGETS=[];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='cfp-3';\n${BACKGROUND_SOURCE}\nreturn { capturePassiveTab, openUserTab };`,
+    )(chrome, fetchStub) as { capturePassiveTab: (id: number, u: string) => Promise<void>; openUserTab: (u: string) => Promise<void> };
+
+    await api.openUserTab(oldUrl);
+    currentTabUrl = newUrl; // 공식몰이 301 로 새 주소로 넘긴다
+    await api.capturePassiveTab(42, newUrl);
+    expect(store.manualQueue).toEqual([]);
+    const buf = store.passiveBuffer as Array<{ url: string; slug: string }>;
+    expect(buf.map((b) => [b.url, b.slug])).toEqual([[oldUrl, 'clip']]);
+
+    // 같은 탭에서 다른 상품으로 옮겨 가면 목록 주소를 붙이지 않는다
+    currentTabUrl = otherUrl;
+    await api.capturePassiveTab(42, otherUrl);
+    const buf2 = store.passiveBuffer as Array<{ url: string; slug: string }>;
+    expect(buf2.find((b) => b.url === otherUrl)?.slug).toBe('');
+  });
+
   it('팝업에 직접 열기 목록과 알림 권한이 들어 있다', () => {
     expect(POPUP_JS).toContain("type: 'openManualUrl'");
     expect(POPUP_JS).toContain("type: 'clearManualQueue'");

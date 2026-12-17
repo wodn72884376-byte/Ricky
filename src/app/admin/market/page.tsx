@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { AdminHeader, LoadError, NoDatabase } from '@/components/admin/admin-ui';
 import { requireAdminPage } from '@/lib/admin/guard';
 import { formatKoDate } from '@/lib/date';
@@ -26,6 +27,11 @@ export default async function AdminMarketPage() {
     <AdminHeader
       title="시세"
       lead="네이버 쇼핑에서 본 정발가·경쟁가를 불러와 반영합니다. 판매가가 정발가 −3%·경쟁가 −1% 보다 비싸면 그 값까지 내립니다(순마진 5% 하한)."
+      actions={
+        <Link href="/admin/market/report" className="text-body text-ink underline underline-offset-4">
+          가격 리포트
+        </Link>
+      }
     />
   );
   if (!hasSupabaseEnv()) return <>{header}<NoDatabase what="시세" /></>;

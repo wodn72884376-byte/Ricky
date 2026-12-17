@@ -56,14 +56,27 @@ const PASSIVE_ENABLED_KEY = 'passiveEnabled';
 const PASSIVE_BUFFER_KEY = 'passiveBuffer';
 /** 자동 수집에서 실패해 직접 열기가 필요한 상품 목록 저장 키. */
 const MANUAL_QUEUE_KEY = 'manualQueue';
+/**
+ * 직접 열기로 연 탭 → 목록에 있던 주소. 공식몰이 옛 주소를 새 주소로 넘기면 탭 주소만으로는
+ * 목록 항목을 못 찾는다 — 실측(2026-12-16): 룰루레몬 '…/Extra-Large-Claw-Hair-Clip/_/prod11440065'
+ * → '/p/extra-large-claw-hair-clip/swhqhnqjwm', 새 페이지에는 옛 번호가 어디에도 없다.
+ */
+const MANUAL_TAB_ORIGINS_KEY = 'manualTabOrigins';
+/** 연 지 이만큼 지난 탭 기록은 버린다(탭 번호는 재사용된다). */
+const MANUAL_TAB_ORIGIN_TTL_MS = 60 * 60 * 1000;
 /** 직접 열기 필요 데스크톱 알림 ID. */
 const MANUAL_NOTIFY_ID = 'ricky-manual-needed';
 /** 사람이 연 페이지의 SPA 하이드레이션을 기다리는 시간(ms). */
 const PASSIVE_SETTLE_MS = 2500;
-/** 마지막 패시브 수집 뒤 자동 저장까지 기다리는 시간(분). */
-const PASSIVE_FLUSH_DELAY_MIN = 1;
-/** 대기 버퍼가 이 수에 차면 알람을 기다리지 않고 바로 저장한다. */
-const PASSIVE_FLUSH_THRESHOLD = 10;
+/**
+ * 마지막 패시브 수집 뒤 자동 저장까지 기다리는 시간(분). 페이지를 열 때마다 다시 센다 —
+ * 직접 열기를 몰아서 하는 동안에는 저장하지 않고, 손을 뗀 뒤 한 번만 저장한다.
+ * 저장 한 번마다 감시가 파이프라인 전체(DB 적재 포함)를 돌리므로 파일은 적을수록 좋다.
+ * 운영자 지적(2026-12-16): 10건 차면 바로 저장하던 규칙 때문에 한 번 몰아 열기에 파일이 둘 생겼다.
+ */
+const PASSIVE_FLUSH_DELAY_MIN = 2;
+/** 안전장치: 버퍼가 이만큼 차면 기다리지 않고 저장한다(파일 하나가 너무 커지지 않게). */
+const PASSIVE_FLUSH_THRESHOLD = 50;
 /** 사이트가 봇 차단 페이지(Access Denied)를 돌려줬다. 리포트 '수집 실패' 표에 실린다. */
 const DENIED_REASON = '사이트가 접속을 막았다 (Access Denied)';
 const DEAD_RUN = '회차가 중단됐다 (탭이 닫혔거나 확장이 재시작됨)';
@@ -935,10 +948,42 @@ async function notifyManualNeeded(runFailed, totalCount) {
   }
 }
 
+async function loadTabOrigins() {
+  const got = await chrome.storage.local.get(MANUAL_TAB_ORIGINS_KEY);
+  const all = (got && got[MANUAL_TAB_ORIGINS_KEY]) || {};
+  const now = Date.now();
+  const live = {};
+  for (const [k, v] of Object.entries(all)) if (v && now - v.at < MANUAL_TAB_ORIGIN_TTL_MS) live[k] = v;
+  return live;
+}
+
+async function rememberTabOrigin(tabId, url) {
+  const all = await loadTabOrigins();
+  all[String(tabId)] = { url, at: Date.now() };
+  await chrome.storage.local.set({ [MANUAL_TAB_ORIGINS_KEY]: all });
+}
+
+/**
+ * 이 탭을 직접 열기로 연 목록 주소(없으면 null). 처음 읽힌 페이지(넘겨받은 새 주소)에 묶는다 —
+ * 같은 탭에서 다른 상품으로 옮겨 가면 그 상품에는 쓰지 않는다(엉뚱한 리스팅에 재고가 붙는다).
+ */
+async function originForTab(tabId, nowUrl) {
+  const all = await loadTabOrigins();
+  const hit = all[String(tabId)];
+  if (!hit) return null;
+  const here = canonicalPathKey(nowUrl);
+  if (!hit.landed) {
+    hit.landed = here;
+    await chrome.storage.local.set({ [MANUAL_TAB_ORIGINS_KEY]: all });
+  }
+  return hit.landed === here ? hit.url : null;
+}
+
 async function openUserTab(url) {
   if (!url) return;
   // 사용자가 직접 열도록 요청한 탭이므로 ownTabIds 에 넣지 않는다 — 패시브 수집이 자동으로 읽는다.
   const tab = await chrome.tabs.create({ windowId: await workWindowId(), url, active: true });
+  if (tab && tab.id != null) await rememberTabOrigin(tab.id, url);
   if (tab && tab.windowId != null) {
     try { await chrome.windows.update(tab.windowId, { focused: true }); } catch (e) {}
   }
@@ -1038,9 +1083,14 @@ async function capturePassiveTab(tabId, expectedUrl) {
 
     const { list: targets } = await loadTargets();
     const canon = canonicalPathKey(nowUrl);
-    const matched = targets.find((t) => canonicalPathKey(t.url) === canon);
+    const direct = targets.find((t) => canonicalPathKey(t.url) === canon);
+    // 새 주소로 넘어간 페이지는 직접 열기로 연 목록 주소로 찾는다. 그때는 목록 주소로 저장해야
+    // 자동 수집과 같은 리스팅에 붙는다(자동 수집도 target.url 로 저장한다).
+    const origin = await originForTab(tabId, nowUrl);
+    const viaOrigin = !direct && origin ? targets.find((t) => canonicalPathKey(t.url) === canonicalPathKey(origin)) : null;
+    const matched = direct || viaOrigin;
     const item = {
-      url: nowUrl,
+      url: viaOrigin ? viaOrigin.url : nowUrl,
       slug: matched ? matched.slug : '',
       title: r.title || '',
       jsonld: r.jsonld,
@@ -1062,6 +1112,7 @@ async function capturePassiveTab(tabId, expectedUrl) {
     let queue = await loadManualQueue();
     queue = removeFromManualQueue(queue, nowUrl);
     if (matched && matched.url) queue = removeFromManualQueue(queue, matched.url);
+    if (origin) queue = removeFromManualQueue(queue, origin);
     await saveManualQueue(queue);
 
     await updatePassiveBadge(next.length, queue.length);

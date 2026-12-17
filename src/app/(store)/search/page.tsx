@@ -1,6 +1,8 @@
 import { Container, NarrowShell } from '@/components/layout/container';
 import { ProductCard } from '@/components/store/product-card';
 import { EmptyResult } from '@/components/ui/states';
+import { stockIndex } from '@/lib/stock-visibility.server';
+import { withStock } from '@/lib/stock-visibility';
 import { searchProducts, toCardProps } from '@/lib/catalog';
 import { SearchForm } from './search-form';
 
@@ -15,7 +17,8 @@ export const metadata = { title: '검색' };
 export default async function SearchPage({ searchParams }: PageProps<'/search'>) {
   const sp = await searchParams;
   const q = typeof sp.q === 'string' ? sp.q : '';
-  const results = q ? searchProducts(q).map(toCardProps) : [];
+  // 공식몰에서 단종·품절인 색상과 상품은 뺀다 (2026-12-16)
+  const results = q ? withStock(searchProducts(q), await stockIndex()).map(toCardProps) : [];
 
   return (
     <Container as="section" className="py-10 lg:py-14">

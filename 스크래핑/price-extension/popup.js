@@ -1,5 +1,3 @@
-const FOLDER = 'RICKY-시세수집';
-
 async function all() {
   const items = await chrome.storage.local.get(null);
   const cards = [], pages = [], snapshots = [];
@@ -18,15 +16,18 @@ async function refresh() {
 }
 
 document.getElementById('save').addEventListener('click', async () => {
-  const { cards, pages, snapshots } = await all();
-  const body = JSON.stringify({ kind: 'ricky-market-capture', version: 1, savedAt: new Date().toISOString(), pages, cards, snapshots });
-  const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-  // 다운로드 폴더 바로 아래가 아니라 한 폴더에 모은다 (운영자 요청 2026-12-15)
-  chrome.downloads.download(
-    { url, filename: `${FOLDER}/RICKY-시세-${stamp}.json`, saveAs: false, conflictAction: 'uniquify' },
-    () => setTimeout(() => URL.revokeObjectURL(url), 10_000),
-  );
+  // 저장은 background.js 가 한다 — 팝업이 닫혀도 이름(RICKY-시세수집/RICKY-시세-….json)이 지켜진다.
+  const btn = document.getElementById('save');
+  btn.disabled = true;
+  try {
+    const r = await chrome.runtime.sendMessage({ type: 'save' });
+    btn.textContent = r && r.ok
+      ? `저장하고 비웠습니다 (카드 ${r.cards.toLocaleString()}개)`
+      : '저장 실패 — 비우지 않았습니다. 다시 눌러 주십시오';
+  } finally {
+    btn.disabled = false;
+    refresh();
+  }
 });
 
 document.getElementById('clear').addEventListener('click', async () => {

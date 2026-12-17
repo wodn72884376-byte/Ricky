@@ -87,6 +87,11 @@ export type SupabasePayload = {
    * 옛 연동 파일에는 없다 — 받는 쪽은 없으면 빈 목록으로 본다.
    */
   goneUrls?: { url: string; checkedAt: string }[];
+  /**
+   * 페이지는 열렸는데 옵션을 하나도 못 읽은 주소 (2026-12-16). 같은 사이트의 다른 페이지는 읽혔을 때만
+   * 싣는다(`unreadablePages`). 적재가 이 주소의 '판매 가능' 리스팅을 미확인으로 내린다.
+   */
+  unreadableUrls?: { url: string; checkedAt: string }[];
 };
 
 /**
@@ -176,6 +181,7 @@ export function toSupabasePayload(
     generatedAt?: string;
     catalog?: PricedCatalog;
     gone?: { url: string; checkedAt: string }[];
+    unreadable?: { url: string; checkedAt: string }[];
   },
 ): SupabasePayload {
   const catalog = meta.catalog ?? (catalogProducts() as PricedCatalog);
@@ -220,6 +226,7 @@ export function toSupabasePayload(
     unlinked,
     priceAlerts: priceAlerts(variants),
     goneUrls: meta.gone ?? [],
+    unreadableUrls: meta.unreadable ?? [],
   };
 }
 
@@ -253,4 +260,27 @@ export function toSupabaseCsv(payload: SupabasePayload): string {
   }
   // 엑셀이 한글을 깨지 않도록 BOM
   return '﻿' + lines.join('\n') + '\n';
+}
+
+/** 같은 사이트에서 이번 회차에 이만큼은 읽어 냈어야 '그 페이지만의 문제'로 본다 */
+const UNREADABLE_MIN_SIBLINGS = 2;
+
+/**
+ * 옵션을 하나도 못 읽은 페이지 중 **그 페이지만의 문제**인 것 (2026-12-16).
+ *
+ * 같은 사이트의 다른 페이지를 이번 회차에 읽어 냈다면 마크업이 바뀐 게 아니다 — 그 상품이
+ * 지금 살 수 있는 옵션을 내놓지 않는다는 뜻이다(코치는 판매가 끝난 가방 페이지를 이렇게 둔다).
+ * 사이트 전체가 못 읽히면 수집기 문제이므로 싣지 않는다 — 그걸로 판매를 닫으면 브랜드가 통째로 빠진다.
+ */
+export function unreadablePages(
+  results: readonly { productUrl: string; rows: readonly unknown[]; checkedAt: string; noVariants?: boolean }[],
+): { url: string; checkedAt: string }[] {
+  const host = (u: string) => {
+    try { return new URL(u).host; } catch { return ''; }
+  };
+  const readOk = new Map<string, number>();
+  for (const r of results) if (r.rows.length > 0) readOk.set(host(r.productUrl), (readOk.get(host(r.productUrl)) ?? 0) + 1);
+  return results
+    .filter((r) => r.noVariants && (readOk.get(host(r.productUrl)) ?? 0) >= UNREADABLE_MIN_SIBLINGS)
+    .map((r) => ({ url: r.productUrl, checkedAt: r.checkedAt }));
 }

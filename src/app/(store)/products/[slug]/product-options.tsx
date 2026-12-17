@@ -53,11 +53,17 @@ export function ProductOptions({
    * `null` 은 **아직 모른다**는 뜻이다. 모를 때 팔 수 있다고 하지 않는다.
    */
   const [stock, setStock] = useState<StockCell[] | null>(null);
+  /** 공식몰에서 살 수 있는 색상 (2026-12-16). null 이면 모르는 것이므로 전부 보여 준다 */
+  const [visibleColors, setVisibleColors] = useState<string[] | null>(null);
   useEffect(() => {
     let alive = true;
     fetch(`/api/stock/${product.slug}`)
       .then((r) => r.json())
-      .then((j) => { if (alive) setStock(j.cells ?? []); })
+      .then((j) => {
+        if (!alive) return;
+        setStock(j.cells ?? []);
+        setVisibleColors(Array.isArray(j.visibleColors) ? j.visibleColors : null);
+      })
       .catch(() => { if (alive) setStock([]); });
     return () => { alive = false; };
   }, [product.slug]);
@@ -119,6 +125,11 @@ export function ProductOptions({
       {/* 색상 — 스와치는 링크다. URL이 바뀌어야 공유했을 때 같은 색이 열린다.
           `replace` 다 (운영자 요청 2026-12-15). 색을 고를 때마다 히스토리가 쌓이면
           뒤로가기가 이전 색으로 돌아가서, 목록으로 나가려면 고른 횟수만큼 눌러야 했다. */}
+      {/*
+        단종·품절 색상은 스와치에서 뺀다 (운영자 요청 2026-12-16) — 재입고가 수집되면 다시 나온다.
+        지금 보고 있는 색상은 남긴다. 공유 링크로 들어온 사람이 무엇을 보고 있는지 잃으면 안 된다.
+        링크는 카탈로그 전체 기준 번호(`?color=i`)를 그대로 쓴다.
+      */}
       {product.variants.length > 1 && (
         <div className="mt-8">
           <p className="text-util text-ink">
@@ -126,6 +137,7 @@ export function ProductOptions({
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {product.variants.map((v, i) => (
+              visibleColors && visibleColors.length > 0 && i !== colorIndex && !visibleColors.includes(v.color) ? null : (
               <Link
                 key={v.sku}
                 href={`/products/${product.slug}?color=${i}`}
@@ -141,6 +153,7 @@ export function ProductOptions({
                 {/* 색 이름만으로는 무슨 색인지 모른다. 실제 상품 컷을 스와치로 쓴다. */}
                 <Image src={v.cardImage} alt="" fill sizes="56px" className="object-cover" />
               </Link>
+              )
             ))}
           </div>
         </div>

@@ -119,6 +119,7 @@ export async function checkProduct(
       productCode: listing.productCode,
       rows: [],
       error: 'variant 정보가 없다 (사이즈·색상 마크업 변경 의심)',
+      noVariants: true,
       checkedAt,
     };
   }
