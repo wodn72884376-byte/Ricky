@@ -484,6 +484,18 @@ if (checks.length > 0) {
 }
 console.log(`stock_checks ${checks.length}행 기록 (중복 ${written.length - checks.length}행 건너뜀)`);
 
+// ── 오래된 관측 로그 정리 (최근 30일만 유지 — Supabase 용량 보호) ──
+const STOCK_CHECKS_RETENTION_DAYS = 30;
+{
+  const cutoff = new Date(Date.now() - STOCK_CHECKS_RETENTION_DAYS * 86_400_000).toISOString();
+  const { count: pruned, error: pruneErr } = await db
+    .from('stock_checks')
+    .delete({ count: 'exact' })
+    .lt('checked_at', cutoff);
+  if (pruneErr) console.error('오래된 stock_checks 정리 실패:', pruneErr.message);
+  else if (pruned) console.log(`오래된 stock_checks ${pruned}행 정리 (${STOCK_CHECKS_RETENTION_DAYS}일 이전)`);
+}
+
 // ── 리스팅 정리 적용 ─────────────────────────────────────────────
 /*
  * 단종은 그 페이지를 읽은 시각으로 성공 처리한다 — "확인했고, 없다"는 신선한 관측이다.
