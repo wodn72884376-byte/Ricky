@@ -1148,21 +1148,27 @@ if (chrome.tabs && chrome.tabs.onUpdated) {
 // ── 타이머 ──────────────────────────────────────────────────────
 chrome.runtime.onInstalled.addListener(async () => {
   const { hours } = await chrome.storage.local.get('hours');
-  await schedule(hours || DEFAULT_HOURS);
+  await schedule(hours === undefined ? DEFAULT_HOURS : hours);
   await refreshBadge();
 });
 chrome.runtime.onStartup.addListener(async () => {
   const { hours } = await chrome.storage.local.get('hours');
-  await schedule(hours || DEFAULT_HOURS);
+  await schedule(hours === undefined ? DEFAULT_HOURS : hours);
   await refreshBadge();
 });
 
 async function schedule(hours) {
-  await chrome.storage.local.set({ hours });
+  const h = Number(hours) || 0;
+  await chrome.storage.local.set({ hours: h });
   await chrome.alarms.clear(ALARM);
-  chrome.alarms.create(ALARM, { periodInMinutes: hours * 60 });
-  await setState({ hours });
-  log('주기', hours, '시간');
+  if (h > 0) {
+    chrome.alarms.create(ALARM, { periodInMinutes: h * 60 });
+    log('주기', h, '시간');
+  } else {
+    await clearRetry();
+    log('자동 수집 끔 (수동만)');
+  }
+  await setState({ hours: h });
 }
 
 chrome.alarms.onAlarm.addListener((a) => {

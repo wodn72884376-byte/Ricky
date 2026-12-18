@@ -26,6 +26,10 @@ export const POPUP_HTML = String.raw`<!doctype html>
   .qlink:hover{text-decoration:underline}
   .qbrand{color:#6b7280;font-size:11px;margin-right:4px}
   .note{margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px}
+  details.note summary{cursor:pointer;color:#16181d;font-weight:600}
+  .cmd{margin-top:6px}
+  .cmd-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#6b7280}
+  .cmd code{display:block;margin-top:2px;padding:5px 6px;background:#f3f4f6;color:#111;border-radius:4px;font-size:11px;word-break:break-all;user-select:all}
 </style>
 <h1>RICKY 재고수집</h1>
 <div class="row"><span class="dim">상태</span><b id="st">—</b></div>
@@ -38,6 +42,7 @@ export const POPUP_HTML = String.raw`<!doctype html>
 <div class="row" id="imgrow" hidden><span id="imglabel" class="dim">신규 상품 이미지</span><span id="imgs"></span></div>
 <div class="row"><span class="dim">주기</span>
   <select id="hours">
+    <option value="0">끔 (수동만)</option>
     <option value="2">2시간</option><option value="3">3시간</option><option value="6">6시간</option>
     <option value="12">12시간</option><option value="24">24시간</option>
   </select>
@@ -62,6 +67,17 @@ export const POPUP_HTML = String.raw`<!doctype html>
 </div>
 <button id="save" hidden>저장하지 못한 결과 내려받기</button>
 <div class="note">받은 파일은 다운로드 폴더에 저장된다.<br>터미널에서 <code>npm run stock:all</code>.</div>
+<details class="note">
+  <summary>WSL 감시 끄기·켜기 명령어</summary>
+  <div class="cmd">
+    <div class="cmd-head"><span>멈춤 + 부팅 자동실행 끄기</span><button type="button" class="link copycmd" data-cmd="systemctl --user disable --now ricky-stock-watch.service">복사</button></div>
+    <code>systemctl --user disable --now ricky-stock-watch.service</code>
+  </div>
+  <div class="cmd">
+    <div class="cmd-head"><span>다시 켜기</span><button type="button" class="link copycmd" data-cmd="systemctl --user enable --now ricky-stock-watch.service">복사</button></div>
+    <code>systemctl --user enable --now ricky-stock-watch.service</code>
+  </div>
+</details>
 <script src="popup.js"></script>
 `;
 
@@ -141,7 +157,7 @@ async function paint() {
   $('stop').hidden = !s.running;
   $('run').disabled = !!s.running;
   $('save').hidden = !s.pendingSave;
-  if (s.hours) $('hours').value = String(s.hours);
+  if (s.hours !== undefined && s.hours !== null) $('hours').value = String(s.hours);
   $('passive').checked = s.passiveEnabled !== false;
   const pc = s.passiveCount || 0;
   $('pcount').textContent = pc > 0 ? '대기 ' + pc + '건' : '대기 0건';
@@ -206,6 +222,16 @@ $('qclear').onclick = async () => {
   await chrome.runtime.sendMessage({ type: 'clearManualQueue' });
   paint();
 };
+for (const btn of document.querySelectorAll('.copycmd')) {
+  btn.addEventListener('click', async () => {
+    const cmd = btn.getAttribute('data-cmd') || '';
+    try {
+      await navigator.clipboard.writeText(cmd);
+      btn.textContent = '복사됨';
+      setTimeout(() => { btn.textContent = '복사'; }, 1200);
+    } catch (e) {}
+  });
+}
 
 paint();
 setInterval(paint, 1500);
