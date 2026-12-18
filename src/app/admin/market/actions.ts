@@ -41,7 +41,7 @@ export async function applyMarket(retail: RetailInput[], competitors: Competitor
     return { ok: false, message: '반영할 줄이 너무 많습니다.' };
   }
   for (const r of retail) {
-    if (!UUID.test(r.productId) || !won(r.krRetailKrw, 1000)) return { ok: false, message: '정발가 값이 올바르지 않습니다.' };
+    if (!UUID.test(r.productId) || !won(r.krRetailKrw, 1000)) return { ok: false, message: `정발가 값이 올바르지 않습니다 (${String(r.krRetailKrw)}).` };
   }
   for (const c of competitors) {
     if (

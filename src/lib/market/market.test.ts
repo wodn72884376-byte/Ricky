@@ -464,3 +464,68 @@ describe('analyzeOffers — 같은 목록 중복 (본실행2-0 화면 오류 202
     expect(plan.competitors.length).toBe(1);
   });
 });
+
+describe('saneOffer — 반영 검사를 통과할 값만', () => {
+  const base = {
+    title: 'Beta AR Jacket', mall: 'x', priceKrw: 1_050_000, listPriceKrw: null, shippingKrw: 0, overseas: false,
+    taxIncluded: false, bundle: false, url: 'https://a', page: 'p', capturedAt: '2026-12-16T00:00:00Z', text: '',
+  };
+  it('판매가가 1억 이상·정수 아님이면 줄을 버린다', async () => {
+    const { saneOffer } = await import('./naver-capture');
+    expect(saneOffer({ ...base, priceKrw: 10_500_001_133_800 })).toBeNull();
+    expect(saneOffer({ ...base, priceKrw: 1_050_000.5 })).toBeNull();
+  });
+  it('정가·배송비만 이상하면 그 칸만 비운다', async () => {
+    const { saneOffer } = await import('./naver-capture');
+    const o = saneOffer({ ...base, listPriceKrw: 999_999_999_999, shippingKrw: -3000 })!;
+    expect(o.priceKrw).toBe(1_050_000);
+    expect(o.listPriceKrw).toBeNull();
+    expect(o.shippingKrw).toBeNull();
+  });
+});
+
+describe('가격 읽기 — 상품명 끝 숫자와 붙은 가격', () => {
+  it('색상 코드 9061 뒤에 붙은 2,562,600원을 612,562,600원으로 읽지 않는다', async () => {
+    const { offersFromCaptures } = await import('./naver-capture');
+    const offers = offersFromCaptures([
+      {
+        version: 1,
+        cards: [
+          {
+            page: 'https://search.shopping.naver.com/ns/search?query=x',
+            capturedAt: '2026-12-16T00:00:00Z',
+            text: '오렌다몰새 창에서 열림캐나다구스 익스페디션 파카 2051M 90612,562,600원무료배송',
+            del: ['2,562,600원'],
+            hints: { price: ['2,562,600원'], title: ['캐나다구스 익스페디션 파카 2051M 9061'] },
+            links: [{ href: 'https://smartstore.naver.com/main/products/1', text: '캐나다구스 익스페디션 파카 2051M 9061' }],
+            imgAlt: [],
+          },
+        ],
+        pages: [],
+      } as never,
+    ]);
+    expect(offers.map((o) => o.priceKrw)).toEqual([2_562_600]);
+  });
+});
+
+describe('정발가 자동 체크 — 판매처 한 곳·리셀러 브랜드', () => {
+  it('판매처 이름의 화면 꼬리표를 뗀다', async () => {
+    const { mallName } = await import('./naver-capture');
+    expect(mallName('광고부티크던새 창에서 열림')).toBe('부티크던');
+    expect(mallName('TUTTO BENE우수셀러')).toBe('TUTTO BENE');
+  });
+  it('같은 판매처 두 줄은 「두 곳 일치」가 아니고, 공식 판매처 없는 브랜드는 미리 체크하지 않는다', async () => {
+    const { planRetail } = await import('./match');
+    const offer = (mall: string, priceKrw: number) => ({
+      title: 't', mall, priceKrw, listPriceKrw: null, shippingKrw: 0, overseas: false, taxIncluded: false,
+      bundle: false, url: 'u', page: 'p', capturedAt: '2026-12-16', text: '',
+    });
+    const product = (brand: string) => ({ id: brand, slug: brand, brand, name: 'n', gender: null, krRetailKrw: null, skus: [] });
+    const m = (p: ReturnType<typeof product>) => ({ product: p, how: '코드' });
+    const arc = product('arcteryx');
+    expect(planRetail([{ offer: offer('A', 500_000), match: m(arc) }, { offer: offer('A', 500_000), match: m(arc) }])[0].confident).toBe(false);
+    expect(planRetail([{ offer: offer('A', 500_000), match: m(arc) }, { offer: offer('B', 500_000), match: m(arc) }])[0].confident).toBe(true);
+    const cg = product('canada-goose');
+    expect(planRetail([{ offer: offer('A', 1_900_000), match: m(cg) }, { offer: offer('B', 1_900_000), match: m(cg) }])[0].confident).toBe(false);
+  });
+});

@@ -56,10 +56,33 @@ export type Offer = {
   official?: boolean;
 };
 
-const PRICE_G = /(\d{1,3}(?:,\d{3})+)\s*원/g;
+/*
+ * 숫자 바로 뒤에서는 가격이 시작하지 않는다. 네이버 카드 본문은 상품명 끝의 색상 코드와 가격이
+ * 붙어 나온다 — `… 2051M 90612,562,600원` 을 `612,562,600원` 으로 읽어 정발가 반영이 통째로
+ * 막혔다(2026-12-16, 캐나다구스 89장). 이런 카드는 따로 담긴 가격 칸(del·hints)에서 값을 얻는다.
+ */
+const PRICE_G = /(?<![\d,])(\d{1,3}(?:,\d{3})+)\s*원/g;
 const MIN_PRICE = 10_000;
 
 const won = (s: string) => Number(s.replace(/,/g, ''));
+
+/** 1억 원 이상은 판매가가 아니다 — 숫자 두 개가 붙어 읽힌 것 (반영 검사가 거절한다, actions.ts) */
+const MAX_PRICE = 100_000_000;
+const okWon = (v: unknown, min: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) < MAX_PRICE;
+
+/**
+ * 해석기가 무엇을 읽었든 반영 검사(actions.ts)를 통과할 수 있는 값만 남긴다.
+ * 판매가가 이상하면 그 줄을 버리고, 정가·배송비만 이상하면 그 칸만 비운다.
+ * 실측(2026-12-16): 이상한 값 하나가 반영 전체를 「정발가 값이 올바르지 않습니다」로 막았다.
+ */
+export function saneOffer(o: Offer | null): Offer | null {
+  if (!o || !okWon(o.priceKrw, MIN_PRICE)) return null;
+  return {
+    ...o,
+    listPriceKrw: okWon(o.listPriceKrw, MIN_PRICE) && o.listPriceKrw > o.priceKrw ? o.listPriceKrw : null,
+    shippingKrw: okWon(o.shippingKrw, 0) ? o.shippingKrw : null,
+  };
+}
 
 function pricesIn(s: string): number[] {
   return [...s.matchAll(PRICE_G)].map((m) => won(m[1]));
@@ -130,6 +153,18 @@ const first = (xs?: string[]) => xs?.find((x) => x.trim())?.trim();
 const JUNK = /^(광고|해외|우수셀러|굿서비스|빅파워|파워|프리미엄|새 창에서 열림|찜하기|방금 클릭|찾아본 브랜드|품절임박|오늘출발|도착보장|N배송|무료배송|최저가|NEW|BEST)$/;
 
 /** 힌트 글자들 → 배지를 뺀 줄들. 상품명 앞에 붙은 `해외` 표시도 뗀다. */
+/**
+ * 판매처 이름에 붙어 오는 화면 꼬리표를 뗀다 — `광고부티크던새 창에서 열림` → `부티크던`.
+ * 떼지 않으면 같은 판매처가 서로 다른 곳으로 세어져 「두 곳 이상 일치」가 한 곳으로도 성립했다.
+ */
+export function mallName(s: string): string {
+  return s
+    .replace(/새\s*창에서\s*열림/g, '')
+    .replace(/^광고\s*/, '')
+    .replace(/\s*(우수셀러|빅파워|프리미엄|파워|굿서비스)$/, '')
+    .trim();
+}
+
 function cleanLines(xs?: string[]): string[] {
   const out: string[] = [];
   for (const x of xs ?? []) {
@@ -175,7 +210,8 @@ export function parseCard(card: RawCard): Offer | null {
   const productLink = links.find((l) => canonicalUrl(l.href)) ?? titleLink ?? links[0];
   const url = productLink ? canonicalUrl(productLink.href) : '';
 
-  let mall: string | null = cleanLines([...(hints.mall ?? []), ...(hints.seller ?? []), ...(hints.store ?? [])])[0] ?? null;
+  let mall: string | null =
+    cleanLines([...(hints.mall ?? []), ...(hints.seller ?? []), ...(hints.store ?? [])]).map(mallName).find(Boolean) ?? null;
   if (!mall) for (const l of links) if ((mall = storeIdOf(l.href))) break;
 
   const overseas = isOverseas(text);
@@ -254,7 +290,8 @@ export function offersFromCaptures(captures: MarketCapture[]): Offer[] {
   const byKey = new Map<string, Offer>();
   for (const cap of captures) {
     const all = [...cap.cards.map(parseCard), ...cap.pages.flatMap(offersFromNextData)];
-    for (const o of all) {
+    for (const raw of all) {
+      const o = saneOffer(raw);
       if (!o) continue;
       const key = `${o.mall ?? ''}|${o.title}|${o.priceKrw}|${o.url}`;
       const prev = byKey.get(key);

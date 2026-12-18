@@ -207,6 +207,9 @@ export type RetailRow = {
   capturedAt: string;
 };
 
+/** 네이버에 브랜드 공식 판매처가 없는 브랜드 — 정발가 제안을 미리 체크하지 않는다 */
+export const NO_NAVER_OFFICIAL = new Set(['canada-goose', 'lululemon', 'alo']);
+
 export function planRetail(matched: { offer: Offer; match: Match }[]): RetailRow[] {
   const byProduct = new Map<string, { product: CatalogProduct; offers: Offer[]; byName: boolean }>();
   for (const { offer, match } of matched) {
@@ -234,7 +237,9 @@ export function planRetail(matched: { offer: Offer; match: Match }[]): RetailRow
       agree: who.length,
       sellers: offers.length,
       // 이름으로 찾은 상품은 사람이 확인한다 — 1위가 다른 상품일 수 있다(아톰 후디 → 아톰 SV 후디)
-      confident: !byName && (who.length >= 2 || official),
+      // 일치는 **서로 다른 판매처** 수로 센다. 네이버 공식 판매처가 없는 브랜드는 공식 판매처가 댄 값만 믿는다 —
+      // 리셀러 가격은 정발가가 아니다(캐나다구스·룰루레몬·알로는 정발가를 직접 넣는다, 2026-12-16).
+      confident: !byName && (official || (!NO_NAVER_OFFICIAL.has(product.brand) && new Set(who.map((o) => o.mall ?? '?')).size >= 2)),
       malls: [...new Set(who.map((o) => o.mall ?? '?'))],
       capturedAt: who.map((o) => o.capturedAt).sort().at(-1)!,
     });

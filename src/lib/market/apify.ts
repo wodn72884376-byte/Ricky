@@ -19,7 +19,7 @@
  * 검색 1위가 우리 상품이 아닐 때가 있다(아톰 후디 여성 → 아톰 SV 후디). 그런 줄은 품번이 달라
  * 매칭(match.ts)에서 떨어진다 — 여기서는 거르지 않는다 (회계 재무 시험 결과, 2026-12-16).
  */
-import { canonicalUrl, taxIncludedOf, type Offer } from './naver-capture';
+import { canonicalUrl, saneOffer, taxIncludedOf, type Offer } from './naver-capture';
 import { naverSearchUrl } from './search-links';
 
 type Url = { pcUrl?: string; mobileUrl?: string };
@@ -162,7 +162,8 @@ export function offersFromApify(items: ApifyNaverItem[]): Offer[] {
 
   // 같은 판매처·주소·가격은 한 줄로 (검색어 둘에서 같은 상품이 나온다)
   const seen = new Set<string>();
-  return out.filter((o) => {
+  return out.map(saneOffer).filter((o): o is Offer => {
+    if (!o) return false;
     const k = `${o.mall ?? ''}|${o.url}|${o.priceKrw}`;
     if (seen.has(k)) return false;
     seen.add(k);
