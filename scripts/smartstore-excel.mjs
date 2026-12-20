@@ -219,6 +219,10 @@ function categoryFor(p) {
 const rows = [];
 const optionMap = {};
 for (const p of products) {
+  if (config.hold?.[p.slug]) {
+    warn(p.slug, `등록 보류 — ${config.hold[p.slug]}`);
+    continue;
+  }
   const cat = catalogBySlug.get(p.slug);
   // Skip combinations never linked to any supplier listing: the official store does not sell them
   // (e.g. seeded size 14 on colors that only come up to 12). They would only widen the price range.

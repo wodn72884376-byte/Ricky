@@ -2,6 +2,7 @@
   "_주석": [
     "스마트스토어 일괄등록 엑셀 생성기(scripts/smartstore-excel.mjs) 설정.",
     "빈 문자열은 아직 정하지 않았다는 뜻이다. 생성기가 경고하고, 그 칸은 비워서 낸다.",
+    "hold: 등록하지 않을 상품 slug → 이유. 정가 확인 등 문제가 풀리면 지운다.",
     "categoryCode : 생성기가 상품 이름으로 카테고리를 고른다(categoryFor). 규칙이 틀린 상품만 여기에 '<slug>': '<코드>' 로 적는다.",
     "shippingTemplate : 키는 배송비(원). 값은 상품관리 > 템플릿관리 > 배송비 템플릿 코드. 해외 출고지(캘거리)는 템플릿으로만 지정된다.",
     "originCode : 원산지 찾기 엑셀(originarea_20261220.xls)의 코드. 03 = 상세설명에 표시, 04 = 직접입력. countries 는 ISO 2자리 → 수입산 나라 코드.",
@@ -56,5 +57,15 @@
   },
   "maxOptions": 500,
   "vatType": "과세상품",
+  "hold": {
+    "polo-cable-knit-wool-cashmere-cardigan-women": "할인 색상 정가 미확인 (2026-12-20, 재고관리 POLO_CONFIRMED_PAGES)",
+    "polo-cable-knit-cotton-quarter-zip-sweater-men": "할인 색상 정가 미확인 (2026-12-20)",
+    "polo-cable-knit-cotton-polo-sweater-men": "할인 색상 정가 미확인 (2026-12-20)",
+    "polo-polo-bear-cotton-sweater-kids-baby": "할인 색상 정가 미확인 (2026-12-20)",
+    "polo-mesh-knit-cotton-quarter-zip-sweater-men": "할인 색상 정가 미확인 (2026-12-20)",
+    "polo-wool-quarter-zip-sweater-men": "할인 색상 정가 미확인 (2026-12-20)",
+    "polo-cable-knit-cotton-sweater-kids-boys": "할인 색상 정가 미확인 (2026-12-20)",
+    "polo-mini-cable-cotton-cardigan-kids-girls": "할인 색상 정가 미확인 (2026-12-20)"
+  },
   "importer": ""
 }
