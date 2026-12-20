@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
-import { hasStripeEnv, stripeEnv } from '@/lib/env';
+import { findProduct } from '@/lib/catalog';
+import { CUSTOMS_USD_KRW } from '@/lib/checkout';
+import { estimateCustoms } from '@/lib/customs';
+import { sendEmail } from '@/lib/email/send';
+import { invoiceEmail } from '@/lib/email/templates';
+import { hasStripeEnv, publicEnv, stripeEnv } from '@/lib/env';
 import { getStripe } from '@/lib/stripe';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -59,13 +64,17 @@ export async function POST(req: Request) {
       }
 
       const pi = typeof s.payment_intent === 'string' ? s.payment_intent : (s.payment_intent?.id ?? null);
-      const { error } = await admin
+      const paidAt = new Date().toISOString();
+      const { data: moved, error } = await admin
         .from('orders')
-        .update({ status: 'paid', paid_at: new Date().toISOString(), stripe_payment_intent_id: pi })
+        .update({ status: 'paid', paid_at: paidAt, stripe_payment_intent_id: pi })
         .eq('id', order.id)
-        .eq('status', 'pending_payment');
+        .eq('status', 'pending_payment')
+        .select('id');
       // 쓰기 실패면 5xx 로 돌려 Stripe 가 다시 보내게 한다
       if (error) return NextResponse.json({ error: 'db' }, { status: 500 });
+      // 이 이벤트가 상태를 옮긴 경우에만 인보이스를 보낸다 — 재전송된 이벤트로 두 번 가지 않는다
+      if (moved?.length) await sendInvoice(admin, order.id, paidAt);
       break;
     }
 
@@ -85,4 +94,66 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ received: true });
+}
+
+/**
+ * 결제 완료 인보이스 메일 (2026-12-20). 실패해도 결제 반영은 되돌리지 않는다 — 로그만 남긴다.
+ * 받는 곳은 주문서에서 받은 `contact_email` 이다(계정 이메일이 없을 수 있다, 20260829000008 B).
+ */
+async function sendInvoice(admin: ReturnType<typeof createAdminClient>, orderId: string, paidAt: string) {
+  try {
+    const { data: o } = await admin
+      .from('orders')
+      .select('order_no, contact_email, receiver_name, receiver_phone, postcode, address1, address2, pccc, subtotal_krw, shipping_krw, total_krw, duty_free_expected')
+      .eq('id', orderId)
+      .maybeSingle();
+    if (!o?.contact_email) return;
+
+    const { data: items } = await admin
+      .from('order_items')
+      .select('variant_id, product_name_snapshot, option_snapshot, qty, unit_price_krw')
+      .eq('order_id', orderId);
+    const variantIds = (items ?? []).map((x) => x.variant_id);
+    const { data: variants } = variantIds.length
+      ? await admin.from('product_variants').select('id, color, products(slug, category, origin_country)').in('id', variantIds)
+      : { data: [] };
+    type V = { id: string; color: string | null; products: { slug: string; category: string; origin_country: string | null } | null };
+    const byId = new Map(((variants ?? []) as unknown as V[]).map((v) => [v.id, v]));
+
+    const first = byId.get(items?.[0]?.variant_id ?? '');
+    const customs = estimateCustoms({
+      goodsValueKrw: o.subtotal_krw,
+      internationalShippingKrw: o.shipping_krw,
+      usdKrwRate: CUSTOMS_USD_KRW,
+      category: first?.products?.category,
+      ckftaEligible: first?.products?.origin_country === 'CA',
+    });
+
+    const site = publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
+    const mail = invoiceEmail({
+      site,
+      orderNo: o.order_no,
+      paidAt,
+      receiverName: o.receiver_name,
+      receiverPhone: o.receiver_phone,
+      postcode: o.postcode,
+      address1: o.address1,
+      address2: o.address2,
+      pccc: o.pccc,
+      items: (items ?? []).map((it) => {
+        const v = byId.get(it.variant_id);
+        const p = v?.products ? findProduct(v.products.slug) : undefined;
+        const image = p?.variants.find((x) => x.color === v?.color)?.cardImage ?? p?.variants[0]?.cardImage ?? null;
+        return { name: it.product_name_snapshot, option: it.option_snapshot, qty: it.qty, unitPriceKrw: it.unit_price_krw, imagePath: image };
+      }),
+      subtotalKrw: o.subtotal_krw,
+      shippingKrw: o.shipping_krw,
+      totalKrw: o.total_krw,
+      estimatedTaxKrw: customs.totalTaxKrw,
+      dutyFree: o.duty_free_expected ?? customs.dutyFree,
+    });
+    await sendEmail(o.contact_email, mail, 'invoice');
+  } catch (e) {
+    console.error('[stripe] 인보이스 메일 실패', e instanceof Error ? e.name : 'unknown');
+  }
 }

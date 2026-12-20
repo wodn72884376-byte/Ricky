@@ -261,6 +261,8 @@ export type CustomerRow = {
   email: string;
   name: string | null;
   phone: string | null;
+  /** 환영 메일을 보낸 시각 (20261220000030). null 이면 아직 */
+  welcome_email_sent_at: string | null;
   created_at: string;
   updated_at: string;
 }
