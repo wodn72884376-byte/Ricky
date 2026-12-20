@@ -59,7 +59,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // 정적 자산과 이미지 최적화 요청은 제외
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // 정적 자산과 이미지 최적화 요청은 제외. Stripe 웹훅은 세션이 없는 서버 간 요청이라 뺀다
+    '/((?!api/stripe/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

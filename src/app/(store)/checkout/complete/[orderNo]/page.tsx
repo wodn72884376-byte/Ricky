@@ -1,48 +1,95 @@
 import { Container, NarrowShell } from '@/components/layout/container';
 import { ButtonLink } from '@/components/ui/button';
+import { maskPccc } from '@/lib/customs';
+import { formatKrw } from '@/lib/money';
+import { createClient } from '@/lib/supabase/server';
 
-export const metadata = { title: '주문 완료' };
+export const dynamic = 'force-dynamic';
+export const metadata = { title: '주문 완료', robots: { index: false } };
 
 /**
- * 주문 완료 (DESIGN.md §14 Success).
+ * 카드 결제 뒤 돌아오는 화면 (DESIGN.md §14 Success).
  *
- * 초록 체크마크를 쓰지 않는다. 주문번호와 다음 할 일만 담백하게 놓는다.
- * 주문번호를 외우게 만들지 않는다 — 바로 주문 상세로 갈 수 있게 한다.
+ * **이 화면에 왔다는 것은 결제의 증거가 아니다.** 결제 확정은 Stripe 웹훅만 한다
+ * (`api/stripe/webhook`). 웹훅이 몇 초 늦을 수 있으므로 아직 `pending_payment` 이면
+ * "확인하고 있다" 고 쓰고, 완료라고 쓰지 않는다 (§12-8).
  *
- * TODO(data): 실제 주문을 조회해 항목·금액·PCCC 마스킹 표시를 채운다.
- *             PCCC는 `maskPccc`로만 표시한다 (PROJECT.md §3.4).
+ * 본인 주문만 읽힌다(RLS `orders_self_read`). 없거나 남의 주문이면 같은 화면이다.
+ * 개인통관고유부호는 `maskPccc` 로만 보인다 (규칙 4).
  */
 export default async function CompletePage({ params }: PageProps<'/checkout/complete/[orderNo]'>) {
   const { orderNo } = await params;
 
+  const supabase = await createClient();
+  const { data: order } = await supabase
+    .from('orders')
+    .select('order_no, status, total_krw, pccc, duty_free_expected')
+    .eq('order_no', orderNo)
+    .maybeSingle();
+
+  if (!order) {
+    return (
+      <Shell>
+        <h1 className="text-editorial font-bold text-ink">주문을 찾을 수 없습니다</h1>
+        <p className="mt-4 text-body text-muted-text">로그인한 계정의 주문만 볼 수 있습니다.</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonLink href="/account/orders" chevron>주문 내역 보기</ButtonLink>
+        </div>
+      </Shell>
+    );
+  }
+
+  const paid = order.status !== 'pending_payment' && order.status !== 'cancelled';
+
+  return (
+    <Shell>
+      <p className="text-body text-muted-text">
+        {paid ? '결제가 완료되었습니다.' : order.status === 'cancelled' ? '결제되지 않은 주문입니다.' : '결제를 확인하고 있습니다.'}
+      </p>
+      <h1 data-numeric className="mt-3 text-headline font-bold">{order.order_no}</h1>
+
+      <dl className="mt-8 flex flex-col gap-2 text-product">
+        <div className="flex justify-between">
+          <dt className="text-muted-text">결제 금액</dt>
+          <dd data-numeric className="font-bold text-ink">{formatKrw(order.total_krw)}</dd>
+        </div>
+        <div className="flex justify-between">
+          <dt className="text-muted-text">개인통관고유부호</dt>
+          <dd data-numeric className="text-ink">{maskPccc(order.pccc)}</dd>
+        </div>
+      </dl>
+
+      {paid ? (
+        <p className="mt-8 text-body text-ink">
+          캐나다 공식 온라인 스토어에서 매입하고 검수를 마치면 출고합니다. 주 3회 출고하고,
+          출고 후 한국 자택까지 영업일 기준 7~14일 걸립니다. 진행 상황은 주문 상세에서 보실 수 있습니다.
+        </p>
+      ) : order.status === 'pending_payment' ? (
+        <p className="mt-8 text-body text-ink">
+          카드사 승인을 받는 데 몇 초 걸릴 수 있습니다. 잠시 뒤 주문 상세에서 다시 확인해 주십시오.
+          결제창을 닫으셨다면 결제되지 않았으며, 30분 뒤 주문이 자동으로 취소됩니다.
+        </p>
+      ) : (
+        <p className="mt-8 text-body text-ink">결제창이 닫혔거나 시간이 지나 취소되었습니다. 청구된 금액은 없습니다.</p>
+      )}
+
+      <p className="mt-6 text-meta text-muted-text">
+        관세·부가세는 결제 금액에 포함되어 있지 않습니다.
+        {order.duty_free_expected === false ? ' 통관 시 수취인이 납부하셔야 합니다.' : ' 이 주문은 면세 예상입니다.'}
+      </p>
+
+      <div className="mt-10 flex flex-wrap gap-3">
+        <ButtonLink href={`/orders/${order.order_no}`} chevron>주문 상세 보기</ButtonLink>
+        <ButtonLink href="/">계속 둘러보기</ButtonLink>
+      </div>
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
   return (
     <Container as="section" className="py-20">
-      <NarrowShell width="prose">
-        <p className="text-body text-muted-text">주문이 접수되었습니다.</p>
-        <h1 data-numeric className="mt-3 text-headline font-bold">{orderNo}</h1>
-
-        <p className="mt-6 text-body text-ink">
-          주문 확인 메일을 보내드렸습니다. 캘거리에서 매입과 검수를 마치면 출고 알림을 다시 보내드립니다.
-          주 3회 출고하고, 출고 후 한국 자택까지 영업일 기준 7~14일 걸립니다.
-        </p>
-
-        <div className="mt-8 border border-outline p-5">
-          <h2 className="text-util font-bold text-ink">주문번호를 적어두지 않으셔도 됩니다</h2>
-          <p className="mt-2 text-meta text-muted-text">
-            주문 확인 메일에 조회 링크가 들어 있습니다. 메일을 못 받으셨으면 주문조회에서
-            주문번호와 연락처로 확인하실 수 있습니다.
-          </p>
-        </div>
-
-        <p className="mt-8 text-meta text-muted-text">
-          관세·부가세는 결제 금액에 포함되어 있지 않습니다. 통관 시 수취인이 납부하셔야 합니다.
-        </p>
-
-        <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href={`/orders/${orderNo}`} chevron>주문 상세 보기</ButtonLink>
-          <ButtonLink href="/">계속 둘러보기</ButtonLink>
-        </div>
-      </NarrowShell>
+      <NarrowShell width="prose">{children}</NarrowShell>
     </Container>
   );
 }

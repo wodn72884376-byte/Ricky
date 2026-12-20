@@ -108,7 +108,7 @@ function Empty() {
         그걸 말하지 않으면 "분명 샀는데 비어 있다"가 된다 — 없는 것과 여기 없는 것은 다르다.
       */}
       <p className="mt-2 text-meta text-muted-text">
-        스마트스토어에서 결제하신 주문은 네이버 앱의 주문 내역에 있습니다.
+        카드 결제 주문은 여기에, 스마트스토어(N Pay)에서 결제하신 주문은 네이버 앱의 주문 내역에 있습니다.
       </p>
       <div className="mt-8">
         <ButtonLink href="/shop" chevron>상품 둘러보기</ButtonLink>

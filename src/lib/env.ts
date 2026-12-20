@@ -19,18 +19,29 @@ const publicSchema = z.object({
 });
 
 /*
-  Stripe 키는 여기 없다. 결제를 스마트스토어로 넘겼기 때문이다(6c8b67e).
-
-  남겨 두면 `createAdminClient()` 가 **Supabase 와 무관한 이유로** 던진다 —
-  시드 스크립트나 크롤러 워커가 Stripe 자리값이 없다고 죽는 건 진단이 어렵다.
-  결제를 다시 자체 처리하게 되면 그때 되살린다.
-
-  `src/lib/pricing/` 의 Stripe 수수료 상수는 그대로 둔다. 그건 원가 계산에 쓰는
-  숫자이지 API 키가 아니다.
+  Stripe 키는 serverSchema 에 넣지 않는다 — 넣으면 `createAdminClient()` 가 **Supabase 와
+  무관한 이유로** 던진다(시드 스크립트·크롤러 워커가 Stripe 키 없이도 돌아야 한다).
+  카드 결제(2026-12-20 재도입)는 `stripeEnv()` 로 따로 읽고, 키가 없으면 결제 버튼이
+  "준비 중" 으로 내려앉는다. 스마트스토어(N Pay) 경로는 그대로 남는다.
 */
 const serverSchema = publicSchema.extend({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
 });
+
+const stripeSchema = z.object({
+  STRIPE_SECRET_KEY: z.string().regex(/^(sk|rk)_(test|live)_/),
+  STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_'),
+});
+
+/** 카드 결제(Stripe)를 쓸 수 있는가. 서버 전용 — 결과(불리언)만 클라이언트로 넘긴다. */
+export function hasStripeEnv(): boolean {
+  return stripeSchema.safeParse(process.env).success;
+}
+
+/** 서버 전용. 없으면 던진다 — 먼저 `hasStripeEnv()` 로 거를 것. */
+export function stripeEnv() {
+  return stripeSchema.parse(process.env);
+}
 
 export type PublicEnv = z.infer<typeof publicSchema>;
 

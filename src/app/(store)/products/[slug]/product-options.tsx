@@ -8,6 +8,7 @@ import { NaverPayButton } from '@/components/store/naver-pay-button';
 import { WishButton } from '@/components/store/wish-button';
 import { Button } from '@/components/ui/button';
 import { add } from '@/lib/cart-store';
+import { buyPath } from '@/lib/checkout-buy';
 import { cn } from '@/lib/utils/cn';
 import type { CatalogProduct } from '@/lib/catalog';
 import type { StockCell } from '@/app/api/stock/[slug]/route';
@@ -15,11 +16,11 @@ import type { StockCell } from '@/app/api/stock/[slug]/route';
 /**
  * 색상·사이즈 선택과 구매 컨트롤.
  *
- * **결제는 스마트스토어가 한다** (2026-08-28 운영자 결정). 자체 장바구니도 결제도 없다 —
- * 구매 버튼은 이 상품의 스마트스토어 페이지를 새 탭으로 연다.
- *
- * 그래서 사이즈·색상 선택은 **주문을 만들지 않는다.** 고객이 스마트스토어에서 다시 고르므로
- * 여기서 고른 값은 참고용이고, 화면은 그 사실을 숨기지 않는다.
+ * 결제 경로는 둘이다 (2026-12-20 운영자 결정):
+ *   - `결제하기` — 카드 결제(Stripe). 여기서 고른 색상·사이즈 그대로 상품 하나를 결제한다.
+ *     Stripe 키가 없으면(`stripeEnabled` false) 버튼을 그리지 않는다.
+ *   - N Pay — 이 상품의 스마트스토어 페이지를 새 탭으로 연다. 저쪽에서 옵션을 다시 고르므로
+ *     여기서 고른 값은 참고용이고, 화면은 그 사실을 숨기지 않는다(`handoffNote`).
  *
  * 장바구니는 남는다. 결제는 상품 하나씩 일어나지만, 배송비가 상품마다 정해져 있어서
  * 담아 두면 총액을 미리 알 수 있다 — 담는 것과 결제하는 것을 분리한 셈이다.
@@ -29,8 +30,11 @@ export function ProductOptions({
   colorIndex,
   wishedKeys = [],
   hasSizeChart = false,
+  stripeEnabled = false,
 }: {
   product: CatalogProduct;
+  /** 카드 결제(Stripe)를 쓸 수 있는가 — 서버가 환경변수로 판정해 넘긴다 */
+  stripeEnabled?: boolean;
   colorIndex: number;
   /** 상세 아래에 사이즈표(`#size-guide`)가 있으면 사이즈 옆에 바로가기를 단다 */
   hasSizeChart?: boolean;
@@ -120,6 +124,20 @@ export function ProductOptions({
     router.refresh();
   }
 
+  /*
+    카드 결제는 사이즈가 정해져야 한다 — 주문 하나가 옵션 하나다.
+    재고가 확인된 칸만 누를 수 있다. 모르면(`stock === null`) 결제를 열지 않는다 (규칙 6).
+  */
+  const payBlocked = stock === null || allSoldOut || (size !== null && soldOut(size));
+  function payNow() {
+    if (sizes.length > 0 && !size) {
+      setError('사이즈를 선택해 주십시오.');
+      return;
+    }
+    setError(null);
+    router.push(buyPath(product.slug, colorIndex, size));
+  }
+
   return (
     <>
       {/* 색상 — 스와치는 링크다. URL이 바뀌어야 공유했을 때 같은 색이 열린다.
@@ -203,6 +221,24 @@ export function ProductOptions({
       </fieldset>
 
       <div className="mt-8 flex flex-col gap-3">
+        {/* 화면당 하나뿐인 반전 블랙 CTA (DESIGN.md §4) */}
+        {stripeEnabled && (
+          <Button
+            variant="inverted"
+            size="lg"
+            onClick={payNow}
+            disabled={payBlocked}
+            className="w-full"
+          >
+            결제하기
+          </Button>
+        )}
+
+        {/* 담기는 구매 경로와 무관하다 — 아직 못 사는 상품도 담아 두고 총액을 볼 수 있다 */}
+        <Button variant="ghost" size="lg" onClick={addToCart} className="w-full">
+          장바구니 담기
+        </Button>
+
         {buyUrl ? (
           <>
             <NaverPayButton href={buyUrl} />
@@ -214,7 +250,7 @@ export function ProductOptions({
               {handoffNote({ colorIsPicked, sizeIsPicked, colorKo: variant.colorKo, size })}
             </p>
           </>
-        ) : (
+        ) : stripeEnabled ? null : (
           /* 살 수 있는 경로가 없으면 있는 척하지 않는다 (§12-8) */
           <div className="border border-outline p-5">
             <p className="text-product font-bold text-ink">아직 판매를 준비하고 있습니다</p>
@@ -229,11 +265,6 @@ export function ProductOptions({
             </Link>
           </div>
         )}
-
-        {/* 담기는 구매 경로와 무관하다 — 아직 못 사는 상품도 담아 두고 총액을 볼 수 있다 */}
-        <Button variant="ghost" size="lg" onClick={addToCart} className="w-full">
-          장바구니 담기
-        </Button>
 
         {/*
           찜은 장바구니 아래다. 담기(지금 산다)와 찜(나중에 본다)이 같은 위계로 나란히

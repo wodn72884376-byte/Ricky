@@ -1,3 +1,4 @@
+import { hasStripeEnv } from '@/lib/env';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container } from '@/components/layout/container';
@@ -151,7 +152,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
             배송비 <span data-numeric>{formatKrw(shippingKrw)}</span>
           </p>
 
-          <ProductOptions product={product} colorIndex={colorIndex} wishedKeys={wishedKeys} hasSizeChart={sizeCharts.length > 0} />
+          <ProductOptions product={product} colorIndex={colorIndex} wishedKeys={wishedKeys} hasSizeChart={sizeCharts.length > 0} stripeEnabled={hasStripeEnv()} />
 
           <div className="mt-10">
             <Disclosure title="배송 정보">

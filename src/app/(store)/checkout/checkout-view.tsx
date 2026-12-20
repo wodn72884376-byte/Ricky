@@ -30,7 +30,7 @@ import { formatKrw } from '@/lib/money';
  * TODO(payment): Stripe Checkout 연동. KRW는 zero-decimal이므로 amount에 원 단위 정수를
  *                그대로 넘긴다(×100 금지, PROJECT.md §2).
  */
-export function CheckoutView() {
+export function CheckoutView({ stripeEnabled = false }: { stripeEnabled?: boolean }) {
   const stored = useSyncExternalStore(subscribe, getLines, getLinesOnServer);
 
   // 장바구니와 같은 함수를 쓴다. 두 화면이 따로 계산하면 금액이 갈린다.
@@ -63,9 +63,19 @@ export function CheckoutView() {
         <div className="mt-8 border border-outline p-5 md:p-6">
           <p className="text-product font-bold text-ink">결제는 상품 페이지에서 진행됩니다</p>
           <p className="mt-3 text-meta leading-relaxed text-muted-text">
-            RICKY는 네이버 스마트스토어를 통해 결제를 받습니다. 담아 두신 상품의 상세 페이지에서{' '}
-            <span className="text-ink">N Pay로 구매하기</span>를 누르시면 그 상품의 스마트스토어
-            주문서로 이어집니다. 배송지와 개인통관고유부호는 그 주문서에서 입력하시면 됩니다.
+            {stripeEnabled ? (
+              <>
+                담아 두신 상품의 상세 페이지에서 <span className="text-ink">결제하기</span>(카드 결제) 또는{' '}
+                <span className="text-ink">N Pay로 구매하기</span>(네이버 스마트스토어)를 누르시면 됩니다.
+                배송지와 개인통관고유부호는 각 주문서에서 입력하십니다.
+              </>
+            ) : (
+              <>
+                RICKY는 네이버 스마트스토어를 통해 결제를 받습니다. 담아 두신 상품의 상세 페이지에서{' '}
+                <span className="text-ink">N Pay로 구매하기</span>를 누르시면 그 상품의 스마트스토어
+                주문서로 이어집니다. 배송지와 개인통관고유부호는 그 주문서에서 입력하시면 됩니다.
+              </>
+            )}
           </p>
           <p className="mt-3 text-meta leading-relaxed text-muted-text">
             결제가 상품마다 나뉘므로 여러 점을 담으셨다면 상품 수만큼 결제하시게 됩니다.
