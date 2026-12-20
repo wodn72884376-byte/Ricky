@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/supabase/auth';
+import { AccountSkeleton } from '@/components/store/account-skeleton';
 
 /**
  * 계정 영역의 로그인 벽.
@@ -16,7 +17,22 @@ import { getSessionUser } from '@/lib/supabase/auth';
  * 레이아웃은 자기 경로를 모른다. `proxy.ts` 가 넣어 준 `x-pathname` 으로 원래 가려던 곳을
  * 알아내 로그인 후 되돌린다 — 없으면 계정 첫 화면으로 보낸다.
  */
-export default async function AccountLayout({ children }: { children: ReactNode }) {
+export default function AccountLayout({ children }: { children: ReactNode }) {
+  /*
+    확인은 Suspense 안에서 한다 (2026-12-19). 레이아웃이 세션을 기다리면 그동안
+    `loading.tsx` 도 뜨지 않아서(같은 폴더의 레이아웃은 감싸지 못한다) 누른 뒤 이전 화면이
+    그대로 멈춰 있었다. 지금은 자리가 먼저 그려지고 확인이 끝나면 채워진다.
+    그 대가로 비로그인 첫 진입은 307 이 아니라 스트림 안의 리다이렉트가 된다 — 계정 화면은
+    색인 대상이 아니므로 상관없다.
+  */
+  return (
+    <Suspense fallback={<AccountSkeleton />}>
+      <Gate>{children}</Gate>
+    </Suspense>
+  );
+}
+
+async function Gate({ children }: { children: ReactNode }) {
   const user = await getSessionUser();
   if (user) return children;
 

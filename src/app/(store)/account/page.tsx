@@ -44,9 +44,11 @@ async function loadProfile() {
 }
 
 export default async function AccountPage() {
-  // 레이아웃이 이미 막았으므로 여기서 null 이면 세션이 방금 끊긴 것이다.
-  const user = (await getSessionUser())!;
-  const profile = await loadProfile();
+  // 둘은 서로 기다릴 이유가 없다 — 세션 확인은 레이아웃과 공유(cache)되고, 프로필은 RLS 가 본인 행만 준다
+  const [user, profile] = await Promise.all([getSessionUser(), loadProfile()]);
+  // 레이아웃과 페이지는 병렬로 렌더된다. 비로그인이면 레이아웃(Gate)이 /login 으로 보내므로
+  // 여기서는 아무것도 그리지 않는다 — `!` 로 단정하면 그 사이에 null 을 읽어 서버 에러가 난다.
+  if (!user) return null;
   const providerKo = user.provider ? (PROVIDER_KO[user.provider] ?? user.provider) : null;
 
   return (
