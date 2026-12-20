@@ -1381,7 +1381,52 @@ describe('화면 취소선 정가 → 세일 (2026-11-16)', () => {
     expect(rows.find((r) => r.colour === 'Black')?.onSale).toBe(false);
   });
 
-  it('화면에 정가가 없으면 색상별 가격 차이로 세일을 지어내지 않는다', () => {
-    expect(captureToStock(lulu(null)).rows.every((r) => !r.onSale)).toBe(true);
+  /*
+   * 2026-12-20 운영자 승인으로 뒤집었다. 예전에는 "화면에 정가가 없으면 가격 차이로 세일을 지어내지
+   * 않는다"였는데, 그 때문에 할인 색상의 할인가가 원가가 되어 33개 상품이 싸게 팔렸다.
+   * 룰루레몬·폴로는 한 페이지가 한 스타일이라 같은 페이지 최고가가 정가다.
+   */
+  it('화면에 정가가 없으면 같은 페이지 최고가를 정가로 쓴다', () => {
+    const rows = captureToStock(lulu(null)).rows;
+    expect(rows.find((r) => r.colour === 'True Navy')).toMatchObject({ onSale: true, listPriceCents: 5400 });
+    expect(rows.find((r) => r.colour === 'Black')?.onSale).toBe(false);
+  });
+});
+
+describe('captureToStock — 같은 페이지 최고가를 정가로 (2026-12-20)', () => {
+  const variant = (color: string, size: string, price: number) => ({
+    '@type': 'Product',
+    sku: `${color}-${size}`,
+    color,
+    size,
+    offers: { '@type': 'Offer', price, priceCurrency: 'CAD', availability: 'https://schema.org/InStock' },
+  });
+  const page = (url: string, name: string) =>
+    capture({
+      url,
+      title: name,
+      jsonld: [JSON.stringify({ '@type': 'ProductGroup', name, hasVariant: [
+        variant('Black', 'M', 118), variant('Black', 'L', 118), variant('Berry Rumble', 'M', 74),
+      ] })],
+    });
+
+  it('룰루레몬: 취소선이 없어도 같은 페이지 정가 색상의 값을 할인 색상의 정가로 쓴다', () => {
+    const s = captureToStock(page('https://shop.lululemon.com/en-ca/p/lululemon-align-pant-25/prod1?color=1', 'Align Pant'));
+    const sale = s.rows.find((r) => r.colour === 'Berry Rumble')!;
+    expect(sale.listPriceCents).toBe(11800);
+    expect(sale.onSale).toBe(true);
+    const full = s.rows.find((r) => r.colour === 'Black')!;
+    expect(full.listPriceCents).toBeNull();
+    expect(full.onSale).toBe(false);
+  });
+
+  it('폴로는 확인된 페이지가 아니면 쓰지 않는다', () => {
+    const s = captureToStock(page('https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html', 'Cable-Knit'));
+    expect(s.rows.every((r) => r.listPriceCents === null && !r.onSale)).toBe(true);
+  });
+
+  it('코치는 쓰지 않는다 — 한 페이지에 다른 스타일이 묶인다', () => {
+    const s = captureToStock(page('https://ca.coach.com/en/products/emily-shoulder-bag/CDW87.html', 'Emily'));
+    expect(s.rows.every((r) => r.listPriceCents === null && !r.onSale)).toBe(true);
   });
 });

@@ -32,6 +32,20 @@ import {
 } from './bookmarklet.ts';
 import type { ProductStock, StockRow } from './types.ts';
 
+/** 한 페이지가 한 스타일인 사이트 — 같은 페이지 최고가를 정가로 쓴다 (운영자 승인 2026-12-20) */
+const SAME_STYLE_PAGE: ReadonlySet<BrandKey> = new Set<BrandKey>(['lululemon', 'arcteryx']);
+
+/**
+ * 폴로는 **페이지 단위로 확인한 것만** 같은 규칙을 쓴다 (운영자 결정 2026-12-20).
+ * 싼 색상을 골랐을 때 화면에 취소선 정가가 보이는 것을 수집 파일로 확인한 페이지 번호만 넣는다
+ * (`/546351.html` 의 `546351`). 확인 안 된 페이지는 넣지 않는다 — 정가를 모르면 세일로 보지 않는다.
+ * 페이지 단위다: 한 상품에 공식몰 페이지가 둘인 경우(폴로 베어 베이비 100108713=190 · 399277=175)
+ * 서로의 가격을 정가로 쓰지 않는다.
+ */
+export const POLO_CONFIRMED_PAGES: ReadonlySet<string> = new Set<string>([]);
+
+const pageId = (url: string) => url.match(/\/(\d+)\.html/)?.[1] ?? null;
+
 /** URL 로 브랜드를 판정한다. 모르는 사이트면 null. */
 export function brandFromUrl(url: string): BrandKey | null {
   for (const key of ALL_BRAND_KEYS) {
@@ -165,6 +179,22 @@ export function captureToStock(capture: StockCapture): ProductStock {
     product.listPriceMinor ??
     (domList !== null && product.variants.some((v) => v.priceMinor !== null && v.priceMinor < domList) ? domList : null);
 
+  /*
+   * 같은 페이지의 최고가를 정가로 본다 — 룰루레몬·아크테릭스, 확인된 폴로 페이지 (2026-12-20).
+   * 이 사이트들은 JSON-LD 에 색상별 **현재가만** 싣고 정가 칸이 없다. 취소선은 화면에 선택된 색상
+   * 하나에만 그려지므로, 선택된 색이 정가 상품이면 같은 페이지의 할인 색상(We Made Too Much 등)이
+   * 정가 없이 저장됐다 → 할인가가 원가가 되어 판매가가 낮게 나왔다 (실측 33개 상품).
+   * 한 페이지 = 한 스타일이라 정가 색상의 가격이 곧 그 스타일의 정가다. 코치는 한 페이지에 다른
+   * 스타일을 묶어 두므로 쓰지 않는다(위 domList 주석).
+   */
+  const samePageRule =
+    SAME_STYLE_PAGE.has(brand) || (brand === 'polo' && POLO_CONFIRMED_PAGES.has(pageId(capture.url) ?? ''));
+  const pageMax = samePageRule
+    ? Math.max(0, ...product.variants.map((v) => v.priceMinor ?? 0))
+    : 0;
+  const listOf = (price: number | null): number | null =>
+    listPriceMinor ?? (pageMax > 0 && price !== null && price < pageMax ? pageMax : null);
+
   const rows: StockRow[] = product.variants.map((v) => ({
     brand,
     productCode,
@@ -178,8 +208,8 @@ export function captureToStock(capture: StockCapture): ProductStock {
     size: normalizeSize(brand, v.size, v.sku),
     availability: v.availability,
     priceCents: v.priceMinor,
-    listPriceCents: listPriceMinor,
-    onSale: listPriceMinor !== null && v.priceMinor !== null && listPriceMinor > v.priceMinor,
+    listPriceCents: listOf(v.priceMinor),
+    onSale: listOf(v.priceMinor) !== null && v.priceMinor !== null && listOf(v.priceMinor)! > v.priceMinor,
     checkedAt,
     // 사람이 직접 연 페이지에서 온 값이다. 리포트에서 자동 수집분과 구분된다.
     source: 'manual',
