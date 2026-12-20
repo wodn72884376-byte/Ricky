@@ -934,7 +934,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/01.webp",
       "w": 860,
-      "h": 663
+      "h": 713
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/02.webp",

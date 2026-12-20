@@ -127,10 +127,27 @@
     if (!d) return [];
     return ft(d).split(/\n\s*\n/).map((s) => s.trim()).filter(hasKo);
   }
+  /**
+   * 첫 문장. 문장부호(. ? !) 뒤가 공백이거나 글 끝일 때만 끊고, 따옴표 안의 부호는 건너뛴다.
+   * 예전에는 처음 나온 . 이나 ? 에서 바로 끊어서 `Atom 후디는 '오늘은 어떤 재킷을 입지?` 처럼
+   * 인용문 한가운데서 잘렸다(2026-12-20, 아톰 후디 남녀). 소수점(2.5L)도 같은 이유로 건너뛴다.
+   * 따옴표가 짝이 안 맞으면 잘못 자른 것이므로 쓰지 않는다.
+   */
   function firstSentence(text, max) {
     if (!text) return "";
-    const m = String(text).match(/^[^.?]+[.?]/);
-    const s = (m ? m[0] : text).trim();
+    const t = String(text);
+    const PAIR = { "'": "'", '"': '"', "‘": "’", "“": "”", "「": "」", "『": "』" };
+    const stack = [];
+    let end = -1;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (stack.length && c === stack[stack.length - 1]) { stack.pop(); continue; }
+      if (PAIR[c] && !(c === "'" && /[A-Za-z]/.test(t[i - 1] || "") && /[A-Za-z]/.test(t[i + 1] || ""))) { stack.push(PAIR[c]); continue; }
+      if (!stack.length && /[.?!]/.test(c) && (i + 1 === t.length || /\s/.test(t[i + 1]))) { end = i; break; }
+    }
+    const s = (end >= 0 ? t.slice(0, end + 1) : t).trim();
+    const quotes = (s.match(/['"‘’“”「」『』]/g) || []).length - (s.match(/[A-Za-z]'[A-Za-z]/g) || []).length;
+    if (quotes % 2) return "";
     return s.length <= max ? s : "";
   }
   function isOneSize(p) {
