@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { Suspense, use, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import Link from 'next/link';
 import { Heart } from '@/components/ui/icons';
@@ -21,16 +21,44 @@ import { cn } from '@/lib/utils/cn';
  * 활성 표시는 색이 아니라 **채움**이다 — 하트 안이 검게 찬다.
  */
 export function WishButton({
-  slug,
-  color,
-  size,
   wishedKeys,
+  ...props
 }: {
   slug: string;
   color: string;
   size: string | null;
-  /** 서버가 넘긴 "이미 찜한" 색상·사이즈 조합 */
+  /**
+   * 서버가 읽는 "이미 찜한" 색상·사이즈 조합 — **기다리지 않고 약속으로 받는다** (2026-12-19).
+   * 로그인 상태에서 이 조회가 Supabase 를 서너 번 다녀와서, 페이지가 이걸 기다리면
+   * 상품을 누른 뒤 화면이 뜨기까지 몇 초가 걸렸다. 지금은 페이지가 먼저 뜨고 이 버튼만 뒤에 채워진다.
+   */
+  wishedKeys: Promise<string[]>;
+}) {
+  return (
+    // 확인 전에는 누를 수 없게 둔다. 이미 찜한 것을 모르고 누르면 찜이 풀린다
+    <Suspense fallback={<WishForm {...props} wishedKeys={[]} pendingKeys />}>
+      <Resolved {...props} wishedKeys={wishedKeys} />
+    </Suspense>
+  );
+}
+
+function Resolved({ wishedKeys, ...props }: { slug: string; color: string; size: string | null; wishedKeys: Promise<string[]> }) {
+  return <WishForm {...props} wishedKeys={use(wishedKeys)} />;
+}
+
+function WishForm({
+  slug,
+  color,
+  size,
+  wishedKeys,
+  pendingKeys = false,
+}: {
+  slug: string;
+  color: string;
+  size: string | null;
   wishedKeys: string[];
+  /** 찜 목록을 아직 읽는 중 */
+  pendingKeys?: boolean;
 }) {
   const [state, action] = useActionState(toggleWish, WISH_INITIAL);
 
@@ -48,7 +76,7 @@ export function WishButton({
       <input type="hidden" name="color" value={color} />
       <input type="hidden" name="size" value={size ?? ''} />
 
-      <Submit disabled={size === null} wished={wished} />
+      <Submit disabled={size === null || pendingKeys} wished={wished} />
 
       {size === null && (
         <p className="mt-2 text-meta text-muted-text">사이즈를 고르시면 찜할 수 있습니다.</p>

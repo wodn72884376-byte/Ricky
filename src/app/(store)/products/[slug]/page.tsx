@@ -67,10 +67,11 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
   const variant = product.variants[colorIndex]!;
 
   /*
-    이미 찜한 조합. 비로그인이면 빈 배열이라 이 페이지는 여전히 정적 렌더에 가깝다 —
-    실패해도 화면이 죽지 않고 버튼이 "찜하기"로 보일 뿐이다 (`wished.ts`).
+    이미 찜한 조합. **기다리지 않는다** (2026-12-19) — 로그인 상태에서 Supabase 를 서너 번
+    다녀오는 조회라 여기서 await 하면 상품을 누른 뒤 화면이 몇 초 늦게 떴다. 약속째 넘기고
+    찜 버튼만 Suspense 로 뒤에 채운다. 실패하면 빈 배열이라 버튼이 "찜하기"로 보일 뿐이다 (`wished.ts`).
   */
-  const wishedKeys = await loadWishedKeys(slug);
+  const wishedKeys = loadWishedKeys(slug);
 
   // 코치는 소재가 다르면 값이 다르다. 고른 색상의 값으로 계산한다.
   const priceKrw = priceOf(product, variant);

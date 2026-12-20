@@ -51,8 +51,13 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // 토큰 갱신을 트리거한다. 권한 판정은 각 라우트(RLS + is_admin)에서 수행한다.
-  await supabase.auth.getUser();
+  /*
+    토큰 갱신을 트리거한다. 권한 판정은 각 라우트(RLS + is_admin)에서 수행한다.
+    `getUser()` 가 아니라 `getClaims()` 다 (2026-12-19). getUser 는 로그인한 사람의 **모든 요청**마다
+    Supabase Auth 를 한 번 더 다녀왔다. getClaims 도 만료된 토큰은 갱신하고(내부에서 getSession),
+    서명은 공개키로 여기서 검증한다 — 대칭 키 프로젝트면 알아서 getUser 로 돌아간다.
+  */
+  await supabase.auth.getClaims();
 
   return response;
 }

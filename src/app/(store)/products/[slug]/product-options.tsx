@@ -25,10 +25,12 @@ import type { StockCell } from '@/app/api/stock/[slug]/route';
  * 장바구니는 남는다. 결제는 상품 하나씩 일어나지만, 배송비가 상품마다 정해져 있어서
  * 담아 두면 총액을 미리 알 수 있다 — 담는 것과 결제하는 것을 분리한 셈이다.
  */
+const NO_WISHES: Promise<string[]> = Promise.resolve([]);
+
 export function ProductOptions({
   product,
   colorIndex,
-  wishedKeys = [],
+  wishedKeys = NO_WISHES,
   hasSizeChart = false,
   stripeEnabled = false,
 }: {
@@ -38,8 +40,8 @@ export function ProductOptions({
   colorIndex: number;
   /** 상세 아래에 사이즈표(`#size-guide`)가 있으면 사이즈 옆에 바로가기를 단다 */
   hasSizeChart?: boolean;
-  /** 서버가 읽어 온 "이미 찜한" 색상·사이즈 조합. 비로그인이면 빈 배열이다 */
-  wishedKeys?: string[];
+  /** 서버가 읽는 "이미 찜한" 색상·사이즈 조합(약속). 비로그인이면 빈 배열로 풀린다 */
+  wishedKeys?: Promise<string[]>;
 }) {
   const router = useRouter();
   const [size, setSize] = useState<string | null>(
