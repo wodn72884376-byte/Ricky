@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { sectionView, THREE_ROWS_MAX, viewKey, type SortKey as ViewSortKey } from '@/lib/product-section-view';
 import { ProductCard, type ProductCardProps } from './product-card';
 import { cn } from '@/lib/utils/cn';
 import { EmptyResult } from '@/components/ui/states';
@@ -44,15 +45,22 @@ const THREE_ROWS = [
   // 2xl 은 6열이라 18개가 그대로 3줄이다 — 감출 것이 없다
 ].join(' ');
 
-/** 3줄이 가장 넓은 화면에서 필요로 하는 개수. 그 이상은 어차피 보이지 않으므로 그리지 않는다 */
-const THREE_ROWS_MAX = 18;
-
 export function ProductSection({
   products,
   tabs,
+  views: initialViews,
+  loadView,
   previewRows,
 }: {
   products: SectionProduct[];
+  /**
+   * 서버에서 미리 자른 탭 · 정렬 조합별 id 목록 (`precomputeViews`).
+   * 주면 `products` 는 그 id 들이 가리키는 상품만 담고 있으면 된다 — 홈이 전체 카탈로그를
+   * 클라이언트로 넘기지 않으려고 쓴다. 없으면 `products` 전체를 여기서 거른다.
+   */
+  views?: Record<string, string[]>;
+  /** `views` 에 없는 조합을 골랐을 때 그 목록을 받아 오는 서버 함수 */
+  loadView?: (tab: string | null, sort: ViewSortKey) => Promise<SectionProduct[]>;
   tabs: CategoryTab[];
   /**
    * 3줄까지만 보여준다. 홈처럼 `더 보기` 로 전체 목록에 넘기는 자리에 쓴다.
@@ -63,24 +71,38 @@ export function ProductSection({
   const [tab, setTab] = useState<string | null>(null);
   const [sort, setSort] = useState<SortKey>('recommended');
 
-  const visible = useMemo(() => {
-    const filtered = tab ? products.filter((p) => p.category === tab) : products;
-    const rate = (p: SectionProduct) =>
-      p.compareAtKrw ? 1 - p.priceKrw / p.compareAtKrw : 0;
+  const [pool, setPool] = useState(() => new Map(products.map((p) => [p.id, p])));
+  const [views, setViews] = useState(initialViews);
+  const requested = useRef(new Set<string>());
 
-    switch (sort) {
-      case 'price_low':
-        return [...filtered].sort((a, b) => a.priceKrw - b.priceKrw);
-      case 'price_high':
-        return [...filtered].sort((a, b) => b.priceKrw - a.priceKrw);
-      case 'discount':
-        return [...filtered].sort((a, b) => rate(b) - rate(a));
-      case 'newest':
-        return [...filtered].sort((a, b) => (b.arrivedAt ?? '').localeCompare(a.arrivedAt ?? ''));
-      default:
-        return filtered;
-    }
-  }, [products, tab, sort]);
+  const key = viewKey(tab, sort);
+  const ids = views?.[key];
+
+  useEffect(() => {
+    if (!views || ids || !loadView || requested.current.has(key)) return;
+    requested.current.add(key);
+    loadView(tab, sort)
+      .then((list) => {
+        setPool((prev) => {
+          const next = new Map(prev);
+          // 이미 가진 카드는 그대로 둔다 — 대표 컷이 무작위라 바꿔 끼우면 사진이 바뀐다
+          for (const p of list) if (!next.has(p.id)) next.set(p.id, p);
+          return next;
+        });
+        setViews((prev) => ({ ...prev, [key]: list.map((p) => p.id) }));
+      })
+      .catch(() => requested.current.delete(key)); // 다시 고르면 다시 시도한다
+  }, [views, ids, loadView, key, tab, sort]);
+
+  // 받아 오는 동안에는 직전 목록을 그대로 둔다 — 비었다가 채워지면 지면이 출렁인다
+  const [shownKey, setShownKey] = useState(key);
+  if (ids && shownKey !== key) setShownKey(key);
+  const shownIds = ids ?? views?.[shownKey];
+
+  const visible = useMemo(() => {
+    if (!views) return sectionView(products, tab, sort);
+    return (shownIds ?? []).flatMap((id) => pool.get(id) ?? []);
+  }, [products, views, shownIds, pool, tab, sort]);
 
   return (
     <>

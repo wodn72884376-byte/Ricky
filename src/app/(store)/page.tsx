@@ -2,6 +2,8 @@ import { ButtonLink } from '@/components/ui/button';
 import { Container } from '@/components/layout/container';
 import { ProductRail } from '@/components/store/product-rail';
 import { ProductSection } from '@/components/store/product-section';
+import { precomputeViews, THREE_ROWS_MAX } from '@/lib/product-section-view';
+import { homeSectionView } from './home-section-action';
 import { PromiseCards, type Promise as PromiseCard } from '@/components/store/promise-cards';
 import { VideoHero } from '@/components/store/video-hero';
 import { BrandMarquee } from '@/components/store/brand-marquee';
@@ -93,9 +95,14 @@ export default async function Home() {
   // 공식몰에서 단종·품절인 색상과 상품은 뺀다 — 재입고가 수집되면 다시 나온다 (2026-12-16)
   const stocked = withStock(allProducts(), await stockIndex());
   // 브랜드를 번갈아 놓는다 — 카탈로그 순서 그대로면 첫 화면이 아크테릭스뿐이다
-  const products = mixedByBrand(stocked).map(toCardProps);
-  const best = bestSellers(6, stocked).map(toCardProps);
   const tabs = categoryTabs(stocked);
+  /*
+    탭마다 추천순 3줄(최대 18개)만 클라이언트로 넘긴다 (2026-12-19). 전에는 260여 개를
+    전부 넘겨 홈 RSC 페이로드가 그만큼 무거웠다(약 300KB → 85KB). 다른 정렬을 고르면
+    그 3줄을 `homeSectionView` 로 받아 온다.
+  */
+  const section = precomputeViews(mixedByBrand(stocked).map(toCardProps), tabs, THREE_ROWS_MAX);
+  const best = bestSellers(6, stocked).map(toCardProps);
 
   return (
     <>
@@ -131,7 +138,7 @@ export default async function Home() {
             </div>
           </div>
 
-          <ProductSection products={products} tabs={tabs} previewRows={3} />
+          <ProductSection products={section.products} views={section.views} loadView={homeSectionView} tabs={tabs} previewRows={3} />
 
           <div className="mt-12 flex justify-center">
             <ButtonLink href="/shop" chevron>

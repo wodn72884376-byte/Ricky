@@ -14,7 +14,8 @@ import { cn } from '@/lib/utils/cn';
  * 홈에서는 지역 상태로만 동작한다 — 홈은 정적 렌더를 유지해야 하기 때문이다.
  */
 
-export type SortKey = 'recommended' | 'newest' | 'price_low' | 'price_high' | 'discount';
+import type { SortKey } from '@/lib/product-section-view';
+export type { SortKey };
 
 export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: 'recommended', label: '추천순' },

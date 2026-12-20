@@ -61,6 +61,7 @@ export function VideoHero() {
       <video
         ref={ref}
         src="/videos/hero-rocky-mountain.mp4"
+        poster="/videos/hero-rocky-mountain-poster.webp"
         muted
         loop
         playsInline
