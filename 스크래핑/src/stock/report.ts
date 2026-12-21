@@ -339,11 +339,23 @@ export function allInStockBrands(
 export function albertaStamp(value: string | Date): string {
   const d = typeof value === 'string' ? new Date(value) : value;
   if (Number.isNaN(d.getTime())) return '';
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'America/Edmonton', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short',
-    }).formatToParts(d).map((p) => [p.type, p.value]),
+  /*
+   * 시간대 데이터(ICU)에 기대지 않고 규칙으로 계산한다. 실측 2026-12-21: 노트북 Docker 의
+   * Node 가 12월을 MDT(UTC-6)로 찍어 PC 리포트(MST)와 1시간 어긋났다.
+   * 캐나다 서머타임: 3월 둘째 일요일 02:00 MST(09:00 UTC) ~ 11월 첫째 일요일 02:00 MDT(08:00 UTC).
+   */
+  const y = d.getUTCFullYear();
+  const nthSunday = (month: number, n: number) => {
+    const first = new Date(Date.UTC(y, month, 1)).getUTCDay();
+    return 1 + ((7 - first) % 7) + (n - 1) * 7;
+  };
+  const dstStart = Date.UTC(y, 2, nthSunday(2, 2), 9);
+  const dstEnd = Date.UTC(y, 10, nthSunday(10, 1), 8);
+  const dst = d.getTime() >= dstStart && d.getTime() < dstEnd;
+  const local = new Date(d.getTime() + (dst ? -6 : -7) * 3_600_000);
+  const p2 = (n: number) => String(n).padStart(2, '0');
+  return (
+    `${local.getUTCFullYear()}-${p2(local.getUTCMonth() + 1)}-${p2(local.getUTCDate())} ` +
+    `${p2(local.getUTCHours())}:${p2(local.getUTCMinutes())} ${dst ? 'MDT' : 'MST'}`
   );
-  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} ${parts.timeZoneName}`;
 }

@@ -42,5 +42,15 @@ describe('albertaStamp — 리포트 시각은 알버타 시간', () => {
     const { albertaStamp } = await import('../stock/report.ts');
     expect(albertaStamp('2026-12-20T17:52:00Z')).toBe('2026-12-20 10:52 MST');
     expect(albertaStamp('2026-07-01T17:52:00Z')).toBe('2026-07-01 11:52 MDT');
+    // 서머타임 경계 (2026: 3/8 09:00Z 시작, 11/1 08:00Z 끝)
+    expect(albertaStamp('2026-03-08T08:59:00Z')).toBe('2026-03-08 01:59 MST');
+    expect(albertaStamp('2026-03-08T09:00:00Z')).toBe('2026-03-08 03:00 MDT');
+    expect(albertaStamp('2026-11-01T07:59:00Z')).toBe('2026-11-01 01:59 MDT');
+    expect(albertaStamp('2026-11-01T08:00:00Z')).toBe('2026-11-01 01:00 MST');
+    // 시간대 데이터 없이도 같은 답 — 브라우저·서버의 ICU 와 맞춰 본다
+    for (const iso of ['2026-01-15T12:00:00Z', '2026-06-15T12:00:00Z', '2027-03-14T10:00:00Z']) {
+      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Edmonton', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+      expect(albertaStamp(iso).slice(11, 13)).toBe(parts.hour);
+    }
   });
 });
