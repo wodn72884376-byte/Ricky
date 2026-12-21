@@ -251,9 +251,20 @@ describe('스토어 노출 뷰 — 원가가 새지 않는다 (PROJECT.md §3.1)
  * 아래 허용 컬럼 검사는 이 마이그레이션이 있어야만 통과한다.
  */
 describe('컬럼 단위 grant — 원가·환율이 고객 롤에 없다 (CLAUDE.md 규칙 1)', () => {
-  /** 마이그레이션 20260830000011의 denylist와 같아야 한다 */
+  /** 마이그레이션 20260830000011의 denylist + 이후 grant 하지 않은 칸 */
   const SECRET: Record<string, string[]> = {
-    orders: ['fx_cad_krw'],
+    orders: [
+      'fx_cad_krw',
+      // 20261221000031 — Stripe 정산(환율·수수료)과 분쟁은 관리자 전용
+      'stripe_balance_txn_id',
+      'settled_gross_cad_cents',
+      'stripe_fee_cad_cents',
+      'settled_net_cad_cents',
+      'stripe_fx_rate',
+      'refunded_cad_cents',
+      'dispute_status',
+      'dispute_opened_at',
+    ],
     order_items: ['cost_snapshot_cad_cents'],
     shipments: ['shipping_cost_cad_cents'],
   };

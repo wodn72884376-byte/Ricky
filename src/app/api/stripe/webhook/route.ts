@@ -7,7 +7,9 @@ import { sendEmail } from '@/lib/email/send';
 import { invoiceEmail } from '@/lib/email/templates';
 import { hasStripeEnv, publicEnv, stripeEnv } from '@/lib/env';
 import { getStripe } from '@/lib/stripe';
+import { REFUNDABLE_STATUSES, refundedCadCents, refundPatch, settlementPatch } from '@/lib/stripe-settlement';
 import { createAdminClient } from '@/lib/supabase/admin';
+import type { OrderRow } from '@/lib/supabase/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,7 +76,67 @@ export async function POST(req: Request) {
       // 쓰기 실패면 5xx 로 돌려 Stripe 가 다시 보내게 한다
       if (error) return NextResponse.json({ error: 'db' }, { status: 500 });
       // 이 이벤트가 상태를 옮긴 경우에만 인보이스를 보낸다 — 재전송된 이벤트로 두 번 가지 않는다
-      if (moved?.length) await sendInvoice(admin, order.id, paidAt);
+      if (moved?.length) {
+        await recordSettlementFromIntent(admin, order.id, pi);
+        await sendInvoice(admin, order.id, paidAt);
+      }
+      break;
+    }
+
+    // 결제 직후에는 balance transaction 이 아직 없을 수 있다 — 붙는 순간 charge.updated 가 온다.
+    case 'charge.updated':
+    case 'charge.succeeded': {
+      const c = event.data.object;
+      const pi = typeof c.payment_intent === 'string' ? c.payment_intent : (c.payment_intent?.id ?? null);
+      const btId = typeof c.balance_transaction === 'string' ? c.balance_transaction : (c.balance_transaction?.id ?? null);
+      if (!pi || !btId) break;
+      const order = await orderByIntent(admin, pi);
+      if (!order || order.stripe_balance_txn_id) break;
+      const ok = await recordSettlement(admin, order.id, btId);
+      if (!ok) return NextResponse.json({ error: 'db' }, { status: 500 });
+      break;
+    }
+
+    // 대시보드 환불. 전액이면 refunded, 부분이면 누적액만.
+    case 'charge.refunded': {
+      const c = event.data.object;
+      const pi = typeof c.payment_intent === 'string' ? c.payment_intent : (c.payment_intent?.id ?? null);
+      if (!pi) break;
+      const order = await orderByIntent(admin, pi);
+      const patch = refundPatch(c, new Date().toISOString());
+      if (!order || !patch) break;
+      const update: Partial<OrderRow> = { refunded_krw: patch.refunded_krw, refunded_at: patch.refunded_at };
+      if (patch.full && (REFUNDABLE_STATUSES as readonly string[]).includes(order.status)) update.status = 'refunded';
+      // 환불의 CAD 금액은 환불 자신의 balance transaction 에서 — 전체를 다시 세어 덮으므로 재전송에도 안전하다
+      try {
+        const refunds = await getStripe().refunds.list({ charge: c.id, limit: 100, expand: ['data.balance_transaction'] });
+        const cad = refundedCadCents(refunds.data);
+        update.refunded_cad_cents = cad.cents;
+        if (!cad.complete) console.error('[stripe] 환불 CAD 금액 일부 미확인', order.order_no);
+      } catch {
+        console.error('[stripe] 환불 목록 조회 실패', order.order_no);
+        return NextResponse.json({ error: 'stripe' }, { status: 500 }); // Stripe 가 다시 보내게 한다
+      }
+      const { error } = await admin.from('orders').update(update).eq('id', order.id);
+      if (error) return NextResponse.json({ error: 'db' }, { status: 500 });
+      console.warn('[stripe] 환불 반영', order.order_no, patch.full ? '전액' : '부분');
+      break;
+    }
+
+    // 분쟁(차지백). 주문 진행 상태와 축이 달라 status 를 덮지 않는다.
+    case 'charge.dispute.created':
+    case 'charge.dispute.updated':
+    case 'charge.dispute.closed': {
+      const d = event.data.object;
+      const pi = typeof d.payment_intent === 'string' ? d.payment_intent : (d.payment_intent?.id ?? null);
+      if (!pi) break;
+      const order = await orderByIntent(admin, pi);
+      if (!order) break;
+      const update: Partial<OrderRow> = { dispute_status: d.status };
+      if (event.type === 'charge.dispute.created') update.dispute_opened_at = new Date(d.created * 1000).toISOString();
+      const { error } = await admin.from('orders').update(update).eq('id', order.id);
+      if (error) return NextResponse.json({ error: 'db' }, { status: 500 });
+      console.warn('[stripe] 분쟁', order.order_no, d.status);
       break;
     }
 
@@ -94,6 +156,50 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ received: true });
+}
+
+async function orderByIntent(admin: ReturnType<typeof createAdminClient>, pi: string) {
+  const { data } = await admin
+    .from('orders')
+    .select('id, order_no, status, stripe_balance_txn_id')
+    .eq('stripe_payment_intent_id', pi)
+    .maybeSingle();
+  return data;
+}
+
+/** balance transaction 하나를 읽어 정산 칸에 옮긴다. 쓰기 실패만 false (재시도 대상). */
+async function recordSettlement(admin: ReturnType<typeof createAdminClient>, orderId: string, btId: string): Promise<boolean> {
+  let bt;
+  try {
+    bt = await getStripe().balanceTransactions.retrieve(btId);
+  } catch {
+    console.error('[stripe] balance transaction 조회 실패');
+    return true;
+  }
+  const patch = settlementPatch(bt);
+  if (!patch) {
+    console.error('[stripe] CAD 가 아닌 정산 — 기록하지 않음', bt.currency);
+    return true;
+  }
+  const { error } = await admin.from('orders').update(patch).eq('id', orderId).is('stripe_balance_txn_id', null);
+  return !error;
+}
+
+/**
+ * 결제 확정 직후 정산 기록을 시도한다. 아직 balance transaction 이 없으면 조용히 넘기고
+ * 이후 charge.updated 가 채운다. 실패해도 결제 반영은 되돌리지 않는다.
+ */
+async function recordSettlementFromIntent(admin: ReturnType<typeof createAdminClient>, orderId: string, pi: string | null) {
+  if (!pi) return;
+  try {
+    const intent = await getStripe().paymentIntents.retrieve(pi, { expand: ['latest_charge'] });
+    const charge = intent.latest_charge;
+    if (!charge || typeof charge === 'string') return;
+    const btId = typeof charge.balance_transaction === 'string' ? charge.balance_transaction : (charge.balance_transaction?.id ?? null);
+    if (btId) await recordSettlement(admin, orderId, btId);
+  } catch {
+    console.error('[stripe] 정산 기록 시도 실패 — charge.updated 에서 다시 채운다');
+  }
 }
 
 /**

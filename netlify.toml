@@ -10,6 +10,12 @@
   # postinstall이 Pretendard를 public/fonts로 복사한다. devDependencies가 필요하다.
   NPM_FLAGS = "--include=dev"
 
+  # 시크릿 스캔에서 Turbopack 컴파일 캐시만 뺀다 (2026-12-21).
+  # Turbopack 은 코드가 읽은 `process.env.X` 값을 캐시 무효화용으로 .next/cache/turbopack/*.sst 에
+  # 저장한다 — RESEND_API_KEY 가 여기서 잡혀 배포가 막혔다. 이 캐시는 빌드 사이에만 쓰이고
+  # 배포되지 않는다(publish 대상·함수 번들에 없음). 스캔 자체는 끄지 않는다 — 다른 경로는 계속 검사한다.
+  SECRETS_SCAN_OMIT_PATHS = ".netlify/.next/cache/**,.next/cache/**"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 

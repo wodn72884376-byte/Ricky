@@ -221,6 +221,16 @@ export type OrderRow = {
   duty_free_expected: boolean | null;
   stripe_checkout_session_id: string | null;
   stripe_payment_intent_id: string | null;
+  stripe_balance_txn_id: string | null;
+  settled_gross_cad_cents: number | null;
+  stripe_fee_cad_cents: number | null;
+  settled_net_cad_cents: number | null;
+  stripe_fx_rate: number | null;
+  refunded_krw: number;
+  refunded_at: string | null;
+  refunded_cad_cents: number;
+  dispute_status: string | null;
+  dispute_opened_at: string | null;
   paid_at: string | null;
   placed_at: string;
   updated_at: string;
