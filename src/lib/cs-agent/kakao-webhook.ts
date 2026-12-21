@@ -68,6 +68,23 @@ export type KakaoSkillResponse = {
   };
 };
 
+export const DEFAULT_KAKAO_BOT_ID = '6b28d7a993d6b6daeafe38f9';
+
+/**
+ * 요청 본문의 `bot.id`가 스마일리키 오픈빌더 봇인지 확인합니다.
+ * - `KAKAO_BOT_ID` 환경변수가 있으면 그 값을, 없으면 `DEFAULT_KAKAO_BOT_ID`를 기준으로 검증합니다.
+ * - 외부 타인의 오픈빌더 봇이 `/api/cs-kakao` URL을 임의로 연결해 사용하는 것을 차단합니다.
+ */
+export function isAllowedKakaoBot(
+  payload: KakaoSkillRequest,
+  allowedBotId = process.env.KAKAO_BOT_ID || DEFAULT_KAKAO_BOT_ID,
+): boolean {
+  if (!allowedBotId) return true;
+  const incoming = payload.bot?.id?.trim();
+  if (!incoming) return false;
+  return incoming === allowedBotId;
+}
+
 const AI_NOTICE_KAKAO = '실시간 재고와 사이즈 확인을 위해 스마일리키 AI 상담 도우미가 먼저 응대합니다.';
 const memoryKakaoSessions = new Map<string, SessionState>();
 

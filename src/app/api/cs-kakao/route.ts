@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
-import { handleKakaoSkill, type KakaoSkillRequest } from '@/lib/cs-agent/kakao-webhook';
+import {
+  DEFAULT_KAKAO_BOT_ID,
+  handleKakaoSkill,
+  isAllowedKakaoBot,
+  type KakaoSkillRequest,
+} from '@/lib/cs-agent/kakao-webhook';
 
 /**
  * 카카오톡 채널(카카오 i 오픈빌더) AI 챗봇 스킬 엔드포인트 (`POST /api/cs-kakao`).
@@ -19,6 +24,7 @@ export async function GET() {
       ok: true,
       service: 'ricky-kakao-openbuilder-skill',
       version: '2.0',
+      botIdConfigured: Boolean(process.env.KAKAO_BOT_ID || DEFAULT_KAKAO_BOT_ID),
     },
     { status: 200, headers: { 'cache-control': 'no-store' } },
   );
@@ -53,6 +59,10 @@ export async function POST(req: Request) {
       },
       { status: 200, headers: { 'cache-control': 'no-store' } },
     );
+  }
+
+  if (!isAllowedKakaoBot(body)) {
+    return NextResponse.json({ ok: false, error: 'Forbidden bot' }, { status: 403 });
   }
 
   try {
