@@ -1,8 +1,11 @@
+import { findProduct } from '@/lib/catalog';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { hasSupabaseEnv } from '@/lib/env';
 import { siteUrl } from '@/lib/site';
 import type { Json } from '@/lib/supabase/types';
 import { CsAgentCore, type PendingFollowUp, type SessionState, type SupportActionLink } from './agent-core';
+import { enhanceWithGemini, type ChatHistoryTurn, type GeminiHybridOptions } from './llm-responder';
+import { analyzeInbound } from './policy-guard';
 import { parseBodyMetrics, type ParsedBodyMetrics, type ProductFitProfile, type StockStatus } from './sizing-engine';
 import { loadLiveProductContext, type LiveContextLoader } from './web-chat';
 
@@ -91,8 +94,12 @@ export function isAllowedKakaoBot(
   return normalizeKakaoBotId(incoming) === normalizeKakaoBotId(allowedBotId);
 }
 
+type StoredKakaoSession = SessionState & {
+  recentHistory?: ChatHistoryTurn[];
+};
+
 const AI_NOTICE_KAKAO = '실시간 재고와 사이즈 확인을 위해 스마일리키 AI 상담 도우미가 먼저 응대합니다.';
-const memoryKakaoSessions = new Map<string, SessionState>();
+const memoryKakaoSessions = new Map<string, StoredKakaoSession>();
 
 function hasServiceRoleEnv(): boolean {
   return hasSupabaseEnv() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -103,7 +110,7 @@ async function getAdminClient() {
   return createAdminClient();
 }
 
-async function loadKakaoSession(userId: string): Promise<SessionState | undefined> {
+async function loadKakaoSession(userId: string): Promise<StoredKakaoSession | undefined> {
   if (!hasServiceRoleEnv()) {
     return memoryKakaoSessions.get(userId);
   }
@@ -122,6 +129,7 @@ async function loadKakaoSession(userId: string): Promise<SessionState | undefine
       currentProductSlug?: string;
       turnCount?: number;
       rememberedMetrics?: ParsedBodyMetrics;
+      recentHistory?: ChatHistoryTurn[];
     };
 
     return {
@@ -138,13 +146,14 @@ async function loadKakaoSession(userId: string): Promise<SessionState | undefine
       },
       botPausedUntilMs: data.bot_paused_until ? Date.parse(data.bot_paused_until) : undefined,
       pauseReason: data.pause_reason ?? undefined,
+      recentHistory: Array.isArray(ctx.recentHistory) ? ctx.recentHistory.slice(-6) : [],
     };
   } catch {
     return memoryKakaoSessions.get(userId);
   }
 }
 
-async function saveKakaoSession(state: SessionState): Promise<void> {
+async function saveKakaoSession(state: StoredKakaoSession): Promise<void> {
   memoryKakaoSessions.set(state.userId, state);
   if (!hasServiceRoleEnv()) return;
 
@@ -154,6 +163,7 @@ async function saveKakaoSession(state: SessionState): Promise<void> {
       currentProductSlug: state.currentProductSlug ?? null,
       turnCount: state.turnCount,
       rememberedMetrics: state.rememberedMetrics as unknown as Json,
+      recentHistory: (state.recentHistory ?? []).slice(-6) as unknown as Json,
     };
 
     await db.from('cs_sessions').upsert(
@@ -279,8 +289,9 @@ export async function handleKakaoSkill(
     loadProductContext?: LiveContextLoader;
     siteBaseUrl?: string;
     onAlert?: (text: string) => Promise<void> | void;
+    gemini?: GeminiHybridOptions;
   } = {},
-): Promise<{ response: KakaoSkillResponse; escalated: boolean; resolvedProductSlug?: string }> {
+): Promise<{ response: KakaoSkillResponse; escalated: boolean; resolvedProductSlug?: string; usedLlm?: boolean }> {
   const userId = String(payload.userRequest?.user?.id ?? 'kakao-anonymous').trim() || 'kakao-anonymous';
   const utterance = String(payload.userRequest?.utterance ?? '').trim();
   const baseUrl = (options.siteBaseUrl ?? siteUrl()).replace(/\/+$/, '');
@@ -393,15 +404,46 @@ export async function handleKakaoSkill(
     }
   }
 
-  const result = agent.handleMessage({
+  const turnCountBefore = existing.turnCount;
+  const baseResult = agent.handleMessage({
     channel: 'kakao_channel',
     userId,
     text: utterance,
   });
 
+  const resolvedProductObj = baseResult.resolvedProductSlug
+    ? findProduct(baseResult.resolvedProductSlug)
+    : resolved.product;
+
+  const enhanced = await enhanceWithGemini(
+    {
+      channel: 'kakao_channel',
+      userMessage: utterance,
+      baseResult,
+      turnCountBefore,
+      product: resolvedProductObj,
+      colorKo: sessionNow.currentColorKo,
+      stockList: resolvedProductObj ? stockBySlug.get(resolvedProductObj.slug) : undefined,
+      rememberedMetrics: agent.exportSession('kakao_channel', userId)?.rememberedMetrics,
+      history: existing.recentHistory,
+      usdKrwRate: CUSTOMS_USD_KRW,
+    },
+    {
+      timeoutMs: 2800,
+      ...options.gemini,
+    },
+  );
+  const result = enhanced.result;
+
   const updated = agent.exportSession('kakao_channel', userId);
   if (updated) {
-    await saveKakaoSession(updated);
+    const sanitizedUserMsg = analyzeInbound(utterance).sanitizedText.slice(0, 350);
+    const nextHistory: ChatHistoryTurn[] = [
+      ...(existing.recentHistory ?? []),
+      { role: 'user' as const, text: sanitizedUserMsg },
+      { role: 'assistant' as const, text: result.fullText.slice(0, 350) },
+    ].slice(-6);
+    await saveKakaoSession({ ...updated, recentHistory: nextHistory });
   }
 
   const supportAction: SupportActionLink | undefined =
@@ -420,6 +462,7 @@ export async function handleKakaoSkill(
   return {
     escalated: result.action === 'escalate',
     resolvedProductSlug: result.resolvedProductSlug ?? resolved.product?.slug,
+    usedLlm: enhanced.usedLlm,
     response: {
       version: '2.0',
       template: {

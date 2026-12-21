@@ -10,6 +10,12 @@ import {
   type SupportActionLink,
 } from './agent-core';
 import {
+  enhanceWithGemini,
+  type ChatHistoryTurn,
+  type GeminiHybridOptions,
+} from './llm-responder';
+import { analyzeInbound } from './policy-guard';
+import {
   parseBodyMetrics,
   type ParsedBodyMetrics,
   type ProductFitProfile,
@@ -41,12 +47,18 @@ const rememberedMetricsSchema = z.object({
   colorHint: z.string().max(24).optional(),
 });
 
+const historyTurnSchema = z.object({
+  role: z.enum(['user', 'assistant']),
+  text: z.string().max(400),
+});
+
 export const webChatSessionSchema = z.object({
   turnCount: z.number().int().min(0).max(200).default(0),
   currentProductSlug: z.string().max(120).optional(),
   currentColorKo: z.string().max(60).optional(),
   pendingFollowUp: z.enum(['sizing_preference', 'order_verification', 'product_identification']).nullable().default(null),
   rememberedMetrics: rememberedMetricsSchema.default({ askedSizes: [], bodyNotes: [] }),
+  recentHistory: z.array(historyTurnSchema).max(6).optional(),
 });
 
 export type WebChatSessionSnapshot = z.infer<typeof webChatSessionSchema>;
@@ -73,6 +85,7 @@ export type WebChatResponse = {
   } | null;
   supportAction: SupportActionLink | null;
   stockVerified: boolean;
+  usedLlm?: boolean;
   session: WebChatSessionSnapshot;
 };
 
@@ -174,6 +187,7 @@ export async function handleWebChatRequest(
     loadProductContext?: LiveContextLoader;
     usdKrwRate?: number;
     timeScale?: number;
+    gemini?: GeminiHybridOptions;
   } = {},
 ): Promise<WebChatResponse> {
   const userId = 'web-visitor';
@@ -239,16 +253,44 @@ export async function handleWebChatRequest(
   }
 
   // 4. CS 에이전트 실행 (합쇼체·금지어·PCCC·원가 가드레일 통과)
-  const result = agent.handleMessage({
+  const turnCountBefore = sessionBefore.turnCount;
+  const baseResult = agent.handleMessage({
     channel: 'web_widget',
     userId,
     text: req.message,
   });
 
-  const exported = agent.exportSession('web_widget', userId);
-  const resolvedProductObj = result.resolvedProductSlug
-    ? findProduct(result.resolvedProductSlug)
+  // 5. Gemini API 하이브리드 응답 (API 키 설정 시 자연스러운 실시간 응대, 미설정/실패 시 안전 폴백)
+  const resolvedProductObj = baseResult.resolvedProductSlug
+    ? findProduct(baseResult.resolvedProductSlug)
     : resolved.product;
+  const enhanced = await enhanceWithGemini(
+    {
+      channel: 'web_widget',
+      userMessage: req.message,
+      baseResult,
+      turnCountBefore,
+      product: resolvedProductObj,
+      colorKo: req.colorKo ?? sessionBefore.currentColorKo,
+      stockList: resolvedProductObj ? stockBySlug.get(resolvedProductObj.slug) : undefined,
+      rememberedMetrics: agent.exportSession('web_widget', userId)?.rememberedMetrics,
+      history: req.session?.recentHistory,
+      usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
+    },
+    {
+      ...options.gemini,
+      timeScale: options.timeScale ?? 1,
+    },
+  );
+  const result = enhanced.result;
+
+  const exported = agent.exportSession('web_widget', userId);
+  const sanitizedUserMsg = analyzeInbound(req.message).sanitizedText.slice(0, 350);
+  const nextHistory: ChatHistoryTurn[] = [
+    ...(req.session?.recentHistory ?? []),
+    { role: 'user' as const, text: sanitizedUserMsg },
+    { role: 'assistant' as const, text: result.fullText.slice(0, 350) },
+  ].slice(-6);
 
   const nextSession: WebChatSessionSnapshot = {
     turnCount: exported?.turnCount ?? (req.session?.turnCount ?? 0) + 1,
@@ -268,6 +310,7 @@ export async function handleWebChatRequest(
       koreanTopSize: exported?.rememberedMetrics.koreanTopSize,
       colorHint: exported?.rememberedMetrics.colorHint,
     },
+    recentHistory: nextHistory,
   };
 
   return {
@@ -285,6 +328,7 @@ export async function handleWebChatRequest(
       : null,
     supportAction: result.supportAction ?? null,
     stockVerified,
+    usedLlm: enhanced.usedLlm,
     session: nextSession,
   };
 }

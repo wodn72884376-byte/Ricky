@@ -1,0 +1,372 @@
+import { allProducts, priceOf, shippingKrwOf, type CatalogProduct } from '@/lib/catalog';
+import { CUSTOMS_USD_KRW } from '@/lib/checkout';
+import { estimateCustoms } from '@/lib/customs';
+import { formatCell, sizeChartFor } from '@/lib/size-charts';
+import type { AgentReplyResult } from './agent-core';
+import { scheduleHumanBubbles, splitIntoHumanBubbles, type CsChannel } from './humanizer';
+import { analyzeInbound, validateOutbound } from './policy-guard';
+import type { ParsedBodyMetrics, SizingDecision, StockStatus } from './sizing-engine';
+
+/**
+ * Gemini API 기반 하이브리드 CS 응답 생성기.
+ *
+ * 설계 원칙:
+ * 1. 서버의 결정론적 엔진(`CsAgentCore`)이 먼저 팩트(실시간 `store_variants` 재고,
+ *    공식 사이즈표 치수, 관세 계산, 정책)와 보안 검사(PCCC 마스킹, 인젝션, 클레임 에스컬레이션)를 완료한다.
+ * 2. 하드 가드레일(인젝션·클레임·봇 정체 질문·에스컬레이션)은 LLM을 거치지 않고 결정론적 응답을 즉시 반환한다.
+ * 3. 일반 상담·사이즈·재고·상품 비교·착용감·배송/관세 질문은 검증된 팩트만 프롬프트에 주입해
+ *    `gemini-2.5-flash`(thinkingBudget=0, 응답 0.7~1.5초)가 사람 상담원처럼 자연스러운 합쇼체로 작성한다.
+ * 4. 응답 직전 `validateOutbound()`로 합쇼체·금지어·원가·PCCC·이모지·느낌표를 최종 검증하고,
+ *    API 키 미설정·타임아웃·오류·검증 실패 시 결정론적 응답으로 무중단 폴백한다.
+ */
+
+export type ChatHistoryTurn = {
+  role: 'user' | 'assistant';
+  text: string;
+};
+
+export type GeminiHybridInput = {
+  channel: CsChannel;
+  userMessage: string;
+  baseResult: AgentReplyResult;
+  turnCountBefore: number;
+  product?: CatalogProduct;
+  colorKo?: string;
+  stockList?: StockStatus[];
+  rememberedMetrics?: ParsedBodyMetrics;
+  history?: ChatHistoryTurn[];
+  usdKrwRate?: number;
+};
+
+export type GeminiHybridOptions = {
+  apiKey?: string;
+  model?: string;
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+  timeScale?: number;
+};
+
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+
+const SYSTEM_INSTRUCTION = [
+  '당신은 캐나다 알버타주 캘거리 현지에서 공식 스토어 상품을 직접 매입해 한국으로 발송하는 셀렉트 리테일 브랜드 RICKY(스마일리키)의 상담원입니다.',
+  '',
+  '[말투 및 형식 규칙 — 반드시 준수]',
+  '1. 모든 문장은 차분하고 정중한 합쇼체(~습니다, ~입니다, ~습니까, ~주시기 바랍니다)로만 끝냅니다. ~해요, ~예요, ~이에요, ~어요, ~아요, ~죠, ~세요 종결은 절대 사용하지 않습니다.',
+  '2. 이모지, 느낌표(!), 마크다운 서식(**, ##, -, *, 번호 목록)은 절대 사용하지 않습니다.',
+  '3. 다음 금지어를 절대 사용하지 않습니다: 구매대행, 대행 수수료, 관세 폭탄, 세금 폭탄, 최저가, 초특가, 마감 임박, 100% 정품 보장, 완전 면세.',
+  '4. 원가, 매입가(CAD), 마진율, 개인통관고유부호(P+12자리) 원문은 절대 언급하거나 되풀이하지 않습니다.',
+  '5. 답변은 2~5문장 내외로 간결하게 작성하며, 질문의 핵심부터 바로 답합니다.',
+  '6. 첫 턴(turn=0)에만 "안녕하세요, 스마일리키입니다."로 시작하고, 이어지는 대화(turn>=1)에서는 인사말을 반복하지 않습니다.',
+  '',
+  '[사실 기반 응답 규칙 — 환각 금지]',
+  '1. 제공된 [실시간 재고]에 없는 옵션이나 "실시간 재고 미확인" 상태인 상품은 절대 "재고 있습니다" 또는 "주문 가능합니다"라고 말하지 않습니다.',
+  '2. 제공된 [공식 사이즈표]와 [사이즈 엔진 분석] 수치를 우선 근거로 삼아 체형·이너·어깨/팔 길이 등 고객의 세부 질문에 사람처럼 자연스럽게 조언합니다.',
+  '3. 제공된 카탈로그에 없는 상품이나 확인할 수 없는 주문번호별 실시간 배송 상태는 지어내지 말고, 확인이 필요한 사항은 웹사이트 1:1 문의를 안내합니다.',
+  '',
+  '[RICKY 공식 운영 정책]',
+  '- 매입·정품: 캐나다 공식 스토어 직접 매입, 출고 전 실물 택·시리얼·사이즈 라벨·봉제 무보정 검수 촬영, 공식 스토어 구매 인보이스 동봉.',
+  '- 출고·배송: 캘거리 현지 주 3회 정기 출고, 출고 후 한국 자택까지 영업일 기준 7~14일 소요.',
+  '- 관세·부가세(DDU): 판매가 미포함. 미화 150달러 이하 목록통관 면세(배송비 제외 기준), 150달러 초과 시 상품가+국제운임 합계에 관세·부가세 부과(통관 시 수취인 납부). 캐나다 원산지(CKFTA)는 관세 0%이며 부가세 10%만 부과.',
+  '- 교환·반품: 단순 변심·사이즈 교환은 수령일로부터 7일 이내 미착용·택/브랜드 박스 훼손 없음 조건, 왕복 국제배송비 실비 고객 부담. 상품 하자·오배송·배송 중 파손은 인지일로부터 30일 이내 RICKY 부담. 사전 접수 없이 먼저 반송하지 않도록 웹사이트 1:1 문의를 안내.',
+  '- 주문 취소: 캘거리 현지 매입 시작 전 전액 취소 가능, 매입 완료 후에는 반품 절차 진행.',
+  '- 상담 시간: 평일 한국 시간 10:00~15:00 (주말 및 캐나다·한국 공휴일 휴무).',
+].join('\n');
+
+function formatKrw(amount: number): string {
+  return `${Math.round(amount).toLocaleString('ko-KR')}원`;
+}
+
+function summarizeSizeChart(product: CatalogProduct): string {
+  const chart = sizeChartFor(product);
+  if (!chart) return '공식 사이즈표 미등록';
+  const header = `${chart.rowHeader ?? '사이즈'} | ${chart.columns.join(' | ')}`;
+  const rows = chart.rows
+    .slice(0, 8)
+    .map((r) => `${r.size}: ${r.cells.map((c, idx) => `${chart.columns[idx]} ${formatCell(c)}`).join(', ')}`);
+  const notes = chart.notes.length > 0 ? `참고: ${chart.notes.slice(0, 2).join(' / ')}` : '';
+  return [header, ...rows, notes].filter(Boolean).join('\n');
+}
+
+function summarizeStock(stockList: StockStatus[] | undefined, colorKo?: string): string {
+  if (!stockList || stockList.length === 0) {
+    return '실시간 재고 미확인 (DB 수집 이력 없음 — 절대 주문 가능하다고 단정하지 말 것)';
+  }
+  const byColor = new Map<string, { ok: string[]; out: string[] }>();
+  for (const s of stockList) {
+    const entry = byColor.get(s.colorKo) ?? { ok: [], out: [] };
+    if (s.purchasable) {
+      if (!entry.ok.includes(s.size)) entry.ok.push(s.size);
+    } else if (!entry.out.includes(s.size)) {
+      entry.out.push(s.size);
+    }
+    byColor.set(s.colorKo, entry);
+  }
+  const lines = Array.from(byColor.entries()).map(([color, st]) => {
+    const mark = colorKo && color.includes(colorKo) ? ' [현재 선택 색상]' : '';
+    const okStr = st.ok.length > 0 ? `주문 가능: ${st.ok.join(', ')}` : '주문 가능 없음';
+    const outStr = st.out.length > 0 ? ` / 품절·미확인: ${st.out.join(', ')}` : '';
+    return `- ${color}${mark}: ${okStr}${outStr}`;
+  });
+  return lines.slice(0, 6).join('\n');
+}
+
+/**
+ * 질문에서 비교 대상 상품(예: "베타랑 아톰 차이")이 추가로 언급된 경우 최대 2개까지 보조 팩트를 찾습니다.
+ */
+function findRelatedProductsFromQuery(query: string, primarySlug?: string): CatalogProduct[] {
+  const lower = query.toLowerCase();
+  const tokens = lower
+    .replace(/[^a-z0-9가-힣\s]/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length >= 2 && !['사이즈', '추천', '재고', '있나요', '차이', '비교', '뭐가', '어떤', '배송', '관세'].includes(t));
+
+  if (tokens.length === 0) return [];
+
+  const scored: { product: CatalogProduct; score: number }[] = [];
+  for (const p of allProducts()) {
+    if (p.slug === primarySlug) continue;
+    const hay = `${p.name} ${p.slug.replace(/-/g, ' ')} ${p.brand}`.toLowerCase();
+    let score = 0;
+    for (const tok of tokens) {
+      if (hay.includes(tok)) score += tok.length >= 3 ? 3 : 2;
+    }
+    if (score >= 4) scored.push({ product: p, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, 2).map((s) => s.product);
+}
+
+function summarizeProductBlock(
+  product: CatalogProduct,
+  usdKrwRate: number,
+  stockList?: StockStatus[],
+  colorKo?: string,
+  includeChart = true,
+): string {
+  const goodsKrw = priceOf(product);
+  const shippingKrw = shippingKrwOf(product);
+  const ckfta = product.originCountry === 'CA';
+  const est = estimateCustoms({
+    goodsValueKrw: goodsKrw,
+    internationalShippingKrw: shippingKrw,
+    usdKrwRate,
+    category: product.category,
+    ckftaEligible: ckfta,
+  });
+
+  const customsLine = est.dutyFree
+    ? `예상 통관: 미화 약 ${est.declaredValueUsd.toFixed(0)}달러 (150달러 이하 목록통관 면세 예상)`
+    : ckfta
+      ? `예상 통관: 캐나다 원산지 CKFTA 관세 0%, 부가세 10% 약 ${formatKrw(est.totalTaxKrw)} 예상`
+      : `예상 통관: 관세·부가세 합계 약 ${formatKrw(est.totalTaxKrw)} 예상 (고시환율 ${usdKrwRate}원 기준)`;
+
+  const parts = [
+    `상품명: ${product.brand} ${product.name}`,
+    `구분: ${product.gender} / ${product.category} / 원산지: ${product.originCountry || '미표기'}`,
+    `판매가: ${formatKrw(goodsKrw)} / 국제 배송비: ${formatKrw(shippingKrw)}`,
+    customsLine,
+    `색상 목록: ${product.variants.map((v) => v.colorKo).join(', ')}`,
+    `공식 사이즈 목록: ${product.sizes.join(', ')}`,
+  ];
+
+  if (stockList !== undefined) {
+    parts.push(`[실시간 재고]\n${summarizeStock(stockList, colorKo)}`);
+  }
+  if (includeChart) {
+    parts.push(`[공식 사이즈표]\n${summarizeSizeChart(product)}`);
+  }
+  return parts.join('\n');
+}
+
+function summarizeSizingDecision(decision?: SizingDecision, metrics?: ParsedBodyMetrics): string {
+  const lines: string[] = [];
+  if (metrics) {
+    const mParts: string[] = [];
+    if (metrics.heightCm) mParts.push(`키 ${metrics.heightCm}cm`);
+    if (metrics.weightKg) mParts.push(`몸무게 ${metrics.weightKg}kg`);
+    if (metrics.chestCm) mParts.push(`가슴둘레 ${metrics.chestCm}cm`);
+    if (metrics.koreanTopSize) mParts.push(`평소 국내 ${metrics.koreanTopSize}`);
+    if (metrics.fitPref) mParts.push(`선호 핏 ${metrics.fitPref}`);
+    if (metrics.layering) mParts.push(`이너 ${metrics.layering}`);
+    if (metrics.bodyNotes.length > 0) mParts.push(`체형 메모: ${metrics.bodyNotes.join(', ')}`);
+    if (mParts.length > 0) lines.push(`고객 체형 정보: ${mParts.join(' / ')}`);
+  }
+  if (decision) {
+    if (decision.recommendedSize) lines.push(`추천 사이즈: ${decision.recommendedSize} (신뢰도: ${decision.confidence})`);
+    if (decision.alternativeSize) lines.push(`비교 경계 사이즈: ${decision.alternativeSize}`);
+    if (decision.estimatedChestCm) lines.push(`추정 가슴둘레: 약 ${Math.round(decision.estimatedChestCm)}cm`);
+    if (decision.reasons.length > 0) lines.push(`근거: ${decision.reasons.join(' ')}`);
+    if (decision.needsFollowUpQuestion) lines.push(`추가 확인 포인트: ${decision.needsFollowUpQuestion}`);
+  }
+  return lines.join('\n');
+}
+
+function buildContextPrompt(input: GeminiHybridInput): string {
+  const usdKrwRate = input.usdKrwRate ?? CUSTOMS_USD_KRW;
+  const sections: string[] = [
+    `[대화 상태] 채널=${input.channel}, 이전 턴 수=${input.turnCountBefore} (${input.turnCountBefore === 0 ? '첫 응대' : '이어지는 대화'})`,
+  ];
+
+  if (input.product) {
+    sections.push(`[현재 보고 있는 상품]\n${summarizeProductBlock(input.product, usdKrwRate, input.stockList, input.colorKo, true)}`);
+  }
+
+  const extraProducts = findRelatedProductsFromQuery(input.userMessage, input.product?.slug);
+  if (extraProducts.length > 0) {
+    const blocks = extraProducts.map((p) => summarizeProductBlock(p, usdKrwRate, undefined, undefined, false));
+    sections.push(`[질문에서 함께 언급된 카탈로그 상품 참고 (실시간 재고 미조회 — 재고 단정 금지)]\n${blocks.join('\n---\n')}`);
+  }
+
+  const sizingSummary = summarizeSizingDecision(input.baseResult.sizingDecision, input.rememberedMetrics);
+  if (sizingSummary) {
+    sections.push(`[사이즈 엔진 분석]\n${sizingSummary}`);
+  }
+
+  if (input.baseResult.fullText) {
+    sections.push(`[기본 안내 초안 참고]\n${input.baseResult.fullText}`);
+  }
+
+  sections.push(
+    '위 사실만 근거로 고객 질문에 자연스럽고 친절한 합쇼체로 답변하십시오. 마크다운, 이모지, 느낌표(!), 해요체(~요)를 절대 쓰지 마십시오.',
+  );
+
+  return sections.join('\n\n');
+}
+
+/**
+ * LLM 출력에서 경미한 마크다운 기호나 느낌표만 안전하게 정리합니다.
+ * 해요체·금지어·원가·PCCC 같은 본질 위반은 정리하지 않고 validateOutbound()에서 폴백 처리합니다.
+ */
+function cleanMinorFormatting(raw: string): string {
+  return raw
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^[-*]\s+/gm, '')
+    .replace(/^\d+\.\s+/gm, '')
+    .replace(/!+/g, '.')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * 하드 가드레일(인젝션·클레임·에스컬레이션·봇 정체 질문)에 해당하는지 판정합니다.
+ * 해당 시 LLM을 호출하지 않고 결정론적 응답을 유지합니다.
+ */
+export function shouldBypassLlm(userMessage: string, baseResult: AgentReplyResult): boolean {
+  if (baseResult.action === 'escalate' || baseResult.action === 'paused_skip') return true;
+  if (baseResult.isPromptInjection) return true;
+  const inbound = analyzeInbound(userMessage);
+  if (inbound.isPromptInjection || inbound.isBotIdentityQuestion) return true;
+  if (inbound.supportRouting === 'claim_defect' || inbound.needsHumanEscalation) return true;
+  return false;
+}
+
+/**
+ * Gemini API를 호출해 결정론적 초안을 사람 상담원 같은 자연스러운 실시간 응답으로 업그레이드합니다.
+ * API 키가 없거나, 타임아웃/네트워크 오류이거나, 정책 가드레일을 통과하지 못하면
+ * 원래의 안전한 `baseResult`를 그대로 반환합니다.
+ */
+export async function enhanceWithGemini(
+  input: GeminiHybridInput,
+  options: GeminiHybridOptions = {},
+): Promise<{ result: AgentReplyResult; usedLlm: boolean; fallbackReason?: string }> {
+  const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return { result: input.baseResult, usedLlm: false, fallbackReason: 'no_api_key' };
+  }
+
+  if (shouldBypassLlm(input.userMessage, input.baseResult)) {
+    return { result: input.baseResult, usedLlm: false, fallbackReason: 'hard_guardrail' };
+  }
+
+  const inbound = analyzeInbound(input.userMessage);
+  const model = options.model ?? process.env.GEMINI_CS_MODEL ?? DEFAULT_GEMINI_MODEL;
+  const defaultTimeoutMs = input.channel === 'kakao_channel' ? 2800 : 6000;
+  const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
+  const fetchFn = options.fetchImpl ?? fetch;
+
+  const recentHistory = (input.history ?? []).slice(-6).map((h) => ({
+    role: h.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: analyzeInbound(h.text).sanitizedText.slice(0, 350) }],
+  }));
+
+  const contextBlock = buildContextPrompt(input);
+  const contents = [
+    ...recentHistory,
+    {
+      role: 'user',
+      parts: [{ text: `${contextBlock}\n\n[고객 질문]\n${inbound.sanitizedText}` }],
+    },
+  ];
+
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const res = await fetchFn(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      signal: AbortSignal.timeout(timeoutMs),
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: SYSTEM_INSTRUCTION }],
+        },
+        contents,
+        generationConfig: {
+          temperature: 0.35,
+          maxOutputTokens: 360,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      return { result: input.baseResult, usedLlm: false, fallbackReason: `http_${res.status}` };
+    }
+
+    const json = (await res.json()) as {
+      candidates?: {
+        content?: { parts?: { text?: string }[] };
+      }[];
+    };
+
+    const rawText = json.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text ?? '')
+      .join('')
+      .trim();
+
+    if (!rawText) {
+      return { result: input.baseResult, usedLlm: false, fallbackReason: 'empty_response' };
+    }
+
+    const cleaned = cleanMinorFormatting(rawText);
+    const validation = validateOutbound(cleaned);
+    if (!validation.ok) {
+      return {
+        result: input.baseResult,
+        usedLlm: false,
+        fallbackReason: `guardrail_${validation.violations[0] ?? 'failed'}`,
+      };
+    }
+
+    const rawBubbles = splitIntoHumanBubbles(cleaned, input.channel);
+    const bubbles = scheduleHumanBubbles(rawBubbles, input.channel, {
+      timeScale: options.timeScale ?? (input.channel === 'web_widget' ? 1 : 0.001),
+    });
+
+    return {
+      usedLlm: true,
+      result: {
+        ...input.baseResult,
+        fullText: cleaned,
+        bubbles,
+        validation,
+      },
+    };
+  } catch {
+    return { result: input.baseResult, usedLlm: false, fallbackReason: 'network_or_timeout' };
+  }
+}

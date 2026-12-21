@@ -1,9 +1,11 @@
-import { allProducts } from '@/lib/catalog';
+import { allProducts, findProduct } from '@/lib/catalog';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { hasSupabaseEnv } from '@/lib/env';
 import { siteUrl } from '@/lib/site';
 import type { Json } from '@/lib/supabase/types';
 import { CsAgentCore, type PendingFollowUp, type SessionState } from './agent-core';
+import { enhanceWithGemini, type ChatHistoryTurn, type GeminiHybridOptions } from './llm-responder';
+import { analyzeInbound } from './policy-guard';
 import { parseBodyMetrics, type ParsedBodyMetrics, type ProductFitProfile, type StockStatus } from './sizing-engine';
 import { loadLiveProductContext, type LiveContextLoader } from './web-chat';
 
@@ -36,8 +38,12 @@ export type TalkTalkWebhookOutcome = {
   boundProductSlug?: string;
 };
 
+type StoredTalkTalkSession = SessionState & {
+  recentHistory?: ChatHistoryTurn[];
+};
+
 const BOT_PAUSE_DURATION_MS = 6 * 60 * 60 * 1000;
-const memorySessions = new Map<string, SessionState>();
+const memorySessions = new Map<string, StoredTalkTalkSession>();
 
 function hasServiceRoleEnv(): boolean {
   return hasSupabaseEnv() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -96,7 +102,7 @@ async function resolveNaverProductMapping(
   return fromCatalog;
 }
 
-async function loadTalkTalkSession(userId: string): Promise<SessionState | undefined> {
+async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSession | undefined> {
   if (!hasServiceRoleEnv()) {
     return memorySessions.get(userId);
   }
@@ -115,6 +121,7 @@ async function loadTalkTalkSession(userId: string): Promise<SessionState | undef
       currentProductSlug?: string;
       turnCount?: number;
       rememberedMetrics?: ParsedBodyMetrics;
+      recentHistory?: ChatHistoryTurn[];
     };
 
     return {
@@ -131,13 +138,14 @@ async function loadTalkTalkSession(userId: string): Promise<SessionState | undef
       },
       botPausedUntilMs: data.bot_paused_until ? Date.parse(data.bot_paused_until) : undefined,
       pauseReason: data.pause_reason ?? undefined,
+      recentHistory: Array.isArray(ctx.recentHistory) ? ctx.recentHistory.slice(-6) : [],
     };
   } catch {
     return memorySessions.get(userId);
   }
 }
 
-async function saveTalkTalkSession(state: SessionState): Promise<void> {
+async function saveTalkTalkSession(state: StoredTalkTalkSession): Promise<void> {
   memorySessions.set(state.userId, state);
   if (!hasServiceRoleEnv()) return;
 
@@ -147,6 +155,7 @@ async function saveTalkTalkSession(state: SessionState): Promise<void> {
       currentProductSlug: state.currentProductSlug ?? null,
       turnCount: state.turnCount,
       rememberedMetrics: state.rememberedMetrics as unknown as Json,
+      recentHistory: (state.recentHistory ?? []).slice(-6) as unknown as Json,
     };
 
     await db.from('cs_sessions').upsert(
@@ -212,6 +221,7 @@ export async function handleTalkTalkWebhook(
     sendReply?: (userId: string, text: string) => Promise<void>;
     onAlert?: (text: string) => Promise<void> | void;
     bubbleGapMs?: number;
+    gemini?: GeminiHybridOptions;
   } = {},
 ): Promise<TalkTalkWebhookOutcome> {
   const event = String(payload.event ?? '');
@@ -309,15 +319,46 @@ export async function handleTalkTalkWebhook(
     }
   }
 
-  const result = agent.handleMessage({
+  const turnCountBefore = existing.turnCount;
+  const baseResult = agent.handleMessage({
     channel: 'naver_talktalk',
     userId,
     text,
   });
 
+  const resolvedProductObj = baseResult.resolvedProductSlug
+    ? findProduct(baseResult.resolvedProductSlug)
+    : resolved.product;
+
+  const enhanced = await enhanceWithGemini(
+    {
+      channel: 'naver_talktalk',
+      userMessage: text,
+      baseResult,
+      turnCountBefore,
+      product: resolvedProductObj,
+      colorKo: existing.currentColorKo,
+      stockList: resolvedProductObj ? stockBySlug.get(resolvedProductObj.slug) : undefined,
+      rememberedMetrics: agent.exportSession('naver_talktalk', userId)?.rememberedMetrics,
+      history: existing.recentHistory,
+      usdKrwRate: CUSTOMS_USD_KRW,
+    },
+    {
+      timeoutMs: 5000,
+      ...options.gemini,
+    },
+  );
+  const result = enhanced.result;
+
   const updated = agent.exportSession('naver_talktalk', userId);
   if (updated) {
-    await saveTalkTalkSession(updated);
+    const sanitizedUserMsg = analyzeInbound(text).sanitizedText.slice(0, 350);
+    const nextHistory: ChatHistoryTurn[] = [
+      ...(existing.recentHistory ?? []),
+      { role: 'user' as const, text: sanitizedUserMsg },
+      { role: 'assistant' as const, text: result.fullText.slice(0, 350) },
+    ].slice(-6);
+    await saveTalkTalkSession({ ...updated, recentHistory: nextHistory });
   }
 
   if (result.action === 'paused_skip') {
