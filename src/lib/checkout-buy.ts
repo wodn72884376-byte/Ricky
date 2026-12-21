@@ -46,10 +46,11 @@ export function parseBuyForm(get: (name: string) => string | null | undefined): 
   if (!/^0\d{8,10}$/.test(receiverPhone)) fieldErrors.receiverPhone = '연락 가능한 휴대전화 번호를 입력해 주시기 바랍니다.';
 
   const postcode = s('postcode').replace(/\s/g, '');
-  if (!/^\d{5}$/.test(postcode)) fieldErrors.postcode = '우편번호는 숫자 5자리입니다.';
+  if (!postcode) fieldErrors.postcode = '주소 검색으로 주소를 선택해 주시기 바랍니다.';
+  else if (!/^\d{5}$/.test(postcode)) fieldErrors.postcode = '우편번호는 숫자 5자리입니다.';
 
   const address1 = s('address1');
-  if (!address1) fieldErrors.address1 = '주소를 입력해 주시기 바랍니다.';
+  if (!address1) fieldErrors.address1 = '주소 검색으로 주소를 선택해 주시기 바랍니다.';
   else if (address1.length > 200) fieldErrors.address1 = '주소는 200자 이내로 입력해 주시기 바랍니다.';
 
   const address2Raw = s('address2');

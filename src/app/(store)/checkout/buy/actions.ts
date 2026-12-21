@@ -5,6 +5,7 @@ import { buyPath, optionLabel, parseBuyForm, stripeLineItems, type BuyField } fr
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { estimateCustoms } from '@/lib/customs';
 import { hasStripeEnv, publicEnv } from '@/lib/env';
+import { STORE_PRICING } from '@/lib/pricing';
 import { getStripe } from '@/lib/stripe';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSessionUser } from '@/lib/supabase/auth';
@@ -114,7 +115,8 @@ export async function startCheckout(_prev: BuyState, formData: FormData): Promis
       shipping_krw: t.shippingKrw,
       discount_krw: 0,
       total_krw: t.priceKrw + t.shippingKrw,
-      fx_cad_krw: fx?.rate ?? null,
+      // fx_rates 에 시장환율이 없으면 판매가 계산에 실제로 쓴 환율을 적는다 — 마진 계산의 기준이 판매가와 같아야 한다
+      fx_cad_krw: fx?.rate ?? STORE_PRICING.cadKrwRate,
       fx_usd_krw_customs: CUSTOMS_USD_KRW,
       declared_value_usd_cents: Math.round(customs.declaredValueUsd * 100),
       duty_free_expected: customs.dutyFree,
@@ -150,6 +152,9 @@ export async function startCheckout(_prev: BuyState, formData: FormData): Promis
         mode: 'payment',
         currency: 'krw',
         locale: 'ko',
+        // 카드만. 지정하지 않으면 Link(캐나다 전화번호로 정보 저장)가 붙어 한국 고객이 헷갈린다.
+        // Apple Pay·Google Pay 는 card 안의 지갑이라 그대로 뜬다.
+        payment_method_types: ['card'],
         customer_email: form.data.contactEmail,
         client_reference_id: order.id,
         metadata: { order_id: order.id, order_no: order.order_no },

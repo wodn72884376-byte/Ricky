@@ -2,8 +2,9 @@
  * Stripe 정산·환불·분쟁을 주문 행으로 옮기는 순수 함수 (2026-12-21, 회계 재무 요청).
  *
  * Stripe 계정 통화가 CAD 라 KRW 결제는 CAD 로 환전돼 들어온다. balance transaction 의
- * amount / fee / net 은 정산 통화(CAD)의 **최소 단위(센트)** 정수이고, exchange_rate 는 주 단위 환율이다
- * (원 × rate = CAD 달러). 그대로 옮기기만 하고 다시 계산하지 않는다 — Stripe 가 실제로 쓴 값이 기준이다.
+ * amount / fee / net 은 정산 통화(CAD)의 **최소 단위(센트)** 정수이고, exchange_rate 는 **최소 단위끼리의** 환율이다.
+ * KRW 는 zero-decimal 이라 **원 × rate = CAD 센트** (실측 2026-12-21: 449,500원 × 0.10785 = 48,479센트 = C$484.79).
+ * 그대로 옮기기만 하고 다시 계산하지 않는다 — Stripe 가 실제로 쓴 값이 기준이다.
  */
 
 export type BalanceTxnLike = {

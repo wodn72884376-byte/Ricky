@@ -6,6 +6,7 @@ import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { startCheckout, type BuyState } from './actions';
+import { AddressSearch } from './address-search';
 
 const INITIAL: BuyState = { status: 'idle' };
 
@@ -50,20 +51,10 @@ export function BuyForm({
         required
         error={errors.receiverPhone}
       />
-      <Field
-        label="우편번호"
-        name="postcode"
-        defaultValue={v.postcode}
-        inputMode="numeric"
-        autoComplete="postal-code"
-        maxLength={5}
-        required
-        error={errors.postcode}
+      <AddressSearch
+        defaults={{ postcode: v.postcode, address1: v.address1, address2: v.address2 }}
+        errors={{ postcode: errors.postcode, address1: errors.address1, address2: errors.address2 }}
       />
-      <Field label="주소" name="address1"
-        defaultValue={v.address1} autoComplete="address-line1" required error={errors.address1} />
-      <Field label="상세 주소" name="address2"
-        defaultValue={v.address2} autoComplete="address-line2" error={errors.address2} />
       <Field
         label="개인통관고유부호"
         name="pccc"

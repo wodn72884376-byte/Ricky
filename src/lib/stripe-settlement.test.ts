@@ -3,15 +3,15 @@ import { refundedCadCents, refundPatch, settlementPatch } from './stripe-settlem
 
 describe('settlementPatch', () => {
   it('CAD 정산값을 센트 그대로 옮긴다', () => {
-    // 189,000원 → C$171.23, 수수료 C$10.65
+    // 로컬 테스트 결제 실측 (2026-12-21): 449,500원 → C$484.79, 수수료 C$27.94. 원 × rate = CAD 센트
     expect(
-      settlementPatch({ id: 'txn_1', amount: 17123, fee: 1065, net: 16058, currency: 'cad', exchange_rate: 0.000906 }),
+      settlementPatch({ id: 'txn_1', amount: 48479, fee: 2794, net: 45685, currency: 'cad', exchange_rate: 0.10785 }),
     ).toEqual({
       stripe_balance_txn_id: 'txn_1',
-      settled_gross_cad_cents: 17123,
-      stripe_fee_cad_cents: 1065,
-      settled_net_cad_cents: 16058,
-      stripe_fx_rate: 0.000906,
+      settled_gross_cad_cents: 48479,
+      stripe_fee_cad_cents: 2794,
+      settled_net_cad_cents: 45685,
+      stripe_fx_rate: 0.10785,
     });
   });
 
