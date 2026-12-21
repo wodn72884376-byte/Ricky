@@ -128,6 +128,8 @@ export type StockCapture = {
   v: number;
   /** 무엇이 만든 캡처인가. 확장만 'extension' 을 싣는다. */
   source?: string;
+  /** 확장 캡처: 이 컴퓨터가 맡지 않는 브랜드 키. */
+  brandsOff?: string[];
   /** 확장이 열기로 되어 있던 페이지 목록의 지문. 북마클릿 캡처에는 없다. */
   targetsFp?: string;
   /**

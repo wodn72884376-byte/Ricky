@@ -318,8 +318,13 @@ function oldestFirst(list, lastRead) {
  *   - minGapMs: 같은 사이트를 다시 열기 전 최소 간격. 사이트를 번갈아 열기 때문에
  *     대부분은 다른 브랜드를 읽는 동안 이미 지나가 있다.
  */
+/*
+ * 2026-12-20: 30 → 16. 30개씩 열던 11회차 모두 17~22번째에서 막혔다(간격 45초여도 같은 자리).
+ * 막힌 뒤 나머지는 실패로 남고 차단만 길어진다. 막히는 지점 아래에서 멈추고
+ * 나머지는 다음 회차로 넘긴다 — 53페이지가 네 회차(2시간 주기면 8시간)에 한 바퀴 돈다.
+ */
 const HOST_LIMITS = {
-  'shop.lululemon.com': { maxPerRun: 30, minGapMs: 45000 },
+  'shop.lululemon.com': { maxPerRun: 16, minGapMs: 45000 },
 };
 
 function hostOf(url) {
@@ -534,12 +539,42 @@ async function permitted(url) {
   } catch (e) { return false; }
 }
 
+/*
+ * 이 컴퓨터에서 수집하지 않을 브랜드 (운영자 결정 2026-12-20).
+ *
+ * 컴퓨터 두 대가 같은 상품을 같이 열면 공식몰 방문이 두 배가 되고, 룰루레몬처럼
+ * 방문량을 보는 곳은 그만큼 빨리 막는다. 컴퓨터마다 브랜드를 나눠 맡긴다.
+ * 끈 브랜드는 **아예 열지 않는다** — 실패로도, 직접 열기 목록으로도 남기지 않는다.
+ * 사람이 직접 연 페이지(패시브)는 그대로 받는다. 그건 방문을 늘리지 않는다.
+ */
+const BRANDS_OFF_KEY = 'brandsOff';
+
+async function loadBrandsOff() {
+  try {
+    const got = await chrome.storage.local.get(BRANDS_OFF_KEY);
+    const v = got[BRANDS_OFF_KEY];
+    return Array.isArray(v) ? v.filter((b) => typeof b === 'string') : [];
+  } catch (e) { return []; }
+}
+
+function brandsIn(list) {
+  return [...new Set(list.map((t) => t && t.brand).filter(Boolean))].sort();
+}
+
 async function runOnce(reason) {
   if (running) { log('이미 도는 중'); return; }
   running = true;
   cancelled = false;
   const startedAt = new Date().toISOString();
-  const { list: targets, fp: targetsFp, max: maxPerRun } = await loadTargets();
+  const loaded = await loadTargets();
+  const { fp: targetsFp } = loaded;
+  const brandsOff = await loadBrandsOff();
+  const offSet = new Set(brandsOff);
+  const targets = loaded.list.filter((t) => !offSet.has(t.brand));
+  const maxPerRun = Math.min(loaded.max, targets.length);
+  if (targets.length < loaded.list.length) {
+    log('이 컴퓨터에서 끈 브랜드', brandsOff.join(', '), '—', loaded.list.length - targets.length, '건 열지 않음');
+  }
   await setState({ running: true, startedAt, reason, done: 0, total: targets.length });
 
   const out = [];
@@ -666,6 +701,8 @@ async function runOnce(reason) {
         // 확장 코드의 지문. 크롬에 옛 확장이 남아 있으면 가져오기가 알려 준다.
         codeFp: CODE_FP,
         source: 'extension',
+        // 이 컴퓨터가 맡지 않는 브랜드. 가져오기가 '미수집'·'브랜드 급감' 으로 세지 않게 알린다.
+        brandsOff,
         url: 'chrome-extension://ricky',
         title: 'RICKY 확장 수집',
         capturedAt: new Date().toISOString(),
@@ -1230,6 +1267,14 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     })();
     return true;
   }
+  else if (msg.type === 'brandsOff') {
+    (async () => {
+      const off = Array.isArray(msg.brands) ? msg.brands.filter((b) => typeof b === 'string') : [];
+      await chrome.storage.local.set({ [BRANDS_OFF_KEY]: off });
+      reply({ ok: true, brandsOff: off });
+    })();
+    return true;
+  }
   else if (msg.type === 'clearManualQueue') {
     (async () => {
       await saveManualQueue([]);
@@ -1255,6 +1300,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
       const buf = await loadPassiveBuffer();
       const manualQueue = await loadManualQueue();
       const passivePatch = {
+        brandsOff: await loadBrandsOff(),
+        brandsAll: brandsIn((await loadTargets()).list),
         passiveEnabled,
         passiveCount: buf.length,
         manualQueue,

@@ -85,9 +85,11 @@ export function planListingCleanup(input: {
     if (Number.isFinite(t) && t > (latestAt.get(o.product_url) ?? -Infinity)) latestAt.set(o.product_url, t);
   }
   const seenInLatest = new Set<string>();
-  const observedVariants = new Set<string>();
+  /** 옵션 → 이번 적재가 다른 주소에서 그 옵션을 본 가장 최근 시각 */
+  const observedVariants = new Map<string, number>();
   for (const o of input.observed) {
-    observedVariants.add(o.variant_id);
+    const t = Date.parse(o.last_checked_at);
+    if (!(t <= (observedVariants.get(o.variant_id) ?? -Infinity))) observedVariants.set(o.variant_id, t);
     const top = latestAt.get(o.product_url)!;
     if (Date.parse(o.last_checked_at) >= top - SAME_CAPTURE_MS) seenInLatest.add(`${o.product_url}|${o.variant_id}`);
   }
@@ -146,7 +148,14 @@ export function planListingCleanup(input: {
     // 수집은 됐는데 옵션과 하나도 안 맞은 주소 — 수집기가 못 읽은 것. 남겨서 보이게 한다
     if (input.collectedUrls.has(l.product_url)) continue;
 
-    if (observedVariants.has(l.variant_id)) {
+    /*
+     * 다른 주소에서 그 옵션을 봤다 → 옮겨 갔다. 단 **이 주소가 그 뒤에 성공했으면 아니다** (2026-12-20).
+     * 수집하는 컴퓨터가 둘이면 이 적재가 모르는 주소를 다른 컴퓨터가 더 최근에 읽는다.
+     * 실측: PC 의 며칠 묵은 파일로 노트북이 방금 읽은 리스팅 70행을 끌 뻔했다.
+     */
+    const elsewhereAt = observedVariants.get(l.variant_id);
+    if (elsewhereAt !== undefined && Number.isFinite(success) && success > elsewhereAt) continue;
+    if (elsewhereAt !== undefined) {
       plan.deactivate.push({ id: l.id, why: 'superseded' });
     } else if (Number.isFinite(success) && now - success > abandonMs) {
       plan.deactivate.push({ id: l.id, why: 'abandoned' });

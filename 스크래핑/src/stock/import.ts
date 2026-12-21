@@ -42,7 +42,21 @@ const SAME_STYLE_PAGE: ReadonlySet<BrandKey> = new Set<BrandKey>(['lululemon', '
  * 페이지 단위다: 한 상품에 공식몰 페이지가 둘인 경우(폴로 베어 베이비 100108713=190 · 399277=175)
  * 서로의 가격을 정가로 쓰지 않는다.
  */
-export const POLO_CONFIRMED_PAGES: ReadonlySet<string> = new Set<string>([]);
+export const POLO_CONFIRMED_PAGES: ReadonlySet<string> = new Set<string>([
+  /*
+   * 2026-12-20 패시브 수집(운영자가 싼 색상을 골라 직접 연 페이지)으로 확인.
+   * 고른 색상 판매가 · 화면 취소선 정가 · 페이지 최고가.
+   */
+  '546351', // Blue Borage Heather 159.99 · 198 · 198
+  '650001', // Polo Black 119.99 · 198 · 198
+  '625233', // Polo Black 209.99 · 298 · 298
+  '616515', // Dusty Azure 56.99 · 95 · 95
+  /*
+   * 확인 안 됨 — 넣지 않는다:
+   *   100058271 · 100094256  색상이 선택되지 않은 채 저장됐다(싼 색상 화면을 못 봤다)
+   *   411539                Outback Green 65 를 골랐는데 화면에 취소선 정가가 없었다
+   */
+]);
 
 const pageId = (url: string) => url.match(/\/(\d+)\.html/)?.[1] ?? null;
 
@@ -67,7 +81,15 @@ export function captureToStocks(capture: StockCapture): ProductStock[] {
   if (!capture.batch?.length) return [captureToStock(capture)];
 
   return capture.batch.map((item: BatchItem) =>
-    captureToStock({
+    /*
+     * 확장이 이미 사유를 적어 보낸 항목은 그 사유를 쓴다 (2026-12-20). 예전에는 버리고 빈 JSON-LD 만
+     * 넘겨서, 차단으로 **열지도 않은** 페이지가 'JSON-LD 가 없다(상품 상세에서 눌렀는지 확인)'로 적혔다.
+     * 실측: 룰루레몬 한 회차에 Access Denied 1건 뒤로 '이번 회차는 더 열지 않는다' 10여 건이 그렇게 실렸다.
+     * 404 화면은 아래 판정이 더 정확하므로 그대로 보낸다.
+     */
+    item.error && !looksLikeNotFound(item.title)
+      ? failedItem(item, capture.capturedAt)
+      : captureToStock({
       v: capture.v,
       url: item.url,
       /*
@@ -83,6 +105,21 @@ export function captureToStocks(capture: StockCapture): ProductStock[] {
   );
 }
 
+function failedItem(item: BatchItem, checkedAt: string): ProductStock {
+  const brand = brandFromUrl(item.url) ?? ('arcteryx' as BrandKey);
+  const blocked = /막았다|access denied|차단/i.test(item.error ?? '');
+  return {
+    brand,
+    productUrl: item.url,
+    productName: productDisplayName(null, null, item.url),
+    productCode: null,
+    rows: [],
+    error: blocked ? PAGE_BLOCKED_REASON : (item.error ?? '읽기 실패'),
+    checkedAt,
+    ...(blocked ? { blocked: true } : {}),
+  };
+}
+
 /**
  * 공식몰이 "그런 페이지 없다" 고 답한 화면.
  *
@@ -92,6 +129,16 @@ export function captureToStocks(capture: StockCapture): ProductStock[] {
  * (DB 는 행마다 옛 확인 시각이 남아 신선도 게이트가 막았다 — 판매는 열리지 않았다.)
  */
 export const PAGE_GONE_REASON = '공식몰에 페이지가 없다 (404) — 단종됐거나 주소가 바뀌었다';
+
+/**
+ * 공식몰이 차단 화면을 준 수집분 (2026-12-20). 룰루레몬(Akamai)은 제목이 `Access Denied` 인 빈 페이지를 준다.
+ * 예전에는 'JSON-LD 가 없다(상품 상세에서 눌렀는지 확인)'로 적혀 사람이 잘못 누른 것처럼 읽혔다.
+ */
+export const PAGE_BLOCKED_REASON = '공식몰이 접속을 막았다 (Access Denied) — 품절이 아니다. 시간을 두고 다시 열거나 직접 열기로 받는다';
+
+export function looksLikeBlocked(title: string | null | undefined): boolean {
+  return /^\s*(access denied|attention required|just a moment|are you a robot|pardon our interruption)/i.test(title ?? '');
+}
 
 export function looksLikeNotFound(title: string | null | undefined): boolean {
   const t = title ?? '';
@@ -119,6 +166,10 @@ export function captureToStock(capture: StockCapture): ProductStock {
   if (looksLikeNotFound(capture.title)) {
     // 제목이 상품명이 아니다 — 리포트에 '404 Not Found' 라는 상품이 생기지 않게 주소로 이름을 단다
     return { ...base, brand, productName: productDisplayName(null, null, capture.url), error: PAGE_GONE_REASON, gone: true };
+  }
+
+  if (looksLikeBlocked(capture.title)) {
+    return { ...base, brand, productName: productDisplayName(null, null, capture.url), error: PAGE_BLOCKED_REASON, blocked: true };
   }
 
   // 북마클릿이 담아 온 원문을 파싱한다. 깨진 블록 하나가 전체를 막지 않는다.
@@ -626,7 +677,15 @@ export function mergeProductStock(parts: ProductStock[]): ProductStock {
  */
 export async function importCaptures(
   dir: string,
-  opts: { catalogFp?: string; targetsFp?: string } = {},
+  opts: {
+    catalogFp?: string;
+    targetsFp?: string;
+    /**
+     * 채워 준다: 가장 새 확장 캡처가 "이 컴퓨터는 맡지 않는다" 고 적은 브랜드.
+     * 컴퓨터마다 브랜드를 나눠 수집하면, 맡지 않은 브랜드는 '미수집' 이 아니다.
+     */
+    brandsOff?: Set<string>;
+  } = {},
 ): Promise<ProductStock[]> {
   let files: string[];
   try {
@@ -655,6 +714,8 @@ export async function importCaptures(
   const seenTargetFps = new Set<string>();
   /** 종류별(확장·목록수집·단건) 가장 새 캡처의 코드 지문. 낡은 코드를 알아보는 데 쓴다. */
   const newestCode = new Map<CaptureKind, { at: string; fp: string | null }>();
+  /** 가장 새 확장 캡처의 brandsOff. 설정을 바꾸면 그다음 회차부터 따른다. */
+  let newestOff: { at: string; off: string[] } | null = null;
 
   for (const f of files.sort()) {
     try {
@@ -674,6 +735,9 @@ export async function importCaptures(
         if (capture.source === 'extension') {
           // 확장은 대상 목록으로 본다. 상품 목록 지문은 확장에 맞지 않는다.
           seenTargetFps.add(capture.targetsFp ?? NO_FINGERPRINT);
+          if (!newestOff || capture.capturedAt > newestOff.at) {
+            newestOff = { at: capture.capturedAt, off: Array.isArray(capture.brandsOff) ? capture.brandsOff : [] };
+          }
         } else {
           // 지문이 아예 없으면 지문 기능보다 오래된 북마클릿이다 — 그 자체로 낡았다.
           seenFps.add(capture.catalogFp ?? NO_FINGERPRINT);
@@ -718,6 +782,11 @@ export async function importCaptures(
   }
 
   for (const line of staleCodeWarnings(newestCode)) log.warn(line);
+
+  if (opts.brandsOff && newestOff) {
+    for (const b of (newestOff as { off: string[] }).off) opts.brandsOff.add(b);
+    if (opts.brandsOff.size > 0) log.info(`이 컴퓨터가 맡지 않는 브랜드: ${[...opts.brandsOff].join(', ')}`);
+  }
 
   const multi = [...byProduct.values()].filter((v) => v.length > 1).length;
   log.info(

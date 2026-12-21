@@ -25,6 +25,7 @@ export const POPUP_HTML = String.raw`<!doctype html>
   .qlink{flex:1;min-width:0;color:#111;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
   .qlink:hover{text-decoration:underline}
   .qbrand{color:#6b7280;font-size:11px;margin-right:4px}
+  .brands{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin:4px 0}
   .note{margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px}
   details.note summary{cursor:pointer;color:#16181d;font-weight:600}
   .cmd{margin-top:6px}
@@ -46,6 +47,11 @@ export const POPUP_HTML = String.raw`<!doctype html>
     <option value="2">2시간</option><option value="3">3시간</option><option value="6">6시간</option>
     <option value="12">12시간</option><option value="24">24시간</option>
   </select>
+</div>
+<div class="sep">
+  <div class="row"><b>이 컴퓨터가 수집할 브랜드</b><span class="dim" id="bcount"></span></div>
+  <div id="brands" class="brands"></div>
+  <div class="dim" style="font-size:11px">컴퓨터 두 대가 같은 브랜드를 같이 열면 방문이 두 배가 되어 빨리 막힌다. 나눠 맡긴다.</div>
 </div>
 <button id="run">지금 수집</button>
 <button id="stop" hidden>정지</button>
@@ -122,6 +128,36 @@ function renderQueue(queue) {
   }
 }
 
+let renderedBrandsKey = '';
+function renderBrands(all, off) {
+  const offSet = new Set(off || []);
+  const list = Array.isArray(all) ? all : [];
+  $('bcount').textContent = list.length ? (list.length - list.filter((b) => offSet.has(b)).length) + '/' + list.length : '';
+  const key = list.join(',') + '|' + [...offSet].sort().join(',');
+  if (key === renderedBrandsKey) return;
+  renderedBrandsKey = key;
+  const box = $('brands');
+  box.textContent = '';
+  for (const b of list) {
+    const label = document.createElement('label');
+    label.className = 'toggle';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !offSet.has(b);
+    cb.addEventListener('change', async () => {
+      const next = new Set(offSet);
+      if (cb.checked) next.delete(b); else next.add(b);
+      await chrome.runtime.sendMessage({ type: 'brandsOff', brands: [...next].sort() });
+      paint();
+    });
+    const span = document.createElement('span');
+    span.textContent = BRAND_KO[b] || b;
+    label.appendChild(cb);
+    label.appendChild(span);
+    box.appendChild(label);
+  }
+}
+
 async function paint() {
   const s = await chrome.runtime.sendMessage({ type: 'state' });
   $('st').textContent = s.running ? '수집 중 ' + (s.done || 0) + '/' + (s.total || 0)
@@ -166,6 +202,7 @@ async function paint() {
   $('plastrow').hidden = !s.passiveLastAt;
   $('plast').textContent = fmt(s.passiveLastAt);
   renderQueue(s.manualQueue || []);
+  renderBrands(s.brandsAll, s.brandsOff);
 }
 
 /*

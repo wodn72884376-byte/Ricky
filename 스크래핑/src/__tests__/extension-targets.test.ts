@@ -111,6 +111,31 @@ describe('확장 — 오래 못 읽은 페이지부터 연다', () => {
   });
 });
 
+describe('확장 — 컴퓨터마다 맡을 브랜드를 나눈다 (2026-12-20)', () => {
+  const LULU = 'https://shop.lululemon.com/en-ca/p/a/prod1';
+  const targetsJson = {
+    fp: 'f',
+    targets: [{ url: LULU, slug: 'a', brand: 'lululemon' }, { url: FRESH, slug: 'b', brand: 'canadagoose' }],
+  };
+
+  it('끈 브랜드는 열지 않고, 실패로도 남기지 않는다', async () => {
+    const h = harness({ targetsJson, store: { brandsOff: ['lululemon'] } });
+    await h.runOnce('시험');
+    expect(h.opened).toEqual([FRESH]);
+    const saved = h.saved[0] as unknown as { brandsOff: string[]; batch: Array<{ url: string }> };
+    expect(saved.batch.map((b) => b.url)).toEqual([FRESH]);
+    // 가져오기가 '미수집' 으로 세지 않도록 캡처에 적는다
+    expect(saved.brandsOff).toEqual(['lululemon']);
+  });
+
+  it('설정이 없으면 전부 연다', async () => {
+    const h = harness({ targetsJson });
+    await h.runOnce('시험');
+    expect(h.opened.sort()).toEqual([FRESH, LULU].sort());
+    expect((h.saved[0] as unknown as { brandsOff: string[] }).brandsOff).toEqual([]);
+  });
+});
+
 describe('mergeCatalog — 관리자 화면 상품을 카탈로그에 더한다', () => {
   const dbProduct = {
     slug: 'arcteryx-beta-insulated-jacket-0866-men', brandSlug: 'arcteryx', name: 'Beta Insulated Jacket',

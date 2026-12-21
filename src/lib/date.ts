@@ -60,3 +60,30 @@ export function formatElapsed(value: string | Date, now: Date = new Date()): str
   const months = Math.floor(days / 30);
   return months < 12 ? `${months}개월 전` : `${Math.floor(months / 12)}년 전`;
 }
+
+/**
+ * 알버타 시각. `2026년 12월 20일 10:52 MST`.
+ *
+ * 재고 수집·리포트처럼 **캐나다 쪽 운영 시각**에 쓴다 (운영자 결정 2026-12-20).
+ * 리포트 본문(스크래퍼 `albertaStamp`)과 같은 시간대여야 회차가 서로 맞아 보인다 —
+ * 한쪽은 한국 시간, 한쪽은 UTC 로 적었더니 두 컴퓨터 수집이 섞인 것으로 읽혔다.
+ * 고객 화면은 한국 시간(`formatKoDateTime`) 그대로다.
+ */
+export function formatAbDateTime(value: string | Date): string {
+  const d = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return '';
+  const date = new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'America/Edmonton',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(d);
+  // ko-KR 은 시간대를 `GMT-7` 로 적는다. 운영자가 읽는 표기(MST/MDT)는 en-US 에서 가져온다.
+  const tz = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Edmonton', timeZoneName: 'short' })
+    .formatToParts(d)
+    .find((p) => p.type === 'timeZoneName')?.value;
+  return tz ? `${date} ${tz}` : date;
+}

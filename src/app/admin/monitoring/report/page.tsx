@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/ui/states';
 import { requireAdminPage } from '@/lib/admin/guard';
 import { pipelineStalled } from '@/lib/admin/ops';
 import { loadOpsSettings } from '@/lib/admin/settings';
-import { formatElapsed, formatKoDateTime } from '@/lib/date';
+import { formatElapsed, formatAbDateTime } from '@/lib/date';
 import type { StockReportSummary } from '@/lib/db/stock-report';
 import { hasSupabaseEnv } from '@/lib/env';
 import { createClient } from '@/lib/supabase/server';
@@ -93,7 +93,7 @@ export default async function AdminStockReportPage({ searchParams }: PageProps<'
         <StatCard
           label={isLatest ? '최근 수집' : '이 회차 수집'}
           value={formatElapsed(current.generated_at)}
-          note={formatKoDateTime(current.generated_at)}
+          note={formatAbDateTime(current.generated_at)}
           alert={isLatest && stalled}
         />
         <StatCard
@@ -124,7 +124,7 @@ export default async function AdminStockReportPage({ searchParams }: PageProps<'
                 r.tag === current.tag ? 'border-ink bg-ink text-paper' : 'border-outline text-ink hover:border-ink',
               )}
             >
-              {formatKoDateTime(r.generated_at)}
+              {formatAbDateTime(r.generated_at)}
             </Link>
           ))}
         </nav>
@@ -132,7 +132,7 @@ export default async function AdminStockReportPage({ searchParams }: PageProps<'
 
       {doc?.html ? (
         <iframe
-          title={`재고 리포트 ${formatKoDateTime(current.generated_at)}`}
+          title={`재고 리포트 ${formatAbDateTime(current.generated_at)}`}
           srcDoc={doc.html}
           sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
           className="mt-6 h-[85dvh] w-full border border-outline bg-paper"

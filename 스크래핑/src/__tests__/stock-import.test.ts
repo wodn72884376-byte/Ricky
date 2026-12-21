@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandFromUrl, captureToStock } from '../stock/import.ts';
+import { brandFromUrl, captureToStock, captureToStocks } from '../stock/import.ts';
 import {
   arcteryxNameCandidates,
   cachedUrls,
@@ -1355,6 +1355,13 @@ describe('coverage — 수집 실패는 사라지지 않는다', () => {
     const cov = coverage([failedStock('https://www.canadagoose.com/ca/en/pr/other-9999M.html')], [target]);
     expect(cov.failed).toHaveLength(0);
   });
+
+  it('수집에 실패한 상품은 미수집에 다시 세지 않는다', () => {
+    const cov = coverage([failedStock(URL_CG)], [target]);
+    expect(cov.failed).toHaveLength(1);
+    expect(cov.missing).toHaveLength(0);
+    expect(coverage([], [target]).missing).toHaveLength(1);
+  });
 });
 
 describe('화면 취소선 정가 → 세일 (2026-11-16)', () => {
@@ -1421,12 +1428,39 @@ describe('captureToStock — 같은 페이지 최고가를 정가로 (2026-12-20
   });
 
   it('폴로는 확인된 페이지가 아니면 쓰지 않는다', () => {
-    const s = captureToStock(page('https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html', 'Cable-Knit'));
+    // 411539 는 싼 색상을 골라도 화면에 취소선 정가가 없었다 (2026-12-20)
+    const s = captureToStock(page('https://www.ralphlauren.ca/girls-clothing-sweaters/mini-cable-cotton-cardigan/411539.html', 'Mini-Cable'));
     expect(s.rows.every((r) => r.listPriceCents === null && !r.onSale)).toBe(true);
+  });
+
+  it('폴로도 확인된 페이지는 같은 페이지 최고가를 정가로 쓴다 (546351)', () => {
+    const s = captureToStock(page('https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html', 'Cable-Knit'));
+    expect(s.rows.some((r) => r.listPriceCents !== null && r.onSale)).toBe(true);
   });
 
   it('코치는 쓰지 않는다 — 한 페이지에 다른 스타일이 묶인다', () => {
     const s = captureToStock(page('https://ca.coach.com/en/products/emily-shoulder-bag/CDW87.html', 'Emily'));
     expect(s.rows.every((r) => r.listPriceCents === null && !r.onSale)).toBe(true);
+  });
+});
+
+describe('차단 화면과 리포트 집계 (2026-12-20)', () => {
+  it('Access Denied 화면은 JSON-LD 누락이 아니라 차단으로 적는다', () => {
+    const s = captureToStock(capture({ url: 'https://shop.lululemon.com/en-ca/p/define-jacket/vd1eldejjq?color=0001', title: 'Access Denied', jsonld: [] }));
+    expect(s.blocked).toBe(true);
+    expect(s.error).toContain('막았다');
+    expect(s.rows).toEqual([]);
+  });
+
+});
+
+describe('확장이 적어 보낸 사유 (2026-12-20)', () => {
+  it('차단으로 열지 않은 페이지는 차단으로 적는다 — JSON-LD 누락이 아니다', () => {
+    const [s] = captureToStocks({
+      v: CAPTURE_VERSION, url: 'chrome-extension://ricky', title: 'RICKY 확장 수집', capturedAt: '2026-12-20T00:00:00.000Z', jsonld: [],
+      batch: [{ url: 'https://shop.lululemon.com/en-ca/p/define-jacket/vd1eldejjq?color=0001', title: '', jsonld: [], error: '사이트가 접속을 막았다 (Access Denied) — 이번 회차는 이 사이트를 더 열지 않는다' }],
+    } as StockCapture);
+    expect(s!.blocked).toBe(true);
+    expect(s!.error).toContain('막았다');
   });
 });

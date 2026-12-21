@@ -149,11 +149,11 @@ export function renderStockReport(
   const allRows = ok.flatMap((r) => r.rows);
   const total = summarize(allRows);
 
-  const date = new Date(meta.startedAt).toISOString().slice(0, 16).replace('T', ' ');
+  const date = albertaStamp(meta.startedAt);
 
   out.push('# 캐나다 공식몰 재고 조회');
   out.push('');
-  out.push(`> ${date} UTC · 소요 ${(meta.durationMs / 1000).toFixed(0)}초`);
+  out.push(`> ${date} · 소요 ${(meta.durationMs / 1000).toFixed(0)}초`);
   out.push(
     `> 상품 ${ok.length}건 · variant ${total.totalVariants}개 · 재고 ${total.inStock} / 품절 ${total.outOfStock}` +
       (failed.length ? ` · **수집 실패 ${failed.length}건**` : ''),
@@ -329,4 +329,21 @@ export function allInStockBrands(
     .filter(([, t]) => t.rows >= minRows && t.out === 0)
     .map(([brand, t]) => ({ brand, rows: t.rows }))
     .sort((a, b) => b.rows - a.rows);
+}
+
+/**
+ * 리포트 시각은 알버타 시간으로 적는다 (운영자 결정 2026-12-20).
+ * UTC 로 적었더니 관리자 화면(한국 시간)과 9시간 어긋나 두 컴퓨터의 수집이 섞인 것으로 읽혔다.
+ * 여름·겨울 시간이 바뀌므로 MST/MDT 를 붙인다. `2026-12-20 10:52 MST`.
+ */
+export function albertaStamp(value: string | Date): string {
+  const d = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return '';
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Edmonton', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short',
+    }).formatToParts(d).map((p) => [p.type, p.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} ${parts.timeZoneName}`;
 }

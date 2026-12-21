@@ -505,5 +505,11 @@ export function coverage(stocks: ProductStock[], targets: CatalogTarget[]): Cata
     covered.push({ target, stock: parts.length === 1 ? parts[0]! : mergeProductStock(parts) });
   }
 
-  return { covered, missing: targets.filter((t) => !hit.has(t.slug)), extra, failed };
+  /*
+   * 수집에 실패한 상품은 '수집 실패'에만 둔다 (2026-12-20). 예전에는 '미수집'에도 다시 실려
+   * 같은 상품이 두 번 세어졌다(실측: 실패 64 · 미수집 63 이 대부분 같은 룰루레몬 상품).
+   * 미수집은 "이번에 아예 열지 않은 상품"만 뜻한다.
+   */
+  const failedSlugs = new Set(failed.map((s) => targetByUrl.get(canonicalUrl(s.productUrl))!.slug));
+  return { covered, missing: targets.filter((t) => !hit.has(t.slug) && !failedSlugs.has(t.slug)), extra, failed };
 }

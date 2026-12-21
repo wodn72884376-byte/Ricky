@@ -288,6 +288,36 @@ for (const m of missing.slice(0, 8)) console.log(`    못 붙음: ${m}`);
 if (missing.length > 8) console.log(`    … 외 ${missing.length - 8}행`);
 
 /*
+ * DB 에 더 최근 관측이 있으면 덮지 않는다 (2026-12-20).
+ * 수집하는 컴퓨터가 둘(PC·노트북)이 되면서 각자 **자기 파일의 24시간 창**을 매 회차 다시 적재한다.
+ * 그대로 두면 한쪽의 몇 시간 묵은 '재고 있음'이 다른 쪽이 방금 본 '품절'을 덮고, 다음 회차에
+ * 다시 뒤집힌다. 시각이 같거나 더 새로운 관측만 쓴다 — 한 대로 돌 때는 아무것도 바뀌지 않는다.
+ */
+{
+  const dbChecked = new Map();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from('supplier_listings')
+      .select('variant_id, product_url, last_checked_at')
+      .not('last_checked_at', 'is', null)
+      .order('id')
+      .range(from, from + 999);
+    if (error) dbUnreachable('기존 확인 시각을 읽지 못했다', error);
+    for (const r of data) dbChecked.set(`${r.variant_id}|${r.product_url}`, Date.parse(r.last_checked_at));
+    if (data.length < 1000) break;
+  }
+  const before = listings.length;
+  const kept = listings.filter((l) => {
+    const known = dbChecked.get(`${l.variant_id}|${l.product_url}`);
+    return known === undefined || !(Date.parse(l.last_checked_at) < known);
+  });
+  listings.splice(0, listings.length, ...kept);
+  if (listings.length < before) {
+    console.log(`  DB 에 더 최근 관측이 있어 건너뜀 ${before - listings.length}행 (다른 컴퓨터가 먼저 읽음) — 판매가·재고 모두 쓰지 않는다`);
+  }
+}
+
+/*
  * 공식몰 가격으로 판매가를 정한다 (src/lib/db/price-sync.ts · src/lib/pricing computeStorePrice).
  * 2026-11-16 운영자 결정: 전 상품 같은 공식 — 환율 1,000원 고정, GST 환급, 수수료 6.63%(2026-12-15),
  * 순마진은 브랜드마다(STORE_PRICING). 원가가 그대로여도 옛 공식의 판매가면 새 공식으로 옮긴다.
@@ -430,6 +460,7 @@ const deduped = [...byKey.values()];
 if (deduped.length < listings.length) {
   console.log(`  같은 (variant, 주소) 중복 ${listings.length - deduped.length}행 → 최근 것만 남김`);
 }
+
 
 const { data: written, error: upsertErr } = await db
   .from('supplier_listings')

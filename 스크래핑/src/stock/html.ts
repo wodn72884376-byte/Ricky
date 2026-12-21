@@ -12,6 +12,7 @@ import { BRANDS } from '../config/brands.ts';
 import { EVENT_LABEL, sortEvents, type StockEvent, type StockEventType } from './diff.ts';
 import { compareSizes } from './normalize.ts';
 import { summarize, unknownColours, type ProductStock, type StockRow } from './types.ts';
+import { albertaStamp } from './report.ts';
 
 const esc = (s: unknown): string =>
   String(s ?? '')
@@ -175,10 +176,14 @@ function missReason(m: MissingProduct): string {
       m.candidates.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join('<br>')
     );
   }
-  if (m.codes.length === 0) {
+  /*
+   * 페이지 주소를 알면 그게 할 일이다 (2026-12-20). 룰루레몬은 상품코드 없이 주소로 대조하는데,
+   * 예전엔 코드 검사가 먼저라 'Style Number 를 넣어라'는 엉뚱한 안내가 나왔다.
+   */
+  const pages = m.urls ?? [];
+  if (m.codes.length === 0 && pages.length === 0) {
     return '상품코드 없음 — 원본 폴더 <code>details.txt</code> 에 <code>Style Number</code> 를 넣고 카탈로그를 다시 만들어라';
   }
-  const pages = m.urls ?? [];
   if (pages.length > 0) {
     return (
       '아래 페이지를 열고 북마클릿을 누른다' +
@@ -214,7 +219,7 @@ export function renderStockHtml(
   const total = summarize(ok.flatMap((r) => verifiedRows(r.rows)));
   const brands = [...new Set(ok.map((r) => r.brand))];
 
-  const date = new Date(meta.startedAt).toISOString().slice(0, 16).replace('T', ' ');
+  const date = albertaStamp(meta.startedAt);
 
   const productCards = ok
     .map((p) => {
@@ -423,7 +428,7 @@ footer{margin:48px 0 0;padding-top:20px;border-top:1px solid var(--line);
 
 <h1>캐나다 공식몰 재고 조회</h1>
 ${(meta.alerts ?? []).length ? `<div class="alerts">${(meta.alerts ?? []).map((a) => `<p>⚠️ ${esc(a)}</p>`).join('')}</div>` : ''}
-<p class="sub">${esc(date)} UTC · 소요 ${(meta.durationMs / 1000).toFixed(0)}초</p>
+<p class="sub">${esc(date)} · 소요 ${(meta.durationMs / 1000).toFixed(0)}초</p>
 
 <div class="stats">
   <div class="stat"><b>${ok.length}</b><span>상품</span></div>

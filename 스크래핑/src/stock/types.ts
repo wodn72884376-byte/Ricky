@@ -82,6 +82,8 @@ export type ProductStock = {
    * 수집기 문제인지 모른다 — `unreadablePages` 가 같은 사이트의 다른 페이지와 견줘 가른다.
    */
   noVariants?: boolean;
+  /** 공식몰이 차단 화면을 줬다 (2026-12-20). 품절도 단종도 아니다 */
+  blocked?: boolean;
 };
 
 /**

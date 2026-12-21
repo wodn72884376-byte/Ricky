@@ -3,7 +3,7 @@ import { ADMIN_BUTTON, ADMIN_CONTROL, AdminHeader, AdminTable, LoadError, NoData
 import { EmptyResult } from '@/components/ui/states';
 import { requireAdminPage } from '@/lib/admin/guard';
 import { EVENT_KO, one } from '@/lib/admin/labels';
-import { formatKoDateTime } from '@/lib/date';
+import { formatAbDateTime } from '@/lib/date';
 import { hasSupabaseEnv } from '@/lib/env';
 import { formatCad, formatKrw } from '@/lib/money';
 import { createClient } from '@/lib/supabase/server';
@@ -118,7 +118,7 @@ export default async function AdminEventsPage({ searchParams }: PageProps<'/admi
             const pending = r.needs_review && !r.resolved_at;
             return (
               <tr key={r.id} className="border-b border-outline">
-                <Td className="whitespace-nowrap text-muted-text">{formatKoDateTime(r.occurred_at)}</Td>
+                <Td className="whitespace-nowrap text-muted-text">{formatAbDateTime(r.occurred_at)}</Td>
                 <Td className={pending ? 'whitespace-nowrap font-bold text-sale' : 'whitespace-nowrap'}>{EVENT_KO[r.type] ?? r.type}</Td>
                 <Td>
                   <div className="text-meta text-muted-text">{one(listing?.brands)?.name}</div>
@@ -137,7 +137,7 @@ export default async function AdminEventsPage({ searchParams }: PageProps<'/admi
                       </button>
                     </form>
                   ) : r.resolved_at ? (
-                    <span className="text-meta text-muted-text">{formatKoDateTime(r.resolved_at)}</span>
+                    <span className="text-meta text-muted-text">{formatAbDateTime(r.resolved_at)}</span>
                   ) : (
                     <span className="text-meta text-muted-text">—</span>
                   )}

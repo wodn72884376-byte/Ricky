@@ -421,6 +421,8 @@ async function stock(args: Args): Promise<void> {
    * 따로 기억해야 하면 결국 안 돌리게 된다.
    */
   const results: ProductStock[] = [];
+  /** 이 컴퓨터의 확장이 맡지 않는 브랜드 (가장 새 확장 캡처 기준). */
+  const brandsOff = new Set<string>();
 
   if (args.all || !args.importDir) {
     results.push(
@@ -455,7 +457,7 @@ async function stock(args: Args): Promise<void> {
           .filter((t) => BRANDS[t.brand].ca.automation === 'bookmarklet')
           .flatMap((t) => t.urls),
       );
-      results.push(...(await importCaptures(dir, { catalogFp: fp, targetsFp })));
+      results.push(...(await importCaptures(dir, { catalogFp: fp, targetsFp, brandsOff })));
 
       /*
        * 화면에 있던 **다른 색상 주소** 중 카탈로그가 모르는 것. 색상이 곧 주소인
@@ -504,7 +506,8 @@ async function stock(args: Args): Promise<void> {
     if (learned > 0) log.info(`  북마클릿 수집분에서 공식몰 URL ${learned}건 학습`);
 
     const cov = coverage(results, targets);
-    missing = cov.missing;
+    // 다른 컴퓨터가 맡은 브랜드는 여기서 안 연 것이 정상이다. 사람이 직접 연 페이지는 위에서 그대로 쓴다.
+    missing = cov.missing.filter((t) => !brandsOff.has(t.brand));
     const kept = cov.covered.map((c) => c.stock);
 
     if (cov.extra.length > 0) {
@@ -530,7 +533,7 @@ async function stock(args: Args): Promise<void> {
    * 브랜드가 통째로 줄면 크게 말한다. 실측(2026-10): 캐나다구스가 20 → 9 → 1 → 0건으로
    * 줄었는데 아무 경고가 없었다. 리포트 맨 위에도 같은 문장을 빨갛게 띄운다.
    */
-  const alerts = (previous ? brandDrops(previous.rows, rows) : []).map(
+  const alerts = (previous ? brandDrops(previous.rows, rows) : []).filter((d) => !brandsOff.has(d.brand)).map(
     (d) =>
       `${BRANDS[d.brand as BrandKey]?.labelKo ?? d.brand}: 상품 ${d.before}건 → ${d.after}건 — ` +
       `직전 회차의 절반 아래로 줄었다. 수집이 막혔을 수 있다 (리포트 '수집 실패' 표 확인)`,

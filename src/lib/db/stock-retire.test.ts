@@ -216,3 +216,25 @@ describe('planListingCleanup — 옵션을 못 읽은 페이지 (2026-12-16)', (
     expect(succeeded.unconfirm).toEqual([]);
   });
 });
+
+describe('planListingCleanup — 수집하는 컴퓨터가 둘 (2026-12-20)', () => {
+  const OTHER = 'https://arcteryx.com/ca/en/shop/womens/atom-sl-hoody-9511?colour=2';
+  it('다른 주소에서 본 뒤에 이 주소가 성공했으면 끄지 않는다', () => {
+    const plan = planListingCleanup({
+      active: [listing('a', 'v1', 'Black', { product_url: OTHER, last_success_at: '2026-11-10T07:00:00.000Z' })],
+      observed: [seen('v1', { last_checked_at: '2026-11-10T04:44:01.000Z' })],
+      collectedUrls: new Set([URL]),
+      now: NOW,
+    });
+    expect(plan.deactivate).toEqual([]);
+  });
+  it('이 주소가 더 오래됐으면 옮겨 간 것이다', () => {
+    const plan = planListingCleanup({
+      active: [listing('a', 'v1', 'Black', { product_url: OTHER, last_success_at: '2026-11-01T00:00:00.000Z' })],
+      observed: [seen('v1')],
+      collectedUrls: new Set([URL]),
+      now: NOW,
+    });
+    expect(plan.deactivate).toEqual([{ id: 'a', why: 'superseded' }]);
+  });
+});
