@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allProducts } from '@/lib/catalog';
+import { handleKakaoSkill, type KakaoOutput } from './kakao-webhook';
 import { validateOutbound } from './policy-guard';
 import { handleTalkTalkWebhook } from './talktalk-webhook';
 import {
@@ -253,5 +254,121 @@ describe('talktalk-webhook — Next.js 서버리스 /api/cs-talktalk 웹훅', ()
     expect(res.mode).toBe('dry_run');
     expect(res.sent.length).toBeGreaterThanOrEqual(1);
     expect(validateOutbound(res.sent.join(' ')).ok).toBe(true);
+  });
+});
+
+function extractKakaoText(outputs: KakaoOutput[]): string {
+  return outputs
+    .map((o) => ('simpleText' in o ? o.simpleText.text : o.textCard.description))
+    .join('\n');
+}
+
+describe('kakao-webhook — 카카오톡 채널(오픈빌더) /api/cs-kakao 스킬 v2.0', () => {
+  it('첫 응대에서 AI 고지·사이즈·실시간 재고·상품 상세 웹링크 버튼을 반환하고, 2턴에서 컨텍스트를 이어받는다', async () => {
+    const userId = `kakao-user-${Date.now()}`;
+
+    const turn1 = await handleKakaoSkill(
+      {
+        userRequest: {
+          utterance: `아크테릭스 ${betaJacket.name} 175에 72 ${primaryColorKo} 사이즈 추천`,
+          user: { id: userId },
+        },
+      },
+      {
+        loadProductContext: async () => liveStockContext,
+        siteBaseUrl: 'https://rickyca.com',
+      },
+    );
+
+    expect(turn1.response.version).toBe('2.0');
+    expect(turn1.resolvedProductSlug).toBe(betaJacket.slug);
+    expect(turn1.response.template.outputs.length).toBeGreaterThanOrEqual(1);
+    expect(turn1.response.template.outputs.length).toBeLessThanOrEqual(3);
+
+    const text1 = extractKakaoText(turn1.response.template.outputs);
+    expect(text1).toContain('AI 상담 도우미');
+    expect(text1).toContain(primaryColorKo);
+    expect(validateOutbound(text1).ok).toBe(true);
+
+    const card1 = turn1.response.template.outputs.find((o) => 'textCard' in o);
+    expect(card1 && 'textCard' in card1 && card1.textCard.buttons?.[0]?.webLinkUrl).toBe(
+      `https://rickyca.com/products/${betaJacket.slug}`,
+    );
+    expect(turn1.response.template.quickReplies?.length).toBeGreaterThanOrEqual(2);
+
+    // 2턴: 상품명 없이 재고만 다시 물어도 이전 상품 컨텍스트 유지, AI 고지 중복 없음
+    const turn2 = await handleKakaoSkill(
+      {
+        userRequest: {
+          utterance: `${primaryColorKo} 현재 재고 있나요?`,
+          user: { id: userId },
+        },
+      },
+      {
+        loadProductContext: async () => liveStockContext,
+        siteBaseUrl: 'https://rickyca.com',
+      },
+    );
+
+    const text2 = extractKakaoText(turn2.response.template.outputs);
+    expect(text2).not.toContain('AI 상담 도우미');
+    expect(text2).toContain('주문 가능합니다');
+    expect(validateOutbound(text2).ok).toBe(true);
+  });
+
+  it('파손 클레임 접수 시 1:1 문의 웹링크 버튼과 운영자 알림을 발송하고, 이후 세션은 담당자 안내로 전환된다', async () => {
+    const userId = `kakao-claim-${Date.now()}`;
+    const alerts: string[] = [];
+
+    const claim = await handleKakaoSkill(
+      {
+        userRequest: {
+          utterance: '받은 상품에 파손이 있습니다',
+          user: { id: userId },
+        },
+      },
+      {
+        siteBaseUrl: 'https://rickyca.com',
+        onAlert: (msg) => {
+          alerts.push(msg);
+        },
+      },
+    );
+
+    expect(claim.escalated).toBe(true);
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toContain('긴급 클레임');
+
+    const card = claim.response.template.outputs.find((o) => 'textCard' in o);
+    expect(card && 'textCard' in card && card.textCard.buttons?.[0]?.webLinkUrl).toBe(
+      'https://rickyca.com/support?category=return#inquiry',
+    );
+    expect(validateOutbound(extractKakaoText(claim.response.template.outputs)).ok).toBe(true);
+
+    // 봇 잠금 이후 메시지도 카카오 오류 없이 담당자 접수 안내 + 1:1 문의 버튼 반환
+    const followUp = await handleKakaoSkill(
+      {
+        userRequest: {
+          utterance: '사진은 어디로 보내나요?',
+          user: { id: userId },
+        },
+      },
+      { siteBaseUrl: 'https://rickyca.com' },
+    );
+    expect(followUp.escalated).toBe(true);
+    const followText = extractKakaoText(followUp.response.template.outputs);
+    expect(followText).toContain('담당자 확인');
+    expect(validateOutbound(followText).ok).toBe(true);
+  });
+
+  it('빈 발화(웰컴 블록)에도 합쇼체 환영 메시지와 빠른 응답 버튼을 반환한다', async () => {
+    const res = await handleKakaoSkill({
+      userRequest: { utterance: '   ', user: { id: `kakao-welcome-${Date.now()}` } },
+    });
+    expect(res.response.version).toBe('2.0');
+    const text = extractKakaoText(res.response.template.outputs);
+    expect(text).toContain('스마일리키');
+    expect(validateOutbound(text).ok).toBe(true);
+    expect(res.response.template.quickReplies?.length).toBeGreaterThanOrEqual(2);
   });
 });

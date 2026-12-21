@@ -1,0 +1,412 @@
+import { CUSTOMS_USD_KRW } from '@/lib/checkout';
+import { hasSupabaseEnv } from '@/lib/env';
+import { siteUrl } from '@/lib/site';
+import type { Json } from '@/lib/supabase/types';
+import { CsAgentCore, type PendingFollowUp, type SessionState, type SupportActionLink } from './agent-core';
+import { parseBodyMetrics, type ParsedBodyMetrics, type ProductFitProfile, type StockStatus } from './sizing-engine';
+import { loadLiveProductContext, type LiveContextLoader } from './web-chat';
+
+/**
+ * 카카오톡 채널(카카오 i 오픈빌더) 서버리스 스킬 서버 핸들러 (`/api/cs-kakao`).
+ *
+ * - 별도 홈서버 데몬 없이 Next.js 웹사이트 배포 하나만으로 24시간 동작합니다.
+ * - 카카오 스킬 v2.0 동기 응답(5초 제한 내 즉시 반환, 실측 0.3초 미만)을 기본으로 사용해
+ *   별도 AI 콜백 심사 없이 일반 카카오톡 채널 + 오픈빌더에서도 바로 연결됩니다.
+ * - `SUPABASE_SERVICE_ROLE_KEY`가 있으면 `cs_sessions`에 대화를 영속화하고, 없으면 인메모리로 폴백합니다.
+ * - 첫 응대(turn 0) 시 2026 AI 기본법 제31조 투명성 고지 1줄을 자연스럽게 함께 안내합니다.
+ */
+
+export type KakaoSkillRequest = {
+  intent?: { id?: string; name?: string };
+  userRequest?: {
+    timezone?: string;
+    utterance?: string;
+    lang?: string;
+    callbackUrl?: string;
+    block?: { id?: string; name?: string };
+    user?: {
+      id?: string;
+      type?: string;
+      properties?: Record<string, unknown>;
+    };
+  };
+  bot?: { id?: string; name?: string };
+  action?: {
+    name?: string;
+    clientExtra?: Record<string, unknown>;
+    params?: Record<string, string>;
+  };
+};
+
+export type KakaoWebLinkButton = {
+  action: 'webLink';
+  label: string;
+  webLinkUrl: string;
+};
+
+export type KakaoOutput =
+  | { simpleText: { text: string } }
+  | {
+      textCard: {
+        title?: string;
+        description: string;
+        buttons?: KakaoWebLinkButton[];
+      };
+    };
+
+export type KakaoQuickReply = {
+  action: 'message';
+  label: string;
+  messageText: string;
+};
+
+export type KakaoSkillResponse = {
+  version: '2.0';
+  template: {
+    outputs: KakaoOutput[];
+    quickReplies?: KakaoQuickReply[];
+  };
+};
+
+const AI_NOTICE_KAKAO = '실시간 재고와 사이즈 확인을 위해 스마일리키 AI 상담 도우미가 먼저 응대합니다.';
+const memoryKakaoSessions = new Map<string, SessionState>();
+
+function hasServiceRoleEnv(): boolean {
+  return hasSupabaseEnv() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+async function getAdminClient() {
+  const { createAdminClient } = await import('@/lib/supabase/admin');
+  return createAdminClient();
+}
+
+async function loadKakaoSession(userId: string): Promise<SessionState | undefined> {
+  if (!hasServiceRoleEnv()) {
+    return memoryKakaoSessions.get(userId);
+  }
+  try {
+    const db = await getAdminClient();
+    const { data } = await db
+      .from('cs_sessions')
+      .select('current_color_ko, pending_follow_up, bot_paused_until, pause_reason, customer_profile')
+      .eq('channel', 'kakao_channel')
+      .eq('external_user_id', userId)
+      .maybeSingle();
+
+    if (!data) return memoryKakaoSessions.get(userId);
+
+    const ctx = (data.customer_profile ?? {}) as {
+      currentProductSlug?: string;
+      turnCount?: number;
+      rememberedMetrics?: ParsedBodyMetrics;
+    };
+
+    return {
+      channel: 'kakao_channel',
+      userId,
+      turnCount: typeof ctx.turnCount === 'number' ? ctx.turnCount : 0,
+      currentProductSlug: ctx.currentProductSlug ?? undefined,
+      currentColorKo: data.current_color_ko ?? undefined,
+      pendingFollowUp: (data.pending_follow_up as PendingFollowUp) ?? null,
+      rememberedMetrics: {
+        ...(ctx.rememberedMetrics ?? {}),
+        askedSizes: Array.isArray(ctx.rememberedMetrics?.askedSizes) ? ctx.rememberedMetrics.askedSizes : [],
+        bodyNotes: Array.isArray(ctx.rememberedMetrics?.bodyNotes) ? ctx.rememberedMetrics.bodyNotes : [],
+      },
+      botPausedUntilMs: data.bot_paused_until ? Date.parse(data.bot_paused_until) : undefined,
+      pauseReason: data.pause_reason ?? undefined,
+    };
+  } catch {
+    return memoryKakaoSessions.get(userId);
+  }
+}
+
+async function saveKakaoSession(state: SessionState): Promise<void> {
+  memoryKakaoSessions.set(state.userId, state);
+  if (!hasServiceRoleEnv()) return;
+
+  try {
+    const db = await getAdminClient();
+    const profileJson: Json = {
+      currentProductSlug: state.currentProductSlug ?? null,
+      turnCount: state.turnCount,
+      rememberedMetrics: state.rememberedMetrics as unknown as Json,
+    };
+
+    await db.from('cs_sessions').upsert(
+      {
+        channel: 'kakao_channel',
+        external_user_id: state.userId,
+        current_color_ko: state.currentColorKo ?? null,
+        pending_follow_up: state.pendingFollowUp,
+        bot_paused_until: state.botPausedUntilMs ? new Date(state.botPausedUntilMs).toISOString() : null,
+        pause_reason: state.pauseReason ?? null,
+        customer_profile: profileJson,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'channel,external_user_id' },
+    );
+  } catch {
+    // DB 쓰기 실패 시 인메모리 세션은 이미 갱신됨
+  }
+}
+
+async function notifyOperatorTelegram(message: string): Promise<void> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text: message }),
+    });
+  } catch {
+    // 알림 실패가 고객 응답을 막지 않도록 무시
+  }
+}
+
+function toAbsoluteUrl(baseUrl: string, href: string): string {
+  if (/^https?:\/\//i.test(href)) return href;
+  return `${baseUrl.replace(/\/+$/, '')}${href.startsWith('/') ? href : `/${href}`}`;
+}
+
+function buildQuickReplies(isEscalated: boolean): KakaoQuickReply[] {
+  if (isEscalated) {
+    return [
+      { action: 'message', label: '다른 상품 사이즈 문의', messageText: '다른 상품 사이즈를 추천받고 싶습니다' },
+      { action: 'message', label: '배송·관세 안내', messageText: '배송 기간과 관세 기준이 궁금합니다' },
+    ];
+  }
+  return [
+    { action: 'message', label: '사이즈 추천', messageText: '아크테릭스 베타 175에 72 블랙 사이즈 추천' },
+    { action: 'message', label: '배송·관세 안내', messageText: '배송 기간과 관세 기준이 궁금합니다' },
+    { action: 'message', label: '교환·반품 안내', messageText: '교환·반품 절차가 궁금합니다' },
+  ];
+}
+
+function buildOutputs(
+  bubbles: { text: string }[],
+  options: {
+    includeAiNotice: boolean;
+    baseUrl: string;
+    supportAction?: SupportActionLink;
+    resolvedProductSlug?: string;
+  },
+): KakaoOutput[] {
+  const outputs: KakaoOutput[] = [];
+  const texts = bubbles.map((b) => b.text).filter(Boolean);
+
+  if (options.includeAiNotice && texts.length > 0) {
+    // 첫 말풍선 상단에 1줄로 합쳐서 말풍선 개수(카카오 최대 3개)를 여유 있게 유지
+    const combinedFirst = `${AI_NOTICE_KAKAO}\n\n${texts[0]}`;
+    if (combinedFirst.length <= 450) {
+      texts[0] = combinedFirst;
+    } else {
+      outputs.push({ simpleText: { text: AI_NOTICE_KAKAO } });
+    }
+  }
+
+  const buttons: KakaoWebLinkButton[] = [];
+  if (options.supportAction) {
+    buttons.push({
+      action: 'webLink',
+      label: options.supportAction.label.slice(0, 14),
+      webLinkUrl: toAbsoluteUrl(options.baseUrl, options.supportAction.href),
+    });
+  } else if (options.resolvedProductSlug) {
+    buttons.push({
+      action: 'webLink',
+      label: '상품 상세 보기',
+      webLinkUrl: toAbsoluteUrl(options.baseUrl, `/products/${options.resolvedProductSlug}`),
+    });
+  }
+
+  // 카카오 outputs 최대 3개 제한 준수
+  for (let i = 0; i < texts.length; i++) {
+    const text = texts[i]!;
+    const isLast = i === texts.length - 1;
+    // 마지막 응답이고 클릭 버튼이 있으며 textCard 400자 이내면 카드 버튼으로 자연스럽게 연결
+    if (isLast && buttons.length > 0 && text.length <= 380) {
+      outputs.push({
+        textCard: {
+          description: text,
+          buttons,
+        },
+      });
+    } else {
+      outputs.push({ simpleText: { text } });
+    }
+  }
+
+  // 텍스트가 길어 textCard로 못 합친 경우, 여유 슬롯이 있으면 버튼 전용 카드 추가
+  if (buttons.length > 0 && !outputs.some((o) => 'textCard' in o) && outputs.length < 3) {
+    outputs.push({
+      textCard: {
+        title: options.supportAction ? '웹사이트 1:1 문의 바로가기' : '상품 상세 바로가기',
+        description: options.supportAction
+          ? '주문번호와 사진 첨부는 웹사이트 1:1 문의에서 빠르게 접수하실 수 있습니다.'
+          : '공식 사이즈표와 실시간 옵션을 웹사이트에서 바로 확인하실 수 있습니다.',
+        buttons,
+      },
+    });
+  }
+
+  return outputs.slice(0, 3);
+}
+
+export async function handleKakaoSkill(
+  payload: KakaoSkillRequest,
+  options: {
+    loadProductContext?: LiveContextLoader;
+    siteBaseUrl?: string;
+    onAlert?: (text: string) => Promise<void> | void;
+  } = {},
+): Promise<{ response: KakaoSkillResponse; escalated: boolean; resolvedProductSlug?: string }> {
+  const userId = String(payload.userRequest?.user?.id ?? 'kakao-anonymous').trim() || 'kakao-anonymous';
+  const utterance = String(payload.userRequest?.utterance ?? '').trim();
+  const baseUrl = (options.siteBaseUrl ?? siteUrl()).replace(/\/+$/, '');
+
+  const existing = (await loadKakaoSession(userId)) ?? {
+    channel: 'kakao_channel' as const,
+    userId,
+    turnCount: 0,
+    pendingFollowUp: null,
+    rememberedMetrics: { askedSizes: [], bodyNotes: [] },
+  };
+
+  if (!utterance) {
+    return {
+      escalated: false,
+      response: {
+        version: '2.0',
+        template: {
+          outputs: [
+            {
+              simpleText: {
+                text: `${AI_NOTICE_KAKAO}\n\n안녕하세요, 스마일리키입니다. 상품명과 키·몸무게, 재고, 배송·관세, 교환·반품 문의를 남겨 주시면 바로 확인해 드리겠습니다.`,
+              },
+            },
+          ],
+          quickReplies: buildQuickReplies(false),
+        },
+      },
+    };
+  }
+
+  // 상담원이 직접 응대 중인 세션(bot_paused_until)이면 카카오 오류 없이 차분히 안내
+  if (existing.botPausedUntilMs && Date.now() < existing.botPausedUntilMs) {
+    return {
+      escalated: true,
+      response: {
+        version: '2.0',
+        template: {
+          outputs: [
+            {
+              textCard: {
+                description:
+                  '현재 담당자 확인이 접수된 상담입니다. 캐나다 현지 시차로 인해 평일 한국 시간 10시~15시 사이에 순차적으로 답변드리고 있습니다. 사진 첨부나 주문번호 접수는 웹사이트 1:1 문의를 이용해 주시기 바랍니다.',
+                buttons: [
+                  {
+                    action: 'webLink',
+                    label: '1:1 문의 접수',
+                    webLinkUrl: toAbsoluteUrl(baseUrl, '/support#inquiry'),
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    };
+  }
+
+  const isFirstTurn = existing.turnCount === 0;
+  const stockBySlug = new Map<string, StockStatus[]>();
+  const fitProfiles = new Map<string, ProductFitProfile>();
+
+  const agent = new CsAgentCore({
+    naverProductMap: new Map(),
+    fitProfiles,
+    stockProvider: (product) => stockBySlug.get(product.slug) ?? [],
+    orderCache: [],
+    usdKrwRate: CUSTOMS_USD_KRW,
+    siteBaseUrl: baseUrl,
+    timeScale: 0.001,
+    onOperatorAlert: (alert) => {
+      const msg = `[스마일리키 ${alert.priority === 'urgent' ? '긴급 클레임' : '상담원 확인'}] ${alert.reason}\n채널: 카카오톡 채널 / 고객: ${alert.userId}\n내용: ${alert.sanitizedMessage}`;
+      if (options.onAlert) {
+        void options.onAlert(msg);
+      } else {
+        void notifyOperatorTelegram(msg);
+      }
+    },
+  });
+
+  agent.hydrateSession(existing);
+
+  // clientExtra에 productSlug가 담겨 온 경우(상품별 링크/블록) 사전 바인딩
+  const extraSlug = typeof payload.action?.clientExtra?.productSlug === 'string'
+    ? payload.action.clientExtra.productSlug
+    : undefined;
+  const extraColor = typeof payload.action?.clientExtra?.colorKo === 'string'
+    ? payload.action.clientExtra.colorKo
+    : undefined;
+  if (extraSlug) {
+    agent.bindProductSlug('kakao_channel', userId, extraSlug, extraColor);
+  }
+
+  // 대상 상품 선식별 → 해당 1건의 실시간 재고만 DB 조회
+  const sessionNow = agent.getOrCreateSession('kakao_channel', userId);
+  const parsed = parseBodyMetrics(utterance);
+  const resolved = agent.resolveProduct(
+    utterance,
+    undefined,
+    sessionNow.currentProductSlug,
+    parsed.genderHint ?? sessionNow.rememberedMetrics.genderHint,
+  );
+  if (resolved.product) {
+    const loader = options.loadProductContext ?? loadLiveProductContext;
+    const live = await loader(resolved.product);
+    stockBySlug.set(resolved.product.slug, live.stockList);
+    if (live.fitProfile) {
+      fitProfiles.set(resolved.product.slug, live.fitProfile);
+    }
+  }
+
+  const result = agent.handleMessage({
+    channel: 'kakao_channel',
+    userId,
+    text: utterance,
+  });
+
+  const updated = agent.exportSession('kakao_channel', userId);
+  if (updated) {
+    await saveKakaoSession(updated);
+  }
+
+  const supportAction: SupportActionLink | undefined =
+    result.supportAction ??
+    (result.action === 'escalate'
+      ? { label: '1:1 문의 접수', href: '/support#inquiry' }
+      : undefined);
+
+  const outputs = buildOutputs(result.bubbles, {
+    includeAiNotice: isFirstTurn,
+    baseUrl,
+    supportAction,
+    resolvedProductSlug: result.resolvedProductSlug ?? resolved.product?.slug,
+  });
+
+  return {
+    escalated: result.action === 'escalate',
+    resolvedProductSlug: result.resolvedProductSlug ?? resolved.product?.slug,
+    response: {
+      version: '2.0',
+      template: {
+        outputs,
+        quickReplies: buildQuickReplies(result.action === 'escalate'),
+      },
+    },
+  };
+}
