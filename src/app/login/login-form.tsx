@@ -63,7 +63,7 @@ export function LoginForm({ next }: { next: string }) {
     const supabase = createClientIfConfigured();
     if (!supabase) {
       setBusy(null);
-      setError('로그인이 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주십시오.');
+      setError('로그인 기능이 현재 준비 중입니다. 잠시 후 다시 시도해 주시기 바랍니다.');
       return;
     }
 
@@ -78,7 +78,7 @@ export function LoginForm({ next }: { next: string }) {
     // 성공하면 이 줄에 오지 않는다 — 브라우저가 제공자 화면으로 떠난다.
     if (err) {
       setBusy(null);
-      setError('로그인 화면을 열지 못했습니다. 잠시 후 다시 시도해 주십시오.');
+      setError('로그인 화면을 열지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.');
     }
   }
 

@@ -39,7 +39,7 @@ const SESSION_TTL_S = 30 * 60;
  * 개인통관고유부호는 로그에 남기지 않는다 — 실패 로그에 주문 입력을 통째로 찍지 않는다.
  */
 export async function startCheckout(_prev: BuyState, formData: FormData): Promise<BuyState> {
-  if (!hasStripeEnv()) return { status: 'error', message: '카드 결제를 준비하고 있습니다. 네이버페이로 구매해 주십시오.' };
+  if (!hasStripeEnv()) return { status: 'error', message: '카드 결제는 현재 준비 중입니다. 네이버페이를 이용해 주시기 바랍니다.' };
 
   const slug = String(formData.get('slug') ?? '');
   const color = String(formData.get('color') ?? '');
@@ -65,8 +65,8 @@ export async function startCheckout(_prev: BuyState, formData: FormData): Promis
       values,
       message:
         load.reason === 'pick_size'
-          ? '사이즈를 다시 골라 주십시오.'
-          : '지금은 이 옵션을 결제할 수 없습니다. 공식몰 재고가 바뀌었을 수 있습니다.',
+          ? '사이즈를 다시 선택해 주시기 바랍니다.'
+          : '현재 이 옵션은 결제하실 수 없습니다. 공식 스토어 재고 상태가 변동되었을 수 있습니다.',
     };
   }
   const t = load.target;
@@ -123,7 +123,7 @@ export async function startCheckout(_prev: BuyState, formData: FormData): Promis
     .single();
   if (orderErr || !order) {
     console.error('[checkout] 주문 생성 실패', orderErr?.code, orderErr?.message);
-    return { status: 'error', message: '주문을 만들지 못했습니다. 잠시 후 다시 시도해 주십시오.', values };
+    return { status: 'error', message: '주문을 생성하지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.', values };
   }
 
   const { error: itemErr } = await admin.from('order_items').insert({
@@ -139,7 +139,7 @@ export async function startCheckout(_prev: BuyState, formData: FormData): Promis
   if (itemErr) {
     console.error('[checkout] 주문 품목 생성 실패', order.order_no, itemErr.code);
     await admin.from('orders').update({ status: 'cancelled' }).eq('id', order.id);
-    return { status: 'error', message: '주문을 만들지 못했습니다. 잠시 후 다시 시도해 주십시오.', values };
+    return { status: 'error', message: '주문을 생성하지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.', values };
   }
 
   const site = publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
@@ -167,7 +167,7 @@ export async function startCheckout(_prev: BuyState, formData: FormData): Promis
     console.error('[checkout] Stripe 세션 생성 실패', order.order_no, e instanceof Error ? e.message : e);
     await admin.from('orders').update({ status: 'cancelled' }).eq('id', order.id);
   }
-  if (!url) return { status: 'error', message: '결제창을 열지 못했습니다. 잠시 후 다시 시도해 주십시오.', values };
+  if (!url) return { status: 'error', message: '결제창을 열지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.', values };
 
   redirect(url);
 }

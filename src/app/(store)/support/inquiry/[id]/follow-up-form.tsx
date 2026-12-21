@@ -31,7 +31,7 @@ export function FollowUpForm({ ticketNo }: { ticketNo: string }) {
         required
         // 저장에 실패하면 서버가 쓴 글을 돌려준다. 다시 치게 만들지 않는다.
         defaultValue={state.status === 'error' ? (state.body ?? '') : ''}
-        placeholder="답변에 이어서 궁금한 점을 적어 주십시오."
+        placeholder="답변에 이어서 궁금하신 점을 입력해 주시기 바랍니다."
         error={state.status === 'error' ? state.message : undefined}
       />
       <SubmitButton />

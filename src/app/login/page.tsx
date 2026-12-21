@@ -22,10 +22,10 @@ import { ChevronRight } from '@/components/ui/icons';
  * 사용자가 스스로 취소한 것을 "오류"라고 부르면 뭘 잘못했나 찾게 된다.
  */
 const ERROR_KO: Record<string, string> = {
-  cancelled: '로그인을 취소하셨습니다. 다시 시도하시려면 위에서 계정을 눌러 주십시오.',
-  provider: '로그인 제공자 쪽에서 문제가 생겼습니다. 잠시 후 다시 시도해 주십시오.',
-  missing_code: '로그인이 완료되지 않았습니다. 처음부터 다시 시도해 주십시오.',
-  exchange_failed: '로그인 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주십시오.',
+  cancelled: '로그인이 취소되었습니다. 다시 시도하시려면 아래 계정을 선택해 주시기 바랍니다.',
+  provider: '소셜 로그인 연결 중 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주시기 바랍니다.',
+  missing_code: '로그인이 정상적으로 완료되지 않았습니다. 처음부터 다시 시도해 주시기 바랍니다.',
+  exchange_failed: '로그인 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.',
 };
 
 export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
@@ -63,8 +63,8 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
           <h1 className="mt-8 text-headline font-bold">{signup ? '회원가입' : '로그인'}</h1>
           <p className="mt-3 text-body text-muted-text">
             {signup
-              ? '쓰던 계정으로 시작합니다. 비밀번호는 만들지 않습니다.'
-              : '가입할 때 쓰신 계정을 눌러 주십시오.'}
+              ? '사용 중인 소셜 계정으로 간편하게 시작하실 수 있으며, 별도 비밀번호를 설정하지 않습니다.'
+              : '가입하신 소셜 계정을 선택해 로그인해 주시기 바랍니다.'}
           </p>
 
           <LoginForm next={next} />
@@ -89,8 +89,8 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
           {/* 소셜 로그인은 가입과 로그인이 같은 동작이다. 그 사실을 숨기지 않는다. */}
           <p className="mt-3 text-meta text-muted-text">
             {signup
-              ? '이미 가입한 계정이면 그대로 로그인됩니다.'
-              : '처음 쓰는 계정이면 회원가입이 함께 됩니다.'}
+              ? '이미 가입된 계정으로 선택하시면 바로 로그인됩니다.'
+              : '처음 이용하시는 계정이라면 회원가입이 함께 진행됩니다.'}
           </p>
 
           <p className="mt-10 text-meta text-muted-text">

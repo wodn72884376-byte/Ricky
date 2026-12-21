@@ -29,7 +29,7 @@ export async function submitInquiry(
 ): Promise<InquiryState> {
   const user = await getSessionUser();
   if (!user) {
-    return { status: 'error', message: '로그인이 풀렸습니다. 다시 로그인한 뒤 보내 주십시오.' };
+    return { status: 'error', message: '로그인 세션이 만료되었습니다. 다시 로그인하신 뒤 등록해 주시기 바랍니다.' };
   }
 
   // 텍스트 필드와 첨부 파일을 분리한다 (FormData.getAll 로 복수 파일 수신)
@@ -59,7 +59,7 @@ export async function submitInquiry(
   }
 
   if (!parsed.success || attachmentError) {
-    return { status: 'error', message: '입력을 확인해 주십시오.', fieldErrors };
+    return { status: 'error', message: '입력 내용을 다시 확인해 주시기 바랍니다.', fieldErrors };
   }
 
   const { email, category, orderNo, subject, body } = parsed.data;
@@ -98,7 +98,7 @@ export async function submitInquiry(
   if (error || !data?.id || !data?.ticket_no) {
     return {
       status: 'error',
-      message: '문의를 접수하지 못했습니다. 잠시 후 다시 시도해 주십시오.',
+      message: '문의를 접수하지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.',
     };
   }
 
@@ -132,7 +132,7 @@ export async function submitInquiry(
         }
         return {
           status: 'error',
-          message: `문의(${data.ticket_no})는 접수되었으나 사진 첨부에 실패했습니다. 문의 상세 화면에서 다시 알려 주십시오.`,
+          message: `문의(${data.ticket_no})는 정상 접수되었으나 사진 첨부에 실패했습니다. 문의 상세 화면에서 추가로 안내해 주시기 바랍니다.`,
         };
       }
 

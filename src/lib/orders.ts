@@ -10,19 +10,19 @@ import type { OrderStatus } from '@/lib/supabase/types';
 
 /** 정상 흐름. 취소·환불은 이 흐름 밖이라 타임라인에 넣지 않는다. */
 export const ORDER_FLOW: { key: OrderStatus; label: string; hint: string }[] = [
-  { key: 'paid', label: '결제 완료', hint: '주문이 접수됐어요.' },
-  { key: 'sourcing', label: '현지 매입', hint: '캘거리에서 상품을 사고 있어요.' },
-  { key: 'at_forwarder', label: '검수·포장', hint: '실물을 촬영하고 포장해요.' },
-  { key: 'shipped', label: '출고', hint: '캘거리에서 인천으로 가고 있어요.' },
-  { key: 'in_customs', label: '통관', hint: '수입 통관 중이에요.' },
+  { key: 'paid', label: '결제 완료', hint: '주문이 정상적으로 접수되었습니다.' },
+  { key: 'sourcing', label: '현지 매입', hint: '캘거리 현지 공식 스토어에서 상품을 매입하고 있습니다.' },
+  { key: 'at_forwarder', label: '검수·포장', hint: '출고 전 실물 검수 및 포장을 진행하고 있습니다.' },
+  { key: 'shipped', label: '출고', hint: '캘거리에서 출고되어 한국으로 이동 중입니다.' },
+  { key: 'in_customs', label: '통관', hint: '한국 세관에서 수입 통관이 진행 중입니다.' },
   { key: 'delivered', label: '배송 완료', hint: '' },
 ];
 
 /** 흐름 밖의 상태. 값이 있으면 타임라인 대신 이 문장 하나를 보여준다. */
 export const ORDER_TERMINAL: Partial<Record<OrderStatus, string>> = {
-  cancelled: '취소된 주문이에요.',
-  refunded: '환불된 주문이에요.',
-  pending_payment: '결제가 완료되지 않았어요.',
+  cancelled: '취소된 주문입니다.',
+  refunded: '환불이 완료된 주문입니다.',
+  pending_payment: '결제가 완료되지 않은 주문입니다.',
 };
 
 /**

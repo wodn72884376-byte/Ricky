@@ -1,4 +1,4 @@
-export type CsChannel = 'naver_qna' | 'naver_inquiry' | 'naver_talktalk' | 'kakao_channel';
+export type CsChannel = 'naver_qna' | 'naver_inquiry' | 'naver_talktalk' | 'kakao_channel' | 'web_widget';
 
 export type ScheduledBubble = {
   text: string;
@@ -111,6 +111,14 @@ export function scheduleHumanBubbles(
     // 콜백 응답은 1차 대기 응답 후 6~12초 뒤 일괄 전송 (콜백은 1회 POST)
     const ms = Math.round((6_000 + jitter * 6_000) * scale);
     return bubbles.map((text, idx) => ({ text, delayMs: idx === 0 ? ms : 0 }));
+  }
+
+  if (channel === 'web_widget') {
+    // 자사 웹사이트 위젯: 빠른 체감 응답(0.35초 내외)과 자연스러운 순차 표시
+    return bubbles.map((text, idx) => ({
+      text,
+      delayMs: Math.round((idx === 0 ? 350 : 280) * scale),
+    }));
   }
 
   // naver_talktalk: 첫 말풍선 8~16초, 이후 말풍선 2.5~4초 간격

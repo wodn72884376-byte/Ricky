@@ -56,6 +56,11 @@ export type AgentDependencies = {
   }) => void;
 };
 
+export type SupportActionLink = {
+  label: string;
+  href: string;
+};
+
 export type AgentReplyResult = {
   action: 'reply' | 'escalate' | 'paused_skip';
   bubbles: ScheduledBubble[];
@@ -64,6 +69,7 @@ export type AgentReplyResult = {
   resolvedProductSlug?: string;
   sizingDecision?: SizingDecision;
   escalationReason?: string;
+  supportAction?: SupportActionLink;
   containedPccc: boolean;
   isPromptInjection: boolean;
 };
@@ -125,6 +131,42 @@ export class CsAgentCore {
     session.currentProductSlug = mapped.slug;
     session.currentColorKo = mapped.colorKo;
     return true;
+  }
+
+  bindProductSlug(channel: CsChannel, userId: string, slug: string, colorKo?: string): boolean {
+    const found = this.products.find((p) => p.slug === slug);
+    if (!found) return false;
+    const session = this.getOrCreateSession(channel, userId);
+    session.currentProductSlug = found.slug;
+    if (colorKo) {
+      session.currentColorKo = colorKo;
+    }
+    return true;
+  }
+
+  hydrateSession(state: SessionState): void {
+    const key = this.getSessionKey(state.channel, state.userId);
+    this.sessions.set(key, {
+      ...state,
+      rememberedMetrics: {
+        ...state.rememberedMetrics,
+        askedSizes: [...state.rememberedMetrics.askedSizes],
+        bodyNotes: [...state.rememberedMetrics.bodyNotes],
+      },
+    });
+  }
+
+  exportSession(channel: CsChannel, userId: string): SessionState | undefined {
+    const session = this.sessions.get(this.getSessionKey(channel, userId));
+    if (!session) return undefined;
+    return {
+      ...session,
+      rememberedMetrics: {
+        ...session.rememberedMetrics,
+        askedSizes: [...session.rememberedMetrics.askedSizes],
+        bodyNotes: [...session.rememberedMetrics.bodyNotes],
+      },
+    };
   }
 
   pauseBotForSession(channel: CsChannel, userId: string, reason: string, durationMs = 6 * 60 * 60 * 1000): void {
@@ -241,10 +283,12 @@ export class CsAgentCore {
     const siteBase = (this.deps.siteBaseUrl ?? 'https://ricky.example.com').replace(/\/+$/, '');
     const returnInquiryUrl = `${siteBase}/support?category=return#inquiry`;
     const orderInquiryUrl = `${siteBase}/support?category=order#inquiry`;
+    const isWebWidget = input.channel === 'web_widget';
 
     // 3-A. 하자·파손·오배송 클레임 → 정책 요약 + 웹사이트 1:1 문의 접수 유도 + 긴급 알림 + 봇 잠금
     if (inbound.supportRouting === 'claim_defect') {
-      const reply = `${greeting}상품 수령 과정에서 불편을 드려 죄송합니다. 상품 하자나 오배송, 배송 중 파손은 확인 시 왕복 배송비를 스마일리키에서 부담하며, 사실을 인지하신 날로부터 30일 이내에 접수하실 수 있습니다. 정확한 확인을 위해 웹사이트 1:1 문의(${returnInquiryUrl})에서 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 하자 부위·송장 사진을 함께 남겨 주십시오. 담당자가 우선 확인하여 안내해 드리겠습니다.`;
+      const inquiryRef = isWebWidget ? '아래 1:1 문의에서' : `웹사이트 1:1 문의(${returnInquiryUrl})에서`;
+      const reply = `${greeting}상품 수령 과정에서 불편을 드려 죄송합니다. 상품 하자나 오배송, 배송 중 파손은 확인 시 왕복 배송비를 스마일리키에서 부담하며, 사실을 인지하신 날로부터 30일 이내에 접수하실 수 있습니다. 정확한 확인을 위해 ${inquiryRef} 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 하자 부위·송장 사진을 함께 남겨 주십시오. 담당자가 우선 확인하여 안내해 드리겠습니다.`;
       this.pauseBotForSession(input.channel, input.userId, inbound.escalationReason ?? '상품 클레임');
       this.deps.onOperatorAlert?.({
         channel: input.channel,
@@ -254,19 +298,51 @@ export class CsAgentCore {
         sanitizedMessage: inbound.sanitizedText,
         productSlug: session.currentProductSlug,
       });
-      return this.finalize(session, input.channel, reply, 'escalate', inbound, session.currentProductSlug, undefined, inbound.escalationReason);
+      return this.finalize(
+        session,
+        input.channel,
+        reply,
+        'escalate',
+        inbound,
+        session.currentProductSlug,
+        undefined,
+        inbound.escalationReason,
+        { label: '교환·반품 1:1 문의 접수하기', href: '/support?category=return#inquiry' },
+      );
     }
 
     // 3-B. 단순 변심 · 사이즈 교환/반품 → 핵심 조건 대략 안내 + 웹사이트 1:1 문의 유도 (후속 질문 가능하도록 봇 유지)
     if (inbound.supportRouting === 'return_exchange') {
-      const reply = `${greeting}단순 변심이나 사이즈 교환·반품은 상품 수령일로부터 7일 이내에 신청하실 수 있습니다. 택과 브랜드 박스가 훼손되지 않은 미착용 상태여야 하며, 왕복 국제 배송비는 고객님 부담으로 실비 산정됩니다. 안내를 받으시기 전에 먼저 반송하시면 확인이 지연되므로, 웹사이트 1:1 문의(${returnInquiryUrl})에 로그인 후 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 사유를 남겨 주십시오. 확인 후 반송 절차와 정확한 비용을 안내해 드리겠습니다.`;
-      return this.finalize(session, input.channel, reply, 'reply', inbound, session.currentProductSlug);
+      const inquiryRef = isWebWidget ? '아래 1:1 문의에' : `웹사이트 1:1 문의(${returnInquiryUrl})에`;
+      const reply = `${greeting}단순 변심이나 사이즈 교환·반품은 상품 수령일로부터 7일 이내에 신청하실 수 있습니다. 택과 브랜드 박스가 훼손되지 않은 미착용 상태여야 하며, 왕복 국제 배송비는 고객님 부담으로 실비 산정됩니다. 안내를 받으시기 전에 먼저 반송하시면 확인이 지연되므로, ${inquiryRef} 로그인 후 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 사유를 남겨 주십시오. 확인 후 반송 절차와 정확한 비용을 안내해 드리겠습니다.`;
+      return this.finalize(
+        session,
+        input.channel,
+        reply,
+        'reply',
+        inbound,
+        session.currentProductSlug,
+        undefined,
+        undefined,
+        { label: '교환·반품 1:1 문의 접수하기', href: '/support?category=return#inquiry' },
+      );
     }
 
     // 3-C. 주문 취소 → 매입 전/후 기준 안내 + 웹사이트 1:1 문의 유도
     if (inbound.supportRouting === 'order_cancel') {
-      const reply = `${greeting}결제 후 캘거리 현지 매입이 시작되기 전까지는 전액 취소가 가능합니다. 이미 매입이 완료된 뒤에는 취소 대신 반품 절차로 진행됩니다. 빠른 확인을 위해 웹사이트 1:1 문의(${orderInquiryUrl})에 스마트스토어 주문번호와 취소 요청 내용을 남겨 주시면 매입 진행 여부를 확인해 안내해 드리겠습니다.`;
-      return this.finalize(session, input.channel, reply, 'reply', inbound, session.currentProductSlug);
+      const inquiryRef = isWebWidget ? '아래 1:1 문의에' : `웹사이트 1:1 문의(${orderInquiryUrl})에`;
+      const reply = `${greeting}결제 후 캘거리 현지 매입이 시작되기 전까지는 전액 취소가 가능합니다. 이미 매입이 완료된 뒤에는 취소 대신 반품 절차로 진행됩니다. 빠른 확인을 위해 ${inquiryRef} 스마트스토어 주문번호와 취소 요청 내용을 남겨 주시면 매입 진행 여부를 확인해 안내해 드리겠습니다.`;
+      return this.finalize(
+        session,
+        input.channel,
+        reply,
+        'reply',
+        inbound,
+        session.currentProductSlug,
+        undefined,
+        undefined,
+        { label: '주문·취소 1:1 문의 접수하기', href: '/support?category=order#inquiry' },
+      );
     }
 
     // 3-D. 환불 기간 및 관세 환급 문의
@@ -290,7 +366,17 @@ export class CsAgentCore {
         sanitizedMessage: inbound.sanitizedText,
         productSlug: session.currentProductSlug,
       });
-      return this.finalize(session, input.channel, reply, 'escalate', inbound, undefined, undefined, inbound.escalationReason);
+      return this.finalize(
+        session,
+        input.channel,
+        reply,
+        'escalate',
+        inbound,
+        session.currentProductSlug,
+        undefined,
+        inbound.escalationReason,
+        isWebWidget ? { label: '1:1 문의 남기기', href: '/support#inquiry' } : undefined,
+      );
     }
 
     // 체형 정보 파싱 및 멀티턴 세션 메모리 병합
@@ -335,16 +421,49 @@ export class CsAgentCore {
     const isOrderIntent =
       continuedOrder || /(주문|배송|송장|언제\s*오|언제\s*도착|출고|통관\s*상태|어디쯤)/.test(inbound.sanitizedText);
     const isCustomsIntent = /(관세|부가세|세금|면세|fta|ckfta|통관\s*비용|관부가세)/i.test(inbound.sanitizedText);
+    const isStockIntent = /(재고|품절|구매\s*가능|살\s*수\s*있|재입고|주문\s*가능|남아\s*있)/.test(inbound.sanitizedText);
+    const hasCurrentBodyMetrics = Boolean(
+      parsed.heightCm || parsed.weightKg || parsed.chestCm || parsed.koreanTopSize || parsed.ageYears,
+    );
+    const hasSizingKeywords = /(사이즈|맞을까요|클까요|작을까요|핏|치수|몇\s*입)/.test(inbound.sanitizedText);
+    const isStockOnlyIntent =
+      isStockIntent && !hasCurrentBodyMetrics && !/(맞을까요|클까요|작을까요|핏|치수|몇\s*입|추천)/.test(inbound.sanitizedText);
     const isSizingIntent =
-      continuedSizing ||
-      continuedProduct ||
-      Boolean(parsed.heightCm || parsed.weightKg || parsed.chestCm || parsed.koreanTopSize || parsed.askedSizes.length > 0) ||
-      /(사이즈|맞을까요|클까요|작을까요|핏|치수|몇\s*입)/.test(inbound.sanitizedText);
+      !isStockOnlyIntent &&
+      (continuedSizing ||
+        continuedProduct ||
+        hasCurrentBodyMetrics ||
+        parsed.askedSizes.length > 0 ||
+        hasSizingKeywords);
 
     const parts: string[] = [];
     let sizingDecision: SizingDecision | undefined;
     let action: 'reply' | 'escalate' = 'reply';
     let escalationReason: string | undefined;
+    let supportAction: SupportActionLink | undefined;
+
+    if (isStockOnlyIntent) {
+      if (!product) {
+        session.pendingFollowUp = 'product_identification';
+        parts.push(
+          `${greeting}재고를 확인해 드리겠습니다. 보고 계신 상품명이나 색상·사이즈를 알려 주시면 현지 재고 여부를 바로 안내해 드리겠습니다.`,
+        );
+      } else {
+        const stockList = this.deps.stockProvider(product);
+        const stockReply = this.composeStockReply(
+          greeting,
+          product,
+          stockList,
+          parsed.colorHint ?? session.currentColorKo,
+          parsed.askedSizes,
+          isWebWidget,
+        );
+        parts.push(stockReply.text);
+        if (stockReply.suggestSupport && isWebWidget) {
+          supportAction = { label: '재고·재입고 1:1 문의 남기기', href: '/support?category=product#inquiry' };
+        }
+      }
+    }
 
     if (isSizingIntent) {
       if (!product) {
@@ -364,6 +483,9 @@ export class CsAgentCore {
           session.pendingFollowUp = null;
           action = 'escalate';
           escalationReason = sizingDecision.escalateReason;
+          if (isWebWidget) {
+            supportAction = { label: '1:1 문의 남기기', href: '/support?category=product#inquiry' };
+          }
           this.pauseBotForSession(input.channel, input.userId, escalationReason ?? '사이즈표 미등록');
           this.deps.onOperatorAlert?.({
             channel: input.channel,
@@ -406,15 +528,33 @@ export class CsAgentCore {
     }
 
     const fullText = parts.join(' ').replace(/\s+/g, ' ').trim();
-    return this.finalize(session, input.channel, fullText, action, inbound, product?.slug, sizingDecision, escalationReason);
+    return this.finalize(
+      session,
+      input.channel,
+      fullText,
+      action,
+      inbound,
+      product?.slug,
+      sizingDecision,
+      escalationReason,
+      supportAction,
+    );
   }
 
   private composeSizingReply(
     greeting: string,
-    product: CatalogProduct,
+    _product: CatalogProduct,
     metrics: ParsedBodyMetrics,
     decision: SizingDecision,
   ): string {
+    const SIZE_ORDER = ['2-3', '4-5', '6-7', 'XXS/XS', 'XXS', 'XS (6)', 'XS/S', 'XS', 'S (7-8)', 'S/M', 'S', 'M (10-12)', 'M/L', 'M', 'L (14-16)', 'L/XL', 'L', 'XL (18)', 'XL/XXL', 'XL', 'XXL', '2XL', 'XXXL', '3XL'];
+    const sizeRank = (s: string) => {
+      const idx = SIZE_ORDER.indexOf(s.toUpperCase());
+      if (idx !== -1) return idx;
+      const num = parseFloat(s);
+      return Number.isNaN(num) ? 99 : num;
+    };
+
     const sentences: string[] = [];
     const rec = decision.recommendedSize!;
     const alt = decision.alternativeSize;
@@ -431,15 +571,16 @@ export class CsAgentCore {
               : '알려 주신 체형 기준으로는';
 
     if (decision.confidence === 'borderline' && alt) {
-      sentences.push(`${greeting}${specPrefix} ${rec} 사이즈와 ${alt} 사이즈 경계에 해당합니다.`);
+      const [smaller, larger] = sizeRank(rec) <= sizeRank(alt) ? [rec, alt] : [alt, rec];
+      sentences.push(`${greeting}${specPrefix} ${smaller} 사이즈와 ${larger} 사이즈 경계에 해당합니다.`);
       if (metrics.fitPref === 'slim') {
-        sentences.push(`딱 맞게 입으시는 편이라면 ${rec} 사이즈가 더 깔끔하게 떨어집니다.`);
-        sentences.push(`다만 안에 두꺼운 이너를 함께 입으실 계획이라면 ${alt} 사이즈가 여유 있습니다.`);
+        sentences.push(`딱 맞게 입으시는 편이라면 ${smaller} 사이즈가 더 깔끔하게 떨어집니다.`);
+        sentences.push(`다만 안에 두꺼운 이너를 함께 입으실 계획이라면 ${larger} 사이즈가 여유 있습니다.`);
       } else if (metrics.fitPref === 'relaxed' || metrics.layering === 'heavy') {
-        sentences.push(`여유 있는 착용감이나 이너 레이어링을 고려하시면 ${rec} 사이즈가 편합니다.`);
-        sentences.push(`좀 더 슬림한 실루엣을 원하시면 ${alt} 사이즈도 가능합니다.`);
+        sentences.push(`여유 있는 착용감이나 이너 레이어링을 고려하시면 ${larger} 사이즈가 편합니다.`);
+        sentences.push(`좀 더 슬림한 실루엣을 원하시면 ${smaller} 사이즈도 가능합니다.`);
       } else {
-        sentences.push(`여유 있게 입으실 때는 ${rec} 사이즈, 몸에 맞게 입으실 때는 ${alt} 사이즈를 권해 드립니다.`);
+        sentences.push(`여유 있게 입으실 때는 ${larger} 사이즈, 몸에 맞게 입으실 때는 ${smaller} 사이즈를 권해 드립니다.`);
       }
     } else {
       const layerText = metrics.layering === 'heavy' ? ' 안에 두꺼운 이너를 입으시는 경우를 고려하면' : '';
@@ -538,6 +679,87 @@ export class CsAgentCore {
     return `${greeting}${product.name}은 미화 150달러를 초과하는 상품으로 통관 시 관세와 부가세가 별도로 부과됩니다. 고시환율 ${this.deps.usdKrwRate.toLocaleString('ko-KR')}원 기준 예상 세액은 약 ${formatKrw(est.totalTaxKrw)}이며, 정확한 금액은 통관 시점에 확정됩니다.`;
   }
 
+  private composeStockReply(
+    greeting: string,
+    product: CatalogProduct,
+    stockList: StockStatus[],
+    preferredColorKo?: string,
+    askedSizes: string[] = [],
+    isWebWidget = false,
+  ): { text: string; suggestSupport: boolean } {
+    if (stockList.length === 0) {
+      const tail = isWebWidget
+        ? '별도 확인이 필요하신 경우 아래 1:1 문의를 이용해 주시기 바랍니다.'
+        : '별도 확인이 필요하신 경우 상품명과 원하시는 옵션을 남겨 주시기 바랍니다.';
+      return {
+        text: `${greeting}${product.name}의 현지 실시간 재고를 확인하고 있습니다. 공식 스토어 재고 확인이 완료되지 않은 상태에서는 구매 가능 여부를 단정해 안내드리기 어렵습니다. ${tail}`,
+        suggestSupport: true,
+      };
+    }
+
+    const colorFiltered = preferredColorKo
+      ? stockList.filter((s) => s.colorKo.includes(preferredColorKo))
+      : stockList;
+    const pool = colorFiltered.length > 0 ? colorFiltered : stockList;
+    const colorLabel = preferredColorKo && colorFiltered.length > 0 ? `${preferredColorKo} 색상 ` : '';
+
+    if (askedSizes.length > 0) {
+      const normalize = (s: string) => s.toUpperCase().replace(/^3XL$/, 'XXXL').replace(/^2XL$/, 'XXL').trim();
+      const avail: string[] = [];
+      const unavail: string[] = [];
+      for (const reqSize of askedSizes) {
+        const match = pool.find((s) => normalize(s.size) === normalize(reqSize));
+        if (match?.purchasable) {
+          avail.push(match.size);
+        } else {
+          unavail.push(reqSize);
+        }
+      }
+      const sentences: string[] = [];
+      if (avail.length > 0) {
+        sentences.push(`${greeting}현재 ${product.name} ${colorLabel}${avail.join(', ')} 사이즈는 현지 재고가 확인되어 주문 가능합니다.`);
+      }
+      if (unavail.length > 0) {
+        const prefix = sentences.length === 0 ? greeting : '다만 ';
+        sentences.push(
+          `${prefix}${product.name} ${colorLabel}${unavail.join(', ')} 사이즈는 현재 현지 재고가 확인되지 않습니다. 다른 색상이나 재입고 여부는 확인 후 안내해 드리겠습니다.`,
+        );
+      }
+      return { text: sentences.join(' '), suggestSupport: unavail.length > 0 };
+    }
+
+    const purchasable = pool.filter((s) => s.purchasable);
+    if (purchasable.length === 0) {
+      return {
+        text: `${greeting}현재 ${product.name} ${colorLabel}옵션은 주문 가능한 현지 재고가 확인되지 않습니다. 다른 색상을 확인하시거나 재입고 문의가 필요하시면 말씀해 주십시오.`,
+        suggestSupport: true,
+      };
+    }
+
+    if (preferredColorKo && colorFiltered.length > 0) {
+      const sizeList = Array.from(new Set(purchasable.map((s) => s.size))).join(', ');
+      return {
+        text: `${greeting}현재 ${product.name} ${preferredColorKo} 색상은 ${sizeList} 사이즈가 현지 재고 확인되어 주문 가능합니다. 키와 몸무게를 알려 주시면 맞는 사이즈도 함께 추천해 드리겠습니다.`,
+        suggestSupport: false,
+      };
+    }
+
+    const byColor = new Map<string, string[]>();
+    for (const row of purchasable) {
+      const list = byColor.get(row.colorKo) ?? [];
+      if (!list.includes(row.size)) list.push(row.size);
+      byColor.set(row.colorKo, list);
+    }
+    const summaries = Array.from(byColor.entries())
+      .slice(0, 3)
+      .map(([color, sizes]) => `${color}(${sizes.join(', ')})`);
+    const more = byColor.size > 3 ? ` 외 ${byColor.size - 3}개 색상` : '';
+    return {
+      text: `${greeting}현재 ${product.name}은 ${summaries.join(', ')}${more} 옵션이 현지 재고 확인되어 주문 가능합니다. 원하시는 색상이나 키·몸무게를 알려 주시면 더 정확히 안내해 드리겠습니다.`,
+      suggestSupport: false,
+    };
+  }
+
   private finalize(
     session: SessionState,
     channel: CsChannel,
@@ -547,16 +769,21 @@ export class CsAgentCore {
     resolvedProductSlug?: string,
     sizingDecision?: SizingDecision,
     escalationReason?: string,
+    supportAction?: SupportActionLink,
   ): AgentReplyResult {
     const validation = validateOutbound(rawReply);
 
     let safeText = rawReply;
     let finalAction = action;
     let finalReason = escalationReason;
+    let finalSupportAction = supportAction;
     if (!validation.ok) {
       finalAction = 'escalate';
       finalReason = `가드레일 검증 실패: ${validation.violations.join('; ')}`;
       safeText = '문의 주신 내용은 정확한 안내를 위해 담당자가 직접 확인 후 다시 말씀드리겠습니다.';
+      if (channel === 'web_widget' && !finalSupportAction) {
+        finalSupportAction = { label: '1:1 문의 남기기', href: '/support#inquiry' };
+      }
       this.pauseBotForSession(channel, session.userId, finalReason);
       this.deps.onOperatorAlert?.({
         channel,
@@ -579,6 +806,7 @@ export class CsAgentCore {
       resolvedProductSlug,
       sizingDecision,
       escalationReason: finalReason,
+      supportAction: finalSupportAction,
       containedPccc: inbound.containedPccc,
       isPromptInjection: inbound.isPromptInjection,
     };

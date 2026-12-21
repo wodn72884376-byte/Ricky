@@ -35,16 +35,16 @@ export const InquirySchema = z.object({
   email: z
     .string()
     .trim()
-    .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, '답변을 받으실 이메일 주소를 정확히 입력해 주세요.'),
+    .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, '답변을 받으실 이메일 주소를 정확히 입력해 주시기 바랍니다.'),
   category: z.enum(CATEGORY_VALUES).catch('general'),
   /* 주문번호는 선택값이다. 형식이 틀려도 막지 않고 연결만 포기한다 — 아래 주석 참조 */
   orderNo: z.string().trim().max(40).optional(),
-  subject: z.string().trim().min(1, '제목을 입력해 주세요.').max(200, '제목이 너무 길어요.'),
+  subject: z.string().trim().min(1, '제목을 입력해 주시기 바랍니다.').max(200, '제목은 200자 이내로 입력해 주시기 바랍니다.'),
   body: z
     .string()
     .trim()
-    .min(10, '문의 내용을 열 글자 이상 적어 주세요.')
-    .max(5000, '문의 내용이 너무 길어요. 5,000자 안으로 줄여 주세요.'),
+    .min(10, '문의 내용은 10자 이상 입력해 주시기 바랍니다.')
+    .max(5000, '문의 내용은 5,000자 이내로 입력해 주시기 바랍니다.'),
 });
 
 export type InquiryInput = z.infer<typeof InquirySchema>;
@@ -140,7 +140,7 @@ export function validateInquiryAttachments(
       return 'JPG, PNG, WebP 형식의 이미지 파일만 첨부하실 수 있습니다.';
     }
     if (file.size <= 0 || file.size > INQUIRY_ATTACHMENT_MAX_BYTES) {
-      return '사진 한 장의 크기는 5MB 이하로 첨부해 주십시오.';
+      return '사진 한 장의 크기는 5MB 이하로 첨부해 주시기 바랍니다.';
     }
   }
   return null;

@@ -113,7 +113,7 @@ export default async function WishlistPage() {
       ) : (
         <>
           <p className="mt-2 text-meta text-muted-text">
-            <span data-numeric>{result.items.length}</span>개 · 색상과 사이즈까지 기억해 둡니다.
+            <span data-numeric>{result.items.length}</span>개 · 선택하신 색상과 사이즈 조합으로 저장됩니다.
           </p>
 
           <ul className="mt-8 border-t border-outline">
@@ -168,8 +168,8 @@ export default async function WishlistPage() {
           </ul>
 
           <p className="mt-8 max-w-[var(--measure-prose)] text-meta leading-relaxed text-muted-text">
-            판매가 끝났거나 게시가 내려간 옵션은 목록에서 보이지 않습니다. 찜 자체는 남아 있으므로
-            다시 게시되면 이 자리에 돌아옵니다.
+            판매가 종료되었거나 게시가 중단된 옵션은 목록에 표시되지 않습니다. 찜 기록은 유지되므로
+            다시 게시되면 목록에서 바로 확인하실 수 있습니다.
           </p>
         </>
       )}
@@ -183,7 +183,7 @@ function Empty() {
     <div className="mt-10 max-w-[var(--measure-prose)]">
       <p className="text-body text-ink">아직 찜한 상품이 없습니다.</p>
       <p className="mt-2 text-meta text-muted-text">
-        상품 상세에서 색상과 사이즈를 고르시면 그 조합을 그대로 담아 둘 수 있습니다.
+        상품 상세 페이지에서 색상과 사이즈를 선택하시면 해당 조합을 그대로 저장해 두실 수 있습니다.
       </p>
       <div className="mt-8">
         <ButtonLink href="/shop" chevron>상품 둘러보기</ButtonLink>
@@ -198,7 +198,7 @@ function Unavailable() {
     <div className="mt-10 max-w-[var(--measure-prose)]">
       <p className="text-body text-ink">찜한 상품을 불러오지 못했습니다.</p>
       <p className="mt-2 text-meta text-muted-text">
-        담아 두신 것이 사라진 것은 아닙니다. 잠시 후 다시 시도해 주십시오.
+        일시적인 조회 오류이며 찜한 목록이 사라진 것은 아닙니다. 잠시 후 다시 시도해 주시기 바랍니다.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <ButtonLink href="/account/wishlist" chevron>다시 시도하기</ButtonLink>

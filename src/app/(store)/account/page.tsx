@@ -67,7 +67,7 @@ export default async function AccountPage() {
                 빈칸으로 두면 "안 불러와졌나" 싶어진다 — 없는 이유를 적는다 (§12-8).
               */
               <span className="text-muted-text">
-                {providerKo ?? '이 '} 계정은 이메일을 알려주지 않습니다. 주문하실 때 받을 곳을 적어 주십시오.
+                {providerKo ?? '해당'} 계정은 이메일 정보가 연동되지 않습니다. 주문 시 연락받으실 이메일 주소를 직접 입력해 주시기 바랍니다.
               </span>
             )}
           </Row>
@@ -76,8 +76,8 @@ export default async function AccountPage() {
         </dl>
 
         <p className="mt-6 text-meta leading-relaxed text-muted-text">
-          받는 분과 연락처, 개인통관고유부호는 계정이 아니라 주문할 때마다 받습니다. 배송지가
-          매번 같지 않고, 통관부호는 실제 수령인의 것이어야 하기 때문입니다.
+          수취인 정보와 연락처, 개인통관고유부호는 계정에 고정 저장하지 않고 주문 시마다 입력받습니다.
+          배송지가 주문마다 다를 수 있으며, 개인통관고유부호는 반드시 실제 수취인 본인 명의여야 하기 때문입니다.
         </p>
 
         <div className="mt-10 flex flex-wrap gap-3">
@@ -90,11 +90,11 @@ export default async function AccountPage() {
             <Button type="submit" variant="ghost" size="md">로그아웃</Button>
           </form>
           <p className="mt-4 text-meta leading-relaxed text-muted-text">
-            계정을 지우시려면{' '}
+            회원 탈퇴를 원하시면{' '}
             <Link href="/support#inquiry" className="text-ink underline underline-offset-4">
               1:1 문의
             </Link>
-            로 알려 주십시오. 주문 기록은 전자상거래법에 따라 보관 기간이 지난 뒤에 지웁니다.
+            로 요청해 주시기 바랍니다. 주문 내역은 전자상거래법에 따른 법정 보관 기간 경과 후 파기됩니다.
           </p>
         </div>
       </NarrowShell>

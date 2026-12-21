@@ -103,7 +103,7 @@ export function CartView() {
                 {line.smartstoreUrl ? (
                   <NaverPayButton href={line.smartstoreUrl} className="mt-1 !h-11 !w-auto px-4" />
                 ) : (
-                  <span className="mt-1 text-meta text-muted-text">아직 판매 준비 중입니다</span>
+                  <span className="mt-1 text-meta text-muted-text">판매 준비 중입니다</span>
                 )}
               </div>
             </li>
@@ -153,8 +153,8 @@ export function CartView() {
               `주문하기` 하나를 두면 한 번에 결제되는 것처럼 읽힌다 — 그건 거짓말이다.
             */}
             <p className="mt-6 border-t border-outline pt-4 text-meta leading-relaxed text-muted-text">
-              결제는 상품마다 따로 합니다. 합포장을 하지 않아서 배송도 상품별로 나갑니다.
-              왼쪽 목록에서 상품마다 <span className="text-ink">N Pay로 구매하기</span>를 눌러 주십시오.
+              결제와 배송은 합포장 없이 상품 단위로 개별 진행됩니다.
+              왼쪽 목록에서 각 상품의 <span className="text-ink">N Pay로 구매하기</span> 버튼을 눌러 주문해 주시기 바랍니다.
             </p>
           </div>
         </aside>

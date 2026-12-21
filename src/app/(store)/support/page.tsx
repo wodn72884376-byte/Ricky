@@ -1,3 +1,4 @@
+import { CsChatWidget } from '@/components/store/cs-chat-widget';
 import { DocDefs, DocNote, DocSection, DocShell, P, RelatedDocs } from '@/components/store/prose-page';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { parseInquiryCategory } from '@/lib/support/inquiry';
@@ -7,7 +8,7 @@ import { SupportFaq } from './faq';
 
 export const metadata = {
   title: '고객센터',
-  description: '자주 묻는 질문과 1:1 문의. 캘거리에서 운영합니다.',
+  description: '자주 묻는 질문, AI 사이즈·재고 상담, 1:1 문의. 캐나다 캘거리 현지에서 운영합니다.',
 };
 
 /**
@@ -27,7 +28,7 @@ export default async function SupportPage({ searchParams }: PageProps<'/support'
     <DocShell
       eyebrow="HELP"
       title="고객센터"
-      lede="캘거리에서 한 사람이 운영합니다. 캐나다와 한국의 시차 때문에 답변이 다음 날 아침에 도착할 수 있습니다."
+      lede="캐나다 캘거리 현지에서 직접 운영하고 있습니다. 캐나다와 한국의 시차로 인해 1:1 문의 답변이 다음 날 오전에 도착할 수 있습니다."
     >
       <DocSection id="hours" title="운영 안내">
         <DocDefs
@@ -39,19 +40,26 @@ export default async function SupportPage({ searchParams }: PageProps<'/support'
           ]}
         />
         <DocNote>
-          캐나다 공휴일이 한국과 달라서, 한국이 평일이어도 상담과 출고가 없는 날이 있습니다.
+          캐나다와 한국의 공휴일이 서로 다르므로, 한국이 평일이더라도 캐나다 현지 공휴일에는 상담 및 출고가 진행되지 않을 수 있습니다.
         </DocNote>
       </DocSection>
 
+      <DocSection id="ai-counsel" title="AI 사이즈·재고 상담">
+        <P>
+          운영 시간 외에도 상품별 사이즈 추천, 현지 실시간 재고, 관세·배송, 교환·반품 기준을 바로 확인하실 수 있습니다.
+        </P>
+        <CsChatWidget mode="inline" />
+      </DocSection>
+
       <DocSection id="faq" title="자주 묻는 질문">
-        <P>먼저 여기를 확인해 주십시오. 대부분의 문의가 아래에 있습니다.</P>
+        <P>자주 묻는 질문을 먼저 확인하시면 대부분의 궁금한 내용을 빠르게 찾으실 수 있습니다.</P>
         <SupportFaq />
       </DocSection>
 
       <DocSection id="inquiry" title="1:1 문의">
         <P>
-          위에서 답을 찾지 못하셨으면 여기에 남겨 주십시오. 주문과 관련된 문의라면 주문번호를 함께 적어 주시면 확인이
-          빠릅니다.
+          원하시는 답변을 찾지 못하셨다면 아래 양식으로 문의를 남겨 주시기 바랍니다. 주문 관련 문의는 주문번호를 함께
+          입력해 주시면 보다 빠르게 확인해 드립니다.
         </P>
         {/*
           지난 문의를 폼보다 먼저 둔다. 답변이 이미 와 있는데 새 문의를 또 남기는 일을

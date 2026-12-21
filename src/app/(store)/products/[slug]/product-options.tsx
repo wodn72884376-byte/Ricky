@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { CsChatWidget } from '@/components/store/cs-chat-widget';
 import { NaverPayButton } from '@/components/store/naver-pay-button';
 import { WishButton } from '@/components/store/wish-button';
 import { Button } from '@/components/ui/button';
@@ -118,7 +119,7 @@ export function ProductOptions({
 
   function addToCart() {
     if (!size) {
-      setError('사이즈를 선택해 주십시오.');
+      setError('사이즈를 선택해 주시기 바랍니다.');
       return;
     }
     add(product.slug, size, variant.color, 1);
@@ -133,7 +134,7 @@ export function ProductOptions({
   const payBlocked = stock === null || allSoldOut || (size !== null && soldOut(size));
   function payNow() {
     if (sizes.length > 0 && !size) {
-      setError('사이즈를 선택해 주십시오.');
+      setError('사이즈를 선택해 주시기 바랍니다.');
       return;
     }
     setError(null);
@@ -222,6 +223,21 @@ export function ProductOptions({
         {error && <p role="alert" className="mt-3 text-label text-error">{error}</p>}
       </fieldset>
 
+      {/* 사이즈 선택 직후 바로 질문할 수 있는 AI 사이즈·재고 상담 트리거 (고스트 규격) */}
+      <CsChatWidget
+        mode="sheet"
+        className="mt-4"
+        product={{
+          slug: product.slug,
+          brand: product.brand,
+          name: product.name,
+          colorKo: variant.colorKo,
+          gender: product.gender,
+          category: product.category,
+          hasSizeChart,
+        }}
+      />
+
       <div className="mt-8 flex flex-col gap-3">
         {/* 화면당 하나뿐인 반전 블랙 CTA (DESIGN.md §4) */}
         {stripeEnabled && (
@@ -255,9 +271,9 @@ export function ProductOptions({
         ) : stripeEnabled ? null : (
           /* 살 수 있는 경로가 없으면 있는 척하지 않는다 (§12-8) */
           <div className="border border-outline p-5">
-            <p className="text-product font-bold text-ink">아직 판매를 준비하고 있습니다</p>
+            <p className="text-product font-bold text-ink">현재 판매 준비 중인 상품입니다</p>
             <p className="mt-2 text-meta leading-relaxed text-muted-text">
-              스마트스토어에 등록되는 대로 구매하실 수 있습니다. 급하시면 문의해 주십시오.
+              상품 등록이 완료되는 대로 구매하실 수 있습니다. 별도 확인이 필요하신 경우 1:1 문의를 이용해 주시기 바랍니다.
             </p>
             <Link
               href="/support#inquiry"
@@ -318,16 +334,16 @@ function handoffNote({
   colorKo: string;
   size: string | null;
 }): string {
-  const head = '네이버 스마트스토어에서 결제합니다.';
+  const head = '결제는 네이버 스마트스토어에서 진행됩니다.';
 
   if (colorIsPicked) {
-    if (sizeIsPicked) return `${head} ${colorKo} 페이지로 바로 갑니다.`;
-    return `${head} ${colorKo} 페이지로 바로 가고, 사이즈만 그쪽에서 골라 주십시오${
-      size ? ` — 지금 보고 계신 건 ${size}입니다` : ''
+    if (sizeIsPicked) return `${head} 선택하신 ${colorKo} 상품 페이지로 바로 이동합니다.`;
+    return `${head} ${colorKo} 페이지로 이동하며, 사이즈만 스마트스토어에서 한 번 더 선택해 주시기 바랍니다${
+      size ? ` (현재 선택: ${size})` : ''
     }.`;
   }
 
-  const rest = sizeIsPicked ? '색상은' : '색상·사이즈는';
+  const rest = sizeIsPicked ? '색상은' : '색상과 사이즈는';
   const picked = sizeIsPicked || !size ? colorKo : `${colorKo} · ${size}`;
-  return `${head} ${rest} 그쪽에서 한 번 더 골라 주십시오 — 지금 보고 계신 건 ${picked}입니다.`;
+  return `${head} ${rest} 스마트스토어에서 한 번 더 선택해 주시기 바랍니다 (현재 선택: ${picked}).`;
 }

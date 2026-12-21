@@ -39,21 +39,21 @@ export function parseBuyForm(get: (name: string) => string | null | undefined): 
   const fieldErrors: Partial<Record<BuyField, string>> = {};
 
   const receiverName = s('receiverName');
-  if (!receiverName) fieldErrors.receiverName = '받는 분 성함을 적어 주십시오.';
-  else if (receiverName.length > 40) fieldErrors.receiverName = '성함은 40자 이내로 적어 주십시오.';
+  if (!receiverName) fieldErrors.receiverName = '받는 분 성함을 입력해 주시기 바랍니다.';
+  else if (receiverName.length > 40) fieldErrors.receiverName = '성함은 40자 이내로 입력해 주시기 바랍니다.';
 
   const receiverPhone = normalizePhone(s('receiverPhone'));
-  if (!/^0\d{8,10}$/.test(receiverPhone)) fieldErrors.receiverPhone = '연락 가능한 휴대전화 번호를 적어 주십시오.';
+  if (!/^0\d{8,10}$/.test(receiverPhone)) fieldErrors.receiverPhone = '연락 가능한 휴대전화 번호를 입력해 주시기 바랍니다.';
 
   const postcode = s('postcode').replace(/\s/g, '');
   if (!/^\d{5}$/.test(postcode)) fieldErrors.postcode = '우편번호는 숫자 5자리입니다.';
 
   const address1 = s('address1');
-  if (!address1) fieldErrors.address1 = '주소를 적어 주십시오.';
-  else if (address1.length > 200) fieldErrors.address1 = '주소는 200자 이내로 적어 주십시오.';
+  if (!address1) fieldErrors.address1 = '주소를 입력해 주시기 바랍니다.';
+  else if (address1.length > 200) fieldErrors.address1 = '주소는 200자 이내로 입력해 주시기 바랍니다.';
 
   const address2Raw = s('address2');
-  if (address2Raw.length > 100) fieldErrors.address2 = '상세 주소는 100자 이내로 적어 주십시오.';
+  if (address2Raw.length > 100) fieldErrors.address2 = '상세 주소는 100자 이내로 입력해 주시기 바랍니다.';
 
   // 원문은 오류 문장에 넣지 않는다 (규칙 4)
   const pccc = normalizePccc(s('pccc'));
@@ -61,10 +61,10 @@ export function parseBuyForm(get: (name: string) => string | null | undefined): 
 
   const contactEmail = s('contactEmail');
   if (!EMAIL.test(contactEmail) || contactEmail.length > 200) {
-    fieldErrors.contactEmail = '주문 안내를 받으실 이메일을 적어 주십시오.';
+    fieldErrors.contactEmail = '주문 안내를 받으실 이메일 주소를 입력해 주시기 바랍니다.';
   }
 
-  if (s('agree') !== 'on') fieldErrors.agree = '주문 내용과 관세·부가세 안내에 동의해 주십시오.';
+  if (s('agree') !== 'on') fieldErrors.agree = '주문 내용과 관세·부가세 안내에 동의해 주시기 바랍니다.';
 
   if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
   return {

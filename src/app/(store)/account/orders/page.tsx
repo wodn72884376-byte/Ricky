@@ -108,7 +108,7 @@ function Empty() {
         그걸 말하지 않으면 "분명 샀는데 비어 있다"가 된다 — 없는 것과 여기 없는 것은 다르다.
       */}
       <p className="mt-2 text-meta text-muted-text">
-        카드 결제 주문은 여기에, 스마트스토어(N Pay)에서 결제하신 주문은 네이버 앱의 주문 내역에 있습니다.
+        카드 결제 주문은 이 화면에서 확인하실 수 있으며, 스마트스토어(N Pay) 결제 주문은 네이버 앱 주문 내역에서 조회하실 수 있습니다.
       </p>
       <div className="mt-8">
         <ButtonLink href="/shop" chevron>상품 둘러보기</ButtonLink>
@@ -123,7 +123,7 @@ function Unavailable() {
     <div className="mt-10 max-w-[var(--measure-prose)]">
       <p className="text-body text-ink">주문 내역을 불러오지 못했습니다.</p>
       <p className="mt-2 text-meta text-muted-text">
-        주문이 사라진 것은 아닙니다. 잠시 후 다시 시도해 주십시오.
+        일시적인 조회 오류이며 주문 내역이 사라진 것은 아닙니다. 잠시 후 다시 시도해 주시기 바랍니다.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <ButtonLink href="/account/orders" chevron>다시 시도하기</ButtonLink>

@@ -61,16 +61,16 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
 
       {paid ? (
         <p className="mt-8 text-body text-ink">
-          캐나다 공식 온라인 스토어에서 매입하고 검수를 마치면 출고합니다. 주 3회 출고하고,
-          출고 후 한국 자택까지 영업일 기준 7~14일 걸립니다. 진행 상황은 주문 상세에서 보실 수 있습니다.
+          캐나다 공식 온라인 스토어에서 매입과 실물 검수를 마친 뒤 출고됩니다. 캘거리 현지에서 주 3회 정기 출고를
+          진행하며, 출고 후 한국 자택까지 영업일 기준 7~14일이 소요됩니다. 진행 상황은 주문 상세 화면에서 확인하실 수 있습니다.
         </p>
       ) : order.status === 'pending_payment' ? (
         <p className="mt-8 text-body text-ink">
-          카드사 승인을 받는 데 몇 초 걸릴 수 있습니다. 잠시 뒤 주문 상세에서 다시 확인해 주십시오.
-          결제창을 닫으셨다면 결제되지 않았으며, 30분 뒤 주문이 자동으로 취소됩니다.
+          카드사 승인 확인에 몇 초 정도 소요될 수 있습니다. 잠시 후 주문 상세 화면에서 다시 확인해 주시기 바랍니다.
+          결제창을 닫으신 경우 결제가 진행되지 않았으며, 30분 후 주문은 자동으로 취소됩니다.
         </p>
       ) : (
-        <p className="mt-8 text-body text-ink">결제창이 닫혔거나 시간이 지나 취소되었습니다. 청구된 금액은 없습니다.</p>
+        <p className="mt-8 text-body text-ink">결제창이 닫혔거나 유효 시간이 지나 주문이 취소되었습니다. 청구된 금액은 없습니다.</p>
       )}
 
       <p className="mt-6 text-meta text-muted-text">

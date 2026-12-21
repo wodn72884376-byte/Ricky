@@ -28,12 +28,12 @@ export async function replyToInquiry(
 
   const user = await getSessionUser();
   if (!user) {
-    return { status: 'error', message: '로그인이 풀렸습니다. 다시 로그인한 뒤 보내 주십시오.', body };
+    return { status: 'error', message: '로그인 세션이 만료되었습니다. 다시 로그인하신 뒤 등록해 주시기 바랍니다.', body };
   }
   if (!ticketNo) return { status: 'error', message: '문의를 찾을 수 없습니다.', body };
-  if (body.length < 2) return { status: 'error', message: '내용을 적어 주십시오.', body };
+  if (body.length < 2) return { status: 'error', message: '추가 문의 내용을 입력해 주시기 바랍니다.', body };
   if (body.length > 5000) {
-    return { status: 'error', message: '내용이 너무 깁니다. 5,000자 안으로 줄여 주십시오.', body };
+    return { status: 'error', message: '문의 내용은 5,000자 이내로 입력해 주시기 바랍니다.', body };
   }
 
   const supabase = await createClient();
@@ -49,7 +49,7 @@ export async function replyToInquiry(
   if (!canReplyToInquiry(inquiry.status)) {
     return {
       status: 'error',
-      message: '이 문의는 종료되었습니다. 새로 남겨 주시면 이어서 도와드리겠습니다.',
+      message: '종료된 문의입니다. 새 문의를 남겨 주시면 이어서 안내해 드립니다.',
       body,
     };
   }
@@ -59,7 +59,7 @@ export async function replyToInquiry(
     .insert({ inquiry_id: inquiry.id, author: 'customer', body });
   if (error) {
     // 원문을 화면에 흘리지 않는다. 사용자가 할 수 있는 일만 말한다.
-    return { status: 'error', message: '보내지 못했습니다. 잠시 후 다시 시도해 주십시오.', body };
+    return { status: 'error', message: '등록에 실패했습니다. 잠시 후 다시 시도해 주시기 바랍니다.', body };
   }
 
   revalidatePath(`/support/inquiry/${ticketNo}`);

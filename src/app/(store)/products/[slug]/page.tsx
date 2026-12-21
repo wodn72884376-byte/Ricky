@@ -143,7 +143,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
             )}
           </div>
           {hasVariantPricing(product) && (
-            <p className="mt-1 text-meta text-muted-text">고른 색상의 가격입니다. 소재에 따라 달라집니다.</p>
+            <p className="mt-1 text-meta text-muted-text">선택하신 색상의 가격이며, 소재에 따라 금액이 달라질 수 있습니다.</p>
           )}
           {/*
             가격 아래 각주는 **배송비 하나**다 (2026-08-28 운영자 요청).
@@ -157,17 +157,17 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
 
           <div className="mt-10">
             <Disclosure title="배송 정보">
-              캘거리에서 주 3회 출고합니다. 출고 후 한국 자택까지 영업일 기준 7~14일 걸립니다.
-              국제 배송비는 무게와 부피에 따라 결제 단계에서 계산됩니다.
+              캘거리 현지에서 주 3회 정기 출고를 진행합니다. 출고 후 한국 자택까지 영업일 기준 7~14일이 소요되며,
+              국제 배송비는 상품의 무게와 부피에 따라 산정됩니다.
             </Disclosure>
             <Disclosure title="관세·부가세">
-              미화 150달러 이하는 관세와 부가세가 면제됩니다. 넘으면 상품가와 국제 운임을 합한 금액
-              전체에 부과되고, 통관할 때 받는 분이 납부합니다. 판매가에는 포함되어 있지 않습니다.
-              {ckfta && ' 이 상품은 캐나다산이라 관세는 면제되고 부가세만 붙습니다.'}
+              미화 150달러 이하는 목록통관 대상으로 관세와 부가세가 면제됩니다. 150달러를 초과하면 상품가와 국제 운임을
+              합산한 금액 전체에 세액이 부과되며, 통관 시 수취인께서 별도로 납부하셔야 합니다. 판매가에는 포함되어 있지 않습니다.
+              {ckfta && ' 이 상품은 캐나다 원산지로 CKFTA 적용 시 관세는 면제되고 부가세만 부과됩니다.'}
             </Disclosure>
             <Disclosure title="교환 및 반품">
-              해외 배송이어도 교환과 반품이 가능합니다. 국제 배송 중 발생한 파손·분실에 대한 1차
-              책임은 RICKY가 집니다. 조건과 절차는 교환·반품 정책에서 확인해 주십시오.
+              해외 배송 상품도 투명한 기준에 따라 교환과 반품이 가능합니다. 국제 배송 중 발생한 파손·분실에 대한 1차
+              책임은 RICKY가 부담합니다. 자세한 조건과 절차는 교환·반품 안내에서 확인하실 수 있습니다.
             </Disclosure>
           </div>
         </div>
@@ -180,11 +180,11 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
           {/* TODO(content): 상품 설명은 아직 없다. 지어내지 않고 사실만 둔다. */}
           <p>
             캘거리 현지 공식 매장에서 직접 매입한 {product.brand} {product.name}입니다.
-            {product.variants.length > 1 && ` 색상은 ${product.variants.map((v) => v.colorKo).join(', ')} 중에 고를 수 있습니다.`}
+            {product.variants.length > 1 && ` 색상은 ${product.variants.map((v) => v.colorKo).join(', ')} 중에서 선택하실 수 있습니다.`}
           </p>
           <p className="mt-4">
-            출고 전에 실물 택과 시리얼, 사이즈 라벨, 봉제를 촬영해서 남기고, 구매
-            인보이스를 상자에 함께 넣습니다.
+            출고 전 실물 택과 시리얼, 사이즈 라벨, 봉제 상태를 빠짐없이 촬영해 기록하며,
+            구매 인보이스를 함께 동봉해 발송합니다.
           </p>
         </div>
       </section>

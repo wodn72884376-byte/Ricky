@@ -218,8 +218,8 @@ export default async function InquiryThreadPage({ params }: PageProps<'/support/
             <div className="mt-8">
               <p className="text-body text-ink">이 문의는 종료되었습니다.</p>
               <p className="mt-2 text-meta text-muted-text">
-                이어서 궁금한 점이 있으시면 새로 남겨 주십시오. 이 접수번호를 함께 적어 주시면
-                지난 이야기를 보고 답해 드리겠습니다.
+                추가로 궁금하신 점이 있으시면 새 문의를 남겨 주시기 바랍니다. 이 접수번호를 함께 기재해 주시면
+                이전 상담 내용을 참고해 안내해 드립니다.
               </p>
               <div className="mt-6">
                 <ButtonLink href="/support#inquiry" chevron>새 문의 남기기</ButtonLink>
@@ -229,8 +229,8 @@ export default async function InquiryThreadPage({ params }: PageProps<'/support/
         </section>
 
         <p className="mt-16 border-t border-outline pt-6 text-meta leading-relaxed text-muted-text">
-          개인통관고유부호나 카드번호는 적지 말아 주십시오. 필요하면 저희가 안전한 경로로 따로
-          여쭙겠습니다.
+          개인통관고유부호나 카드번호는 기재하지 않도록 주의해 주시기 바랍니다. 필요한 경우 안전한 경로를 통해 별도로
+          안내해 드립니다.
         </p>
       </NarrowShell>
     </Container>
@@ -242,16 +242,16 @@ export default async function InquiryThreadPage({ params }: PageProps<'/support/
  * 다음에 무슨 일이 일어나는지 알 수 없다 (DESIGN.md §12-8).
  */
 function StatusNote({ status, answered }: { status: InquiryStatus; answered: boolean }) {
-  if (status === 'closed') return <>종료된 문의입니다. 아래에서 지난 이야기를 다시 볼 수 있습니다.</>;
+  if (status === 'closed') return <>종료된 문의입니다. 아래에서 이전 상담 내역을 확인하실 수 있습니다.</>;
   if (status === 'answered') {
     return answered ? (
-      <>답변을 보내드렸습니다. 아래에서 확인해 주십시오.</>
+      <>답변이 등록되었습니다. 아래 내용을 확인해 주시기 바랍니다.</>
     ) : (
       // 운영자가 메일로만 답한 경우다. 여기 없는 것을 있다고 쓰지 않는다.
-      <>답변을 보내드렸습니다. 위에 적힌 이메일을 확인해 주십시오.</>
+      <>답변을 발송해 드렸습니다. 등록하신 이메일을 확인해 주시기 바랍니다.</>
     );
   }
-  return <>평일 10시~15시에 순서대로 답합니다. 접수 후 1영업일 안에 답변을 보내드립니다.</>;
+  return <>평일 10시~15시에 순차적으로 답변을 드리며, 접수 후 1영업일 이내에 안내해 드립니다.</>;
 }
 
 /** 대화 한 줄. 말풍선을 그리지 않는다 — 이 지면은 편집 목록이다 (DESIGN.md §6). */
@@ -283,8 +283,8 @@ function Unavailable() {
       <NarrowShell>
         <h1 className="text-headline font-bold">문의를 볼 수 없습니다</h1>
         <p className="mt-4 text-body text-ink">
-          접수번호가 맞지 않거나, 이 문의를 볼 권한이 없습니다. 문의를 남기신 계정으로
-          로그인하셨는지 확인해 주십시오.
+          접수번호가 일치하지 않거나 조회 권한이 없습니다. 문의를 남기신 계정으로
+          로그인되어 있는지 확인해 주시기 바랍니다.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink href="/support#inquiry" chevron>고객센터</ButtonLink>
@@ -293,7 +293,7 @@ function Unavailable() {
         <p className="mt-8 text-meta text-muted-text">
           다른 계정으로 남기셨다면{' '}
           <Link href="/login" className="text-ink underline underline-offset-4">로그인</Link>
-          {' '}후 다시 시도해 주십시오.
+          {' '}후 다시 확인해 주시기 바랍니다.
         </p>
       </NarrowShell>
     </Container>

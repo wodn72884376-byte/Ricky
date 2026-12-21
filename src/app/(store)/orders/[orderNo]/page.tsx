@@ -115,8 +115,8 @@ export default async function OrderPage({ params }: PageProps<'/orders/[orderNo]
         <NarrowShell width="prose">
           <h1 className="text-headline font-bold">주문을 볼 수 없습니다</h1>
           <p className="mt-4 text-body text-ink">
-            주문번호가 맞지 않거나, 이 주문을 볼 권한이 없습니다. 주문하신 계정으로
-            로그인하셨는지 확인해 주십시오.
+            주문번호가 일치하지 않거나 조회 권한이 없습니다. 주문하신 계정으로
+            로그인되어 있는지 확인해 주시기 바랍니다.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/account/orders" chevron>주문 내역</ButtonLink>
@@ -125,7 +125,7 @@ export default async function OrderPage({ params }: PageProps<'/orders/[orderNo]
           <p className="mt-8 text-meta text-muted-text">
             다른 계정으로 주문하셨다면{' '}
             <Link href="/login" className="text-ink underline underline-offset-4">로그인</Link>
-            {' '}후 다시 시도해 주십시오.
+            {' '}후 다시 확인해 주시기 바랍니다.
           </p>
         </NarrowShell>
       </Container>

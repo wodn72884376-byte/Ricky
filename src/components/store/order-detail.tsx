@@ -117,7 +117,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
               {order.carrier} <span data-numeric className="font-bold">{order.trackingNo}</span>
             </p>
           ) : (
-            <p className="mt-4 text-meta text-muted-text">출고되면 송장번호를 알려드립니다.</p>
+            <p className="mt-4 text-meta text-muted-text">출고 후 송장번호가 등록되면 안내해 드립니다.</p>
           )}
         </section>
       )}
@@ -200,8 +200,8 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       <section className="mt-12">
         <h2 className="text-editorial font-bold">검수 기록</h2>
         <p className="mt-3 max-w-[var(--measure-prose)] text-body text-ink">
-          출고 전에 실물 택과 시리얼, 사이즈 라벨, 봉제를 촬영해 남깁니다. 구매 인보이스는
-          상자에 함께 넣습니다.
+          출고 전 실물 택과 시리얼, 사이즈 라벨, 봉제 상태를 촬영해 기록합니다.
+          구매 인보이스는 상품과 함께 동봉해 발송합니다.
         </p>
         {/* TODO(data): inspection_photos에서 이 주문의 사진을 읽는다. is_public과 무관하게 주문 소유자는 볼 수 있다 */}
         <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -219,10 +219,10 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       <section className="mt-12 border-t border-outline pt-8">
         <h2 className="text-util font-bold text-ink">교환·반품</h2>
         <p className="mt-2 max-w-[var(--measure-prose)] text-meta text-muted-text">
-          해외 배송이어도 교환과 반품이 가능합니다. 국제 배송 중 발생한 파손·분실에 대한 1차 책임은
-          RICKY가 집니다. 조건과 절차는{' '}
-          <Link href="/policy/returns" className="text-ink underline underline-offset-4">교환·반품 정책</Link>
-          에서 확인해 주십시오.
+          해외 배송 상품도 투명한 기준에 따라 교환과 반품이 가능합니다. 국제 배송 중 발생한 파손·분실에 대한 1차 책임은
+          RICKY가 부담합니다. 자세한 조건과 절차는{' '}
+          <Link href="/policy/returns" className="text-ink underline underline-offset-4">교환·반품 안내</Link>
+          에서 확인하실 수 있습니다.
         </p>
       </section>
     </>

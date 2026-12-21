@@ -52,8 +52,7 @@ export function InquiryForm({
     return (
       <div className="mt-8 flex flex-col items-start gap-4">
         <p className="text-body leading-relaxed text-ink">
-          문의를 남기시려면 로그인이 필요합니다. 답변을 보낼 곳과 지난 문의를 모아 둘 곳이
-          있어야 하기 때문입니다.
+          1:1 문의를 남기시려면 로그인이 필요합니다. 로그인 후 답변 안내 및 이전 문의 내역을 확인하실 수 있습니다.
         </p>
         <ButtonLink href={`/login?next=${encodeURIComponent(nextPath)}`} chevron>
           로그인하기
@@ -68,8 +67,8 @@ export function InquiryForm({
         <p className="text-body text-muted-text">문의를 접수했습니다.</p>
         <p data-numeric className="text-editorial font-bold text-ink">{state.ticketNo}</p>
         <p className="text-body leading-relaxed text-ink">
-          접수 후 1영업일 안에 적어 주신 이메일로 답변을 보내드립니다. 캐나다와 한국의 시차 때문에
-          다음 날 아침에 도착할 수 있습니다.
+          접수 후 1영업일 이내에 입력하신 이메일로 답변을 보내드립니다. 캐나다와 한국의 시차로 인해
+          다음 날 오전에 도착할 수 있습니다.
         </p>
         <div className="flex flex-wrap gap-3">
           <ButtonLink href={`/support/inquiry/${state.ticketNo}`} chevron>
@@ -134,7 +133,7 @@ export function InquiryForm({
         autoComplete="email"
         required
         placeholder="you@example.com"
-        hint="답변을 이 주소로 보내드립니다."
+        hint="답변을 받으실 이메일 주소를 입력해 주시기 바랍니다."
         error={errors.email}
       />
       <SelectField
@@ -142,7 +141,7 @@ export function InquiryForm({
         name="category"
         defaultValue={defaultCategory}
         options={[...INQUIRY_CATEGORIES]}
-        hint="맞는 유형을 고르시면 담당자가 바로 확인합니다."
+        hint="문의 내용에 맞는 유형을 선택하시면 담당자가 보다 빠르게 확인합니다."
         error={errors.category}
       />
       <Field
@@ -150,7 +149,7 @@ export function InquiryForm({
         name="orderNo"
         defaultValue={defaultOrderNo}
         placeholder="스마트스토어 주문번호 또는 R260826-7F3K9Q"
-        hint="네이버 스마트스토어 주문번호나 RICKY 주문번호를 적어 주십시오. 없으셔도 괜찮습니다."
+        hint="네이버 스마트스토어 주문번호 또는 RICKY 주문번호를 입력해 주시기 바랍니다. 없으시면 비워 두셔도 됩니다."
         error={errors.orderNo}
       />
       <Field label="제목" name="subject" required error={errors.subject} />
@@ -158,7 +157,7 @@ export function InquiryForm({
         label="문의 내용"
         name="body"
         required
-        placeholder="어떤 상품의 어떤 점이 궁금하신지 적어 주십시오."
+        placeholder="문의하실 상품명과 궁금한 내용을 입력해 주시기 바랍니다."
         error={errors.body}
       />
 
@@ -233,7 +232,7 @@ export function InquiryForm({
       </div>
 
       <p className="text-meta leading-relaxed text-muted-text">
-        개인통관고유부호나 카드번호는 적지 말아 주십시오. 필요하면 저희가 안전한 경로로 따로 여쭙겠습니다.
+        개인통관고유부호나 카드번호는 기재하지 않도록 주의해 주시기 바랍니다. 필요한 경우 안전한 경로를 통해 별도로 안내해 드립니다.
       </p>
 
       {state.status === 'error' && state.message && !state.fieldErrors && (

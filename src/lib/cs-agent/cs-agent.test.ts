@@ -498,7 +498,7 @@ describe('4. 재검증(Audit)에서 발견·보완한 7대 엣지케이스 회�
   it('[재검증 #4] 멀티턴 후속 응답: 2턴에서 키워드 없이 선호 핏이나 이름+뒷4자리만 말해도 이어받는다', () => {
     const { agent } = createTestAgent();
 
-    // A. 사이즈 경계선 → 2턴 "안에 후드 자주 입어요"
+    // A. 사이즈 경계선 → 1턴에서 여유(M)/딱맞게(S) 방향이 절대 뒤집히지 않아야 함 → 2턴 "안에 후드 자주 입어요"
     const t1 = agent.handleMessage({
       channel: 'naver_talktalk',
       userId: 'mt-size',
@@ -507,6 +507,7 @@ describe('4. 재검증(Audit)에서 발견·보완한 7대 엣지케이스 회�
     });
     expect(t1.sizingDecision?.confidence).toBe('borderline');
     expect(t1.validation.ok).toBe(true);
+    expect(t1.fullText).toContain('여유 있게 입으실 때는 M 사이즈, 몸에 맞게 입으실 때는 S 사이즈');
 
     const t2 = agent.handleMessage({
       channel: 'naver_talktalk',

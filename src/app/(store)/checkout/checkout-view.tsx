@@ -66,20 +66,20 @@ export function CheckoutView({ stripeEnabled = false }: { stripeEnabled?: boolea
             {stripeEnabled ? (
               <>
                 담아 두신 상품의 상세 페이지에서 <span className="text-ink">결제하기</span>(카드 결제) 또는{' '}
-                <span className="text-ink">N Pay로 구매하기</span>(네이버 스마트스토어)를 누르시면 됩니다.
-                배송지와 개인통관고유부호는 각 주문서에서 입력하십니다.
+                <span className="text-ink">N Pay로 구매하기</span>(네이버 스마트스토어)를 선택해 진행하실 수 있습니다.
+                배송지와 개인통관고유부호는 각 주문서에서 입력하실 수 있습니다.
               </>
             ) : (
               <>
-                RICKY는 네이버 스마트스토어를 통해 결제를 받습니다. 담아 두신 상품의 상세 페이지에서{' '}
-                <span className="text-ink">N Pay로 구매하기</span>를 누르시면 그 상품의 스마트스토어
-                주문서로 이어집니다. 배송지와 개인통관고유부호는 그 주문서에서 입력하시면 됩니다.
+                RICKY는 네이버 스마트스토어를 통해 결제를 진행합니다. 담아 두신 상품의 상세 페이지에서{' '}
+                <span className="text-ink">N Pay로 구매하기</span>를 선택하시면 해당 상품의 스마트스토어
+                주문서로 연결됩니다. 배송지와 개인통관고유부호는 스마트스토어 주문서에서 입력하실 수 있습니다.
               </>
             )}
           </p>
           <p className="mt-3 text-meta leading-relaxed text-muted-text">
-            결제가 상품마다 나뉘므로 여러 점을 담으셨다면 상품 수만큼 결제하시게 됩니다.
-            같은 날 도착하면 통관에서는 합산해 과세되므로, 아래 합계가 그 기준입니다.
+            상품 단위로 개별 결제가 진행되므로 여러 상품을 담으신 경우 각각 결제해 주셔야 합니다.
+            같은 날 한국에 도착하는 주문은 합산 과세 대상이 되며, 아래 합계는 이를 기준으로 산출한 예상 금액입니다.
           </p>
           <div className="mt-5">
             <ButtonLink href="/cart" chevron>장바구니로 돌아가기</ButtonLink>
@@ -129,7 +129,7 @@ export function CheckoutView({ stripeEnabled = false }: { stripeEnabled?: boolea
           <p className="mt-4 text-meta leading-relaxed text-muted-text">
             {totals.customs.dutyFree
               ? '관세·부가세 면제 예상입니다.'
-              : `관세·부가세 약 ${formatKrw(totals.customs.totalTaxKrw)}이 통관 시 따로 부과되며, 위 금액에는 포함되어 있지 않습니다. 수취인이 납부하셔야 합니다.`}
+              : `관세·부가세 약 ${formatKrw(totals.customs.totalTaxKrw)}이 통관 시 별도로 부과되며, 위 금액에는 포함되어 있지 않습니다. 통관 시 수취인께서 납부하셔야 합니다.`}
           </p>
         </section>
       </NarrowShell>

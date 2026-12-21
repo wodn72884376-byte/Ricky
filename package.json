@@ -22,7 +22,8 @@
     "db:seed": "tsx scripts/seed-catalog.mjs",
     "db:retire-sizes": "tsx scripts/retire-unofficial-sizes.mjs",
     "db:export-catalog": "tsx scripts/export-db-catalog.mjs",
-    "cs:qna-worker": "tsx scripts/cs-qna-worker.ts",
+    "cs:talktalk": "tsx scripts/cs-talktalk-server.ts",
+    "cs:qna-copilot": "tsx scripts/cs-qna-worker.ts --dry-run",
     "urls": "tsx scripts/list-urls.mjs"
   },
   "dependencies": {
