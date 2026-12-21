@@ -62,6 +62,7 @@ export async function POST(req: Request) {
   }
 
   if (!isAllowedKakaoBot(body)) {
+    console.warn('[api/cs-kakao] rejected bot.id:', body.bot?.id ?? '(missing)');
     return NextResponse.json({ ok: false, error: 'Forbidden bot' }, { status: 403 });
   }
 

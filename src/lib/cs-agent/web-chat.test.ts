@@ -372,8 +372,9 @@ describe('kakao-webhook — 카카오톡 채널(오픈빌더) /api/cs-kakao 스�
     expect(res.response.template.quickReplies?.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('등록된 스마일리키 봇ID(6b28d7a993d6b6daeafe38f9)만 허용하고 타인의 봇 요청은 거부한다', () => {
+  it('등록된 스마일리키 봇ID(6b28d7a993d6b6daeafe38f9 및 끝자리 ! 포함)만 허용하고 타인의 봇 요청은 거부한다', () => {
     expect(isAllowedKakaoBot({ bot: { id: DEFAULT_KAKAO_BOT_ID, name: '스마일리키' } })).toBe(true);
+    expect(isAllowedKakaoBot({ bot: { id: `${DEFAULT_KAKAO_BOT_ID}!`, name: '스마일리키' } })).toBe(true);
     expect(isAllowedKakaoBot({ bot: { id: 'other-bot-id-0000' } })).toBe(false);
     expect(isAllowedKakaoBot({})).toBe(false);
   });

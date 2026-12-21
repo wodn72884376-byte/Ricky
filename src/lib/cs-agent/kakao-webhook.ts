@@ -70,19 +70,24 @@ export type KakaoSkillResponse = {
 
 export const DEFAULT_KAKAO_BOT_ID = '6b28d7a993d6b6daeafe38f9';
 
+function normalizeKakaoBotId(raw: string): string {
+  // 카카오 i 오픈빌더 스킬 요청은 봇ID 뒤에 '!' 를 붙여 보내는 경우가 있다 (예: "6b28d7a993d6b6daeafe38f9!")
+  return raw.trim().replace(/!+$/, '');
+}
+
 /**
  * 요청 본문의 `bot.id`가 스마일리키 오픈빌더 봇인지 확인합니다.
  * - `KAKAO_BOT_ID` 환경변수가 있으면 그 값을, 없으면 `DEFAULT_KAKAO_BOT_ID`를 기준으로 검증합니다.
- * - 외부 타인의 오픈빌더 봇이 `/api/cs-kakao` URL을 임의로 연결해 사용하는 것을 차단합니다.
+ * - 카카오 오픈빌더 특유의 끝자리 `!` 접미사를 정규화해 비교합니다.
  */
 export function isAllowedKakaoBot(
   payload: KakaoSkillRequest,
   allowedBotId = process.env.KAKAO_BOT_ID || DEFAULT_KAKAO_BOT_ID,
 ): boolean {
   if (!allowedBotId) return true;
-  const incoming = payload.bot?.id?.trim();
+  const incoming = payload.bot?.id;
   if (!incoming) return false;
-  return incoming === allowedBotId;
+  return normalizeKakaoBotId(incoming) === normalizeKakaoBotId(allowedBotId);
 }
 
 const AI_NOTICE_KAKAO = '실시간 재고와 사이즈 확인을 위해 스마일리키 AI 상담 도우미가 먼저 응대합니다.';
@@ -211,17 +216,13 @@ function buildOutputs(
     resolvedProductSlug?: string;
   },
 ): KakaoOutput[] {
-  const outputs: KakaoOutput[] = [];
-  const texts = bubbles.map((b) => b.text).filter(Boolean);
+  const texts = bubbles.map((b) => b.text.trim()).filter(Boolean);
+  if (texts.length === 0) {
+    texts.push('문의 주셔서 감사합니다. 궁금하신 상품명과 사이즈·재고 문의를 남겨 주시기 바랍니다.');
+  }
 
-  if (options.includeAiNotice && texts.length > 0) {
-    // 첫 말풍선 상단에 1줄로 합쳐서 말풍선 개수(카카오 최대 3개)를 여유 있게 유지
-    const combinedFirst = `${AI_NOTICE_KAKAO}\n\n${texts[0]}`;
-    if (combinedFirst.length <= 450) {
-      texts[0] = combinedFirst;
-    } else {
-      outputs.push({ simpleText: { text: AI_NOTICE_KAKAO } });
-    }
+  if (options.includeAiNotice) {
+    texts[0] = `${AI_NOTICE_KAKAO}\n\n${texts[0]}`;
   }
 
   const buttons: KakaoWebLinkButton[] = [];
@@ -239,31 +240,30 @@ function buildOutputs(
     });
   }
 
-  // 카카오 outputs 최대 3개 제한 준수
-  for (let i = 0; i < texts.length; i++) {
-    const text = texts[i]!;
-    const isLast = i === texts.length - 1;
-    // 마지막 응답이고 클릭 버튼이 있으며 textCard 400자 이내면 카드 버튼으로 자연스럽게 연결
-    if (isLast && buttons.length > 0 && text.length <= 380) {
-      outputs.push({
-        textCard: {
-          description: text,
-          buttons,
-        },
-      });
+  // 카카오 말풍선 가이드 준수:
+  // - 본문은 최대 1,000자까지 안전한 simpleText로 전송 (최대 2개)
+  // - 링크 버튼이 있으면 title + 짧은 description(200자 이내)의 textCard를 마지막 1개로 분리
+  const maxTextBubbles = buttons.length > 0 ? 2 : 3;
+  const mergedTexts: string[] = [];
+  for (const t of texts) {
+    if (mergedTexts.length < maxTextBubbles) {
+      mergedTexts.push(t);
     } else {
-      outputs.push({ simpleText: { text } });
+      mergedTexts[mergedTexts.length - 1] = `${mergedTexts[mergedTexts.length - 1]} ${t}`;
     }
   }
 
-  // 텍스트가 길어 textCard로 못 합친 경우, 여유 슬롯이 있으면 버튼 전용 카드 추가
-  if (buttons.length > 0 && !outputs.some((o) => 'textCard' in o) && outputs.length < 3) {
+  const outputs: KakaoOutput[] = mergedTexts.map((text) => ({
+    simpleText: { text: text.slice(0, 950) },
+  }));
+
+  if (buttons.length > 0) {
     outputs.push({
       textCard: {
-        title: options.supportAction ? '웹사이트 1:1 문의 바로가기' : '상품 상세 바로가기',
+        title: options.supportAction ? '웹사이트 1:1 문의' : '상품 상세 확인',
         description: options.supportAction
-          ? '주문번호와 사진 첨부는 웹사이트 1:1 문의에서 빠르게 접수하실 수 있습니다.'
-          : '공식 사이즈표와 실시간 옵션을 웹사이트에서 바로 확인하실 수 있습니다.',
+          ? '주문번호 입력과 사진 첨부는 1:1 문의에서 빠르게 접수하실 수 있습니다.'
+          : '공식 사이즈표와 실시간 옵션을 상품 페이지에서 확인하실 수 있습니다.',
         buttons,
       },
     });
@@ -321,8 +321,9 @@ export async function handleKakaoSkill(
           outputs: [
             {
               textCard: {
+                title: '담당자 확인 접수',
                 description:
-                  '현재 담당자 확인이 접수된 상담입니다. 캐나다 현지 시차로 인해 평일 한국 시간 10시~15시 사이에 순차적으로 답변드리고 있습니다. 사진 첨부나 주문번호 접수는 웹사이트 1:1 문의를 이용해 주시기 바랍니다.',
+                  '담당자 확인이 접수된 상담입니다. 평일 10시~15시 사이에 순차적으로 안내드리며, 사진 첨부는 1:1 문의를 이용해 주시기 바랍니다.',
                 buttons: [
                   {
                     action: 'webLink',
