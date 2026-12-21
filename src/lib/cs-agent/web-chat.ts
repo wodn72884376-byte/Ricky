@@ -86,6 +86,7 @@ export type WebChatResponse = {
   supportAction: SupportActionLink | null;
   stockVerified: boolean;
   usedLlm?: boolean;
+  llmFallbackReason?: string;
   session: WebChatSessionSnapshot;
 };
 
@@ -329,6 +330,7 @@ export async function handleWebChatRequest(
     supportAction: result.supportAction ?? null,
     stockVerified,
     usedLlm: enhanced.usedLlm,
+    llmFallbackReason: enhanced.usedLlm ? undefined : enhanced.fallbackReason,
     session: nextSession,
   };
 }

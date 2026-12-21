@@ -429,7 +429,7 @@ export async function handleKakaoSkill(
       usdKrwRate: CUSTOMS_USD_KRW,
     },
     {
-      timeoutMs: 2800,
+      timeoutMs: 3500,
       ...options.gemini,
     },
   );

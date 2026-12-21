@@ -235,8 +235,9 @@ function buildContextPrompt(input: GeminiHybridInput): string {
 }
 
 /**
- * LLM 출력에서 경미한 마크다운 기호나 느낌표만 안전하게 정리합니다.
- * 해요체·금지어·원가·PCCC 같은 본질 위반은 정리하지 않고 validateOutbound()에서 폴백 처리합니다.
+ * LLM 출력에서 경미한 마크다운 기호, 느낌표, 흔한 존댓말 습관("주세요", "바래요" 등)을
+ * 브랜드 합쇼체 규격에 맞게 1차 정리합니다.
+ * 금지어·원가·PCCC·본격적인 해요체(~해요/~어요/~예요)는 정리하지 않고 validateOutbound()에서 폴백 처리합니다.
  */
 function cleanMinorFormatting(raw: string): string {
   return raw
@@ -246,6 +247,11 @@ function cleanMinorFormatting(raw: string): string {
     .replace(/^[-*]\s+/gm, '')
     .replace(/^\d+\.\s+/gm, '')
     .replace(/!+/g, '.')
+    .replace(/해\s*주세요(?=[.?]|$)/gm, '해 주시기 바랍니다')
+    .replace(/주세요(?=[.?]|$)/gm, '주시기 바랍니다')
+    .replace(/주시겠어요\??/gm, '주시겠습니까.')
+    .replace(/알려\s*드릴게요(?=[.?]|$)/gm, '안내해 드리겠습니다')
+    .replace(/도와드릴게요(?=[.?]|$)/gm, '도와드리겠습니다')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
@@ -283,7 +289,7 @@ export async function enhanceWithGemini(
 
   const inbound = analyzeInbound(input.userMessage);
   const model = options.model ?? process.env.GEMINI_CS_MODEL ?? DEFAULT_GEMINI_MODEL;
-  const defaultTimeoutMs = input.channel === 'kakao_channel' ? 2800 : 6000;
+  const defaultTimeoutMs = input.channel === 'kakao_channel' ? 3500 : 7000;
   const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
   const fetchFn = options.fetchImpl ?? fetch;
 
@@ -324,6 +330,8 @@ export async function enhanceWithGemini(
     });
 
     if (!res.ok) {
+      const errSnippet = (await res.text().catch(() => '')).slice(0, 180);
+      console.warn(`[cs-llm] Gemini HTTP ${res.status} (${model}):`, errSnippet);
       return { result: input.baseResult, usedLlm: false, fallbackReason: `http_${res.status}` };
     }
 
@@ -345,6 +353,7 @@ export async function enhanceWithGemini(
     const cleaned = cleanMinorFormatting(rawText);
     const validation = validateOutbound(cleaned);
     if (!validation.ok) {
+      console.warn('[cs-llm] guardrail rejected:', validation.violations.join('; '));
       return {
         result: input.baseResult,
         usedLlm: false,
@@ -366,7 +375,9 @@ export async function enhanceWithGemini(
         validation,
       },
     };
-  } catch {
-    return { result: input.baseResult, usedLlm: false, fallbackReason: 'network_or_timeout' };
+  } catch (err) {
+    const code = err instanceof Error ? err.name : 'error';
+    console.warn('[cs-llm] Gemini request failed:', code);
+    return { result: input.baseResult, usedLlm: false, fallbackReason: `error_${code}` };
   }
 }

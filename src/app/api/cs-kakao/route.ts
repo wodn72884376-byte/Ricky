@@ -25,6 +25,7 @@ export async function GET() {
       service: 'ricky-kakao-openbuilder-skill',
       version: '2.0',
       botIdConfigured: Boolean(process.env.KAKAO_BOT_ID || DEFAULT_KAKAO_BOT_ID),
+      geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
     },
     { status: 200, headers: { 'cache-control': 'no-store' } },
   );
