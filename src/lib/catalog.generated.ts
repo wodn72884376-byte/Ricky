@@ -2,13 +2,13 @@
  * ⚠️ 생성 파일 — 직접 수정하지 말 것. `npm run catalog:import`로 재생성한다.
  *
  * 원본: 아크테릭스/(+가격표 비교.xlsx) · 코치/ · 폴로/ · 룰루레몬/
- * 생성: 2026-12-15
+ * 생성: 2026-12-21
  *
  * 아직 채워야 하는 값:
  *   - originCountry: 실물 라벨 또는 그 상품의 공식몰 표기(규칙 5). 없으면 null. 브랜드 국적으로 추정 금지.
  *     캐나다산이 아니면 CKFTA 관세 면제를 받을 수 없다 (PROJECT.md §3.3).
  *   - weightG: 배송비 산정에 필요하다. 실측하거나 공식몰 스펙에서 가져온다.
- *   - krRetailKrw: 아크테릭스만 있다. 나머지는 한국 정발가 확인 후 채운다.
+ *   - krRetailKrw: 아크테릭스(가격표 엑셀)·코치·폴로(kr-prices.json)만 있다. 판매가가 이 값 −3% 를 넘지 않는다.
  *   - shippingKrw: 경쟁사식 배송비(computeStorePrice)다. 실제 운임이 정해지면 바꾼다.
  *   - smartstoreUrl: scripts/smartstore-urls.json 에 채운다. 없으면 구매 버튼 대신 안내가 뜬다.
  *     색상마다 스토어 상품을 따로 등록했으면 byColor 로 적는다 — 그러면 고객이 색을 다시 안 고른다.
@@ -205,8 +205,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/alpha-jacket-0932"
     },
     "cadCents": 90000,
-    "costKrw": 906000,
-    "priceKrw": 1078600,
+    "costKrw": 864000,
+    "priceKrw": 978300,
     "krRetailKrw": 1090000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -331,8 +331,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/alpha-sl-jacket-0287"
     },
     "cadCents": 44800,
-    "costKrw": 454000,
-    "priceKrw": 540500,
+    "costKrw": 430080,
+    "priceKrw": 482000,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -496,8 +496,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/alpha-sv-jacket-9989"
     },
     "cadCents": 69000,
-    "costKrw": 696000,
-    "priceKrw": 828600,
+    "costKrw": 662400,
+    "priceKrw": 778400,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -631,8 +631,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/alpha-sv-jacket-9899"
     },
     "cadCents": 115000,
-    "costKrw": 1156000,
-    "priceKrw": 1376200,
+    "costKrw": 1104000,
+    "priceKrw": 1327500,
     "krRetailKrw": 1450000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -771,10 +771,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556"
     },
     "cadCents": 38000,
-    "costKrw": 386000,
-    "priceKrw": 488700,
+    "costKrw": 364800,
+    "priceKrw": 435600,
     "krRetailKrw": 480000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556",
     "sizes": [
@@ -804,8 +804,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Black",
@@ -824,8 +824,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Black Sapphire",
@@ -844,8 +844,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Larch",
@@ -864,8 +864,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Mongoose Bracken",
@@ -884,8 +884,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Solitude",
@@ -904,8 +904,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Stratus",
@@ -924,8 +924,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Cloud Black",
@@ -944,8 +944,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Fluidity Blk Sapphire",
@@ -964,8 +964,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Headwaters",
@@ -984,8 +984,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Spotlight",
@@ -1004,8 +1004,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       },
       {
         "color": "Stone Red",
@@ -1024,8 +1024,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-hoody-9556?colour=15150",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 435600
       }
     ]
   },
@@ -1130,10 +1130,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/atom-jacket-9561"
     },
     "cadCents": 36000,
-    "costKrw": 366000,
-    "priceKrw": 435800,
+    "costKrw": 345600,
+    "priceKrw": 387100,
     "krRetailKrw": 430000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-jacket-9561",
     "sizes": [
@@ -1267,8 +1267,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-hoody-9902"
     },
     "cadCents": 44000,
-    "costKrw": 446000,
-    "priceKrw": 564600,
+    "costKrw": 422400,
+    "priceKrw": 472200,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -1299,8 +1299,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-hoody-9902",
         "smartstoreUrl": null,
         "cadCents": 44000,
-        "costKrw": 446000,
-        "priceKrw": 564600
+        "costKrw": 422400,
+        "priceKrw": 472200
       },
       {
         "color": "Blurple",
@@ -1319,8 +1319,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-hoody-9902",
         "smartstoreUrl": null,
         "cadCents": 44000,
-        "costKrw": 446000,
-        "priceKrw": 564600
+        "costKrw": 422400,
+        "priceKrw": 472200
       },
       {
         "color": "Bracken",
@@ -1339,8 +1339,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-hoody-9902",
         "smartstoreUrl": null,
         "cadCents": 44000,
-        "costKrw": 446000,
-        "priceKrw": 564600
+        "costKrw": 422400,
+        "priceKrw": 472200
       },
       {
         "color": "Cloud",
@@ -1359,8 +1359,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-hoody-9902",
         "smartstoreUrl": null,
         "cadCents": 44000,
-        "costKrw": 446000,
-        "priceKrw": 564600
+        "costKrw": 422400,
+        "priceKrw": 472200
       }
     ]
   },
@@ -1461,8 +1461,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836"
     },
     "cadCents": 30400,
-    "costKrw": 310000,
-    "priceKrw": 369100,
+    "costKrw": 291840,
+    "priceKrw": 354600,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -1492,8 +1492,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 459600
+        "costKrw": 364800,
+        "priceKrw": 447700
       },
       {
         "color": "Black Sapphire",
@@ -1511,8 +1511,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 459600
+        "costKrw": 364800,
+        "priceKrw": 447700
       },
       {
         "color": "Blurple",
@@ -1530,8 +1530,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836",
         "smartstoreUrl": null,
         "cadCents": 30400,
-        "costKrw": 310000,
-        "priceKrw": 369100
+        "costKrw": 291840,
+        "priceKrw": 354600
       },
       {
         "color": "Bracken",
@@ -1549,8 +1549,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/atom-sv-jacket-9901?colour=1836",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 459600
+        "costKrw": 364800,
+        "priceKrw": 447700
       }
     ]
   },
@@ -1663,8 +1663,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/beta-ar-jacket-1062"
     },
     "cadCents": 84000,
-    "costKrw": 846000,
-    "priceKrw": 1007200,
+    "costKrw": 806400,
+    "priceKrw": 939500,
     "krRetailKrw": 1050000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -1695,8 +1695,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/beta-ar-jacket-9906",
         "smartstoreUrl": null,
         "cadCents": 42000,
-        "costKrw": 426000,
-        "priceKrw": 507200
+        "costKrw": 403200,
+        "priceKrw": 447700
       },
       {
         "color": "Black",
@@ -1747,8 +1747,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/beta-ar-jacket-9906",
         "smartstoreUrl": null,
         "cadCents": 58800,
-        "costKrw": 594000,
-        "priceKrw": 707200
+        "costKrw": 564480,
+        "priceKrw": 653400
       },
       {
         "color": "Mantis Tatsu",
@@ -1767,8 +1767,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/beta-ar-jacket-9906",
         "smartstoreUrl": null,
         "cadCents": 58800,
-        "costKrw": 594000,
-        "priceKrw": 707200
+        "costKrw": 564480,
+        "priceKrw": 653400
       },
       {
         "color": "Stone Red Dk Stone",
@@ -1787,8 +1787,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/beta-ar-jacket-9906",
         "smartstoreUrl": null,
         "cadCents": 58800,
-        "costKrw": 594000,
-        "priceKrw": 707200
+        "costKrw": 564480,
+        "priceKrw": 653400
       }
     ]
   },
@@ -1897,8 +1897,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/beta-insulated-jacket-0510"
     },
     "cadCents": 63000,
-    "costKrw": 636000,
-    "priceKrw": 757200,
+    "costKrw": 604800,
+    "priceKrw": 704900,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -1929,8 +1929,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/beta-insulated-jacket-0866",
         "smartstoreUrl": null,
         "cadCents": 95000,
-        "costKrw": 956000,
-        "priceKrw": 1138100
+        "costKrw": 912000,
+        "priceKrw": 1096900
       },
       {
         "color": "Blaze",
@@ -1981,8 +1981,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/beta-insulated-jacket-0866",
         "smartstoreUrl": null,
         "cadCents": 95000,
-        "costKrw": 956000,
-        "priceKrw": 1138100
+        "costKrw": 912000,
+        "priceKrw": 1096900
       },
       {
         "color": "Stratus Dk Stratus",
@@ -2001,8 +2001,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 95000,
-        "costKrw": 956000,
-        "priceKrw": 1138100
+        "costKrw": 912000,
+        "priceKrw": 1096900
       }
     ]
   },
@@ -2110,8 +2110,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/beta-jacket-0868"
     },
     "cadCents": 52000,
-    "costKrw": 526000,
-    "priceKrw": 626200,
+    "costKrw": 499200,
+    "priceKrw": 551500,
     "krRetailKrw": 650000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -2278,8 +2278,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/beta-sl-jacket-0553"
     },
     "cadCents": 44800,
-    "costKrw": 454000,
-    "priceKrw": 540500,
+    "costKrw": 430080,
+    "priceKrw": 482000,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -2468,8 +2468,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/beta-sl-jacket-0854"
     },
     "cadCents": 64000,
-    "costKrw": 646000,
-    "priceKrw": 769100,
+    "costKrw": 614400,
+    "priceKrw": 717100,
     "krRetailKrw": 850000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -2636,8 +2636,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/fissile-sv-down-jacket-9886"
     },
     "cadCents": 140000,
-    "costKrw": 1406000,
-    "priceKrw": 1673900,
+    "costKrw": 1344000,
+    "priceKrw": 1648100,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -2668,8 +2668,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/fissile-sv-down-jacket-9886",
         "smartstoreUrl": null,
         "cadCents": 140000,
-        "costKrw": 1406000,
-        "priceKrw": 1673900
+        "costKrw": 1344000,
+        "priceKrw": 1648100
       },
       {
         "color": "Mongoose",
@@ -2688,8 +2688,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/fissile-sv-down-jacket-9886",
         "smartstoreUrl": null,
         "cadCents": 140000,
-        "costKrw": 1406000,
-        "priceKrw": 1673900
+        "costKrw": 1344000,
+        "priceKrw": 1648100
       }
     ]
   },
@@ -2800,10 +2800,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/gamma-lightweight-hoody-0606"
     },
     "cadCents": 34000,
-    "costKrw": 346000,
-    "priceKrw": 438000,
+    "costKrw": 326400,
+    "priceKrw": 387100,
     "krRetailKrw": 430000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/mens/gamma-lightweight-hoody-0606",
     "sizes": [
@@ -2930,10 +2930,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/proton-sl-hoody-9557"
     },
     "cadCents": 36000,
-    "costKrw": 366000,
-    "priceKrw": 463300,
+    "costKrw": 345600,
+    "priceKrw": 406500,
     "krRetailKrw": 450000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/mens/proton-sl-hoody-9557",
     "sizes": [
@@ -3069,8 +3069,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/ralle-down-parka-9156"
     },
     "cadCents": 66000,
-    "costKrw": 666000,
-    "priceKrw": 792900,
+    "costKrw": 633600,
+    "priceKrw": 741600,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -3189,8 +3189,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/sabre-insulated-jacket-9913"
     },
     "cadCents": 115000,
-    "costKrw": 1156000,
-    "priceKrw": 1376200,
+    "costKrw": 1104000,
+    "priceKrw": 1341900,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -3221,8 +3221,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/sabre-insulated-jacket-9913",
         "smartstoreUrl": null,
         "cadCents": 115000,
-        "costKrw": 1156000,
-        "priceKrw": 1376200
+        "costKrw": 1104000,
+        "priceKrw": 1341900
       },
       {
         "color": "Mantis Dark Jade",
@@ -3241,8 +3241,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 115000,
-        "costKrw": 1156000,
-        "priceKrw": 1376200
+        "costKrw": 1104000,
+        "priceKrw": 1341900
       },
       {
         "color": "Ultima",
@@ -3261,8 +3261,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/mens/sabre-insulated-jacket-9913",
         "smartstoreUrl": null,
         "cadCents": 115000,
-        "costKrw": 1156000,
-        "priceKrw": 1376200
+        "costKrw": 1104000,
+        "priceKrw": 1341900
       }
     ]
   },
@@ -3365,8 +3365,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://outlet.arcteryx.com/ca/en/shop/mens/sabre-sv-jacket-9910"
     },
     "cadCents": 77000,
-    "costKrw": 776000,
-    "priceKrw": 923900,
+    "costKrw": 739200,
+    "priceKrw": 876400,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -3494,8 +3494,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/serratus-hoody-0941"
     },
     "cadCents": 44000,
-    "costKrw": 446000,
-    "priceKrw": 564600,
+    "costKrw": 422400,
+    "priceKrw": 472200,
     "krRetailKrw": 570000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -3628,8 +3628,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/squamish-hoody-0276"
     },
     "cadCents": 26000,
-    "costKrw": 266000,
-    "priceKrw": 336800,
+    "costKrw": 249600,
+    "priceKrw": 270700,
     "krRetailKrw": 310000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -3777,8 +3777,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/mens/therme-down-parka-9914"
     },
     "cadCents": 80500,
-    "costKrw": 811000,
-    "priceKrw": 965500,
+    "costKrw": 772800,
+    "priceKrw": 919300,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -3898,8 +3898,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/altira-cropped-jacket-0094"
     },
     "cadCents": 84000,
-    "costKrw": 846000,
-    "priceKrw": 1007200,
+    "costKrw": 806400,
+    "priceKrw": 962100,
     "krRetailKrw": 1146600,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -3931,8 +3931,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-cropped-jacket-0094",
         "smartstoreUrl": null,
         "cadCents": 84000,
-        "costKrw": 846000,
-        "priceKrw": 1007200,
+        "costKrw": 806400,
+        "priceKrw": 962100,
         "modelImages": [
           "/images/products/arcteryx-altira-cropped-jacket-women-black-model-1.webp",
           "/images/products/arcteryx-altira-cropped-jacket-women-black-model-2.webp",
@@ -3963,8 +3963,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-cropped-jacket-0094",
         "smartstoreUrl": null,
         "cadCents": 84000,
-        "costKrw": 846000,
-        "priceKrw": 1007200
+        "costKrw": 806400,
+        "priceKrw": 962100
       },
       {
         "color": "Rune",
@@ -3983,8 +3983,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-cropped-jacket-0094",
         "smartstoreUrl": null,
         "cadCents": 84000,
-        "costKrw": 846000,
-        "priceKrw": 1007200
+        "costKrw": 806400,
+        "priceKrw": 962100
       }
     ]
   },
@@ -4072,8 +4072,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/altira-insulated-cropped-jacket-0747"
     },
     "cadCents": 72000,
-    "costKrw": 726000,
-    "priceKrw": 864300,
+    "costKrw": 691200,
+    "priceKrw": 815100,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -4105,8 +4105,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-insulated-cropped-jacket-0747",
         "smartstoreUrl": null,
         "cadCents": 90000,
-        "costKrw": 906000,
-        "priceKrw": 1078600
+        "costKrw": 864000,
+        "priceKrw": 1035600
       },
       {
         "color": "Black",
@@ -4125,8 +4125,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-insulated-cropped-jacket-0747",
         "smartstoreUrl": null,
         "cadCents": 90000,
-        "costKrw": 906000,
-        "priceKrw": 1078600
+        "costKrw": 864000,
+        "priceKrw": 1035600
       },
       {
         "color": "Dark Jade",
@@ -4145,8 +4145,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/altira-insulated-cropped-jacket-0747",
         "smartstoreUrl": null,
         "cadCents": 72000,
-        "costKrw": 726000,
-        "priceKrw": 864300
+        "costKrw": 691200,
+        "priceKrw": 815100
       }
     ]
   },
@@ -4267,8 +4267,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657"
     },
     "cadCents": 140000,
-    "costKrw": 1406000,
-    "priceKrw": 1673900,
+    "costKrw": 1344000,
+    "priceKrw": 1648100,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -4300,8 +4300,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657",
         "smartstoreUrl": null,
         "cadCents": 140000,
-        "costKrw": 1406000,
-        "priceKrw": 1673900
+        "costKrw": 1344000,
+        "priceKrw": 1648100
       },
       {
         "color": "Arctic Silk",
@@ -4320,8 +4320,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657",
         "smartstoreUrl": null,
         "cadCents": 140000,
-        "costKrw": 1406000,
-        "priceKrw": 1673900
+        "costKrw": 1344000,
+        "priceKrw": 1648100
       },
       {
         "color": "Black",
@@ -4340,8 +4340,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657",
         "smartstoreUrl": null,
         "cadCents": 140000,
-        "costKrw": 1406000,
-        "priceKrw": 1673900
+        "costKrw": 1344000,
+        "priceKrw": 1648100
       },
       {
         "color": "Kasumi",
@@ -4360,8 +4360,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/andessa-down-jacket-9948?colour=17657",
         "smartstoreUrl": null,
         "cadCents": 140000,
-        "costKrw": 1406000,
-        "priceKrw": 1673900
+        "costKrw": 1344000,
+        "priceKrw": 1648100
       }
     ]
   },
@@ -4480,10 +4480,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452"
     },
     "cadCents": 38000,
-    "costKrw": 386000,
-    "priceKrw": 488700,
+    "costKrw": 364800,
+    "priceKrw": 447700,
     "krRetailKrw": null,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452",
     "sizes": [
@@ -4513,8 +4513,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 447700
       },
       {
         "color": "Arctic Silk II",
@@ -4533,8 +4533,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 447700
       },
       {
         "color": "Black",
@@ -4553,8 +4553,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700,
+        "costKrw": 364800,
+        "priceKrw": 447700,
         "modelImages": [
           "/images/products/arcteryx-atom-hoody-women-black-model-1.webp",
           "/images/products/arcteryx-atom-hoody-women-black-model-2.webp"
@@ -4581,8 +4581,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 447700
       },
       {
         "color": "Larch",
@@ -4601,8 +4601,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-hoody-9452",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 447700
       }
     ]
   },
@@ -4701,10 +4701,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/atom-jacket-9855"
     },
     "cadCents": 36000,
-    "costKrw": 366000,
-    "priceKrw": 435800,
+    "costKrw": 345600,
+    "priceKrw": 387100,
     "krRetailKrw": 430000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-jacket-9855",
     "sizes": [
@@ -4850,10 +4850,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sl-hoody-9511"
     },
     "cadCents": 34000,
-    "costKrw": 346000,
-    "priceKrw": 438000,
+    "costKrw": 326400,
+    "priceKrw": 387100,
     "krRetailKrw": 430000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sl-hoody-9511",
     "sizes": [
@@ -5036,8 +5036,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853"
     },
     "cadCents": 44000,
-    "costKrw": 446000,
-    "priceKrw": 564600,
+    "costKrw": 422400,
+    "priceKrw": 472200,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -5069,8 +5069,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853",
         "smartstoreUrl": null,
         "cadCents": 44000,
-        "costKrw": 446000,
-        "priceKrw": 564600
+        "costKrw": 422400,
+        "priceKrw": 472200
       },
       {
         "color": "Arctic Silk II",
@@ -5089,8 +5089,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853",
         "smartstoreUrl": null,
         "cadCents": 44000,
-        "costKrw": 446000,
-        "priceKrw": 564600
+        "costKrw": 422400,
+        "priceKrw": 472200
       },
       {
         "color": "Black",
@@ -5109,8 +5109,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853",
         "smartstoreUrl": null,
         "cadCents": 44000,
-        "costKrw": 446000,
-        "priceKrw": 564600,
+        "costKrw": 422400,
+        "priceKrw": 472200,
         "modelImages": [
           "/images/products/arcteryx-atom-sv-hoody-women-black-model-1.webp",
           "/images/products/arcteryx-atom-sv-hoody-women-black-model-2.webp",
@@ -5141,8 +5141,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-hoody-9853",
         "smartstoreUrl": null,
         "cadCents": 44000,
-        "costKrw": 446000,
-        "priceKrw": 564600
+        "costKrw": 422400,
+        "priceKrw": 472200
       }
     ]
   },
@@ -5243,10 +5243,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-jacket-9852"
     },
     "cadCents": 38000,
-    "costKrw": 386000,
-    "priceKrw": 459600,
+    "costKrw": 364800,
+    "priceKrw": 447700,
     "krRetailKrw": null,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/atom-sv-jacket-9852",
     "sizes": [
@@ -5423,8 +5423,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/beta-ar-jacket-9863"
     },
     "cadCents": 84000,
-    "costKrw": 846000,
-    "priceKrw": 1007200,
+    "costKrw": 806400,
+    "priceKrw": 939500,
     "krRetailKrw": 1050000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -5561,8 +5561,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867"
     },
     "cadCents": 52000,
-    "costKrw": 526000,
-    "priceKrw": 626200,
+    "costKrw": 499200,
+    "priceKrw": 570200,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -5594,8 +5594,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 626200
+        "costKrw": 499200,
+        "priceKrw": 570200
       },
       {
         "color": "Black",
@@ -5614,8 +5614,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 626200
+        "costKrw": 499200,
+        "priceKrw": 570200
       },
       {
         "color": "Blurple",
@@ -5634,8 +5634,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 626200
+        "costKrw": 499200,
+        "priceKrw": 570200
       },
       {
         "color": "Lt Renegade",
@@ -5654,8 +5654,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 626200
+        "costKrw": 499200,
+        "priceKrw": 570200
       },
       {
         "color": "Mongoose",
@@ -5668,8 +5668,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/beta-jacket-0867",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 626200
+        "costKrw": 499200,
+        "priceKrw": 570200
       },
       {
         "color": "Sea Salt Arctic Silk",
@@ -5688,8 +5688,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 626200
+        "costKrw": 499200,
+        "priceKrw": 570200
       }
     ]
   },
@@ -5780,8 +5780,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/clarkia-ar-insulated-hoody-0746"
     },
     "cadCents": 44000,
-    "costKrw": 446000,
-    "priceKrw": 564600,
+    "costKrw": 422400,
+    "priceKrw": 472200,
     "krRetailKrw": 600600,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -5935,8 +5935,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/coelle-jacket-9466"
     },
     "cadCents": 50000,
-    "costKrw": 506000,
-    "priceKrw": 602400,
+    "costKrw": 480000,
+    "priceKrw": 545700,
     "krRetailKrw": 650000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -6067,10 +6067,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/elec-insulated-jacket-9512"
     },
     "cadCents": 38000,
-    "costKrw": 386000,
-    "priceKrw": 459600,
+    "costKrw": 364800,
+    "priceKrw": 447700,
     "krRetailKrw": 518700,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/elec-insulated-jacket-9512",
     "sizes": [
@@ -6210,10 +6210,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561"
     },
     "cadCents": 38000,
-    "costKrw": 386000,
-    "priceKrw": 488700,
+    "costKrw": 364800,
+    "priceKrw": 447700,
     "krRetailKrw": null,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561",
     "sizes": [
@@ -6243,8 +6243,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 447700
       },
       {
         "color": "Black",
@@ -6263,8 +6263,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 447700
       },
       {
         "color": "Bracken",
@@ -6283,8 +6283,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 447700
       },
       {
         "color": "Kasumi",
@@ -6303,8 +6303,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700,
+        "costKrw": 364800,
+        "priceKrw": 447700,
         "modelImages": [
           "/images/products/arcteryx-gamma-hoody-women-kasumi-model-1.webp",
           "/images/products/arcteryx-gamma-hoody-women-kasumi-model-2.webp",
@@ -6333,8 +6333,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-hoody-0561",
         "smartstoreUrl": null,
         "cadCents": 38000,
-        "costKrw": 386000,
-        "priceKrw": 488700
+        "costKrw": 364800,
+        "priceKrw": 447700
       }
     ]
   },
@@ -6437,10 +6437,10 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-lightweight-hoody-0924"
     },
     "cadCents": 34000,
-    "costKrw": 346000,
-    "priceKrw": 438000,
+    "costKrw": 326400,
+    "priceKrw": 387100,
     "krRetailKrw": 430000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-lightweight-hoody-0924",
     "sizes": [
@@ -6580,8 +6580,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456"
     },
     "cadCents": 52000,
-    "costKrw": 526000,
-    "priceKrw": 665900,
+    "costKrw": 499200,
+    "priceKrw": 532100,
     "krRetailKrw": 630000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -6613,8 +6613,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 665900
+        "costKrw": 499200,
+        "priceKrw": 532100
       },
       {
         "color": "Arctic Silk",
@@ -6633,8 +6633,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 665900,
+        "costKrw": 499200,
+        "priceKrw": 532100,
         "modelImages": [
           "/images/products/arcteryx-gamma-mx-hoody-women-arctic-silk-model-1.webp",
           "/images/products/arcteryx-gamma-mx-hoody-women-arctic-silk-model-2.webp"
@@ -6661,8 +6661,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 665900,
+        "costKrw": 499200,
+        "priceKrw": 532100,
         "modelImages": [
           "/images/products/arcteryx-gamma-mx-hoody-women-black-model-1.webp",
           "/images/products/arcteryx-gamma-mx-hoody-women-black-model-2.webp",
@@ -6691,8 +6691,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 665900
+        "costKrw": 499200,
+        "priceKrw": 532100
       },
       {
         "color": "Mongoose",
@@ -6711,8 +6711,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://arcteryx.com/ca/en/shop/womens/gamma-mx-hoody-9456",
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 665900
+        "costKrw": 499200,
+        "priceKrw": 532100
       },
       {
         "color": "Renegade Rocket",
@@ -6731,8 +6731,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 52000,
-        "costKrw": 526000,
-        "priceKrw": 665900
+        "costKrw": 499200,
+        "priceKrw": 532100
       }
     ]
   },
@@ -6810,8 +6810,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/kyanite-jacket-8516"
     },
     "cadCents": 23000,
-    "costKrw": 236000,
-    "priceKrw": 281000,
+    "costKrw": 220800,
+    "priceKrw": 263900,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -6999,8 +6999,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/naya-cropped-jacket-0327"
     },
     "cadCents": 64000,
-    "costKrw": 646000,
-    "priceKrw": 769100,
+    "costKrw": 614400,
+    "priceKrw": 687300,
     "krRetailKrw": 790000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -7117,8 +7117,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/naya-cropped-stowhood-jacket-0263"
     },
     "cadCents": 30000,
-    "costKrw": 306000,
-    "priceKrw": 364300,
+    "costKrw": 288000,
+    "priceKrw": 349700,
     "krRetailKrw": 399000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -7258,8 +7258,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/sentinel-jacket-0539"
     },
     "cadCents": 90000,
-    "costKrw": 906000,
-    "priceKrw": 1078600,
+    "costKrw": 864000,
+    "priceKrw": 1035600,
     "krRetailKrw": 1228500,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -7394,8 +7394,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/squamish-hoody-0268"
     },
     "cadCents": 26000,
-    "costKrw": 266000,
-    "priceKrw": 336800,
+    "costKrw": 249600,
+    "priceKrw": 270700,
     "krRetailKrw": 310000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -7615,8 +7615,8 @@ export const CATALOG: CatalogProduct[] = [
       "sourceUrl": "https://arcteryx.com/ca/en/shop/womens/thorium-jacket-0546"
     },
     "cadCents": 58000,
-    "costKrw": 586000,
-    "priceKrw": 697700,
+    "costKrw": 556800,
+    "priceKrw": 643600,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -7707,8 +7707,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 28800,
-    "costKrw": 294000,
-    "priceKrw": 297100,
+    "costKrw": 276480,
+    "priceKrw": 283500,
     "krRetailKrw": 720000,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -7735,8 +7735,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 28800,
-        "costKrw": 294000,
-        "priceKrw": 297100,
+        "costKrw": 276480,
+        "priceKrw": 283500,
         "specs": [
           {
             "label": "치수",
@@ -7782,8 +7782,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 36000,
-        "costKrw": 366000,
-        "priceKrw": 378000,
+        "costKrw": 345600,
+        "priceKrw": 362600,
         "specs": [
           {
             "label": "치수",
@@ -7830,8 +7830,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 36000,
-        "costKrw": 366000,
-        "priceKrw": 378000,
+        "costKrw": 345600,
+        "priceKrw": 362600,
         "specs": [
           {
             "label": "치수",
@@ -7878,8 +7878,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 31000,
-        "costKrw": 316000,
-        "priceKrw": 321800,
+        "costKrw": 297600,
+        "priceKrw": 307700,
         "specs": [
           {
             "label": "치수",
@@ -7925,8 +7925,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 36000,
-        "costKrw": 366000,
-        "priceKrw": 378000,
+        "costKrw": 345600,
+        "priceKrw": 362600,
         "specs": [
           {
             "label": "치수",
@@ -7974,8 +7974,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 36000,
-        "costKrw": 366000,
-        "priceKrw": 378000,
+        "costKrw": 345600,
+        "priceKrw": 362600,
         "specs": [
           {
             "label": "치수",
@@ -8019,8 +8019,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 48000,
-    "costKrw": 486000,
-    "priceKrw": 482800,
+    "costKrw": 460800,
+    "priceKrw": 464500,
     "krRetailKrw": 720000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -8049,8 +8049,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 48000,
-        "costKrw": 486000,
-        "priceKrw": 482800,
+        "costKrw": 460800,
+        "priceKrw": 464500,
         "specs": [
           {
             "label": "치수",
@@ -8098,8 +8098,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 48000,
-        "costKrw": 486000,
-        "priceKrw": 482800,
+        "costKrw": 460800,
+        "priceKrw": 464500,
         "specs": [
           {
             "label": "치수",
@@ -8147,8 +8147,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 48000,
-        "costKrw": 486000,
-        "priceKrw": 482800,
+        "costKrw": 460800,
+        "priceKrw": 464500,
         "specs": [
           {
             "label": "치수",
@@ -8195,8 +8195,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 48000,
-        "costKrw": 486000,
-        "priceKrw": 482800,
+        "costKrw": 460800,
+        "priceKrw": 464500,
         "specs": [
           {
             "label": "치수",
@@ -8240,7 +8240,7 @@ export const CATALOG: CatalogProduct[] = [
     "care": "COACH 제품은 방수 및 방오처리되어 있지만 수분이나 오염을 완벽하게 차단할 수 없습니다. 진한 색상의 데님 또는 대량의 안료 염료가 사용된 기타 의류와의 접촉 시 COACH 제품에 이염될 수 있습니다. 습기와 잦은 마찰은 이염 가능성을 증가시킵니다. 직사광선에 장시간 노출될 경우 제품이 손상될 수 있습니다. 가죽은 시간이 지남에 따라 변하는 천연 소재입니다. 패브릭에 발생한 얼룩의 대부분은 젖은 천 및 저자극성 비누로 지울 수 있습니다.",
     "manufacturer": "Coach",
     "cadCents": 40000,
-    "costKrw": 406000,
+    "costKrw": 384000,
     "priceKrw": 400100,
     "krRetailKrw": 620000,
     "shippingKrw": 79000,
@@ -8270,7 +8270,7 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 40000,
-        "costKrw": 406000,
+        "costKrw": 384000,
         "priceKrw": 400100,
         "specs": [
           {
@@ -8319,7 +8319,7 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 40000,
-        "costKrw": 406000,
+        "costKrw": 384000,
         "priceKrw": 400100,
         "specs": [
           {
@@ -8365,8 +8365,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 24900,
-    "costKrw": 255000,
-    "priceKrw": 253300,
+    "costKrw": 239040,
+    "priceKrw": 240700,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -8393,8 +8393,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 24900,
-        "costKrw": 255000,
-        "priceKrw": 253300,
+        "costKrw": 239040,
+        "priceKrw": 240700,
         "specs": [
           {
             "label": "치수",
@@ -8443,8 +8443,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 24900,
-        "costKrw": 255000,
-        "priceKrw": 253300,
+        "costKrw": 239040,
+        "priceKrw": 240700,
         "specs": [
           {
             "label": "치수",
@@ -8489,7 +8489,7 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 19900,
-    "costKrw": 205000,
+    "costKrw": 191040,
     "priceKrw": 200100,
     "krRetailKrw": null,
     "shippingKrw": 49000,
@@ -8521,7 +8521,7 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/emily-shoulder-bag/CDW87.html?frp=CDW87+SV%2FBK",
         "smartstoreUrl": null,
         "cadCents": 19900,
-        "costKrw": 205000,
+        "costKrw": 191040,
         "priceKrw": 200100,
         "specs": []
       }
@@ -8540,8 +8540,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 22900,
-    "costKrw": 235000,
-    "priceKrw": 230800,
+    "costKrw": 219840,
+    "priceKrw": 218700,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -8572,8 +8572,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/emily-shoulder-bag-in-loved-leather/CFO51.html?frp=CFO51+SVPMZ",
         "smartstoreUrl": null,
         "cadCents": 22900,
-        "costKrw": 235000,
-        "priceKrw": 230800,
+        "costKrw": 219840,
+        "priceKrw": 218700,
         "specs": []
       }
     ]
@@ -8591,8 +8591,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 22900,
-    "costKrw": 235000,
-    "priceKrw": 230800,
+    "costKrw": 219840,
+    "priceKrw": 218700,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -8624,8 +8624,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/emily-shoulder-bag-in-shearling/CFO75-IMNAT.html",
         "smartstoreUrl": null,
         "cadCents": 22900,
-        "costKrw": 235000,
-        "priceKrw": 230800,
+        "costKrw": 219840,
+        "priceKrw": 218700,
         "specs": []
       }
     ]
@@ -8643,7 +8643,7 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 19900,
-    "costKrw": 205000,
+    "costKrw": 191040,
     "priceKrw": 200100,
     "krRetailKrw": null,
     "shippingKrw": 49000,
@@ -8675,7 +8675,7 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/emily-shoulder-bag-with-quilting/CDX21.html?frp=CDX21+IMBLK",
         "smartstoreUrl": null,
         "cadCents": 19900,
-        "costKrw": 205000,
+        "costKrw": 191040,
         "priceKrw": 200100,
         "specs": []
       },
@@ -8700,7 +8700,7 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/emily-shoulder-bag-with-quilting/CDX21.html?frp=CDX21+IMBLK",
         "smartstoreUrl": null,
         "cadCents": 20000,
-        "costKrw": 206000,
+        "costKrw": 192000,
         "priceKrw": 200100,
         "specs": []
       }
@@ -8719,7 +8719,7 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 19900,
-    "costKrw": 205000,
+    "costKrw": 191040,
     "priceKrw": 200100,
     "krRetailKrw": null,
     "shippingKrw": 49000,
@@ -8750,7 +8750,7 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/faye-mini-drawstring-bag-with-quilting/CDB69.html?frp=CDB69+IMBLK",
         "smartstoreUrl": null,
         "cadCents": 19900,
-        "costKrw": 205000,
+        "costKrw": 191040,
         "priceKrw": 200100,
         "specs": []
       }
@@ -8769,8 +8769,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 27000,
-    "costKrw": 276000,
-    "priceKrw": 276900,
+    "costKrw": 259200,
+    "priceKrw": 263700,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -8798,8 +8798,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 27000,
-        "costKrw": 276000,
-        "priceKrw": 276900,
+        "costKrw": 259200,
+        "priceKrw": 263700,
         "specs": [
           {
             "label": "치수",
@@ -8850,8 +8850,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 36000,
-    "costKrw": 366000,
-    "priceKrw": 378000,
+    "costKrw": 345600,
+    "priceKrw": 362600,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -8879,8 +8879,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 36000,
-        "costKrw": 366000,
-        "priceKrw": 378000,
+        "costKrw": 345600,
+        "priceKrw": 362600,
         "specs": [
           {
             "label": "치수",
@@ -8933,8 +8933,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 36000,
-        "costKrw": 366000,
-        "priceKrw": 378000,
+        "costKrw": 345600,
+        "priceKrw": 362600,
         "specs": [
           {
             "label": "치수",
@@ -8987,8 +8987,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 36000,
-        "costKrw": 366000,
-        "priceKrw": 378000,
+        "costKrw": 345600,
+        "priceKrw": 362600,
         "specs": [
           {
             "label": "치수",
@@ -9038,8 +9038,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 16900,
-    "costKrw": 175000,
-    "priceKrw": 193400,
+    "costKrw": 162240,
+    "priceKrw": 182800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -9069,8 +9069,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/nolita-19-in-shearling/CFU95.html?frp=CFU95+IMNAT",
         "smartstoreUrl": null,
         "cadCents": 16900,
-        "costKrw": 175000,
-        "priceKrw": 193400,
+        "costKrw": 162240,
+        "priceKrw": 182800,
         "specs": []
       }
     ]
@@ -9088,8 +9088,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 24900,
-    "costKrw": 255000,
-    "priceKrw": 253300,
+    "costKrw": 239040,
+    "priceKrw": 240700,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -9118,8 +9118,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 24900,
-        "costKrw": 255000,
-        "priceKrw": 253300,
+        "costKrw": 239040,
+        "priceKrw": 240700,
         "specs": [
           {
             "label": "치수",
@@ -9175,8 +9175,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 24900,
-        "costKrw": 255000,
-        "priceKrw": 253300,
+        "costKrw": 239040,
+        "priceKrw": 240700,
         "specs": [
           {
             "label": "치수",
@@ -9232,8 +9232,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 24900,
-        "costKrw": 255000,
-        "priceKrw": 253300,
+        "costKrw": 239040,
+        "priceKrw": 240700,
         "specs": [
           {
             "label": "치수",
@@ -9285,8 +9285,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 22900,
-    "costKrw": 235000,
-    "priceKrw": 230800,
+    "costKrw": 219840,
+    "priceKrw": 218700,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -9315,8 +9315,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22900,
-        "costKrw": 235000,
-        "priceKrw": 230800,
+        "costKrw": 219840,
+        "priceKrw": 218700,
         "specs": [
           {
             "label": "치수",
@@ -9366,8 +9366,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22900,
-        "costKrw": 235000,
-        "priceKrw": 230800,
+        "costKrw": 219840,
+        "priceKrw": 218700,
         "specs": [
           {
             "label": "치수",
@@ -9419,8 +9419,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22900,
-        "costKrw": 235000,
-        "priceKrw": 230800,
+        "costKrw": 219840,
+        "priceKrw": 218700,
         "specs": [
           {
             "label": "치수",
@@ -9471,8 +9471,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22900,
-        "costKrw": 235000,
-        "priceKrw": 230800,
+        "costKrw": 219840,
+        "priceKrw": 218700,
         "specs": [
           {
             "label": "치수",
@@ -9524,8 +9524,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22900,
-        "costKrw": 235000,
-        "priceKrw": 230800,
+        "costKrw": 219840,
+        "priceKrw": 218700,
         "specs": [
           {
             "label": "치수",
@@ -9572,8 +9572,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 24900,
-    "costKrw": 255000,
-    "priceKrw": 253300,
+    "costKrw": 239040,
+    "priceKrw": 240700,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -9605,8 +9605,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/teri-mini-crossbody-bag-in-loved-leather/CFO45.html?frp=CFO45+SVPMZ",
         "smartstoreUrl": null,
         "cadCents": 24900,
-        "costKrw": 255000,
-        "priceKrw": 253300,
+        "costKrw": 239040,
+        "priceKrw": 240700,
         "specs": []
       }
     ]
@@ -9624,8 +9624,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 24900,
-    "costKrw": 255000,
-    "priceKrw": 253300,
+    "costKrw": 239040,
+    "priceKrw": 240700,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -9656,8 +9656,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/teri-mini-crossbody-bag-in-shearling/CFP05-IMNAT.html",
         "smartstoreUrl": null,
         "cadCents": 24900,
-        "costKrw": 255000,
-        "priceKrw": 253300,
+        "costKrw": 239040,
+        "priceKrw": 240700,
         "specs": []
       }
     ]
@@ -9675,8 +9675,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "COACH 제품은 방수 및 방오처리되어 있지만 수분이나 오염을 완벽하게 차단할 수 없습니다. 진한 색상의 데님 또는 대량의 안료 염료가 사용된 기타 의류와의 접촉 시 COACH 제품에 이염될 수 있습니다. 습기와 잦은 마찰은 이염 가능성을 증가시킵니다. 직사광선에 장시간 노출될 경우 제품이 손상될 수 있습니다. 가죽은 시간이 지남에 따라 변하는 천연 소재입니다. 패브릭에 발생한 얼룩의 대부분은 젖은 천 및 저자극성 비누로 지울 수 있습니다.",
     "manufacturer": "Coach",
     "cadCents": 27900,
-    "costKrw": 285000,
-    "priceKrw": 287000,
+    "costKrw": 267840,
+    "priceKrw": 273600,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -9705,8 +9705,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 27900,
-        "costKrw": 285000,
-        "priceKrw": 287000,
+        "costKrw": 267840,
+        "priceKrw": 273600,
         "specs": [
           {
             "label": "치수",
@@ -9761,8 +9761,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 27900,
-        "costKrw": 285000,
-        "priceKrw": 287000,
+        "costKrw": 267840,
+        "priceKrw": 273600,
         "specs": [
           {
             "label": "치수",
@@ -9814,8 +9814,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 27900,
-        "costKrw": 285000,
-        "priceKrw": 287000,
+        "costKrw": 267840,
+        "priceKrw": 273600,
         "specs": [
           {
             "label": "치수",
@@ -9871,8 +9871,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 27900,
-        "costKrw": 285000,
-        "priceKrw": 287000,
+        "costKrw": 267840,
+        "priceKrw": 273600,
         "specs": [
           {
             "label": "치수",
@@ -9923,8 +9923,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Coach",
     "cadCents": 31900,
-    "costKrw": 325000,
-    "priceKrw": 331900,
+    "costKrw": 306240,
+    "priceKrw": 317600,
     "krRetailKrw": null,
     "shippingKrw": 49000,
     "smartstoreUrl": null,
@@ -9953,8 +9953,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.coach.com/en/products/teri-shoulder-bag-in-shearling/CFO65-IMNAT.html?fromSearch=teri",
         "smartstoreUrl": null,
         "cadCents": 31900,
-        "costKrw": 325000,
-        "priceKrw": 331900,
+        "costKrw": 306240,
+        "priceKrw": 317600,
         "specs": []
       }
     ]
@@ -9972,8 +9972,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7950,
-    "costKrw": 85500,
-    "priceKrw": 108300,
+    "costKrw": 76320,
+    "priceKrw": 97400,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10014,8 +10014,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-cardigan/100108719.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 7950,
-        "costKrw": 85500,
-        "priceKrw": 108300
+        "costKrw": 76320,
+        "priceKrw": 97400
       }
     ]
   },
@@ -10032,8 +10032,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5099,
-    "costKrw": 56990,
-    "priceKrw": 72200,
+    "costKrw": 48950,
+    "priceKrw": 62500,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10073,8 +10073,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-shawl-cardigan/100063156.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 5099,
-        "costKrw": 56990,
-        "priceKrw": 72200
+        "costKrw": 48950,
+        "priceKrw": 62500
       }
     ]
   },
@@ -10091,8 +10091,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7500,
-    "costKrw": 81000,
-    "priceKrw": 102600,
+    "costKrw": 72000,
+    "priceKrw": 91900,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10133,8 +10133,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-sweater/603879.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 7500,
-        "costKrw": 81000,
-        "priceKrw": 102600
+        "costKrw": 72000,
+        "priceKrw": 91900
       }
     ]
   },
@@ -10151,8 +10151,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5599,
-    "costKrw": 61990,
-    "priceKrw": 78500,
+    "costKrw": 53750,
+    "priceKrw": 68600,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10193,8 +10193,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/cable-knit-cotton-v-neck-cardigan/652498.html?dwvar652498_colorname=Cruise%20Olive&cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 5599,
-        "costKrw": 61990,
-        "priceKrw": 78500
+        "costKrw": 53750,
+        "priceKrw": 68600
       }
     ]
   },
@@ -10211,8 +10211,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5950,
-    "costKrw": 65500,
-    "priceKrw": 83000,
+    "costKrw": 57120,
+    "priceKrw": 72900,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10254,8 +10254,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/cotton-v-neck-cardigan/365328.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 5950,
-        "costKrw": 65500,
-        "priceKrw": 83000
+        "costKrw": 57120,
+        "priceKrw": 72900
       }
     ]
   },
@@ -10272,8 +10272,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능. 기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 10899,
-    "costKrw": 114990,
-    "priceKrw": 136900,
+    "costKrw": 104630,
+    "priceKrw": 125600,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10294,6 +10294,7 @@ export const CATALOG: CatalogProduct[] = [
     },
     "officialUrl": "https://www.ralphlauren.ca/kids-baby/hooded-barn-jacket/100028015.html?cgid=kids-baby",
     "sizes": [
+      "12M",
       "18M",
       "24M"
     ],
@@ -10313,8 +10314,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/hooded-barn-jacket/100028015.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 10899,
-        "costKrw": 114990,
-        "priceKrw": 136900
+        "costKrw": 104630,
+        "priceKrw": 125600
       }
     ]
   },
@@ -10331,8 +10332,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 8950,
-    "costKrw": 95500,
-    "priceKrw": 120900,
+    "costKrw": 85920,
+    "priceKrw": 109700,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10373,8 +10374,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cable-cotton-full-zip-sweater/100099247.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 8950,
-        "costKrw": 95500,
-        "priceKrw": 120900
+        "costKrw": 85920,
+        "priceKrw": 109700
       }
     ]
   },
@@ -10391,8 +10392,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 17500,
-    "costKrw": 181000,
-    "priceKrw": 229200,
+    "costKrw": 168000,
+    "priceKrw": 214400,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -10421,22 +10422,6 @@ export const CATALOG: CatalogProduct[] = [
     ],
     "variants": [
       {
-        "color": "Antique Cream",
-        "colorKo": "Antique 크림",
-        "sku": "399277-ANTIQUE-CREAM",
-        "cardImage": "/images/products/polo-polo-bear-cotton-sweater-kids-baby-antique-cream-card.webp",
-        "detailImages": [
-          "/images/products/polo-polo-bear-cotton-sweater-kids-baby-antique-cream.webp",
-          "/images/products/polo-polo-bear-cotton-sweater-kids-baby-antique-cream-2.webp",
-          "/images/products/polo-polo-bear-cotton-sweater-kids-baby-antique-cream-3.webp"
-        ],
-        "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/100108713.html?cgid=kids-baby",
-        "smartstoreUrl": null,
-        "cadCents": 17500,
-        "costKrw": 181000,
-        "priceKrw": 229200
-      },
-      {
         "color": "Nevis",
         "colorKo": "Nevis",
         "sku": "399277-NEVIS",
@@ -10448,8 +10433,68 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/399277.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 17500,
-        "costKrw": 181000,
-        "priceKrw": 229200
+        "costKrw": 168000,
+        "priceKrw": 214400
+      }
+    ]
+  },
+  {
+    "slug": "polo-polo-bear-cotton-sweater-100108713-kids-baby",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Polo Bear Cotton Sweater",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 19000,
+    "costKrw": 182400,
+    "priceKrw": 232800,
+    "krRetailKrw": null,
+    "shippingKrw": 30000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "아이콘이 아이콘을 입었습니다. 1992년에 탄생한 폴로 베어가 랄프 로렌의 성조기 스웨터를 입은 모습을 담은 코튼 니트입니다."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/100108713.html?cgid=kids-baby"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/100108713.html?cgid=kids-baby",
+    "sizes": [
+      "3M",
+      "6M",
+      "9M",
+      "12M",
+      "18M",
+      "24M"
+    ],
+    "variants": [
+      {
+        "color": "Antique Cream",
+        "colorKo": "Antique 크림",
+        "sku": "100108713-ANTIQUE-CREAM",
+        "cardImage": "/images/products/polo-polo-bear-cotton-sweater-100108713-kids-baby-antique-cream-card.webp",
+        "detailImages": [
+          "/images/products/polo-polo-bear-cotton-sweater-100108713-kids-baby-antique-cream.webp",
+          "/images/products/polo-polo-bear-cotton-sweater-100108713-kids-baby-antique-cream-2.webp",
+          "/images/products/polo-polo-bear-cotton-sweater-100108713-kids-baby-antique-cream-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-cotton-sweater/100108713.html?cgid=kids-baby",
+        "smartstoreUrl": null,
+        "cadCents": 19000,
+        "costKrw": 182400,
+        "priceKrw": 232800
       }
     ]
   },
@@ -10466,8 +10511,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 18500,
-    "costKrw": 191000,
-    "priceKrw": 241800,
+    "costKrw": 177600,
+    "priceKrw": 226700,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -10503,8 +10548,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/polo-bear-sweater/100093643.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 18500,
-        "costKrw": 191000,
-        "priceKrw": 241800
+        "costKrw": 177600,
+        "priceKrw": 226700
       }
     ]
   },
@@ -10521,8 +10566,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 10899,
-    "costKrw": 114990,
-    "priceKrw": 136900,
+    "costKrw": 104630,
+    "priceKrw": 125600,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10564,8 +10609,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/the-colden-packable-quilted-jacket/100096547.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 10899,
-        "costKrw": 114990,
-        "priceKrw": 136900
+        "costKrw": 104630,
+        "priceKrw": 125600
       }
     ]
   },
@@ -10582,8 +10627,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 14599,
-    "costKrw": 151990,
-    "priceKrw": 181000,
+    "costKrw": 140150,
+    "priceKrw": 168200,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10624,8 +10669,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-baby/the-gorham-down-hooded-jacket/100045159.html?cgid=kids-baby",
         "smartstoreUrl": null,
         "cadCents": 14599,
-        "costKrw": 151990,
-        "priceKrw": 181000
+        "costKrw": 140150,
+        "priceKrw": 168200
       }
     ]
   },
@@ -10642,8 +10687,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
-    "costKrw": 101000,
-    "priceKrw": 127900,
+    "costKrw": 91200,
+    "priceKrw": 116400,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10682,8 +10727,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-polo-sweater/100047108.html?dwvar100047108_colorname=Clubhouse%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       }
     ]
   },
@@ -10700,8 +10745,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7399,
-    "costKrw": 79990,
-    "priceKrw": 101300,
+    "costKrw": 71030,
+    "priceKrw": 90700,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10742,8 +10787,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-quarter-zip-sweater/628600.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 7399,
-        "costKrw": 79990,
-        "priceKrw": 101300
+        "costKrw": 71030,
+        "priceKrw": 90700
       }
     ]
   },
@@ -10760,8 +10805,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
-    "costKrw": 101000,
-    "priceKrw": 127900,
+    "costKrw": 91200,
+    "priceKrw": 116400,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -10802,8 +10847,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Andover Heather",
@@ -10820,8 +10865,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Dusty Azure",
@@ -10838,8 +10883,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Old Royal",
@@ -10853,8 +10898,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Outback Green Pink",
@@ -10869,8 +10914,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Polo Black",
@@ -10887,8 +10932,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "RL Navy",
@@ -10905,8 +10950,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Stucco Pink",
@@ -10921,8 +10966,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Tan Heather",
@@ -10939,8 +10984,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Varsity Orange",
@@ -10957,8 +11002,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Verano Green",
@@ -10972,8 +11017,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater/616515.html?dwvar616515_colorname=Andover%20Cream&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       }
     ]
   },
@@ -10990,8 +11035,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7950,
-    "costKrw": 85500,
-    "priceKrw": 108300,
+    "costKrw": 76320,
+    "priceKrw": 97400,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11029,8 +11074,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-sweater-vest/571232.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 7950,
-        "costKrw": 85500,
-        "priceKrw": 108300
+        "costKrw": 76320,
+        "priceKrw": 97400
       }
     ]
   },
@@ -11047,8 +11092,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 7099,
-    "costKrw": 76990,
-    "priceKrw": 97500,
+    "costKrw": 68150,
+    "priceKrw": 87000,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11089,8 +11134,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/cable-knit-cotton-v-neck-cardigan/652399.html?dwvar652399_colorname=Cruise%20Olive&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 7099,
-        "costKrw": 76990,
-        "priceKrw": 97500
+        "costKrw": 68150,
+        "priceKrw": 87000
       }
     ]
   },
@@ -11107,8 +11152,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Ralph Lauren",
     "cadCents": 24399,
-    "costKrw": 249990,
-    "priceKrw": 316500,
+    "costKrw": 234230,
+    "priceKrw": 298900,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -11148,8 +11193,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/down-parka/100085589.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 24399,
-        "costKrw": 249990,
-        "priceKrw": 316500
+        "costKrw": 234230,
+        "priceKrw": 298900
       }
     ]
   },
@@ -11166,8 +11211,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5399,
-    "costKrw": 59990,
-    "priceKrw": 76000,
+    "costKrw": 51830,
+    "priceKrw": 66200,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11209,8 +11254,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/fleece-collared-sweatshirt/100031253.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 5399,
-        "costKrw": 59990,
-        "priceKrw": 76000
+        "costKrw": 51830,
+        "priceKrw": 66200
       }
     ]
   },
@@ -11227,8 +11272,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 13899,
-    "costKrw": 144990,
-    "priceKrw": 172700,
+    "costKrw": 133430,
+    "priceKrw": 160100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11272,8 +11317,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/hooded-barn-jacket/100027907.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 13899,
-        "costKrw": 144990,
-        "priceKrw": 172700
+        "costKrw": 133430,
+        "priceKrw": 160100
       }
     ]
   },
@@ -11290,8 +11335,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 11000,
-    "costKrw": 116000,
-    "priceKrw": 146900,
+    "costKrw": 105600,
+    "priceKrw": 134800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11332,8 +11377,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/polo-bear-cable-cotton-full-zip-sweater/100099149.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 11000,
-        "costKrw": 116000,
-        "priceKrw": 146900
+        "costKrw": 105600,
+        "priceKrw": 134800
       }
     ]
   },
@@ -11350,8 +11395,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9850,
-    "costKrw": 104500,
-    "priceKrw": 132300,
+    "costKrw": 94560,
+    "priceKrw": 120700,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11389,8 +11434,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/striped-cable-knit-cotton-sweater/100108636.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9850,
-        "costKrw": 104500,
-        "priceKrw": 132300
+        "costKrw": 94560,
+        "priceKrw": 120700
       },
       {
         "color": "Newport Navy Multi",
@@ -11404,8 +11449,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/striped-cable-knit-cotton-sweater/100108693.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 9850,
-        "costKrw": 104500,
-        "priceKrw": 132300
+        "costKrw": 94560,
+        "priceKrw": 120700
       }
     ]
   },
@@ -11422,8 +11467,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 13899,
-    "costKrw": 144990,
-    "priceKrw": 172700,
+    "costKrw": 133430,
+    "priceKrw": 160100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11464,8 +11509,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-colden-packable-quilted-jacket/100085381.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 13899,
-        "costKrw": 144990,
-        "priceKrw": 172700
+        "costKrw": 133430,
+        "priceKrw": 160100
       }
     ]
   },
@@ -11482,8 +11527,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.650 fill power.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 13899,
-    "costKrw": 144990,
-    "priceKrw": 172700,
+    "costKrw": 133430,
+    "priceKrw": 160100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11526,8 +11571,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-gorham-down-vest/100045157.html?dwvar100045157_colorname=Newport%20Navy&cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 13899,
-        "costKrw": 144990,
-        "priceKrw": 172700
+        "costKrw": 133430,
+        "priceKrw": 160100
       }
     ]
   },
@@ -11544,8 +11589,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 16500,
-    "costKrw": 171000,
-    "priceKrw": 216500,
+    "costKrw": 158400,
+    "priceKrw": 202200,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -11587,8 +11632,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-boys/the-iconic-flag-sweater/444545.html?cgid=kids-boys",
         "smartstoreUrl": null,
         "cadCents": 16500,
-        "costKrw": 171000,
-        "priceKrw": 216500
+        "costKrw": 158400,
+        "priceKrw": 202200
       }
     ]
   },
@@ -11605,8 +11650,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 19000,
-    "costKrw": 196000,
-    "priceKrw": 248200,
+    "costKrw": 182400,
+    "priceKrw": 232800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -11644,8 +11689,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-cotton-sweater-and-skirt/100108547.html?cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 19000,
-        "costKrw": 196000,
-        "priceKrw": 248200
+        "costKrw": 182400,
+        "priceKrw": 232800
       }
     ]
   },
@@ -11662,8 +11707,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
-    "costKrw": 101000,
-    "priceKrw": 127900,
+    "costKrw": 91200,
+    "priceKrw": 116400,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11704,8 +11749,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-sweater/652138.html?dwvar652138_colorname=Warm%20White&cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       }
     ]
   },
@@ -11722,8 +11767,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
-    "costKrw": 101000,
-    "priceKrw": 127900,
+    "costKrw": 91200,
+    "priceKrw": 116400,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11762,8 +11807,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/cable-knit-cotton-v-neck-sweater/100080074.html?cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       }
     ]
   },
@@ -11780,8 +11825,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.650 fill power.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 24399,
-    "costKrw": 249990,
-    "priceKrw": 297700,
+    "costKrw": 234230,
+    "priceKrw": 281000,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -11824,8 +11869,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/cotton-corduroy-down-jacket/100058800.html?cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 24399,
-        "costKrw": 249990,
-        "priceKrw": 297700
+        "costKrw": 234230,
+        "priceKrw": 281000
       }
     ]
   },
@@ -11842,8 +11887,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 8950,
-    "costKrw": 95500,
-    "priceKrw": 120900,
+    "costKrw": 85920,
+    "priceKrw": 109700,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11882,8 +11927,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/fleece-full-zip-hoodie/100062851.html?cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 8950,
-        "costKrw": 95500,
-        "priceKrw": 120900
+        "costKrw": 85920,
+        "priceKrw": 109700
       }
     ]
   },
@@ -11900,8 +11945,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 43000,
-    "costKrw": 436000,
-    "priceKrw": 519100,
+    "costKrw": 412800,
+    "priceKrw": 495200,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -11940,8 +11985,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/knit-hooded-toggle-coat/100109399.html?cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 43000,
-        "costKrw": 436000,
-        "priceKrw": 519100
+        "costKrw": 412800,
+        "priceKrw": 495200
       }
     ]
   },
@@ -11958,8 +12003,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 8950,
-    "costKrw": 95500,
-    "priceKrw": 120900,
+    "costKrw": 85920,
+    "priceKrw": 109700,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -11986,22 +12031,6 @@ export const CATALOG: CatalogProduct[] = [
     ],
     "variants": [
       {
-        "color": "Outback Green",
-        "colorKo": "Outback 그린",
-        "sku": "411539-OUTBACK-GREEN",
-        "cardImage": "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-outback-green-card.webp",
-        "detailImages": [
-          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-outback-green.webp",
-          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-outback-green-2.webp",
-          "/images/products/polo-mini-cable-cotton-cardigan-kids-girls-outback-green-3.webp"
-        ],
-        "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls",
-        "smartstoreUrl": null,
-        "cadCents": 8950,
-        "costKrw": 95500,
-        "priceKrw": 120900
-      },
-      {
         "color": "Polo Black",
         "colorKo": "폴로 블랙",
         "sku": "411539-POLO-BLACK",
@@ -12016,8 +12045,72 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/411539.html?dwvar411539_colorname=Polo%20Black&cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 8950,
-        "costKrw": 95500,
-        "priceKrw": 120900
+        "costKrw": 85920,
+        "priceKrw": 109700
+      }
+    ]
+  },
+  {
+    "slug": "polo-mini-cable-cotton-cardigan-658170-kids-girls",
+    "brand": "Polo Ralph Lauren",
+    "brandSlug": "polo",
+    "name": "Mini-Cable Cotton Cardigan",
+    "gender": "kids",
+    "category": "top",
+    "originCountry": null,
+    "originNote": null,
+    "material": null,
+    "care": null,
+    "manufacturer": "Ralph Lauren",
+    "cadCents": 6500,
+    "costKrw": 62400,
+    "priceKrw": 79700,
+    "krRetailKrw": null,
+    "shippingKrw": 19000,
+    "smartstoreUrl": null,
+    "details": {
+      "description": null,
+      "productTip": null,
+      "fit": null,
+      "groups": [
+        {
+          "label": "디테일",
+          "values": [
+            "미디엄 웨이트 코밍 코튼으로 만든 카디건으로, 사계절 내내 귀엽게 걸치기 좋습니다."
+          ]
+        }
+      ],
+      "sourceUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls"
+    },
+    "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls",
+    "sizes": [
+      "2T",
+      "3T",
+      "4",
+      "5",
+      "6",
+      "6X",
+      "S (7)",
+      "M (8/10)",
+      "L (12/14)",
+      "XL (16)"
+    ],
+    "variants": [
+      {
+        "color": "Outback Green",
+        "colorKo": "Outback 그린",
+        "sku": "658170-OUTBACK-GREEN",
+        "cardImage": "/images/products/polo-mini-cable-cotton-cardigan-658170-kids-girls-outback-green-card.webp",
+        "detailImages": [
+          "/images/products/polo-mini-cable-cotton-cardigan-658170-kids-girls-outback-green.webp",
+          "/images/products/polo-mini-cable-cotton-cardigan-658170-kids-girls-outback-green-2.webp",
+          "/images/products/polo-mini-cable-cotton-cardigan-658170-kids-girls-outback-green-3.webp"
+        ],
+        "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-cardigan/658170.html?cgid=kids-girls",
+        "smartstoreUrl": null,
+        "cadCents": 6500,
+        "costKrw": 62400,
+        "priceKrw": 79700
       }
     ]
   },
@@ -12034,8 +12127,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 5399,
-    "costKrw": 59990,
-    "priceKrw": 76000,
+    "costKrw": 51830,
+    "priceKrw": 66200,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -12073,8 +12166,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/mini-cable-cotton-polo-sweater/662094.html?dwvar662094_colorname=Carson%20Blue&cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 5399,
-        "costKrw": 59990,
-        "priceKrw": 76000
+        "costKrw": 51830,
+        "priceKrw": 66200
       }
     ]
   },
@@ -12091,8 +12184,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 23500,
-    "costKrw": 241000,
-    "priceKrw": 287000,
+    "costKrw": 225600,
+    "priceKrw": 270700,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -12140,8 +12233,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/p-layer-1-utility-jacket/628601.html?cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 23500,
-        "costKrw": 241000,
-        "priceKrw": 287000
+        "costKrw": 225600,
+        "priceKrw": 270700
       }
     ]
   },
@@ -12158,8 +12251,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 9500,
-    "costKrw": 101000,
-    "priceKrw": 127900,
+    "costKrw": 91200,
+    "priceKrw": 116400,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -12200,8 +12293,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/656158.html?cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       },
       {
         "color": "Moss Agate",
@@ -12215,8 +12308,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/kids-girls/polo-bear-mini-cable-cotton-cardigan/100099513.html?cgid=kids-girls",
         "smartstoreUrl": null,
         "cadCents": 9500,
-        "costKrw": 101000,
-        "priceKrw": 127900
+        "costKrw": 91200,
+        "priceKrw": 116400
       }
     ]
   },
@@ -12233,8 +12326,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 52800,
-    "costKrw": 534000,
-    "priceKrw": 676000,
+    "costKrw": 506880,
+    "priceKrw": 646800,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -12279,8 +12372,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/aran-knit-wool-alpaca-full-zip-sweater/100107348.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 52800,
-        "costKrw": 534000,
-        "priceKrw": 676000
+        "costKrw": 506880,
+        "priceKrw": 646800
       }
     ]
   },
@@ -12297,8 +12390,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 24800,
-    "costKrw": 254000,
-    "priceKrw": 302400,
+    "costKrw": 238080,
+    "priceKrw": 285600,
     "krRetailKrw": 369000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -12342,8 +12435,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       },
       {
         "color": "Classic Blue",
@@ -12360,8 +12453,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       },
       {
         "color": "Khaki",
@@ -12378,8 +12471,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       },
       {
         "color": "RL Black",
@@ -12396,8 +12489,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       },
       {
         "color": "Refined Navy",
@@ -12414,8 +12507,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/bi-swing-jacket/1594.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       }
     ]
   },
@@ -12432,8 +12525,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 22800,
-    "costKrw": 234000,
-    "priceKrw": 296300,
+    "costKrw": 218880,
+    "priceKrw": 279300,
     "krRetailKrw": 329000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -12499,8 +12592,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "Fawn Grey Heather",
@@ -12518,8 +12611,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "Hunter Navy",
@@ -12536,8 +12629,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       }
     ]
   },
@@ -12554,8 +12647,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 22800,
-    "costKrw": 234000,
-    "priceKrw": 296300,
+    "costKrw": 218880,
+    "priceKrw": 279300,
     "krRetailKrw": 349000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -12622,8 +12715,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "Hunter Navy",
@@ -12640,8 +12733,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       }
     ]
   },
@@ -12658,8 +12751,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 19800,
-    "costKrw": 204000,
-    "priceKrw": 258300,
+    "costKrw": 190080,
+    "priceKrw": 240600,
     "krRetailKrw": 279000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -12724,8 +12817,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 240600
       },
       {
         "color": "Fawn Grey Heather",
@@ -12742,8 +12835,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 240600
       },
       {
         "color": "Hunter Navy",
@@ -12760,8 +12853,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 240600
       },
       {
         "color": "Polo Black",
@@ -12778,8 +12871,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 240600
       }
     ]
   },
@@ -12796,8 +12889,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 19800,
-    "costKrw": 204000,
-    "priceKrw": 258300,
+    "costKrw": 190080,
+    "priceKrw": 242600,
     "krRetailKrw": 329000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -12841,8 +12934,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Blue Borage Heather",
@@ -12859,8 +12952,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Camel Melange",
@@ -12878,8 +12971,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Fawn Grey Heather",
@@ -12896,8 +12989,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Hunter Navy Red",
@@ -12914,8 +13007,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Hunter Navy White",
@@ -12933,8 +13026,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Navy Tourmaline Heather",
@@ -12951,8 +13044,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Polo Black",
@@ -12969,8 +13062,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Wenge Brown Heather",
@@ -12987,8 +13080,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-cotton-quarter-zip-sweater/546351.html?dwvar546351_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       }
     ]
   },
@@ -13005,8 +13098,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 24800,
-    "costKrw": 254000,
-    "priceKrw": 321600,
+    "costKrw": 238080,
+    "priceKrw": 303800,
     "krRetailKrw": 369000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -13049,8 +13142,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 321600
+        "costKrw": 238080,
+        "priceKrw": 303800
       },
       {
         "color": "Andover Cream",
@@ -13068,8 +13161,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 321600
+        "costKrw": 238080,
+        "priceKrw": 303800
       },
       {
         "color": "Blue Borage Heather",
@@ -13086,8 +13179,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 321600
+        "costKrw": 238080,
+        "priceKrw": 303800
       },
       {
         "color": "Camel Melange",
@@ -13104,8 +13197,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 321600
+        "costKrw": 238080,
+        "priceKrw": 303800
       },
       {
         "color": "Fawn Grey Heather",
@@ -13122,8 +13215,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 321600
+        "costKrw": 238080,
+        "priceKrw": 303800
       },
       {
         "color": "Hunter Navy",
@@ -13140,8 +13233,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 321600
+        "costKrw": 238080,
+        "priceKrw": 303800
       },
       {
         "color": "Lodgepole Pine Heather",
@@ -13158,8 +13251,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 321600
+        "costKrw": 238080,
+        "priceKrw": 303800
       },
       {
         "color": "Polo Black",
@@ -13176,8 +13269,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/cable-knit-quarter-zip-sweater/625234.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 321600
+        "costKrw": 238080,
+        "priceKrw": 303800
       }
     ]
   },
@@ -13194,8 +13287,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 29800,
-    "costKrw": 304000,
-    "priceKrw": 384900,
+    "costKrw": 286080,
+    "priceKrw": 365100,
     "krRetailKrw": 419000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -13261,8 +13354,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Sea Salt Blue Heather",
@@ -13280,8 +13373,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       }
     ]
   },
@@ -13298,8 +13391,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 26800,
-    "costKrw": 274000,
-    "priceKrw": 346900,
+    "costKrw": 257280,
+    "priceKrw": 327900,
     "krRetailKrw": 369000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -13364,8 +13457,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 26800,
-        "costKrw": 274000,
-        "priceKrw": 346900
+        "costKrw": 257280,
+        "priceKrw": 327900
       },
       {
         "color": "Hunter Navy",
@@ -13382,8 +13475,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 26800,
-        "costKrw": 274000,
-        "priceKrw": 346900
+        "costKrw": 257280,
+        "priceKrw": 327900
       }
     ]
   },
@@ -13400,8 +13493,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 22800,
-    "costKrw": 234000,
-    "priceKrw": 296300,
+    "costKrw": 218880,
+    "priceKrw": 279300,
     "krRetailKrw": 329000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -13466,8 +13559,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "Blue Borage Heather",
@@ -13484,8 +13577,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "Fawn Grey Heather",
@@ -13503,8 +13596,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "Hunter Navy",
@@ -13523,8 +13616,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "Polo Black",
@@ -13542,8 +13635,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       }
     ]
   },
@@ -13560,8 +13653,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 39800,
-    "costKrw": 404000,
-    "priceKrw": 481000,
+    "costKrw": 382080,
+    "priceKrw": 458300,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -13604,8 +13697,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/garment-dyed-twill-jacket/100105667.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 39800,
-        "costKrw": 404000,
-        "priceKrw": 481000
+        "costKrw": 382080,
+        "priceKrw": 458300
       }
     ]
   },
@@ -13622,8 +13715,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 19800,
-    "costKrw": 204000,
-    "priceKrw": 258300,
+    "costKrw": 190080,
+    "priceKrw": 242600,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -13667,8 +13760,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Andover Heather",
@@ -13686,8 +13779,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Blue Hyacinth Heather",
@@ -13704,8 +13797,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Camel Melange",
@@ -13722,8 +13815,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Deck Wash White",
@@ -13740,8 +13833,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Light Walnut Brown",
@@ -13758,8 +13851,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Lodgepole Pine Heather",
@@ -13776,8 +13869,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Merlot Wine Heather",
@@ -13794,8 +13887,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Navy Heather",
@@ -13812,8 +13905,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Nutmeg Brown Heather",
@@ -13830,8 +13923,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Polo Black",
@@ -13848,8 +13941,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       },
       {
         "color": "Wenge Brown Heather",
@@ -13866,8 +13959,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/mesh-knit-cotton-quarter-zip-sweater/100094256.html?dwvar100094256_colorname=Navy%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       }
     ]
   },
@@ -13884,8 +13977,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 42800,
-    "costKrw": 434000,
-    "priceKrw": 516700,
+    "costKrw": 410880,
+    "priceKrw": 492900,
     "krRetailKrw": 699000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -13934,8 +14027,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/polo-ralph-lauren-yankees-velour-jacket/100100554.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 42800,
-        "costKrw": 434000,
-        "priceKrw": 516700
+        "costKrw": 410880,
+        "priceKrw": 492900
       }
     ]
   },
@@ -13952,8 +14045,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 19800,
-    "costKrw": 204000,
-    "priceKrw": 258300,
+    "costKrw": 190080,
+    "priceKrw": 242600,
     "krRetailKrw": 299000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -13996,8 +14089,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-cable-knit-cotton-sweater/100104574.html?dwvar100104574_colorname=Andover%20Cream&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       }
     ]
   },
@@ -14014,8 +14107,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 79800,
-    "costKrw": 804000,
-    "priceKrw": 1017800,
+    "costKrw": 766080,
+    "priceKrw": 798700,
     "krRetailKrw": 899000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -14060,8 +14153,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-cable-knit-sweater-jacket/100103909.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 79800,
-        "costKrw": 804000,
-        "priceKrw": 1017800,
+        "costKrw": 766080,
+        "priceKrw": 798700,
         "modelImages": [
           "/images/products/polo-relaxed-fit-cable-knit-sweater-jacket-men-dark-granite-heather-model-1.webp",
           "/images/products/polo-relaxed-fit-cable-knit-sweater-jacket-men-dark-granite-heather-model-2.webp",
@@ -14088,8 +14181,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 17500,
-    "costKrw": 181000,
-    "priceKrw": 229200,
+    "costKrw": 168000,
+    "priceKrw": 214400,
     "krRetailKrw": 259000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -14132,8 +14225,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-knit-corduroy-polo-shirt/100100228.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 17500,
-        "costKrw": 181000,
-        "priceKrw": 229200
+        "costKrw": 168000,
+        "priceKrw": 214400
       }
     ]
   },
@@ -14150,8 +14243,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 26800,
-    "costKrw": 274000,
-    "priceKrw": 346900,
+    "costKrw": 257280,
+    "priceKrw": 328300,
     "krRetailKrw": 439000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -14195,8 +14288,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/relaxed-fit-wool-cotton-sweater/100103922.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 26800,
-        "costKrw": 274000,
-        "priceKrw": 346900
+        "costKrw": 257280,
+        "priceKrw": 328300
       }
     ]
   },
@@ -14213,8 +14306,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 19800,
-    "costKrw": 204000,
-    "priceKrw": 258300,
+    "costKrw": 190080,
+    "priceKrw": 242600,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -14257,8 +14350,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/rib-knit-cotton-polo-collar-sweater/100110870.html?dwvar100110870_colorname=Camel%20Melange&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       }
     ]
   },
@@ -14275,8 +14368,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 19800,
-    "costKrw": 204000,
-    "priceKrw": 258300,
+    "costKrw": 190080,
+    "priceKrw": 242600,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -14319,8 +14412,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/textured-cotton-polo-collar-sweater/100103914.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       }
     ]
   },
@@ -14337,8 +14430,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Ralph Lauren",
     "cadCents": 39800,
-    "costKrw": 404000,
-    "priceKrw": 481000,
+    "costKrw": 382080,
+    "priceKrw": 458300,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -14383,8 +14476,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/the-beaton-quilted-jacket/625555.html?cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 39800,
-        "costKrw": 404000,
-        "priceKrw": 481000
+        "costKrw": 382080,
+        "priceKrw": 458300
       }
     ]
   },
@@ -14401,8 +14494,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 29800,
-    "costKrw": 304000,
-    "priceKrw": 384900,
+    "costKrw": 286080,
+    "priceKrw": 365100,
     "krRetailKrw": 419000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -14446,8 +14539,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Cinnamon Brown Heather",
@@ -14464,8 +14557,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Crouton Tan Heather",
@@ -14483,8 +14576,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Fawn Grey Heather",
@@ -14501,8 +14594,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Hunter Navy",
@@ -14520,8 +14613,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Light Coronet Purple Heat",
@@ -14538,8 +14631,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Lodgepole Pine Heather",
@@ -14558,8 +14651,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Polo Black",
@@ -14577,8 +14670,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/men-clothing/wool-quarter-zip-sweater/625233.html?dwvar625233_colorname=Fawn%20Grey%20Heather&cgid=men-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       }
     ]
   },
@@ -14595,8 +14688,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 39800,
-    "costKrw": 404000,
-    "priceKrw": 511400,
+    "costKrw": 382080,
+    "priceKrw": 405000,
     "krRetailKrw": 499000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -14641,8 +14734,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-wool-cashmere-half-zip-sweater/100058330.html?cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 39800,
-        "costKrw": 404000,
-        "priceKrw": 511400,
+        "costKrw": 382080,
+        "priceKrw": 405000,
         "modelImages": [
           "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-1.webp",
           "/images/products/polo-cable-wool-cashmere-half-zip-sweater-women-authentic-cream-model-2.webp",
@@ -14671,8 +14764,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 64800,
-    "costKrw": 654000,
-    "priceKrw": 827900,
+    "costKrw": 622080,
+    "priceKrw": 793800,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -14717,8 +14810,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-cashmere-crewneck-cardigan/648888.html?dwvar648888_colorname=Flannel%20Grey%20Heather&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 64800,
-        "costKrw": 654000,
-        "priceKrw": 827900
+        "costKrw": 622080,
+        "priceKrw": 793800
       }
     ]
   },
@@ -14735,8 +14828,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 29800,
-    "costKrw": 304000,
-    "priceKrw": 384900,
+    "costKrw": 286080,
+    "priceKrw": 365100,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -14803,8 +14896,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900,
+        "costKrw": 286080,
+        "priceKrw": 365100,
         "modelImages": [
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-carmel-pink-model-1.webp",
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-carmel-pink-model-2.webp",
@@ -14831,8 +14924,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "New Litchfield Blue",
@@ -14850,8 +14943,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900,
+        "costKrw": 286080,
+        "priceKrw": 365100,
         "modelImages": [
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-new-litchfield-blue-model-1.webp",
           "/images/products/polo-cable-knit-cotton-crewneck-cardigan-women-new-litchfield-blue-model-2.webp",
@@ -14878,8 +14971,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "White",
@@ -14896,8 +14989,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       }
     ]
   },
@@ -14914,8 +15007,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 21800,
-    "costKrw": 224000,
-    "priceKrw": 283600,
+    "costKrw": 209280,
+    "priceKrw": 240600,
     "krRetailKrw": 279000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -14981,8 +15074,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 21800,
-        "costKrw": 224000,
-        "priceKrw": 283600
+        "costKrw": 209280,
+        "priceKrw": 240600
       },
       {
         "color": "Fawn Grey Heather",
@@ -15000,8 +15093,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 21800,
-        "costKrw": 224000,
-        "priceKrw": 283600
+        "costKrw": 209280,
+        "priceKrw": 240600
       },
       {
         "color": "Hunter Navy",
@@ -15019,8 +15112,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 21800,
-        "costKrw": 224000,
-        "priceKrw": 283600,
+        "costKrw": 209280,
+        "priceKrw": 240600,
         "modelImages": [
           "/images/products/polo-cable-knit-cotton-crewneck-sweater-women-hunter-navy-model-1.webp",
           "/images/products/polo-cable-knit-cotton-crewneck-sweater-women-hunter-navy-model-2.webp",
@@ -15046,8 +15139,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 21800,
-        "costKrw": 224000,
-        "priceKrw": 283600
+        "costKrw": 209280,
+        "priceKrw": 240600
       },
       {
         "color": "Polo Black / White",
@@ -15064,8 +15157,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 21800,
-        "costKrw": 224000,
-        "priceKrw": 283600
+        "costKrw": 209280,
+        "priceKrw": 240600
       },
       {
         "color": "cream",
@@ -15083,8 +15176,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 21800,
-        "costKrw": 224000,
-        "priceKrw": 283600
+        "costKrw": 209280,
+        "priceKrw": 240600
       },
       {
         "color": "white",
@@ -15101,8 +15194,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 21800,
-        "costKrw": 224000,
-        "priceKrw": 283600
+        "costKrw": 209280,
+        "priceKrw": 240600
       }
     ]
   },
@@ -15119,10 +15212,10 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 32800,
-    "costKrw": 334000,
-    "priceKrw": 422800,
+    "costKrw": 314880,
+    "priceKrw": 376400,
     "krRetailKrw": 419000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
       "description": null,
@@ -15186,8 +15279,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 32800,
-        "costKrw": 334000,
-        "priceKrw": 422800,
+        "costKrw": 314880,
+        "priceKrw": 376400,
         "modelImages": [
           "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-1.webp",
           "/images/products/polo-cable-knit-cotton-quarter-zip-sweater-women-hunter-navy-model-2.webp",
@@ -15217,8 +15310,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 32800,
-        "costKrw": 334000,
-        "priceKrw": 422800
+        "costKrw": 314880,
+        "priceKrw": 376400
       }
     ]
   },
@@ -15235,8 +15328,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 22800,
-    "costKrw": 234000,
-    "priceKrw": 296300,
+    "costKrw": 218880,
+    "priceKrw": 279300,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -15281,8 +15374,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "Fall Yellow",
@@ -15299,8 +15392,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "Newport Navy",
@@ -15318,8 +15411,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "RL Red",
@@ -15336,8 +15429,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       },
       {
         "color": "White",
@@ -15355,8 +15448,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-polo-shirt/658724.html?dwvar658724_colorname=RL%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       }
     ]
   },
@@ -15373,10 +15466,10 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 34800,
-    "costKrw": 354000,
-    "priceKrw": 448200,
+    "costKrw": 334080,
+    "priceKrw": 395800,
     "krRetailKrw": 439000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
       "description": null,
@@ -15419,8 +15512,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200,
+        "costKrw": 334080,
+        "priceKrw": 395800,
         "modelImages": [
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-authentic-cream-model-2.webp",
@@ -15448,8 +15541,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200,
+        "costKrw": 334080,
+        "priceKrw": 395800,
         "modelImages": [
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-cedar-heather-model-2.webp",
@@ -15480,8 +15573,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200,
+        "costKrw": 334080,
+        "priceKrw": 395800,
         "modelImages": [
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-collection-camel-melange-model-2.webp",
@@ -15512,8 +15605,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200
+        "costKrw": 334080,
+        "priceKrw": 395800
       },
       {
         "color": "Damson Melange",
@@ -15530,8 +15623,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200
+        "costKrw": 334080,
+        "priceKrw": 395800
       },
       {
         "color": "Dockside Blue Heather",
@@ -15548,8 +15641,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200
+        "costKrw": 334080,
+        "priceKrw": 395800
       },
       {
         "color": "Flannel Grey Heather",
@@ -15567,8 +15660,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200,
+        "costKrw": 334080,
+        "priceKrw": 395800,
         "modelImages": [
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-flannel-grey-heather-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-cardigan-women-flannel-grey-heather-model-2.webp"
@@ -15594,8 +15687,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200
+        "costKrw": 334080,
+        "priceKrw": 395800
       },
       {
         "color": "Polo Black",
@@ -15613,8 +15706,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200
+        "costKrw": 334080,
+        "priceKrw": 395800
       },
       {
         "color": "University Red",
@@ -15631,8 +15724,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-cardigan/100058271.html?dwvar100058271_colorname=University%20Red&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 34800,
-        "costKrw": 354000,
-        "priceKrw": 448200
+        "costKrw": 334080,
+        "priceKrw": 395800
       }
     ]
   },
@@ -15649,10 +15742,10 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 39800,
-    "costKrw": 404000,
-    "priceKrw": 511400,
+    "costKrw": 382080,
+    "priceKrw": 415200,
     "krRetailKrw": 459000,
-    "shippingKrw": 79000,
+    "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
       "description": null,
@@ -15717,8 +15810,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 39800,
-        "costKrw": 404000,
-        "priceKrw": 511400,
+        "costKrw": 382080,
+        "priceKrw": 415200,
         "modelImages": [
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-authentic-cream-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-authentic-cream-model-2.webp",
@@ -15745,8 +15838,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 39800,
-        "costKrw": 404000,
-        "priceKrw": 511400
+        "costKrw": 382080,
+        "priceKrw": 415200
       },
       {
         "color": "Flannel Grey Heather",
@@ -15763,8 +15856,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 39800,
-        "costKrw": 404000,
-        "priceKrw": 511400,
+        "costKrw": 382080,
+        "priceKrw": 415200,
         "modelImages": [
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-flannel-grey-heather-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-polo-sweater-women-flannel-grey-heather-model-2.webp",
@@ -15790,8 +15883,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 79800,
-    "costKrw": 804000,
-    "priceKrw": 957200,
+    "costKrw": 766080,
+    "priceKrw": 798700,
     "krRetailKrw": 899000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -15837,8 +15930,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-snapped-jacket/100095962.html?cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 79800,
-        "costKrw": 804000,
-        "priceKrw": 957200
+        "costKrw": 766080,
+        "priceKrw": 798700
       }
     ]
   },
@@ -15855,8 +15948,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 29800,
-    "costKrw": 304000,
-    "priceKrw": 384900,
+    "costKrw": 286080,
+    "priceKrw": 304500,
     "krRetailKrw": 319000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -15922,8 +16015,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 304500
       },
       {
         "color": "Hunter Navy",
@@ -15940,8 +16033,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 304500
       },
       {
         "color": "New Litchfield Blue",
@@ -15958,8 +16051,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 304500
       }
     ]
   },
@@ -15976,8 +16069,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 29800,
-    "costKrw": 304000,
-    "priceKrw": 384900,
+    "costKrw": 286080,
+    "priceKrw": 365100,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -16021,8 +16114,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Cream",
@@ -16039,8 +16132,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900,
+        "costKrw": 286080,
+        "priceKrw": 365100,
         "modelImages": [
           "/images/products/polo-cable-knit-wool-cashmere-v-neck-sweater-women-cream-model-1.webp",
           "/images/products/polo-cable-knit-wool-cashmere-v-neck-sweater-women-cream-model-2.webp"
@@ -16064,8 +16157,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "New Litchfield Blue",
@@ -16082,8 +16175,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       },
       {
         "color": "Polo Black",
@@ -16100,8 +16193,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cable-knit-wool-cashmere-v-neck-sweater/648896.html?dwvar648896_colorname=New%20Litchfield%20Blue&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 29800,
-        "costKrw": 304000,
-        "priceKrw": 384900
+        "costKrw": 286080,
+        "priceKrw": 365100
       }
     ]
   },
@@ -16118,8 +16211,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 79800,
-    "costKrw": 804000,
-    "priceKrw": 1017800,
+    "costKrw": 766080,
+    "priceKrw": 890000,
     "krRetailKrw": 999000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -16163,8 +16256,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/cashmere-v-neck-cardigan/100102780.html?cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 79800,
-        "costKrw": 804000,
-        "priceKrw": 1017800
+        "costKrw": 766080,
+        "priceKrw": 890000
       }
     ]
   },
@@ -16181,8 +16274,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 21900,
-    "costKrw": 225000,
-    "priceKrw": 284900,
+    "costKrw": 210240,
+    "priceKrw": 240600,
     "krRetailKrw": 279000,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -16228,8 +16321,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/mini-cable-short-sleeve-henley-sweater/100087725.html?dwvar100087725_colorname=Hunter%20Navy&cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 21900,
-        "costKrw": 225000,
-        "priceKrw": 284900
+        "costKrw": 210240,
+        "priceKrw": 240600
       }
     ]
   },
@@ -16246,8 +16339,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 52800,
-    "costKrw": 534000,
-    "priceKrw": 676000,
+    "costKrw": 506880,
+    "priceKrw": 646800,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -16293,8 +16386,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/polo-bear-wool-cashmere-sweater/100087723.html?cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 52800,
-        "costKrw": 534000,
-        "priceKrw": 676000,
+        "costKrw": 506880,
+        "priceKrw": 646800,
         "modelImages": [
           "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-1.webp",
           "/images/products/polo-polo-bear-wool-cashmere-sweater-women-gray-heather-model-2.webp",
@@ -16322,8 +16415,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Ralph Lauren",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 220300,
+    "costKrw": 161280,
+    "priceKrw": 205800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -16378,8 +16471,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       }
     ]
   },
@@ -16396,8 +16489,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 19800,
-    "costKrw": 204000,
-    "priceKrw": 258300,
+    "costKrw": 190080,
+    "priceKrw": 242600,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -16461,8 +16554,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 258300
+        "costKrw": 190080,
+        "priceKrw": 242600
       }
     ]
   },
@@ -16479,8 +16572,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 또는 드라이클리닝.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 64800,
-    "costKrw": 654000,
-    "priceKrw": 827900,
+    "costKrw": 622080,
+    "priceKrw": 696000,
     "krRetailKrw": 799000,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -16525,8 +16618,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/striped-wool-blend-rugby-sweater/100087697.html?cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 64800,
-        "costKrw": 654000,
-        "priceKrw": 827900
+        "costKrw": 622080,
+        "priceKrw": 696000
       }
     ]
   },
@@ -16543,8 +16636,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능.",
     "manufacturer": "Ralph Lauren",
     "cadCents": 39800,
-    "costKrw": 404000,
-    "priceKrw": 481000,
+    "costKrw": 382080,
+    "priceKrw": 458300,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -16590,8 +16683,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.ralphlauren.ca/women-clothing/water-resistant-packable-hooded-jacket/100029516.html?cgid=women-clothing",
         "smartstoreUrl": null,
         "cadCents": 39800,
-        "costKrw": 404000,
-        "priceKrw": 481000
+        "costKrw": 382080,
+        "priceKrw": 458300
       }
     ]
   },
@@ -16608,8 +16701,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 5900,
-    "costKrw": 65000,
-    "priceKrw": 77400,
+    "costKrw": 56640,
+    "priceKrw": 68000,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -16664,8 +16757,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/adapted-state-track-jacket/nvc0s6az98?fp=1&color=0001",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 77400
+        "costKrw": 56640,
+        "priceKrw": 68000
       }
     ]
   },
@@ -16682,8 +16775,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 22800,
-    "costKrw": 234000,
-    "priceKrw": 296300,
+    "costKrw": 218880,
+    "priceKrw": 279300,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -16743,8 +16836,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 22800,
-        "costKrw": 234000,
-        "priceKrw": 296300
+        "costKrw": 218880,
+        "priceKrw": 279300
       }
     ]
   },
@@ -16761,8 +16854,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 6900,
-    "costKrw": 75000,
-    "priceKrw": 95000,
+    "costKrw": 66240,
+    "priceKrw": 84600,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -16775,14 +16868,16 @@ export const CATALOG: CatalogProduct[] = [
           "label": "특징",
           "values": [
             "미드라이즈, 풀 기장",
-            "몸에서 살짝 떨어지는 편안한 클래식 핏",
-            "인심 31.5\", 키 165–173cm 기준 발목 아래까지 오는 기장",
-            "손 포켓, 한쪽에 작은 소지품용 숨은 포켓",
+            "엉덩이부터 밑단까지 곧게 떨어짐",
+            "발목까지 오는 풀 기장",
+            "Hand pockets with hidden pocket for small items",
             "허리 드로코드로 핏 조절",
-            "밑단 드로코드로 실루엣 조절",
-            "가벼운 Swift 원단",
+            "Hem drawcords let you adjust the look",
+            "Lightweight, Swift Fabric",
             "가벼움",
-            "2방향 스트레치"
+            "2방향 스트레치",
+            "Wear this light colour with confidence. Our white and light colours are lined with sweat-wicking Coolmax® fabric for coverage. The liner adds a thicker feel",
+            "늘어남과 형태 유지를 돕는 라이크라® 섬유 함유"
           ]
         }
       ],
@@ -16817,8 +16912,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Black",
@@ -16837,8 +16932,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Dove Grey",
@@ -16857,8 +16952,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Dreamy Blue",
@@ -16876,8 +16971,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Fog Green",
@@ -16895,8 +16990,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Graphite Grey",
@@ -16914,8 +17009,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Hailstone Grey",
@@ -16933,8 +17028,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Lava Cake",
@@ -16952,8 +17047,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Light Ivory",
@@ -16972,8 +17067,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Nomad",
@@ -16992,8 +17087,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000,
+        "costKrw": 66240,
+        "priceKrw": 84600,
         "modelImages": [
           "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-1.webp",
           "/images/products/lululemon-dance-studio-mid-rise-pant-regular-nomad-model-2.webp",
@@ -17022,8 +17117,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "True Navy",
@@ -17041,8 +17136,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Wacky Khaki",
@@ -17061,8 +17156,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "Warm Ash Grey",
@@ -17080,8 +17175,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       },
       {
         "color": "White",
@@ -17100,8 +17195,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/dance-studio-pant-mr-reg/otn3hu9suf?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 6900,
-        "costKrw": 75000,
-        "priceKrw": 95000
+        "costKrw": 66240,
+        "priceKrw": 84600
       }
     ]
   },
@@ -17118,10 +17213,10 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 15800,
-    "costKrw": 164000,
-    "priceKrw": 207600,
+    "costKrw": 151680,
+    "priceKrw": 193600,
     "krRetailKrw": null,
-    "shippingKrw": 30000,
+    "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
       "description": null,
@@ -17179,8 +17274,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/daydrift-low-ex-wide-leg-trouser-regular-herring/isro2smliz?color=82018",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Scattered Herringbone Mahogany Muse Pinecone",
@@ -17199,8 +17294,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/daydrift-low-ex-wide-leg-trouser-regular-herring/isro2smliz?color=82018",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600,
+        "costKrw": 151680,
+        "priceKrw": 193600,
         "modelImages": [
           "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-1.webp",
           "/images/products/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone-scattered-herringbone-mahogany-muse-pinecone-model-2.webp",
@@ -17227,8 +17322,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 14800,
-    "costKrw": 154000,
-    "priceKrw": 183400,
+    "costKrw": 142080,
+    "priceKrw": 170500,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -17288,8 +17383,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 183400,
+        "costKrw": 142080,
+        "priceKrw": 170500,
         "modelImages": [
           "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-1.webp",
           "/images/products/lululemon-define-cropped-hooded-jacket-nulu-black-model-2.webp",
@@ -17321,8 +17416,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 183400
+        "costKrw": 142080,
+        "priceKrw": 170500
       },
       {
         "color": "Icy Taupe Mirror Silver Mirror Silver",
@@ -17342,8 +17437,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 183400
+        "costKrw": 142080,
+        "priceKrw": 170500
       },
       {
         "color": "Mahogany Muse Gold Gold",
@@ -17363,8 +17458,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 183400
+        "costKrw": 142080,
+        "priceKrw": 170500
       },
       {
         "color": "Sassy Sage",
@@ -17383,8 +17478,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 183400
+        "costKrw": 142080,
+        "priceKrw": 170500
       },
       {
         "color": "True Navy",
@@ -17403,8 +17498,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 183400
+        "costKrw": 142080,
+        "priceKrw": 170500
       },
       {
         "color": "True Navy Mirror Silver Mirror Silver",
@@ -17424,8 +17519,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 183400
+        "costKrw": 142080,
+        "priceKrw": 170500
       },
       {
         "color": "White",
@@ -17444,8 +17539,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-cropped-hooded-jacket-nulu/q04l5g0s43?fp=1&color=82358",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 183400
+        "costKrw": 142080,
+        "priceKrw": 170500
       }
     ]
   },
@@ -17462,8 +17557,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 10400,
-    "costKrw": 110000,
-    "priceKrw": 131000,
+    "costKrw": 99840,
+    "priceKrw": 119800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -17524,8 +17619,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Black Gold Gold",
@@ -17545,8 +17640,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Black Mirror Silver Mirror Silver",
@@ -17566,8 +17661,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Bleu Nuit",
@@ -17586,8 +17681,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Blush Quartz Gold Gold",
@@ -17606,8 +17701,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Citrus Sizzle Tone",
@@ -17626,8 +17721,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Cranberry Brown",
@@ -17646,8 +17741,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Dusty Diamond Mirror Silver Mirror Silver",
@@ -17667,8 +17762,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Flamingo Fun Tone",
@@ -17687,8 +17782,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -17707,8 +17802,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Icy Taupe Mirror Silver Mirror Silver",
@@ -17728,8 +17823,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Light Ivory Gold Gold",
@@ -17749,8 +17844,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000,
+        "costKrw": 99840,
+        "priceKrw": 119800,
         "modelImages": [
           "/images/products/lululemon-define-cropped-jacket-nulu-light-ivory-gold-gold-model-1.webp",
           "/images/products/lululemon-define-cropped-jacket-nulu-light-ivory-gold-gold-model-2.webp",
@@ -17779,8 +17874,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Moonlight Floral Multi",
@@ -17799,8 +17894,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Moonlit Green",
@@ -17819,8 +17914,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Pink Pearl",
@@ -17839,8 +17934,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Remixed Marine",
@@ -17859,8 +17954,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Sapphire Sprint",
@@ -17879,8 +17974,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "Sassy Sage",
@@ -17899,8 +17994,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "True Leopard Black Multi",
@@ -17919,8 +18014,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "True Navy",
@@ -17940,8 +18035,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "True Navy Mirror Silver Mirror Silver",
@@ -17961,8 +18056,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       },
       {
         "color": "White",
@@ -17981,8 +18076,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/nulu-cropped-define-jacket/oo2vz3qc01?fp=1&color=79911",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 131000
+        "costKrw": 99840,
+        "priceKrw": 119800
       }
     ]
   },
@@ -17999,8 +18094,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 11900,
-    "costKrw": 125000,
-    "priceKrw": 148900,
+    "costKrw": 114240,
+    "priceKrw": 137100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -18064,8 +18159,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket/vd1eldejjq?fp=1&color=0001",
         "smartstoreUrl": null,
         "cadCents": 11900,
-        "costKrw": 125000,
-        "priceKrw": 148900
+        "costKrw": 114240,
+        "priceKrw": 137100
       }
     ]
   },
@@ -18082,8 +18177,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 7900,
-    "costKrw": 85000,
-    "priceKrw": 101200,
+    "costKrw": 75840,
+    "priceKrw": 91000,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -18144,8 +18239,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Black",
@@ -18164,8 +18259,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200,
+        "costKrw": 75840,
+        "priceKrw": 91000,
         "modelImages": [
           "/images/products/lululemon-define-jacket-nulu-black-model-1.webp",
           "/images/products/lululemon-define-jacket-nulu-black-model-2.webp",
@@ -18195,8 +18290,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Bleu Nuit",
@@ -18215,8 +18310,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Blush Quartz",
@@ -18235,8 +18330,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Burgundy Bay",
@@ -18255,8 +18350,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Cranberry Brown",
@@ -18275,8 +18370,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Dusty Diamond Mirror Silver Mirror Silver",
@@ -18296,8 +18391,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Flamingo Fun Tone",
@@ -18316,8 +18411,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Ivy Grove",
@@ -18336,8 +18431,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Light Ivory Gold Gold",
@@ -18357,8 +18452,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Mahogany Muse Gold Gold",
@@ -18378,8 +18473,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Moonlight Floral Multi",
@@ -18398,8 +18493,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Moonlit Green",
@@ -18418,8 +18513,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Oxford Red",
@@ -18439,8 +18534,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Pink Flare",
@@ -18459,8 +18554,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Pink Pearl Gold Gold",
@@ -18480,8 +18575,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Remixed Marine",
@@ -18500,8 +18595,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Sapphire Sprint",
@@ -18520,8 +18615,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Sequoia",
@@ -18540,8 +18635,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Thawed Camo Black Multi",
@@ -18561,8 +18656,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "True Leopard Black Multi",
@@ -18582,8 +18677,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "True Navy",
@@ -18602,8 +18697,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "True Navy Mirror Silver Mirror Silver",
@@ -18623,8 +18718,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "Walnut Crunch",
@@ -18643,8 +18738,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200
+        "costKrw": 75840,
+        "priceKrw": 91000
       },
       {
         "color": "White",
@@ -18664,8 +18759,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/define-jacket-nulu/hnsjuvo8dn?color=4397&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 101200,
+        "costKrw": 75840,
+        "priceKrw": 91000,
         "modelImages": [
           "/images/products/lululemon-define-jacket-nulu-white-model-1.webp",
           "/images/products/lululemon-define-jacket-nulu-white-model-2.webp",
@@ -18692,8 +18787,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "젖은 천으로 닦기",
     "manufacturer": "lululemon athletica",
     "cadCents": 2800,
-    "costKrw": 34000,
-    "priceKrw": 43100,
+    "costKrw": 26880,
+    "priceKrw": 34300,
     "krRetailKrw": null,
     "shippingKrw": 15000,
     "smartstoreUrl": null,
@@ -18721,8 +18816,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 2800,
-        "costKrw": 34000,
-        "priceKrw": 43100
+        "costKrw": 26880,
+        "priceKrw": 34300
       },
       {
         "color": "French Press / Burnt Caramel",
@@ -18736,8 +18831,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 2800,
-        "costKrw": 34000,
-        "priceKrw": 43100
+        "costKrw": 26880,
+        "priceKrw": 34300
       },
       {
         "color": "Light Ivory / Black",
@@ -18751,8 +18846,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 2800,
-        "costKrw": 34000,
-        "priceKrw": 43100
+        "costKrw": 26880,
+        "priceKrw": 34300
       },
       {
         "color": "Light Ivory / White",
@@ -18766,8 +18861,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 2800,
-        "costKrw": 34000,
-        "priceKrw": 43100
+        "costKrw": 26880,
+        "priceKrw": 34300
       },
       {
         "color": "Lilac Play / White",
@@ -18781,8 +18876,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 2800,
-        "costKrw": 34000,
-        "priceKrw": 43100
+        "costKrw": 26880,
+        "priceKrw": 34300
       },
       {
         "color": "Sweet Sorbet / Pink Pearl",
@@ -18796,8 +18891,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 2800,
-        "costKrw": 34000,
-        "priceKrw": 43100
+        "costKrw": 26880,
+        "priceKrw": 34300
       }
     ]
   },
@@ -18814,8 +18909,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 14800,
-    "costKrw": 154000,
-    "priceKrw": 195000,
+    "costKrw": 142080,
+    "priceKrw": 181300,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -18878,8 +18973,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Bleu Nuit",
@@ -18899,8 +18994,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Dreamy Blue",
@@ -18920,8 +19015,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Dusty Diamond",
@@ -18941,8 +19036,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -18962,8 +19057,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Liquid Fire Black Multi",
@@ -18983,8 +19078,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Mahogany Muse",
@@ -19004,8 +19099,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Moonlit Green",
@@ -19025,8 +19120,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Raspberry Rave",
@@ -19046,8 +19141,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Remixed Marine",
@@ -19067,8 +19162,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Rocket Red",
@@ -19088,8 +19183,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Sassy Sage",
@@ -19109,8 +19204,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Spruce Shadow",
@@ -19130,8 +19225,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "True Navy",
@@ -19151,8 +19246,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/fast-and-free-6-pocket-high-rise-tight-28-updated/lnnniy2ji8?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       }
     ]
   },
@@ -19169,8 +19264,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 19800,
-    "costKrw": 204000,
-    "priceKrw": 242900,
+    "costKrw": 190080,
+    "priceKrw": 228000,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -19223,8 +19318,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/flannel-jacket/fzed06nf3n?color=79451",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 242900
+        "costKrw": 190080,
+        "priceKrw": 228000
       },
       {
         "color": "Heathered Hailstone Grey",
@@ -19243,8 +19338,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/flannel-jacket/fzed06nf3n?color=79451",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 242900
+        "costKrw": 190080,
+        "priceKrw": 228000
       },
       {
         "color": "Heathered Mahogany Muse",
@@ -19263,8 +19358,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/flannel-jacket/fzed06nf3n?color=79451",
         "smartstoreUrl": null,
         "cadCents": 19800,
-        "costKrw": 204000,
-        "priceKrw": 242900
+        "costKrw": 190080,
+        "priceKrw": 228000
       }
     ]
   },
@@ -19281,8 +19376,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 220300,
+    "costKrw": 161280,
+    "priceKrw": 205800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -19335,8 +19430,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/flannel-mid-rise-pant/okkbo5gxvh?color=79451",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Heathered Hailstone Grey",
@@ -19356,8 +19451,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/flannel-mid-rise-pant/okkbo5gxvh?color=79451",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       }
     ]
   },
@@ -19374,8 +19469,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 7400,
-    "costKrw": 80000,
-    "priceKrw": 101300,
+    "costKrw": 71040,
+    "priceKrw": 90700,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -19387,7 +19482,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "특징",
           "values": [
-            "라이트 서포트, A–C컵",
+            "Intended to provide support for A-C cups",
             "저강도 운동용",
             "본딩 밑밴드 — 조이거나 파고들거나 말려 올라가지 않음",
             "탈착식 컵을 넣을 수 있는 포켓",
@@ -19424,8 +19519,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "Cranberry Brown",
@@ -19442,8 +19537,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "Dusty Diamond",
@@ -19460,8 +19555,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -19478,8 +19573,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "Mahogany Muse",
@@ -19496,8 +19591,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "Pink Pearl",
@@ -19514,8 +19609,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "Raspberry Rave",
@@ -19532,8 +19627,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "Shallot",
@@ -19550,8 +19645,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/flexyflex-strappy-long-yoga-bra-light-support-ac/op6ll8m0bv?color=27148&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "Silver Dust Tone",
@@ -19568,8 +19663,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "True Navy",
@@ -19586,8 +19681,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "White",
@@ -19604,8 +19699,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       }
     ]
   },
@@ -19622,8 +19717,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 4900,
-    "costKrw": 55000,
-    "priceKrw": 69700,
+    "costKrw": 47040,
+    "priceKrw": 60100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -19635,7 +19730,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "특징",
           "values": [
-            "라이트 서포트, A–C컵",
+            "Intended to provide support for A-C cups",
             "저강도 운동용",
             "본딩 밑밴드 — 조이거나 파고들거나 말려 올라가지 않음",
             "탈착식 컵을 넣을 수 있는 포켓",
@@ -19672,8 +19767,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Bleu Nuit",
@@ -19690,8 +19785,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Cranberry Brown",
@@ -19708,8 +19803,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Cypress Forest",
@@ -19726,8 +19821,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Dusty Diamond",
@@ -19744,8 +19839,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/flexyflex-strappy-yoga-bra-light-ac-cups/tcfhq4un3y?color=76950&fp=1",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Icy Taupe",
@@ -19762,8 +19857,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Lavender Rock",
@@ -19780,8 +19875,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Light Ivory",
@@ -19798,8 +19893,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Mahogany Muse",
@@ -19816,8 +19911,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Moonlit Green",
@@ -19834,8 +19929,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Pink Pearl",
@@ -19852,8 +19947,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Remixed Marine",
@@ -19870,8 +19965,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Shallot",
@@ -19888,8 +19983,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "True Navy",
@@ -19906,8 +20001,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "White",
@@ -19924,8 +20019,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       }
     ]
   },
@@ -19942,8 +20037,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 5400,
-    "costKrw": 60000,
-    "priceKrw": 76000,
+    "costKrw": 51840,
+    "priceKrw": 66200,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -19955,9 +20050,8 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "특징",
           "values": [
-            "라이트 서포트, C/D컵, 디자인 개선",
+            "Intended to provide support for C/D cups",
             "저강도 운동용",
-            "가슴 아래 원단을 매끈하게 정리하고, 뒤 스트랩 모양을 바꾸고, 다트를 없애 더 깔끔한 모양과 나은 핏으로 디자인을 조금 다듬었습니다.",
             "솔기를 낮게 잡고 부드러운 기모 원단을 쓴 가벼운 고무 밑밴드",
             "탈착식 컵으로 커버력과 모양 보완 — 브라 안쪽 레이저 커팅 포켓에 넣어 사용",
             "버터처럼 부드럽고 가벼운 Nulu™ 원단",
@@ -19996,8 +20090,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Cranberry Brown",
@@ -20014,8 +20108,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Lavender Rock",
@@ -20032,8 +20126,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Mahogany Muse",
@@ -20050,8 +20144,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Moonlight Floral Multi",
@@ -20068,8 +20162,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Moonlit Green",
@@ -20086,8 +20180,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Remixed Marine",
@@ -20104,8 +20198,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Smoky Velvet Icy Taupe",
@@ -20122,8 +20216,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "True Navy",
@@ -20140,8 +20234,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "White",
@@ -20158,8 +20252,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Zebra Camo Black Multi",
@@ -20176,8 +20270,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       }
     ]
   },
@@ -20194,8 +20288,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 4400,
-    "costKrw": 50000,
-    "priceKrw": 63300,
+    "costKrw": 42240,
+    "priceKrw": 53900,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -20247,8 +20341,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Bleu Nuit",
@@ -20265,8 +20359,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Cranberry Brown",
@@ -20283,8 +20377,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Dusty Diamond",
@@ -20301,8 +20395,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -20319,8 +20413,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Lavender Rock",
@@ -20337,8 +20431,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Mahogany Muse",
@@ -20355,8 +20449,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Moonlight Floral Multi",
@@ -20373,8 +20467,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Moonlit Green",
@@ -20391,8 +20485,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Mosaic Geo Burgundy Multi",
@@ -20409,8 +20503,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Pink Pearl",
@@ -20427,8 +20521,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Remixed Marine",
@@ -20445,8 +20539,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Rocket Red",
@@ -20463,8 +20557,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Sassy Sage",
@@ -20481,8 +20575,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Shallot",
@@ -20499,8 +20593,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "Silver Dust Tone",
@@ -20517,8 +20611,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "True Navy",
@@ -20535,8 +20629,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/flow-y-bra-nulu/dyg89zdqvr?fp=1&color=31382",
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       },
       {
         "color": "White",
@@ -20553,8 +20647,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4400,
-        "costKrw": 50000,
-        "priceKrw": 63300
+        "costKrw": 42240,
+        "priceKrw": 53900
       }
     ]
   },
@@ -20571,8 +20665,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 13800,
-    "costKrw": 144000,
-    "priceKrw": 182300,
+    "costKrw": 132480,
+    "priceKrw": 169100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -20629,8 +20723,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
         "smartstoreUrl": null,
         "cadCents": 13800,
-        "costKrw": 144000,
-        "priceKrw": 182300
+        "costKrw": 132480,
+        "priceKrw": 169100
       },
       {
         "color": "Burgundy Bay",
@@ -20648,8 +20742,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
         "smartstoreUrl": null,
         "cadCents": 13800,
-        "costKrw": 144000,
-        "priceKrw": 182300
+        "costKrw": 132480,
+        "priceKrw": 169100
       },
       {
         "color": "Cranberry Brown",
@@ -20667,8 +20761,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
         "smartstoreUrl": null,
         "cadCents": 13800,
-        "costKrw": 144000,
-        "priceKrw": 182300
+        "costKrw": 132480,
+        "priceKrw": 169100
       },
       {
         "color": "Cypress Forest",
@@ -20687,8 +20781,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
         "smartstoreUrl": null,
         "cadCents": 13800,
-        "costKrw": 144000,
-        "priceKrw": 182300
+        "costKrw": 132480,
+        "priceKrw": 169100
       },
       {
         "color": "Dusty Diamond",
@@ -20706,8 +20800,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
         "smartstoreUrl": null,
         "cadCents": 13800,
-        "costKrw": 144000,
-        "priceKrw": 182300
+        "costKrw": 132480,
+        "priceKrw": 169100
       },
       {
         "color": "Graphite Grey",
@@ -20725,8 +20819,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
         "smartstoreUrl": null,
         "cadCents": 13800,
-        "costKrw": 144000,
-        "priceKrw": 182300
+        "costKrw": 132480,
+        "priceKrw": 169100
       },
       {
         "color": "Mahogany Muse",
@@ -20745,8 +20839,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
         "smartstoreUrl": null,
         "cadCents": 13800,
-        "costKrw": 144000,
-        "priceKrw": 182300
+        "costKrw": 132480,
+        "priceKrw": 169100
       },
       {
         "color": "Moonlit Green",
@@ -20763,8 +20857,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
         "smartstoreUrl": null,
         "cadCents": 13800,
-        "costKrw": 144000,
-        "priceKrw": 182300
+        "costKrw": 132480,
+        "priceKrw": 169100
       },
       {
         "color": "True Navy",
@@ -20782,8 +20876,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j?color=76994",
         "smartstoreUrl": null,
         "cadCents": 13800,
-        "costKrw": 144000,
-        "priceKrw": 182300
+        "costKrw": 132480,
+        "priceKrw": 169100
       }
     ]
   },
@@ -20800,8 +20894,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 7900,
-    "costKrw": 85000,
-    "priceKrw": 107600,
+    "costKrw": 75840,
+    "priceKrw": 96800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -20857,8 +20951,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Black",
@@ -20876,8 +20970,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/groove-nulu-high-rise-flared-pant-regular/t0soheeog1?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600,
+        "costKrw": 75840,
+        "priceKrw": 96800,
         "modelImages": [
           "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-black-model-1.webp",
           "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-black-model-2.webp"
@@ -20902,8 +20996,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Cranberry Brown",
@@ -20921,8 +21015,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Dusty Diamond",
@@ -20940,8 +21034,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Graphite Grey",
@@ -20959,8 +21053,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Mahogany Muse",
@@ -20978,8 +21072,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600,
+        "costKrw": 75840,
+        "priceKrw": 96800,
         "modelImages": [
           "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-mahogany-muse-model-1.webp",
           "/images/products/lululemon-groove-nulu-high-rise-flared-pant-regular-mahogany-muse-model-2.webp",
@@ -21005,8 +21099,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Nomad",
@@ -21024,8 +21118,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Ocean Wave",
@@ -21043,8 +21137,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Onyx Grey",
@@ -21062,8 +21156,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Raspberry Rave",
@@ -21081,8 +21175,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Remixed Marine",
@@ -21100,8 +21194,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Sassy Sage",
@@ -21119,8 +21213,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Steel Blue",
@@ -21138,8 +21232,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "True Navy",
@@ -21157,8 +21251,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Walnut Crunch",
@@ -21176,8 +21270,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       }
     ]
   },
@@ -21194,8 +21288,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 8800,
-    "costKrw": 94000,
-    "priceKrw": 119000,
+    "costKrw": 84480,
+    "priceKrw": 107800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -21246,8 +21340,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/hold-tight-hooded-half-zip/gr3vc2laou?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000,
+        "costKrw": 84480,
+        "priceKrw": 107800,
         "modelImages": [
           "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-1.webp",
           "/images/products/lululemon-hold-tight-hooded-half-zip-heathered-toasted-pink-model-2.webp",
@@ -21276,8 +21370,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/hold-tight-hooded-half-zip/gr3vc2laou?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Mahogany Muse",
@@ -21295,8 +21389,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/hold-tight-hooded-half-zip/gr3vc2laou?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       }
     ]
   },
@@ -21313,8 +21407,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 14800,
-    "costKrw": 154000,
-    "priceKrw": 195000,
+    "costKrw": 142080,
+    "priceKrw": 181300,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -21370,8 +21464,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/license-to-train-high-rise-tight-25-panelled/m5n7o7xtmq?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Mahogany Muse",
@@ -21390,8 +21484,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/license-to-train-high-rise-tight-25-panelled/m5n7o7xtmq?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       }
     ]
   },
@@ -21408,8 +21502,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 5400,
-    "costKrw": 60000,
-    "priceKrw": 76000,
+    "costKrw": 51840,
+    "priceKrw": 66200,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -21421,7 +21515,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "특징",
           "values": [
-            "라이트 서포트, B/C컵",
+            "Intended to provide support for B/C cups",
             "저강도 운동용",
             "가볍고 몸에 맞게 휘는 몰드 폼 컵",
             "땀 흡수·배출 원단",
@@ -21461,8 +21555,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Black",
@@ -21480,8 +21574,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Club Blue",
@@ -21498,8 +21592,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Cranberry Brown",
@@ -21516,8 +21610,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Cranberry Charm",
@@ -21535,8 +21629,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Dusty Diamond",
@@ -21553,8 +21647,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Flamingo Fun Tone",
@@ -21571,8 +21665,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Heathered Core Medium Grey",
@@ -21589,8 +21683,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Lavender Rock",
@@ -21607,8 +21701,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Lilac Play",
@@ -21626,8 +21720,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Lotus Lavender",
@@ -21644,8 +21738,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Mahogany Muse",
@@ -21662,8 +21756,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Moonlit Green",
@@ -21680,8 +21774,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Pink Pearl",
@@ -21699,8 +21793,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Remixed Marine",
@@ -21717,8 +21811,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Shallot",
@@ -21735,8 +21829,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "White",
@@ -21754,8 +21848,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Willow Leaf",
@@ -21772,8 +21866,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-bra-long-line/xmjljm9uz6?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       }
     ]
   },
@@ -21790,8 +21884,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 5400,
-    "costKrw": 60000,
-    "priceKrw": 76000,
+    "costKrw": 51840,
+    "priceKrw": 66200,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -21803,7 +21897,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "특징",
           "values": [
-            "라이트 서포트, B/C컵",
+            "Intended to provide support for B/C cups",
             "저강도 운동용",
             "가볍고 몸에 맞게 휘는 몰드 폼 컵",
             "땀 흡수·배출 골지 원단",
@@ -21844,8 +21938,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Bleu Nuit",
@@ -21863,8 +21957,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Cypress Forest",
@@ -21882,8 +21976,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -21901,8 +21995,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Mahogany Muse",
@@ -21920,8 +22014,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Pink Pearl",
@@ -21939,8 +22033,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Smoky Velvet",
@@ -21958,8 +22052,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "White",
@@ -21978,8 +22072,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/like-a-cloud-ll-ribbed-bc/r87o9p1njr?color=77648&fp=1",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       }
     ]
   },
@@ -21996,8 +22090,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 10400,
-    "costKrw": 110000,
-    "priceKrw": 139300,
+    "costKrw": 99840,
+    "priceKrw": 127400,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -22058,8 +22152,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 139300
+        "costKrw": 99840,
+        "priceKrw": 127400
       },
       {
         "color": "Black",
@@ -22079,8 +22173,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 139300
+        "costKrw": 99840,
+        "priceKrw": 127400
       },
       {
         "color": "Cypress Forest",
@@ -22100,8 +22194,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 139300
+        "costKrw": 99840,
+        "priceKrw": 127400
       },
       {
         "color": "Dusty Diamond",
@@ -22121,8 +22215,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 139300
+        "costKrw": 99840,
+        "priceKrw": 127400
       },
       {
         "color": "Matcha Magic",
@@ -22142,8 +22236,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 139300
+        "costKrw": 99840,
+        "priceKrw": 127400
       },
       {
         "color": "Raspberry Rave",
@@ -22163,8 +22257,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 139300
+        "costKrw": 99840,
+        "priceKrw": 127400
       },
       {
         "color": "Sweet Sorbet",
@@ -22184,8 +22278,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 139300
+        "costKrw": 99840,
+        "priceKrw": 127400
       },
       {
         "color": "White",
@@ -22205,8 +22299,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/mist-over-windbreaker/fihguysl86?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 10400,
-        "costKrw": 110000,
-        "priceKrw": 139300
+        "costKrw": 99840,
+        "priceKrw": 127400
       }
     ]
   },
@@ -22223,8 +22317,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 14800,
-    "costKrw": 154000,
-    "priceKrw": 195000,
+    "costKrw": 142080,
+    "priceKrw": 181300,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -22279,8 +22373,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000,
+        "costKrw": 142080,
+        "priceKrw": 181300,
         "modelImages": [
           "/images/products/lululemon-polartec-200-series-fleece-half-zip-heathered-bleu-nuit-model-1.webp",
           "/images/products/lululemon-polartec-200-series-fleece-half-zip-heathered-bleu-nuit-model-2.webp",
@@ -22309,8 +22403,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Heathered Icy Taupe",
@@ -22329,8 +22423,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Heathered Light Ivory",
@@ -22349,8 +22443,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Heathered Mahogany Muse",
@@ -22369,8 +22463,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Heathered Pinecone",
@@ -22389,8 +22483,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/polartec-200-series-fleece-half-zip/ila31cji15?fp=1&color=82043",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       }
     ]
   },
@@ -22407,8 +22501,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 14800,
-    "costKrw": 154000,
-    "priceKrw": 195000,
+    "costKrw": 142080,
+    "priceKrw": 181300,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -22463,8 +22557,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Heathered Dreamy Blue",
@@ -22484,8 +22578,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Heathered Light Ivory",
@@ -22505,8 +22599,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Heathered Porcelain Pink",
@@ -22526,8 +22620,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Heathered Warm Ash Grey",
@@ -22547,8 +22641,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-cropped-funnel-neck-half-zip-waffle/brr0e930oy?fp=1&color=71400",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000,
+        "costKrw": 142080,
+        "priceKrw": 181300,
         "modelImages": [
           "/images/products/lululemon-scuba-cropped-funnel-neck-half-zip-waffle-heathered-warm-ash-grey-model-1.webp",
           "/images/products/lululemon-scuba-cropped-funnel-neck-half-zip-waffle-heathered-warm-ash-grey-model-2.webp"
@@ -22573,8 +22667,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 14800,
-    "costKrw": 154000,
-    "priceKrw": 195000,
+    "costKrw": 142080,
+    "priceKrw": 181300,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -22634,8 +22728,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Fuchsia Taffy Tone Fuchsia Taffy Tone",
@@ -22655,8 +22749,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Heathered Core Ultra Light Grey",
@@ -22676,8 +22770,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Icy Taupe Mirror Silver",
@@ -22697,8 +22791,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Light Ivory Gold",
@@ -22718,8 +22812,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Pink Pearl Gold",
@@ -22739,8 +22833,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Remixed Marine",
@@ -22760,8 +22854,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Toasted Pink Gold",
@@ -22781,8 +22875,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "True Navy Mirror Silver",
@@ -22802,8 +22896,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-classic-full-zip-hoodie/lopmi7nqah?color=79641",
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       }
     ]
   },
@@ -22820,8 +22914,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 12800,
-    "costKrw": 134000,
-    "priceKrw": 169700,
+    "costKrw": 122880,
+    "priceKrw": 156800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -22878,8 +22972,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Bleu Nuit",
@@ -22898,8 +22992,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Heathered Core Ultra Light Grey",
@@ -22918,8 +23012,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Lavender Rock",
@@ -22938,8 +23032,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Light Ivory",
@@ -22958,8 +23052,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Mahogany Muse",
@@ -22978,8 +23072,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Moonlit Green",
@@ -22998,8 +23092,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Raspberry Rave",
@@ -23018,8 +23112,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Remixed Marine",
@@ -23038,8 +23132,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Sassy Sage",
@@ -23058,8 +23152,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Toasted Pink",
@@ -23078,8 +23172,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700,
+        "costKrw": 122880,
+        "priceKrw": 156800,
         "modelImages": [
           "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-1.webp",
           "/images/products/lululemon-scuba-evolve-oversized-jogger-regular-toasted-pink-model-2.webp",
@@ -23108,8 +23202,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/scuba-evolve-oversized-jogger-regular/lp8gt6j78u?color=76996",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       }
     ]
   },
@@ -23126,8 +23220,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 약하게",
     "manufacturer": "lululemon athletica",
     "cadCents": 14800,
-    "costKrw": 154000,
-    "priceKrw": 195000,
+    "costKrw": 142080,
+    "priceKrw": 181300,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -23183,8 +23277,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "True Navy",
@@ -23201,8 +23295,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       },
       {
         "color": "Walnut Crunch",
@@ -23219,8 +23313,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 14800,
-        "costKrw": 154000,
-        "priceKrw": 195000
+        "costKrw": 142080,
+        "priceKrw": 181300
       }
     ]
   },
@@ -23233,12 +23327,12 @@ export const CATALOG: CatalogProduct[] = [
     "category": "bottom",
     "originCountry": null,
     "originNote": null,
-    "material": "Knuckle Side 포켓: 90% 폴리에스터 (리사이클), 10% 라이크라 엘라스테인",
+    "material": "겉감: 53% 폴리에스터 (리사이클), 38% 모달, 9% 엘라스테인",
     "care": "기계 세탁 가능.",
     "manufacturer": "lululemon athletica",
     "cadCents": 7900,
-    "costKrw": 85000,
-    "priceKrw": 107600,
+    "costKrw": 75840,
+    "priceKrw": 96800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -23297,8 +23391,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Bone",
@@ -23316,8 +23410,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Fog Green",
@@ -23336,8 +23430,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Light Ivory",
@@ -23356,8 +23450,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Riverstone",
@@ -23376,8 +23470,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "True Navy",
@@ -23394,8 +23488,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Walnut Crunch",
@@ -23414,8 +23508,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/softstreme-hr-pant/rl4vn2cefr?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       }
     ]
   },
@@ -23432,8 +23526,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 3900,
-    "costKrw": 45000,
-    "priceKrw": 57000,
+    "costKrw": 37440,
+    "priceKrw": 47800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -23489,8 +23583,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Black Black",
@@ -23507,8 +23601,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Bleu Nuit Bleu Nuit",
@@ -23525,8 +23619,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Burgundy Bay Burgundy Bay",
@@ -23543,8 +23637,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Chameleon Chameleon",
@@ -23561,8 +23655,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Citrus Sizzle Tone Citrus Sizzle Tone",
@@ -23579,8 +23673,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Dreamy Blue Dreamy Blue",
@@ -23597,8 +23691,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Fuchsia Taffy Tone Fuchsia Taffy Tone",
@@ -23615,8 +23709,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Goodnight Plum Goodnight Plum",
@@ -23633,8 +23727,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Mahogany Muse Mahogany Muse",
@@ -23651,8 +23745,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000,
+        "costKrw": 37440,
+        "priceKrw": 47800,
         "modelImages": [
           "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-1.webp",
           "/images/products/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length-mahogany-muse-mahogany-muse-model-2.webp",
@@ -23679,8 +23773,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Ocean Wave Ocean Wave",
@@ -23697,8 +23791,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Orange Punch Orange Punch",
@@ -23715,8 +23809,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Oxford Red Oxford Red",
@@ -23733,8 +23827,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Pink Flare Pink Flare",
@@ -23751,8 +23845,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Pink Pearl Pink Pearl",
@@ -23769,8 +23863,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Rainforest Green Rainforest Green",
@@ -23787,8 +23881,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Raspberry Rave Flamingo Fun Tone",
@@ -23805,8 +23899,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Sapphire Sprint Sapphire Sprint",
@@ -23823,8 +23917,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Slate White",
@@ -23841,8 +23935,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Sweet Sorbet Sweet Sorbet",
@@ -23859,8 +23953,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "True Navy True Navy",
@@ -23877,8 +23971,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "White White",
@@ -23895,8 +23989,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/swiftly-tech-rb-2-race/t69k9su365?fp=1&color=80151",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       }
     ]
   },
@@ -23913,8 +24007,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 220300,
+    "costKrw": 161280,
+    "priceKrw": 205800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -23967,8 +24061,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-half-zip/qixz8zg431?color=76953",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -23986,8 +24080,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-half-zip/qixz8zg431?color=76953",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Pinecone",
@@ -24005,8 +24099,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-half-zip/qixz8zg431?color=76953",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300,
+        "costKrw": 161280,
+        "priceKrw": 205800,
         "modelImages": [
           "/images/products/lululemon-big-cozy-half-zip-women-pinecone-model-1.webp",
           "/images/products/lululemon-big-cozy-half-zip-women-pinecone-model-2.webp",
@@ -24034,8 +24128,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-half-zip/qixz8zg431?color=76953",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       }
     ]
   },
@@ -24052,8 +24146,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 220300,
+    "costKrw": 161280,
+    "priceKrw": 205800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -24109,8 +24203,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-oversized-barrel-leg-sweatpant/sda3eqf0gb?color=76953",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -24129,8 +24223,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-oversized-barrel-leg-sweatpant/sda3eqf0gb?color=76953",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Pinecone",
@@ -24149,8 +24243,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-oversized-barrel-leg-sweatpant/sda3eqf0gb?color=76953",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Sand Dollar",
@@ -24169,8 +24263,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-big-cozy-oversized-barrel-leg-sweatpant/sda3eqf0gb?color=76953",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       }
     ]
   },
@@ -24183,12 +24277,12 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": "겉감: / Face: 85% 나일론, 15% 엘라스테인, Middle: 100% Polyurethane, 뒷면: 95% 폴리에스터, 5% 엘라스테인",
+    "material": "포켓 안감: 100% 폴리에스터 (리사이클)",
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 14900,
-    "costKrw": 155000,
-    "priceKrw": 184600,
+    "costKrw": 143040,
+    "priceKrw": 171600,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -24202,7 +24296,7 @@ export const CATALOG: CatalogProduct[] = [
           "values": [
             "슬림 핏, 힙 기장",
             "몸선을 따라 가볍게 떨어지는 슬림 핏",
-            "숨은 휴대폰 수납칸이 있는 바깥 지퍼 포켓",
+            "Zippered exterior pockets, one with a hidden phone sleeve",
             "뒤 지퍼 포켓",
             "뒤에서 조여 옆 시야를 가리지 않는 후드",
             "반사 디테일",
@@ -24248,8 +24342,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950",
         "smartstoreUrl": null,
         "cadCents": 14900,
-        "costKrw": 155000,
-        "priceKrw": 184600
+        "costKrw": 143040,
+        "priceKrw": 171600
       },
       {
         "color": "Dusty Diamond",
@@ -24269,8 +24363,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950",
         "smartstoreUrl": null,
         "cadCents": 14900,
-        "costKrw": 155000,
-        "priceKrw": 184600
+        "costKrw": 143040,
+        "priceKrw": 171600
       },
       {
         "color": "Icy Taupe",
@@ -24290,8 +24384,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950",
         "smartstoreUrl": null,
         "cadCents": 14900,
-        "costKrw": 155000,
-        "priceKrw": 184600
+        "costKrw": 143040,
+        "priceKrw": 171600
       },
       {
         "color": "Light Ivory",
@@ -24311,8 +24405,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950",
         "smartstoreUrl": null,
         "cadCents": 14900,
-        "costKrw": 155000,
-        "priceKrw": 184600,
+        "costKrw": 143040,
+        "priceKrw": 171600,
         "modelImages": [
           "/images/products/lululemon-cross-chill-performance-jacket-women-light-ivory-model-1.webp",
           "/images/products/lululemon-cross-chill-performance-jacket-women-light-ivory-model-2.webp",
@@ -24342,8 +24436,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950",
         "smartstoreUrl": null,
         "cadCents": 14900,
-        "costKrw": 155000,
-        "priceKrw": 184600
+        "costKrw": 143040,
+        "priceKrw": 171600
       },
       {
         "color": "Toasted Pink",
@@ -24363,8 +24457,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/w-cross-chill-performance-jacket/bgzurjtryk?fp=1&color=76950",
         "smartstoreUrl": null,
         "cadCents": 14900,
-        "costKrw": 155000,
-        "priceKrw": 184600
+        "costKrw": 143040,
+        "priceKrw": 171600
       }
     ]
   },
@@ -24381,8 +24475,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "lululemon athletica",
     "cadCents": 31900,
-    "costKrw": 325000,
-    "priceKrw": 387000,
+    "costKrw": 306240,
+    "priceKrw": 367400,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -24442,8 +24536,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-wunder-puff-jacket-long/q8kjqs7jiy?fp=1&color=33454",
         "smartstoreUrl": null,
         "cadCents": 31900,
-        "costKrw": 325000,
-        "priceKrw": 387000
+        "costKrw": 306240,
+        "priceKrw": 367400
       },
       {
         "color": "Light Ivory",
@@ -24463,8 +24557,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-wunder-puff-jacket-long/q8kjqs7jiy?fp=1&color=33454",
         "smartstoreUrl": null,
         "cadCents": 31900,
-        "costKrw": 325000,
-        "priceKrw": 387000
+        "costKrw": 306240,
+        "priceKrw": 367400
       },
       {
         "color": "True Navy",
@@ -24484,8 +24578,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/womens-wunder-puff-jacket-long/q8kjqs7jiy?fp=1&color=33454",
         "smartstoreUrl": null,
         "cadCents": 31900,
-        "costKrw": 325000,
-        "priceKrw": 387000
+        "costKrw": 306240,
+        "priceKrw": 367400
       }
     ]
   },
@@ -24502,8 +24596,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 44800,
-    "costKrw": 454000,
-    "priceKrw": 540500,
+    "costKrw": 430080,
+    "priceKrw": 515900,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -24561,8 +24655,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-puff-oversized-jacket/qpmr6r8qpg?color=80001",
         "smartstoreUrl": null,
         "cadCents": 44800,
-        "costKrw": 454000,
-        "priceKrw": 540500
+        "costKrw": 430080,
+        "priceKrw": 515900
       },
       {
         "color": "Uptown Tan",
@@ -24582,8 +24676,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-puff-oversized-jacket/qpmr6r8qpg?color=80001",
         "smartstoreUrl": null,
         "cadCents": 44800,
-        "costKrw": 454000,
-        "priceKrw": 540500,
+        "costKrw": 430080,
+        "priceKrw": 515900,
         "modelImages": [
           "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-1.webp",
           "/images/products/lululemon-wunder-puff-oversized-jacket-uptown-tan-model-2.webp",
@@ -24612,8 +24706,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 5900,
-    "costKrw": 65000,
-    "priceKrw": 82300,
+    "costKrw": 56640,
+    "priceKrw": 72300,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -24675,8 +24769,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 82300
+        "costKrw": 56640,
+        "priceKrw": 72300
       },
       {
         "color": "Black",
@@ -24694,8 +24788,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 82300
+        "costKrw": 56640,
+        "priceKrw": 72300
       },
       {
         "color": "Dusty Diamond",
@@ -24713,8 +24807,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 82300,
+        "costKrw": 56640,
+        "priceKrw": 72300,
         "modelImages": [
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-dusty-diamond-model-1.webp",
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-dusty-diamond-model-2.webp",
@@ -24740,8 +24834,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 82300,
+        "costKrw": 56640,
+        "priceKrw": 72300,
         "modelImages": [
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-mahogany-muse-model-1.webp",
           "/images/products/lululemon-wunder-train-high-rise-tight-with-pockets-28-mahogany-muse-model-2.webp",
@@ -24768,8 +24862,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 82300
+        "costKrw": 56640,
+        "priceKrw": 72300
       },
       {
         "color": "Raspberry Rave",
@@ -24787,8 +24881,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 82300
+        "costKrw": 56640,
+        "priceKrw": 72300
       },
       {
         "color": "Remixed Marine",
@@ -24806,8 +24900,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 82300
+        "costKrw": 56640,
+        "priceKrw": 72300
       },
       {
         "color": "Sassy Sage",
@@ -24825,8 +24919,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 82300
+        "costKrw": 56640,
+        "priceKrw": 72300
       },
       {
         "color": "True Navy",
@@ -24844,8 +24938,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-hr-tight-pockets-28/qcb5jyn100?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 5900,
-        "costKrw": 65000,
-        "priceKrw": 82300
+        "costKrw": 56640,
+        "priceKrw": 72300
       }
     ]
   },
@@ -24862,8 +24956,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 11800,
-    "costKrw": 124000,
-    "priceKrw": 157000,
+    "costKrw": 113280,
+    "priceKrw": 144600,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -24921,8 +25015,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Black",
@@ -24939,8 +25033,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Bleu Nuit",
@@ -24958,8 +25052,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Burgundy Bay",
@@ -24977,8 +25071,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Deep Marina",
@@ -24996,8 +25090,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Dreamy Blue",
@@ -25015,8 +25109,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Dusty Diamond",
@@ -25034,8 +25128,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -25053,8 +25147,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Mahogany Muse",
@@ -25072,8 +25166,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Moonlit Green",
@@ -25091,8 +25185,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Mulberry Spark",
@@ -25110,8 +25204,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Ocean Wave",
@@ -25129,8 +25223,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Phantom Camo Black Multi",
@@ -25148,8 +25242,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Prep Blue",
@@ -25167,8 +25261,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Raspberry Rave",
@@ -25186,8 +25280,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Remixed Marine",
@@ -25205,8 +25299,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Sassy Sage",
@@ -25224,8 +25318,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "True Navy",
@@ -25243,8 +25337,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Zebra Camo Emboss Black",
@@ -25263,8 +25357,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-high-rise-tight-28/bc1eytvaoi?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       }
     ]
   },
@@ -25281,8 +25375,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 12800,
-    "costKrw": 134000,
-    "priceKrw": 169700,
+    "costKrw": 122880,
+    "priceKrw": 156800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -25341,8 +25435,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-piped-high-rise-tight-25/cymedo6pyq?fp=1&color=73299",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Walnut Crunch Light Ivory",
@@ -25360,8 +25454,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-no-line-piped-high-rise-tight-25/cymedo6pyq?fp=1&color=73299",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       }
     ]
   },
@@ -25374,12 +25468,12 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": "브라: 77% 나일론, 23% 라이크라 엘라스테인",
+    "material": "Contrast: 90% 폴리에스터 (리사이클), 10% 라이크라 엘라스테인",
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 7400,
-    "costKrw": 80000,
-    "priceKrw": 101300,
+    "costKrw": 71040,
+    "priceKrw": 90700,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -25433,8 +25527,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-piped-sports-bra-medium-support-bc/trms19tzwn?fp=1&color=36522",
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       },
       {
         "color": "Walnut Crunch Light Ivory",
@@ -25451,8 +25545,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wunder-train-piped-sports-bra-medium-support-bc/trms19tzwn?fp=1&color=36522",
         "smartstoreUrl": null,
         "cadCents": 7400,
-        "costKrw": 80000,
-        "priceKrw": 101300
+        "costKrw": 71040,
+        "priceKrw": 90700
       }
     ]
   },
@@ -25469,8 +25563,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "lululemon athletica",
     "cadCents": 5400,
-    "costKrw": 60000,
-    "priceKrw": 76000,
+    "costKrw": 51840,
+    "priceKrw": 66200,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -25523,8 +25617,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/wundermost-ultra-soft-nulu-scoop-neck-bralette-ac/fkodtm0fw1?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Heathered Core Medium Grey",
@@ -25541,8 +25635,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Java",
@@ -25559,8 +25653,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       },
       {
         "color": "Light Ivory",
@@ -25577,8 +25671,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 5400,
-        "costKrw": 60000,
-        "priceKrw": 76000
+        "costKrw": 51840,
+        "priceKrw": 66200
       }
     ]
   },
@@ -25595,8 +25689,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 11800,
-    "costKrw": 124000,
-    "priceKrw": 157000,
+    "costKrw": 113280,
+    "priceKrw": 144600,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -25611,8 +25705,8 @@ export const CATALOG: CatalogProduct[] = [
             "하이라이즈, 25\" 기장",
             "발목 위로 오는 기장",
             "No-Line™ 구조로 앞 밑위 솔기가 없어 매끈한 모양과 촉감",
-            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
             "카드나 열쇠가 들어가고 거슬리지 않는 허리밴드 숨은 포켓",
+            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
             "버터처럼 부드럽고 가벼운 Nulu™ 원단",
             "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
             "4방향 스트레치",
@@ -25652,8 +25746,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Aurora Haze Purple Multi",
@@ -25670,8 +25764,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Berry Rumble",
@@ -25688,8 +25782,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Black",
@@ -25706,8 +25800,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Bleu Nuit",
@@ -25724,8 +25818,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Burgundy Bay",
@@ -25742,8 +25836,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Cranberry Brown",
@@ -25760,8 +25854,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Dreamy Blue",
@@ -25778,8 +25872,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Dusty Diamond",
@@ -25796,8 +25890,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Flamingo Fun Tone",
@@ -25814,8 +25908,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -25832,8 +25926,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Grape Mist",
@@ -25850,8 +25944,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Graphite Grey",
@@ -25868,8 +25962,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Ivy Grove",
@@ -25886,8 +25980,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Lavender Rock",
@@ -25904,8 +25998,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Mahogany Muse",
@@ -25922,8 +26016,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Moonlit Green",
@@ -25940,8 +26034,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Mosaic Geo Burgundy Multi",
@@ -25958,8 +26052,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Phantom Camo Black Multi",
@@ -25976,8 +26070,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Pink Pearl",
@@ -25994,8 +26088,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Rainforest Green",
@@ -26012,8 +26106,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Remixed Marine",
@@ -26030,8 +26124,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Rocket Red",
@@ -26048,8 +26142,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Sassy Sage",
@@ -26066,8 +26160,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Shallot",
@@ -26084,8 +26178,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Silver Dust Tone",
@@ -26102,8 +26196,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Stamp Dot Beach Ball Blue True Navy",
@@ -26120,8 +26214,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "True Leopard Black Multi",
@@ -26138,8 +26232,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "True Navy",
@@ -26156,8 +26250,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Willow Leaf",
@@ -26174,8 +26268,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Zebra Camo Black Multi",
@@ -26192,8 +26286,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-25/voifnqeejx?fp=1&color=74110",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       }
     ]
   },
@@ -26210,8 +26304,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 7900,
-    "costKrw": 85000,
-    "priceKrw": 107600,
+    "costKrw": 75840,
+    "priceKrw": 96800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -26265,8 +26359,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Beach Ball Blue",
@@ -26283,8 +26377,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Black",
@@ -26301,8 +26395,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Bleu Nuit",
@@ -26319,8 +26413,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Coal",
@@ -26337,8 +26431,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Cranberry Brown",
@@ -26355,8 +26449,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Cranberry Charm",
@@ -26373,8 +26467,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Dreamy Blue",
@@ -26391,8 +26485,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Dusty Diamond",
@@ -26409,8 +26503,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Flamingo Fun Tone",
@@ -26427,8 +26521,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -26445,8 +26539,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Grape Mist",
@@ -26463,8 +26557,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Graphite Grey",
@@ -26482,8 +26576,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Indochine Blue",
@@ -26500,8 +26594,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Lavender Rock",
@@ -26518,8 +26612,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Mahogany Muse",
@@ -26536,8 +26630,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Moonlight Floral Multi",
@@ -26554,8 +26648,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Moonlit Green",
@@ -26572,8 +26666,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Mosaic Geo Burgundy Multi",
@@ -26590,8 +26684,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Oxford Red",
@@ -26608,8 +26702,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Phantom Camo Black Multi",
@@ -26626,8 +26720,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Pink Flare",
@@ -26644,8 +26738,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Pink Pearl",
@@ -26662,8 +26756,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Rainforest Green",
@@ -26680,8 +26774,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Raspberry Rave",
@@ -26698,8 +26792,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Remixed Marine",
@@ -26716,8 +26810,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Rocket Red",
@@ -26734,8 +26828,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Sassy Sage",
@@ -26752,8 +26846,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Sequoia",
@@ -26770,8 +26864,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Shallot",
@@ -26788,8 +26882,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Silver Dust Tone",
@@ -26806,8 +26900,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Smoky Velvet",
@@ -26824,8 +26918,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Smoothie Wash Blueberry Multi",
@@ -26842,8 +26936,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Stamp Dot Beach Ball Blue True Navy",
@@ -26860,8 +26954,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Steel Blue",
@@ -26878,8 +26972,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "True Leopard Black Multi",
@@ -26896,8 +26990,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "True Navy",
@@ -26914,8 +27008,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Warm Ash Grey",
@@ -26932,8 +27026,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Willow Leaf",
@@ -26950,8 +27044,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       },
       {
         "color": "Zebra Camo Black Multi",
@@ -26968,8 +27062,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-pant-28/qxsqxy9hy2?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 7900,
-        "costKrw": 85000,
-        "priceKrw": 107600
+        "costKrw": 75840,
+        "priceKrw": 96800
       }
     ]
   },
@@ -26986,8 +27080,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 4900,
-    "costKrw": 55000,
-    "priceKrw": 69700,
+    "costKrw": 47040,
+    "priceKrw": 60100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -27002,8 +27096,8 @@ export const CATALOG: CatalogProduct[] = [
             "비침 방지 안감, 하이라이즈, 6\" 기장",
             "밝은 색도 안심하고 입을 수 있습니다. 흰색과 밝은 색은 비침을 막는 안감을 댔고, 원단이 한 겹 더 있어 조금 더 도톰합니다.",
             "No-Line™ 구조로 앞 밑위 솔기가 없어 매끈한 모양과 촉감",
-            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
             "카드나 열쇠가 들어가고 거슬리지 않는 허리밴드 숨은 포켓",
+            "요가 같은 저강도 운동이나 정말 편하게 있고 싶을 때 어울리는 컬렉션",
             "버터처럼 부드럽고 가벼운 Nulu™ 원단",
             "버터처럼 부드러워 입은 듯 안 입은 듯 가벼움",
             "4방향 스트레치",
@@ -27041,8 +27135,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Bleu Nuit",
@@ -27059,8 +27153,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Cranberry Brown",
@@ -27077,8 +27171,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Dreamy Blue",
@@ -27095,8 +27189,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Dusty Diamond",
@@ -27113,8 +27207,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Flamingo Fun Tone",
@@ -27131,8 +27225,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -27149,8 +27243,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Lavender Rock",
@@ -27167,8 +27261,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Mahogany Muse",
@@ -27185,8 +27279,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Moonlit Green",
@@ -27203,8 +27297,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Mulberry Spark",
@@ -27221,8 +27315,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Pink Flare",
@@ -27239,8 +27333,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Pink Pearl",
@@ -27257,8 +27351,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Raspberry Rave",
@@ -27275,8 +27369,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Remixed Marine",
@@ -27293,8 +27387,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Stamp Dot Beach Ball Blue True Navy",
@@ -27311,8 +27405,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "True Navy",
@@ -27329,8 +27423,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700,
+        "costKrw": 47040,
+        "priceKrw": 60100,
         "modelImages": [
           "/images/products/lululemon-lululemon-align-no-line-high-rise-short-6-true-navy-model-1.webp",
           "/images/products/lululemon-lululemon-align-no-line-high-rise-short-6-true-navy-model-2.webp"
@@ -27355,8 +27449,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/lululemon-align-no-line-high-rise-short-6/pauttbt4qq?fp=1&color=77631",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       }
     ]
   },
@@ -27373,8 +27467,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 4900,
-    "costKrw": 55000,
-    "priceKrw": 69700,
+    "costKrw": 47040,
+    "priceKrw": 60100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -27431,8 +27525,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Black",
@@ -27450,8 +27544,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Bleu Nuit",
@@ -27468,8 +27562,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Butter Cream",
@@ -27486,8 +27580,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Cranberry Brown",
@@ -27504,8 +27598,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Dotted Magnolia Pink Multi",
@@ -27522,8 +27616,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Dreamy Blue",
@@ -27540,8 +27634,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Dusty Diamond",
@@ -27558,8 +27652,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Grape Mist",
@@ -27576,8 +27670,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Graphite Grey",
@@ -27594,8 +27688,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Heathered Core Medium Grey",
@@ -27612,8 +27706,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Leopardo Shift Micro Emboss Black",
@@ -27631,8 +27725,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Lined Truleopard MAX Brown Multi",
@@ -27649,8 +27743,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Mahogany Muse",
@@ -27667,8 +27761,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Mini Filigree Lace Grey Multi",
@@ -27685,8 +27779,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Ocean Wave",
@@ -27703,8 +27797,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Oxford Red",
@@ -27721,8 +27815,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Phantom Camo Black Multi",
@@ -27739,8 +27833,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Pink Pearl",
@@ -27757,8 +27851,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Raspberry Rave",
@@ -27775,8 +27869,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Remixed Marine",
@@ -27793,8 +27887,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Rocket Red",
@@ -27811,8 +27905,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Sassy Sage",
@@ -27829,8 +27923,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Sequoia",
@@ -27847,8 +27941,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Sinatra Blue",
@@ -27865,8 +27959,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Smoky Velvet",
@@ -27883,8 +27977,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Smoothie Wash Blueberry Multi",
@@ -27901,8 +27995,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Steel Blue",
@@ -27919,8 +28013,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "True Leopard Black Multi",
@@ -27937,8 +28031,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "True Navy",
@@ -27957,8 +28051,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Willow Leaf",
@@ -27975,8 +28069,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-2/i4goprzy85?color=79705",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       }
     ]
   },
@@ -27993,8 +28087,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 10800,
-    "costKrw": 114000,
-    "priceKrw": 144400,
+    "costKrw": 103680,
+    "priceKrw": 132300,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -28051,8 +28145,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Atmospheric Purple",
@@ -28069,8 +28163,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Autumn Rust",
@@ -28087,8 +28181,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Bay Leaf",
@@ -28105,8 +28199,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Beach Ball Blue",
@@ -28123,8 +28217,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Berry Rumble",
@@ -28141,8 +28235,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Black",
@@ -28155,8 +28249,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Bleu Nuit",
@@ -28173,8 +28267,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Clubhouse Blue",
@@ -28191,8 +28285,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Cranberry Brown",
@@ -28209,8 +28303,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Dotted Magnolia Pink Multi",
@@ -28227,8 +28321,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Dreamy Blue",
@@ -28245,8 +28339,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Dusty Diamond",
@@ -28263,8 +28357,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Graphite Grey",
@@ -28281,8 +28375,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Heathered Black",
@@ -28298,8 +28392,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Heathered Core Medium Grey",
@@ -28316,8 +28410,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Leopardo Shift Micro Emboss Black",
@@ -28335,8 +28429,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Lined Truleopard MAX Brown Multi",
@@ -28353,8 +28447,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Mahogany Muse",
@@ -28371,8 +28465,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Mini Filigree Lace Grey Multi",
@@ -28389,8 +28483,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Nightfall",
@@ -28407,8 +28501,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Ocean Wave",
@@ -28425,8 +28519,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Phantom Camo Black Multi",
@@ -28443,8 +28537,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Pink Pearl",
@@ -28462,8 +28556,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Rainforest Green",
@@ -28480,8 +28574,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Raspberry Rave",
@@ -28498,8 +28592,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Red Merlot",
@@ -28515,8 +28609,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Remixed Marine",
@@ -28533,8 +28627,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Rocket Red",
@@ -28551,8 +28645,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Sassy Sage",
@@ -28569,8 +28663,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Sequoia",
@@ -28588,8 +28682,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Sinatra Blue",
@@ -28606,8 +28700,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Smoky Velvet",
@@ -28624,8 +28718,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Steel Blue",
@@ -28642,8 +28736,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "True Leopard Black Multi",
@@ -28661,8 +28755,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "True Navy",
@@ -28679,8 +28773,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       },
       {
         "color": "Willow Leaf",
@@ -28697,8 +28791,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-pant-full-length-28/vggwe5mu1w?color=77066",
         "smartstoreUrl": null,
         "cadCents": 10800,
-        "costKrw": 114000,
-        "priceKrw": 144400
+        "costKrw": 103680,
+        "priceKrw": 132300
       }
     ]
   },
@@ -28715,8 +28809,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 9900,
-    "costKrw": 105000,
-    "priceKrw": 133000,
+    "costKrw": 95040,
+    "priceKrw": 121300,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -28775,8 +28869,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 9900,
-        "costKrw": 105000,
-        "priceKrw": 133000
+        "costKrw": 95040,
+        "priceKrw": 121300
       },
       {
         "color": "Black",
@@ -28794,8 +28888,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 9900,
-        "costKrw": 105000,
-        "priceKrw": 133000
+        "costKrw": 95040,
+        "priceKrw": 121300
       },
       {
         "color": "Burgundy Bay",
@@ -28813,8 +28907,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 9900,
-        "costKrw": 105000,
-        "priceKrw": 133000
+        "costKrw": 95040,
+        "priceKrw": 121300
       },
       {
         "color": "Clubhouse Blue",
@@ -28832,8 +28926,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 9900,
-        "costKrw": 105000,
-        "priceKrw": 133000
+        "costKrw": 95040,
+        "priceKrw": 121300
       },
       {
         "color": "Cranberry Charm",
@@ -28851,8 +28945,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 9900,
-        "costKrw": 105000,
-        "priceKrw": 133000
+        "costKrw": 95040,
+        "priceKrw": 121300
       },
       {
         "color": "Mahogany Muse",
@@ -28870,8 +28964,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 9900,
-        "costKrw": 105000,
-        "priceKrw": 133000
+        "costKrw": 95040,
+        "priceKrw": 121300
       },
       {
         "color": "Mulberry Spark",
@@ -28889,8 +28983,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 9900,
-        "costKrw": 105000,
-        "priceKrw": 133000
+        "costKrw": 95040,
+        "priceKrw": 121300
       },
       {
         "color": "Steel Blue",
@@ -28908,8 +29002,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 9900,
-        "costKrw": 105000,
-        "priceKrw": 133000
+        "costKrw": 95040,
+        "priceKrw": 121300
       },
       {
         "color": "True Navy",
@@ -28927,8 +29021,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 9900,
-        "costKrw": 105000,
-        "priceKrw": 133000
+        "costKrw": 95040,
+        "priceKrw": 121300
       }
     ]
   },
@@ -28945,8 +29039,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 3900,
-    "costKrw": 45000,
-    "priceKrw": 57000,
+    "costKrw": 37440,
+    "priceKrw": 47800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -29007,8 +29101,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Bleu Nuit",
@@ -29025,8 +29119,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Citrus Sizzle Tone",
@@ -29043,8 +29137,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Cranberry Brown",
@@ -29061,8 +29155,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Cypress Forest",
@@ -29079,8 +29173,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Dusty Diamond",
@@ -29097,8 +29191,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Fog Green",
@@ -29115,8 +29209,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Lavender Frost",
@@ -29133,8 +29227,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Mahogany Muse",
@@ -29151,8 +29245,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Moonlit Green",
@@ -29169,8 +29263,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Ocean Wave",
@@ -29187,8 +29281,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Pink Organza",
@@ -29205,8 +29299,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Pink Pearl",
@@ -29223,8 +29317,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Rainforest Green",
@@ -29241,8 +29335,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Sapphire Sprint",
@@ -29259,8 +29353,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Seafoam",
@@ -29277,8 +29371,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "True Navy",
@@ -29295,8 +29389,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "White",
@@ -29315,8 +29409,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/align-tank/mnt6w420dl?fp=1&color=76994",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       }
     ]
   },
@@ -29333,8 +29427,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 3900,
-    "costKrw": 45000,
-    "priceKrw": 57000,
+    "costKrw": 37440,
+    "priceKrw": 47800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -29387,8 +29481,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000,
+        "costKrw": 37440,
+        "priceKrw": 47800,
         "modelImages": [
           "/images/products/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve-black-model-1.webp",
           "/images/products/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve-black-model-2.webp",
@@ -29414,8 +29508,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Cypress Forest",
@@ -29432,8 +29526,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Dusty Diamond",
@@ -29450,8 +29544,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -29468,8 +29562,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Lavender Rock",
@@ -29486,8 +29580,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Luminous Aqua Tone",
@@ -29504,8 +29598,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Moonlit Green",
@@ -29522,8 +29616,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Pink Pearl",
@@ -29540,8 +29634,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Remixed Marine",
@@ -29558,8 +29652,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "True Navy",
@@ -29576,8 +29670,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "White",
@@ -29594,8 +29688,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       },
       {
         "color": "Willow Leaf",
@@ -29612,8 +29706,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/energy-bra-medium-support-b-d-cups-evolve/pfii21izfz?color=72763&fp=1",
         "smartstoreUrl": null,
         "cadCents": 3900,
-        "costKrw": 45000,
-        "priceKrw": 57000
+        "costKrw": 37440,
+        "priceKrw": 47800
       }
     ]
   },
@@ -29630,8 +29724,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 4900,
-    "costKrw": 55000,
-    "priceKrw": 69700,
+    "costKrw": 47040,
+    "priceKrw": 60100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -29684,8 +29778,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Black",
@@ -29702,8 +29796,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/energy-longline-bra-medium-support-bd-cup-evolve/t7gn26yaql?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Bleu Nuit",
@@ -29720,8 +29814,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Cypress Forest",
@@ -29738,8 +29832,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Dreamy Blue",
@@ -29756,8 +29850,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Dusty Diamond",
@@ -29774,8 +29868,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Fuchsia Taffy Tone",
@@ -29792,8 +29886,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Lavender Rock",
@@ -29810,8 +29904,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Luminous Aqua Tone",
@@ -29828,8 +29922,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Moonlit Green",
@@ -29846,8 +29940,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Pink Pearl",
@@ -29864,8 +29958,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Pool Party",
@@ -29882,8 +29976,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Remixed Marine",
@@ -29900,8 +29994,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Rocket Red",
@@ -29918,8 +30012,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "True Navy",
@@ -29936,8 +30030,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "White",
@@ -29954,8 +30048,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       }
     ]
   },
@@ -29972,8 +30066,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 4900,
-    "costKrw": 55000,
-    "priceKrw": 69700,
+    "costKrw": 47040,
+    "priceKrw": 60100,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -29985,7 +30079,7 @@ export const CATALOG: CatalogProduct[] = [
         {
           "label": "특징",
           "values": [
-            "라이트 서포트, C/D컵",
+            "Intended to provide support for C/D cups",
             "저강도 운동용",
             "최소한의 구조와 몰드 컵으로 가볍고 편안하게 모양을 잡음",
             "더 많이 커버하는 탈착식 컵",
@@ -30027,8 +30121,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://shop.lululemon.com/en-ca/p/focuser-scoop-neck-bra-nulu-light-support-cd-cup/gvgvou02ye?color=0001&fp=1",
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Flamingo Fun Tone",
@@ -30045,8 +30139,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Heathered Core Medium Grey",
@@ -30063,8 +30157,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Lavender Rock",
@@ -30081,8 +30175,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Light Ivory",
@@ -30099,8 +30193,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Pink Pearl",
@@ -30117,8 +30211,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Remixed Marine",
@@ -30135,8 +30229,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Seafoam",
@@ -30153,8 +30247,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Silver Dust Tone",
@@ -30171,8 +30265,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "Smoky Velvet",
@@ -30189,8 +30283,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "True Navy",
@@ -30207,8 +30301,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       },
       {
         "color": "White",
@@ -30225,8 +30319,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 4900,
-        "costKrw": 55000,
-        "priceKrw": 69700
+        "costKrw": 47040,
+        "priceKrw": 60100
       }
     ]
   },
@@ -30243,8 +30337,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C) 약하게 cycle. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 59500,
-    "costKrw": 601000,
-    "priceKrw": 602200,
+    "costKrw": 571200,
+    "priceKrw": 581100,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -30293,8 +30387,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 59500,
-        "costKrw": 601000,
-        "priceKrw": 602200
+        "costKrw": 571200,
+        "priceKrw": 581100
       },
       {
         "color": "Ozone Blue",
@@ -30308,8 +30402,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 59500,
-        "costKrw": 601000,
-        "priceKrw": 602200
+        "costKrw": 571200,
+        "priceKrw": 581100
       },
       {
         "color": "Pink Lemonade",
@@ -30329,8 +30423,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-hoodie-5460k?variant=53273937346784",
         "smartstoreUrl": null,
         "cadCents": 59500,
-        "costKrw": 601000,
-        "priceKrw": 602200
+        "costKrw": 571200,
+        "priceKrw": 581100
       }
     ]
   },
@@ -30347,8 +30441,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C) 약하게 Cycle With Mild Detergent. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 65000,
-    "costKrw": 656000,
-    "priceKrw": 664000,
+    "costKrw": 624000,
+    "priceKrw": 641600,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -30400,8 +30494,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       },
       {
         "color": "Bloom Pink",
@@ -30415,8 +30509,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       },
       {
         "color": "Oxford Navy",
@@ -30430,8 +30524,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/kids-snowy-owl-parka-4576k?variant=53275443626208",
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       }
     ]
   },
@@ -30448,8 +30542,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C) 약하게 cycle. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 45000,
-    "costKrw": 456000,
-    "priceKrw": 439300,
+    "costKrw": 432000,
+    "priceKrw": 421800,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -30496,8 +30590,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 45000,
-        "costKrw": 456000,
-        "priceKrw": 439300
+        "costKrw": 432000,
+        "priceKrw": 421800
       },
       {
         "color": "Carmine Red",
@@ -30511,8 +30605,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 45000,
-        "costKrw": 456000,
-        "priceKrw": 439300
+        "costKrw": 432000,
+        "priceKrw": 421800
       },
       {
         "color": "Early Frost",
@@ -30532,8 +30626,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 45000,
-        "costKrw": 456000,
-        "priceKrw": 439300
+        "costKrw": 432000,
+        "priceKrw": 421800
       },
       {
         "color": "Future Dusk",
@@ -30553,8 +30647,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 45000,
-        "costKrw": 456000,
-        "priceKrw": 439300
+        "costKrw": 432000,
+        "priceKrw": 421800
       },
       {
         "color": "North Star White",
@@ -30574,8 +30668,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 45000,
-        "costKrw": 456000,
-        "priceKrw": 439300
+        "costKrw": 432000,
+        "priceKrw": 421800
       },
       {
         "color": "Northstar White",
@@ -30595,8 +30689,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 45000,
-        "costKrw": 456000,
-        "priceKrw": 439300
+        "costKrw": 432000,
+        "priceKrw": 421800
       },
       {
         "color": "Oxford Navy",
@@ -30610,8 +30704,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/kids-vanier-vest-4554k?variant=53274819952864",
         "smartstoreUrl": null,
         "cadCents": 45000,
-        "costKrw": 456000,
-        "priceKrw": 439300
+        "costKrw": 432000,
+        "priceKrw": 421800
       },
       {
         "color": "Rowan Green",
@@ -30625,8 +30719,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 45000,
-        "costKrw": 456000,
-        "priceKrw": 439300
+        "costKrw": 432000,
+        "priceKrw": 421800
       }
     ]
   },
@@ -30643,8 +30737,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C) 약하게 Cycle With Mild Detergent. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 99500,
-    "costKrw": 1001000,
-    "priceKrw": 1051600,
+    "costKrw": 955200,
+    "priceKrw": 1020700,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -30698,8 +30792,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Bloom Pink",
@@ -30713,8 +30807,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/youth-expedition-parka-4552y?variant=53274382631136",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "North Star White",
@@ -30734,8 +30828,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Nrth Star Wh",
@@ -30750,8 +30844,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Rowan Green",
@@ -30765,8 +30859,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       }
     ]
   },
@@ -30783,8 +30877,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C) 약하게 Cycle With Mild Detergent. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 95000,
-    "costKrw": 956000,
-    "priceKrw": 1001100,
+    "costKrw": 912000,
+    "priceKrw": 971200,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -30835,8 +30929,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 95000,
-        "costKrw": 956000,
-        "priceKrw": 1001100
+        "costKrw": 912000,
+        "priceKrw": 971200
       },
       {
         "color": "Bloom Pink",
@@ -30850,8 +30944,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/youth-juniper-parka-4559y?variant=53275433664736",
         "smartstoreUrl": null,
         "cadCents": 95000,
-        "costKrw": 956000,
-        "priceKrw": 1001100
+        "costKrw": 912000,
+        "priceKrw": 971200
       }
     ]
   },
@@ -30868,8 +30962,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C) 약하게 Cycle With Mild Detergent. 표백 금지. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 89500,
-    "costKrw": 901000,
-    "priceKrw": 939300,
+    "costKrw": 859200,
+    "priceKrw": 910800,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -30923,8 +31017,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 89500,
-        "costKrw": 901000,
-        "priceKrw": 939300
+        "costKrw": 859200,
+        "priceKrw": 910800
       },
       {
         "color": "North Star White",
@@ -30944,8 +31038,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 89500,
-        "costKrw": 901000,
-        "priceKrw": 939300
+        "costKrw": 859200,
+        "priceKrw": 910800
       },
       {
         "color": "Nrth Star Wh",
@@ -30965,8 +31059,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/youth-logan-parka-4557y?variant=53275589247200",
         "smartstoreUrl": null,
         "cadCents": 89500,
-        "costKrw": 901000,
-        "priceKrw": 939300
+        "costKrw": 859200,
+        "priceKrw": 910800
       }
     ]
   },
@@ -30983,8 +31077,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C) 약하게 cycle. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 49500,
-    "costKrw": 501000,
-    "priceKrw": 489800,
+    "costKrw": 475200,
+    "priceKrw": 471300,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -31034,8 +31128,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 49500,
-        "costKrw": 501000,
-        "priceKrw": 489800
+        "costKrw": 475200,
+        "priceKrw": 471300
       },
       {
         "color": "Bloom Pink",
@@ -31049,8 +31143,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 49500,
-        "costKrw": 501000,
-        "priceKrw": 489800
+        "costKrw": 475200,
+        "priceKrw": 471300
       },
       {
         "color": "Carmine Red",
@@ -31064,8 +31158,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 49500,
-        "costKrw": 501000,
-        "priceKrw": 489800
+        "costKrw": 475200,
+        "priceKrw": 471300
       },
       {
         "color": "Early Frost",
@@ -31085,8 +31179,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 49500,
-        "costKrw": 501000,
-        "priceKrw": 489800
+        "costKrw": 475200,
+        "priceKrw": 471300
       },
       {
         "color": "Future Dusk",
@@ -31106,8 +31200,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 49500,
-        "costKrw": 501000,
-        "priceKrw": 489800
+        "costKrw": 475200,
+        "priceKrw": 471300
       },
       {
         "color": "North Star White",
@@ -31127,8 +31221,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 49500,
-        "costKrw": 501000,
-        "priceKrw": 489800
+        "costKrw": 475200,
+        "priceKrw": 471300
       },
       {
         "color": "Northstar White",
@@ -31148,8 +31242,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/youth-vanier-vest-4554y?variant=53270394077408",
         "smartstoreUrl": null,
         "cadCents": 49500,
-        "costKrw": 501000,
-        "priceKrw": 489800
+        "costKrw": 475200,
+        "priceKrw": 471300
       },
       {
         "color": "Oxford Navy",
@@ -31162,8 +31256,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 49500,
-        "costKrw": 501000,
-        "priceKrw": 489800
+        "costKrw": 475200,
+        "priceKrw": 471300
       }
     ]
   },
@@ -31180,8 +31274,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "Cool iron if needed. 드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 99500,
-    "costKrw": 1001000,
-    "priceKrw": 1051600,
+    "costKrw": 955200,
+    "priceKrw": 1020700,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -31232,8 +31326,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270412755168",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Dusk Blue Dusk Blue",
@@ -31247,8 +31341,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414622944",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Light Tan Nocturne",
@@ -31268,8 +31362,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414360800",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Light Tan Smokey Sage",
@@ -31289,8 +31383,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270413246688",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Nori Green Moss Khaki",
@@ -31304,8 +31398,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414754016",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Oxford Navy Glade Green",
@@ -31325,8 +31419,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414033120",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Silverbirch Heather Silverbirch",
@@ -31346,8 +31440,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270413574368",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Stratus Grey Anchor Grey",
@@ -31361,8 +31455,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270413836512",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Terra Nocturne",
@@ -31376,8 +31470,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/alberni-reversible-fleece-bomber-7067m?variant=53270414229728",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       }
     ]
   },
@@ -31394,8 +31488,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "Cool iron if needed. 드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 79500,
-    "costKrw": 801000,
-    "priceKrw": 826900,
+    "costKrw": 763200,
+    "priceKrw": 800900,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -31438,8 +31532,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 79500,
-        "costKrw": 801000,
-        "priceKrw": 826900
+        "costKrw": 763200,
+        "priceKrw": 800900
       },
       {
         "color": "Black",
@@ -31458,8 +31552,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 79500,
-        "costKrw": 801000,
-        "priceKrw": 826900
+        "costKrw": 763200,
+        "priceKrw": 800900
       },
       {
         "color": "Oxford Navy",
@@ -31476,8 +31570,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 79500,
-        "costKrw": 801000,
-        "priceKrw": 826900
+        "costKrw": 763200,
+        "priceKrw": 800900
       },
       {
         "color": "Quarry Grey",
@@ -31496,8 +31590,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-fleece-bomber-black-disc-7220mb?variant=53275648622816",
         "smartstoreUrl": null,
         "cadCents": 79500,
-        "costKrw": 801000,
-        "priceKrw": 826900
+        "costKrw": 763200,
+        "priceKrw": 800900
       },
       {
         "color": "Terra",
@@ -31514,8 +31608,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 79500,
-        "costKrw": 801000,
-        "priceKrw": 826900
+        "costKrw": 763200,
+        "priceKrw": 800900
       }
     ]
   },
@@ -31532,8 +31626,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 137500,
-    "costKrw": 1381000,
-    "priceKrw": 1478600,
+    "costKrw": 1320000,
+    "priceKrw": 1438200,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -31592,8 +31686,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275702165728",
         "smartstoreUrl": null,
         "cadCents": 137500,
-        "costKrw": 1381000,
-        "priceKrw": 1478600
+        "costKrw": 1320000,
+        "priceKrw": 1438200
       },
       {
         "color": "Black",
@@ -31613,8 +31707,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275701903584",
         "smartstoreUrl": null,
         "cadCents": 137500,
-        "costKrw": 1381000,
-        "priceKrw": 1478600
+        "costKrw": 1320000,
+        "priceKrw": 1438200
       },
       {
         "color": "Dusk Blue",
@@ -31634,8 +31728,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275703214304",
         "smartstoreUrl": null,
         "cadCents": 137500,
-        "costKrw": 1381000,
-        "priceKrw": 1478600
+        "costKrw": 1320000,
+        "priceKrw": 1438200
       },
       {
         "color": "Limestone",
@@ -31655,8 +31749,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/crofton-enduraluxe-puffer-2282mb?variant=53275702427872",
         "smartstoreUrl": null,
         "cadCents": 137500,
-        "costKrw": 1381000,
-        "priceKrw": 1478600
+        "costKrw": 1320000,
+        "priceKrw": 1438200
       }
     ]
   },
@@ -31673,8 +31767,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C) 약하게 cycle. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 65000,
-    "costKrw": 656000,
-    "priceKrw": 664000,
+    "costKrw": 624000,
+    "priceKrw": 641600,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -31721,8 +31815,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/crofton-enduraluxe-vest-1925MB.html?Color=9061",
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       },
       {
         "color": "Limestone",
@@ -31740,8 +31834,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/crofton-enduraluxe-vest-1925MB.html?Color=9432",
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       }
     ]
   },
@@ -31758,8 +31852,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 199500,
-    "costKrw": 2001000,
-    "priceKrw": 2149900,
+    "costKrw": 1915200,
+    "priceKrw": 2094300,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -31825,8 +31919,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 199500,
-        "costKrw": 2001000,
-        "priceKrw": 2149900
+        "costKrw": 1915200,
+        "priceKrw": 2094300
       },
       {
         "color": "Black",
@@ -31846,8 +31940,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/expedition-parka-2051m?variant=53270397714656",
         "smartstoreUrl": null,
         "cadCents": 199500,
-        "costKrw": 2001000,
-        "priceKrw": 2149900
+        "costKrw": 1915200,
+        "priceKrw": 2094300
       },
       {
         "color": "Fortune Red",
@@ -31868,8 +31962,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 199500,
-        "costKrw": 2001000,
-        "priceKrw": 2149900
+        "costKrw": 1915200,
+        "priceKrw": 2094300
       },
       {
         "color": "Granite Grey",
@@ -31890,8 +31984,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 199500,
-        "costKrw": 2001000,
-        "priceKrw": 2149900
+        "costKrw": 1915200,
+        "priceKrw": 2094300
       }
     ]
   },
@@ -31908,8 +32002,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "Do Not Wash. 표백 금지. 건조기 사용 금지. 다림질 금지. 드라이클리닝 전용",
     "manufacturer": "Canada Goose",
     "cadCents": 69500,
-    "costKrw": 701000,
-    "priceKrw": 714500,
+    "costKrw": 667200,
+    "priceKrw": 691000,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -31961,8 +32055,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-crew-vest-black-disc-4159MB.html",
         "smartstoreUrl": null,
         "cadCents": 69500,
-        "costKrw": 701000,
-        "priceKrw": 714500
+        "costKrw": 667200,
+        "priceKrw": 691000
       },
       {
         "color": "Classic Disc / Atlantic Navy",
@@ -31980,8 +32074,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-crew-vest-2054M.html?Color=63",
         "smartstoreUrl": null,
         "cadCents": 69500,
-        "costKrw": 701000,
-        "priceKrw": 714500
+        "costKrw": 667200,
+        "priceKrw": 691000
       },
       {
         "color": "Classic Disc / Black",
@@ -31999,8 +32093,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-crew-vest-2054M.html?Color=61",
         "smartstoreUrl": null,
         "cadCents": 69500,
-        "costKrw": 701000,
-        "priceKrw": 714500,
+        "costKrw": 667200,
+        "priceKrw": 691000,
         "modelImages": [
           "/images/products/canada-goose-freestyle-crew-vest-men-classic-disc-black-model-1.webp",
           "/images/products/canada-goose-freestyle-crew-vest-men-classic-disc-black-model-2.webp"
@@ -32026,8 +32120,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-crew-vest-2054M.html?Color=66",
         "smartstoreUrl": null,
         "cadCents": 69500,
-        "costKrw": 701000,
-        "priceKrw": 714500
+        "costKrw": 667200,
+        "priceKrw": 691000
       },
       {
         "color": "Classic Disc / Limestone",
@@ -32045,8 +32139,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-crew-vest-2054M.html?Color=432",
         "smartstoreUrl": null,
         "cadCents": 69500,
-        "costKrw": 701000,
-        "priceKrw": 714500
+        "costKrw": 667200,
+        "priceKrw": 691000
       },
       {
         "color": "Classic Disc / Sagebrush",
@@ -32064,8 +32158,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-crew-vest-2054M.html?Color=852",
         "smartstoreUrl": null,
         "cadCents": 69500,
-        "costKrw": 701000,
-        "priceKrw": 714500
+        "costKrw": 667200,
+        "priceKrw": 691000
       }
     ]
   },
@@ -32082,8 +32176,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 65000,
-    "costKrw": 656000,
-    "priceKrw": 664000,
+    "costKrw": 624000,
+    "priceKrw": 641600,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -32131,8 +32225,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/garson-vest-black-disc-2081MB.html?Color=9061",
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       },
       {
         "color": "Coastal Grey",
@@ -32150,8 +32244,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/garson-vest-black-disc-2081MB.html?Color=811",
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       },
       {
         "color": "North Star White",
@@ -32169,8 +32263,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/garson-vest-black-disc-2081MB.html?Color=433",
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       },
       {
         "color": "Taupe Grey",
@@ -32188,8 +32282,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       },
       {
         "color": "Terra",
@@ -32203,8 +32297,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/garson-vest-black-disc-2081MB.html?Color=9842",
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       },
       {
         "color": "Volcano",
@@ -32222,8 +32316,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/garson-vest-black-disc-2081MB.html?Color=9782",
         "smartstoreUrl": null,
         "cadCents": 65000,
-        "costKrw": 656000,
-        "priceKrw": 664000
+        "costKrw": 624000,
+        "priceKrw": 641600
       }
     ]
   },
@@ -32240,8 +32334,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 169500,
-    "costKrw": 1701000,
-    "priceKrw": 1816600,
+    "costKrw": 1627200,
+    "priceKrw": 1789800,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -32300,8 +32394,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Classic Disc / Black",
@@ -32320,8 +32414,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html?Color=9061",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Classic Disc / Limestone",
@@ -32340,8 +32434,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html?Color=432",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600,
+        "costKrw": 1627200,
+        "priceKrw": 1789800,
         "modelImages": [
           "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-1.webp",
           "/images/products/canada-goose-langford-parka-men-classic-disc-limestone-model-2.webp",
@@ -32367,8 +32461,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/langford-parka-2052M.html?Color=9841",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Tonal Disc / Vireo Green",
@@ -32382,8 +32476,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/langford-parka-tonal-disc-2052MT.html",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Black Disc / Black",
@@ -32402,8 +32496,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/langford-parka-black-disc-2052MB.html?Color=9061",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Black Disc / Limestone",
@@ -32422,8 +32516,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/langford-parka-black-disc-2052MB.html?Color=9432",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Black Disc / North Star White",
@@ -32442,8 +32536,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/langford-parka-black-disc-2052MB.html?Color=433",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Black Disc / Ozone Blue",
@@ -32462,8 +32556,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/langford-parka-black-disc-2052MB.html",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       }
     ]
   },
@@ -32480,8 +32574,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 99500,
-    "costKrw": 1001000,
-    "priceKrw": 1051600,
+    "costKrw": 955200,
+    "priceKrw": 1020700,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -32539,8 +32633,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-black-disc-5078MB.html?Color=9061",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Black Disc / Desert Sand",
@@ -32565,8 +32659,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-black-disc-5078MB.html?Color=1483",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Black Disc / Dusk Blue",
@@ -32580,8 +32674,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/lodge-hoodie-black-disc-5078mb?variant=53275274150112",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Black Disc / Oxford Navy",
@@ -32595,8 +32689,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/lodge-hoodie-black-disc-5078mb?variant=53275273920736",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Black Disc / Stratus Grey",
@@ -32612,8 +32706,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-black-disc-5078MB.html?Color=9838",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Classic Disc / Atlantic Nvy",
@@ -32640,8 +32734,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/lodge-hoodie-5078m?variant=53275284668640",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Classic Disc / Black",
@@ -32668,8 +32762,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-5078M.html?Color=9061",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Classic Disc / Carmine Red",
@@ -32696,8 +32790,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-5078M.html?Color=9839",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Classic Disc / Military Tan",
@@ -32713,8 +32807,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/lodge-hoodie-5078M.html?Color=9113",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       }
     ]
   },
@@ -32731,8 +32825,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 95000,
-    "costKrw": 956000,
-    "priceKrw": 1001100,
+    "costKrw": 912000,
+    "priceKrw": 971200,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -32791,8 +32885,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/lodge-jacket-black-disc-5079mb?variant=53274777288928",
         "smartstoreUrl": null,
         "cadCents": 95000,
-        "costKrw": 956000,
-        "priceKrw": 1001100
+        "costKrw": 912000,
+        "priceKrw": 971200
       },
       {
         "color": "Dusk Blue",
@@ -32812,8 +32906,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 95000,
-        "costKrw": 956000,
-        "priceKrw": 1001100
+        "costKrw": 912000,
+        "priceKrw": 971200
       },
       {
         "color": "Oxford Navy",
@@ -32833,8 +32927,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 95000,
-        "costKrw": 956000,
-        "priceKrw": 1001100
+        "costKrw": 912000,
+        "priceKrw": 971200
       }
     ]
   },
@@ -32851,8 +32945,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 145000,
-    "costKrw": 1456000,
-    "priceKrw": 1562800,
+    "costKrw": 1392000,
+    "priceKrw": 1520600,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -32909,8 +33003,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/macmillan-parka-black-disc-2080MB.html",
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       },
       {
         "color": "Black Disc / North Star White",
@@ -32929,8 +33023,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/macmillan-parka-black-disc-2080MB.html?Color=433",
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       },
       {
         "color": "Classic Disc / Atlantic Navy",
@@ -32949,8 +33043,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/macmillan-parka-2080M.html?Color=9063",
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       },
       {
         "color": "Classic Disc / Black",
@@ -32969,8 +33063,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/macmillan-parka-2080M.html?Color=9061",
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       },
       {
         "color": "Classic Disc / Granite Grey",
@@ -32989,8 +33083,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/macmillan-parka-2080M.html?Color=9431",
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       },
       {
         "color": "Classic Disc / Limestone",
@@ -33009,8 +33103,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/macmillan-parka-2080M.html?Color=9432",
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       }
     ]
   },
@@ -33027,8 +33121,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "손세탁 cold 30°C. 표백 금지. 건조기 사용 금지. 다림질 금지. 드라이클리닝",
     "manufacturer": "Canada Goose",
     "cadCents": 55000,
-    "costKrw": 556000,
-    "priceKrw": 551600,
+    "costKrw": 528000,
+    "priceKrw": 531700,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -33073,8 +33167,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/matawin-stripe-knit-crew-7647m?variant=53270565519584",
         "smartstoreUrl": null,
         "cadCents": 55000,
-        "costKrw": 556000,
-        "priceKrw": 551600
+        "costKrw": 528000,
+        "priceKrw": 531700
       }
     ]
   },
@@ -33091,8 +33185,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 169500,
-    "costKrw": 1701000,
-    "priceKrw": 1816600,
+    "costKrw": 1627200,
+    "priceKrw": 1789800,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -33141,8 +33235,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/murray-parka-black-disc-1741mb?variant=68334716649696",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Classic Disc / Black",
@@ -33161,8 +33255,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Classic Disc / Military Tan",
@@ -33181,8 +33275,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/murray-parka-1741m?variant=53274590347488",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       },
       {
         "color": "Classic Disc / Nocturne",
@@ -33196,8 +33290,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       }
     ]
   },
@@ -33214,8 +33308,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 145000,
-    "costKrw": 1456000,
-    "priceKrw": 1562800,
+    "costKrw": 1392000,
+    "priceKrw": 1520600,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -33273,8 +33367,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/seymour-parka-black-disc-1743mb?variant=53270499918048",
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       }
     ]
   },
@@ -33291,8 +33385,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°c) 약하게 cycle. 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝",
     "manufacturer": "Canada Goose",
     "cadCents": 149500,
-    "costKrw": 1501000,
-    "priceKrw": 1613400,
+    "costKrw": 1435200,
+    "priceKrw": 1570000,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -33349,8 +33443,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/sterling-puffer-coat-tonal-disc-1744mt?variant=53274147324128",
         "smartstoreUrl": null,
         "cadCents": 149500,
-        "costKrw": 1501000,
-        "priceKrw": 1613400
+        "costKrw": 1435200,
+        "priceKrw": 1570000
       }
     ]
   },
@@ -33367,8 +33461,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 159500,
-    "costKrw": 1601000,
-    "priceKrw": 1725800,
+    "costKrw": 1531200,
+    "priceKrw": 1679900,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -33427,8 +33521,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-2048M.html?Color=9063",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Classic Disc / Atlantic Nvy",
@@ -33448,8 +33542,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/wyndham-parka-2048m?variant=53270522233056",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Classic Disc / Black",
@@ -33469,8 +33563,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-2048M.html?Color=9061",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Classic Disc / Granite Grey",
@@ -33490,8 +33584,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-black-disc-2048MB.html?Color=9128",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Classic Disc / Limestone",
@@ -33510,8 +33604,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-2048M.html?Color=9432",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Classic Disc / Oxford Navy",
@@ -33525,8 +33619,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/wyndham-parka-2048m?variant=53270523248864",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Black Disc / Black",
@@ -33545,8 +33639,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-black-disc-2048MB.html?Color=9061",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Black Disc / Dusk Blue",
@@ -33560,8 +33654,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-black-disc-2048MB.html?Color=9128",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Black Disc / Limestone",
@@ -33580,8 +33674,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-black-disc-2048MB.html?Color=432",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Black Disc / North Star White",
@@ -33600,8 +33694,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/wyndham-parka-black-disc-2048MB.html?Color=9433",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       }
     ]
   },
@@ -33618,8 +33712,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 99500,
-    "costKrw": 1001000,
-    "priceKrw": 1051600,
+    "costKrw": 955200,
+    "priceKrw": 1020700,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -33673,8 +33767,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274176553184",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Light Ozone Blue",
@@ -33689,8 +33783,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274179436768",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Lucent Rose",
@@ -33705,8 +33799,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=67904024838368",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Lunar Frost",
@@ -33720,8 +33814,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274179633376",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       },
       {
         "color": "Nrth Star Wh",
@@ -33736,8 +33830,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/abbott-hoodie-black-disc-2220lb?variant=53274178978016",
         "smartstoreUrl": null,
         "cadCents": 99500,
-        "costKrw": 1001000,
-        "priceKrw": 1051600
+        "costKrw": 955200,
+        "priceKrw": 1020700
       }
     ]
   },
@@ -33754,8 +33848,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C) 약하게 cycle. 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 97500,
-    "costKrw": 981000,
-    "priceKrw": 1029100,
+    "costKrw": 936000,
+    "priceKrw": 998700,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -33811,8 +33905,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/aethera-jacket-2481w?variant=53274841284832",
         "smartstoreUrl": null,
         "cadCents": 97500,
-        "costKrw": 981000,
-        "priceKrw": 1029100,
+        "costKrw": 936000,
+        "priceKrw": 998700,
         "modelImages": [
           "/images/products/canada-goose-aethera-jacket-women-black-model-1.webp",
           "/images/products/canada-goose-aethera-jacket-women-black-model-2.webp",
@@ -33843,8 +33937,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 147500,
-    "costKrw": 1481000,
-    "priceKrw": 1590900,
+    "costKrw": 1416000,
+    "priceKrw": 1548100,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -33904,8 +33998,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chelsea-parka-black-disc-3804wb?variant=53274667679968",
         "smartstoreUrl": null,
         "cadCents": 147500,
-        "costKrw": 1481000,
-        "priceKrw": 1590900
+        "costKrw": 1416000,
+        "priceKrw": 1548100
       },
       {
         "color": "Black Disc / Nrth Star Wh",
@@ -33923,8 +34017,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chelsea-parka-black-disc-3804wb?variant=53274670858464",
         "smartstoreUrl": null,
         "cadCents": 147500,
-        "costKrw": 1481000,
-        "priceKrw": 1590900
+        "costKrw": 1416000,
+        "priceKrw": 1548100
       },
       {
         "color": "Classic Disc / Black",
@@ -33942,8 +34036,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chelsea-parka-3804w?variant=53275452768480",
         "smartstoreUrl": null,
         "cadCents": 147500,
-        "costKrw": 1481000,
-        "priceKrw": 1590900
+        "costKrw": 1416000,
+        "priceKrw": 1548100
       }
     ]
   },
@@ -33960,8 +34054,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 135000,
-    "costKrw": 1356000,
-    "priceKrw": 1450500,
+    "costKrw": 1296000,
+    "priceKrw": 1410700,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -34020,8 +34114,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275031273696",
         "smartstoreUrl": null,
         "cadCents": 135000,
-        "costKrw": 1356000,
-        "priceKrw": 1450500
+        "costKrw": 1296000,
+        "priceKrw": 1410700
       },
       {
         "color": "Bloom Pink",
@@ -34041,8 +34135,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275033141472",
         "smartstoreUrl": null,
         "cadCents": 135000,
-        "costKrw": 1356000,
-        "priceKrw": 1450500
+        "costKrw": 1296000,
+        "priceKrw": 1410700
       },
       {
         "color": "Lunar Frost",
@@ -34056,8 +34150,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53358983676128",
         "smartstoreUrl": null,
         "cadCents": 135000,
-        "costKrw": 1356000,
-        "priceKrw": 1450500
+        "costKrw": 1296000,
+        "priceKrw": 1410700
       },
       {
         "color": "Nrth Star Wh",
@@ -34075,8 +34169,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275032125664",
         "smartstoreUrl": null,
         "cadCents": 135000,
-        "costKrw": 1356000,
-        "priceKrw": 1450500
+        "costKrw": 1296000,
+        "priceKrw": 1410700
       },
       {
         "color": "Oxford Navy",
@@ -34094,8 +34188,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275032879328",
         "smartstoreUrl": null,
         "cadCents": 135000,
-        "costKrw": 1356000,
-        "priceKrw": 1450500
+        "costKrw": 1296000,
+        "priceKrw": 1410700
       },
       {
         "color": "Terra",
@@ -34109,8 +34203,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275032518880",
         "smartstoreUrl": null,
         "cadCents": 135000,
-        "costKrw": 1356000,
-        "priceKrw": 1450500
+        "costKrw": 1296000,
+        "priceKrw": 1410700
       },
       {
         "color": "Vireo Green",
@@ -34128,8 +34222,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/chilliwack-puffer-2088wt?variant=53275033370848",
         "smartstoreUrl": null,
         "cadCents": 135000,
-        "costKrw": 1356000,
-        "priceKrw": 1450500
+        "costKrw": 1296000,
+        "priceKrw": 1410700
       }
     ]
   },
@@ -34146,8 +34240,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 115000,
-    "costKrw": 1156000,
-    "priceKrw": 1225800,
+    "costKrw": 1104000,
+    "priceKrw": 1191000,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -34205,8 +34299,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/clair-coat-black-disc-2331wb?variant=53274757398752",
         "smartstoreUrl": null,
         "cadCents": 115000,
-        "costKrw": 1156000,
-        "priceKrw": 1225800
+        "costKrw": 1104000,
+        "priceKrw": 1191000
       }
     ]
   },
@@ -34223,8 +34317,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°c) 약하게 cycle. 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝",
     "manufacturer": "Canada Goose",
     "cadCents": 159500,
-    "costKrw": 1601000,
-    "priceKrw": 1725800,
+    "costKrw": 1531200,
+    "priceKrw": 1679900,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -34282,8 +34376,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/fallon-puffer-coat-1723wt?variant=53275089436896",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Lunar Frost",
@@ -34303,8 +34397,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/fallon-puffer-coat-1723wt?variant=53275089961184",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Military Tan",
@@ -34325,8 +34419,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/fallon-puffer-coat-1723wt?variant=53275089699040",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       }
     ]
   },
@@ -34343,8 +34437,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "Do not wash. 표백 금지. 건조기 사용 금지. 다림질 금지. 드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 69500,
-    "costKrw": 701000,
-    "priceKrw": 714500,
+    "costKrw": 667200,
+    "priceKrw": 691000,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -34399,8 +34493,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/freestyle-vest-black-disc-2836LB.html",
         "smartstoreUrl": null,
         "cadCents": 69500,
-        "costKrw": 701000,
-        "priceKrw": 714500
+        "costKrw": 667200,
+        "priceKrw": 691000
       },
       {
         "color": "Classic Disc / Black",
@@ -34418,8 +34512,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/freestyle-vest-2836l?variant=53275102806240",
         "smartstoreUrl": null,
         "cadCents": 69500,
-        "costKrw": 701000,
-        "priceKrw": 714500
+        "costKrw": 667200,
+        "priceKrw": 691000
       }
     ]
   },
@@ -34436,8 +34530,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 115000,
-    "costKrw": 1156000,
-    "priceKrw": 1225800,
+    "costKrw": 1104000,
+    "priceKrw": 1191000,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -34495,8 +34589,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 115000,
-        "costKrw": 1156000,
-        "priceKrw": 1225800
+        "costKrw": 1104000,
+        "priceKrw": 1191000
       },
       {
         "color": "Black Disc / Nrth Star Wh",
@@ -34515,8 +34609,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/grandview-cropped-jacket-black-disc-2266wb?variant=53275486814432",
         "smartstoreUrl": null,
         "cadCents": 115000,
-        "costKrw": 1156000,
-        "priceKrw": 1225800
+        "costKrw": 1104000,
+        "priceKrw": 1191000
       },
       {
         "color": "Tonal Disc / Bloom Pink",
@@ -34536,8 +34630,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 115000,
-        "costKrw": 1156000,
-        "priceKrw": 1225800
+        "costKrw": 1104000,
+        "priceKrw": 1191000
       },
       {
         "color": "Tonal Disc / Burnt Vermillion",
@@ -34557,8 +34651,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/grandview-cropped-jacket-tonal-disc-2266wt?variant=53275388805344",
         "smartstoreUrl": null,
         "cadCents": 115000,
-        "costKrw": 1156000,
-        "priceKrw": 1225800
+        "costKrw": 1104000,
+        "priceKrw": 1191000
       },
       {
         "color": "Tonal Disc / Carmine Red",
@@ -34578,8 +34672,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 115000,
-        "costKrw": 1156000,
-        "priceKrw": 1225800
+        "costKrw": 1104000,
+        "priceKrw": 1191000
       }
     ]
   },
@@ -34596,8 +34690,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 145000,
-    "costKrw": 1456000,
-    "priceKrw": 1562800,
+    "costKrw": 1392000,
+    "priceKrw": 1520600,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -34652,8 +34746,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       },
       {
         "color": "Light Ozone Blue",
@@ -34667,8 +34761,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/junction-parka-black-disc-2602lb?variant=53275513815264",
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       },
       {
         "color": "Nrth Star Wh",
@@ -34683,8 +34777,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 145000,
-        "costKrw": 1456000,
-        "priceKrw": 1562800
+        "costKrw": 1392000,
+        "priceKrw": 1520600
       }
     ]
   },
@@ -34701,8 +34795,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 169500,
-    "costKrw": 1701000,
-    "priceKrw": 1816600,
+    "costKrw": 1627200,
+    "priceKrw": 1789800,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -34760,8 +34854,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/louise-parka-black-disc-1720wb?variant=53274334003424",
         "smartstoreUrl": null,
         "cadCents": 169500,
-        "costKrw": 1701000,
-        "priceKrw": 1816600
+        "costKrw": 1627200,
+        "priceKrw": 1789800
       }
     ]
   },
@@ -34778,8 +34872,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 159500,
-    "costKrw": 1601000,
-    "priceKrw": 1725800,
+    "costKrw": 1531200,
+    "priceKrw": 1679900,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -34839,8 +34933,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=53274415005920",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Limestone",
@@ -34854,8 +34948,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=53274415530208",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Lunar Frost",
@@ -34868,8 +34962,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=67920353263840",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Taupe Grey",
@@ -34890,8 +34984,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/montgomery-coat-3043wt?variant=53274415792352",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800,
+        "costKrw": 1531200,
+        "priceKrw": 1679900,
         "modelImages": [
           "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-1.webp",
           "/images/products/canada-goose-montgomery-coat-women-taupe-grey-model-2.webp",
@@ -34919,8 +35013,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 149500,
-    "costKrw": 1501000,
-    "priceKrw": 1613400,
+    "costKrw": 1435200,
+    "priceKrw": 1570000,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -34980,8 +35074,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 149500,
-        "costKrw": 1501000,
-        "priceKrw": 1613400
+        "costKrw": 1435200,
+        "priceKrw": 1570000
       },
       {
         "color": "Limestone",
@@ -35002,8 +35096,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 149500,
-        "costKrw": 1501000,
-        "priceKrw": 1613400,
+        "costKrw": 1435200,
+        "priceKrw": 1570000,
         "modelImages": [
           "/images/products/canada-goose-montgomery-jacket-women-limestone-model-1.webp",
           "/images/products/canada-goose-montgomery-jacket-women-limestone-model-2.webp",
@@ -35028,8 +35122,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 149500,
-        "costKrw": 1501000,
-        "priceKrw": 1613400
+        "costKrw": 1435200,
+        "priceKrw": 1570000
       },
       {
         "color": "Sagebrush",
@@ -35050,8 +35144,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 149500,
-        "costKrw": 1501000,
-        "priceKrw": 1613400
+        "costKrw": 1435200,
+        "priceKrw": 1570000
       },
       {
         "color": "Taupe Grey",
@@ -35072,8 +35166,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 149500,
-        "costKrw": 1501000,
-        "priceKrw": 1613400
+        "costKrw": 1435200,
+        "priceKrw": 1570000
       }
     ]
   },
@@ -35090,8 +35184,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 179500,
-    "costKrw": 1801000,
-    "priceKrw": 1927700,
+    "costKrw": 1723200,
+    "priceKrw": 1877100,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -35144,8 +35238,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 179500,
-        "costKrw": 1801000,
-        "priceKrw": 1927700
+        "costKrw": 1723200,
+        "priceKrw": 1877100
       },
       {
         "color": "Black",
@@ -35164,8 +35258,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/mystique-parka-3035w?variant=53274559152352",
         "smartstoreUrl": null,
         "cadCents": 179500,
-        "costKrw": 1801000,
-        "priceKrw": 1927700,
+        "costKrw": 1723200,
+        "priceKrw": 1877100,
         "modelImages": [
           "/images/products/canada-goose-mystique-parka-women-black-model-1.webp",
           "/images/products/canada-goose-mystique-parka-women-black-model-2.webp",
@@ -35194,8 +35288,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°C). 표백 금지. 낮은 온도 건조기. Cool iron if needed. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 179500,
-    "costKrw": 1801000,
-    "priceKrw": 1927700,
+    "costKrw": 1723200,
+    "priceKrw": 1877100,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -35253,8 +35347,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 179500,
-        "costKrw": 1801000,
-        "priceKrw": 1927700
+        "costKrw": 1723200,
+        "priceKrw": 1877100
       },
       {
         "color": "Burnt Vermillion",
@@ -35273,8 +35367,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 179500,
-        "costKrw": 1801000,
-        "priceKrw": 1927700
+        "costKrw": 1723200,
+        "priceKrw": 1877100
       },
       {
         "color": "Lunar Frost",
@@ -35293,8 +35387,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 179500,
-        "costKrw": 1801000,
-        "priceKrw": 1927700
+        "costKrw": 1723200,
+        "priceKrw": 1877100
       },
       {
         "color": "Nocturne",
@@ -35313,8 +35407,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 179500,
-        "costKrw": 1801000,
-        "priceKrw": 1927700
+        "costKrw": 1723200,
+        "priceKrw": 1877100
       },
       {
         "color": "Rowan Green",
@@ -35333,8 +35427,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 179500,
-        "costKrw": 1801000,
-        "priceKrw": 1927700
+        "costKrw": 1723200,
+        "priceKrw": 1877100
       },
       {
         "color": "Taupe Grey",
@@ -35353,8 +35447,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 179500,
-        "costKrw": 1801000,
-        "priceKrw": 1927700
+        "costKrw": 1723200,
+        "priceKrw": 1877100
       }
     ]
   },
@@ -35371,8 +35465,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 159500,
-    "costKrw": 1601000,
-    "priceKrw": 1725800,
+    "costKrw": 1531200,
+    "priceKrw": 1679900,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -35433,8 +35527,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-black-disc-3802WB.html",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800,
+        "costKrw": 1531200,
+        "priceKrw": 1679900,
         "modelImages": [
           "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-model-1.webp",
           "/images/products/canada-goose-shelburne-parka-women-black-disc-north-star-white-model-2.webp"
@@ -35459,8 +35553,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800,
+        "costKrw": 1531200,
+        "priceKrw": 1679900,
         "modelImages": [
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-1.webp",
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-model-2.webp",
@@ -35492,8 +35586,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       },
       {
         "color": "Classic Disc / Limestone",
@@ -35513,8 +35607,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/shelburne-parka-3802w?variant=53275534196960",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800,
+        "costKrw": 1531200,
+        "priceKrw": 1679900,
         "modelImages": [
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-1.webp",
           "/images/products/canada-goose-shelburne-parka-women-classic-disc-limestone-model-2.webp",
@@ -35545,8 +35639,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/ca/en/pr/shelburne-parka-tonal-disc-3802WT.html",
         "smartstoreUrl": null,
         "cadCents": 159500,
-        "costKrw": 1601000,
-        "priceKrw": 1725800
+        "costKrw": 1531200,
+        "priceKrw": 1679900
       }
     ]
   },
@@ -35563,8 +35657,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 79500,
-    "costKrw": 801000,
-    "priceKrw": 826900,
+    "costKrw": 763200,
+    "priceKrw": 800900,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -35613,8 +35707,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/simcoe-zip-up-fleece-jacket-white-disc-1101ww?variant=53274040697056",
         "smartstoreUrl": null,
         "cadCents": 79500,
-        "costKrw": 801000,
-        "priceKrw": 826900,
+        "costKrw": 763200,
+        "priceKrw": 800900,
         "modelImages": [
           "/images/products/canada-goose-simcoe-zip-up-fleece-jacket-women-bloom-pink-model-1.webp",
           "/images/products/canada-goose-simcoe-zip-up-fleece-jacket-women-bloom-pink-model-2.webp"
@@ -35641,8 +35735,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 79500,
-        "costKrw": 801000,
-        "priceKrw": 826900
+        "costKrw": 763200,
+        "priceKrw": 800900
       }
     ]
   },
@@ -35659,8 +35753,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 세탁 (30°c) with like colors. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 59500,
-    "costKrw": 601000,
-    "priceKrw": 602200,
+    "costKrw": 571200,
+    "priceKrw": 581100,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -35707,8 +35801,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/soren-fleece-vest-7234wt?variant=53274307231968",
         "smartstoreUrl": null,
         "cadCents": 59500,
-        "costKrw": 601000,
-        "priceKrw": 602200
+        "costKrw": 571200,
+        "priceKrw": 581100
       },
       {
         "color": "Tonal Disc / Black",
@@ -35728,8 +35822,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 59500,
-        "costKrw": 601000,
-        "priceKrw": 602200
+        "costKrw": 571200,
+        "priceKrw": 581100
       },
       {
         "color": "Tonal Disc / Bone",
@@ -35749,8 +35843,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 59500,
-        "costKrw": 601000,
-        "priceKrw": 602200
+        "costKrw": 571200,
+        "priceKrw": 581100
       }
     ]
   },
@@ -35767,8 +35861,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "드라이클리닝 전용.",
     "manufacturer": "Canada Goose",
     "cadCents": 162500,
-    "costKrw": 1631000,
-    "priceKrw": 1759500,
+    "costKrw": 1560000,
+    "priceKrw": 1712900,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -35831,8 +35925,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/trillium-parka-6660w?variant=53275259338976",
         "smartstoreUrl": null,
         "cadCents": 162500,
-        "costKrw": 1631000,
-        "priceKrw": 1759500
+        "costKrw": 1560000,
+        "priceKrw": 1712900
       },
       {
         "color": "Limestone",
@@ -35853,8 +35947,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.canadagoose.com/en-ca/products/trillium-parka-6660w?variant=53275260911840",
         "smartstoreUrl": null,
         "cadCents": 162500,
-        "costKrw": 1631000,
-        "priceKrw": 1759500
+        "costKrw": 1560000,
+        "priceKrw": 1712900
       }
     ]
   },
@@ -35871,8 +35965,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능",
     "manufacturer": "Nobis",
     "cadCents": 69700,
-    "costKrw": 703000,
-    "priceKrw": 837000,
+    "costKrw": 669120,
+    "priceKrw": 802600,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -35912,8 +36006,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 69700,
-        "costKrw": 703000,
-        "priceKrw": 837000
+        "costKrw": 669120,
+        "priceKrw": 802600
       },
       {
         "color": "Clover",
@@ -35931,8 +36025,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 69700,
-        "costKrw": 703000,
-        "priceKrw": 837000
+        "costKrw": 669120,
+        "priceKrw": 802600
       },
       {
         "color": "Concrete",
@@ -35948,8 +36042,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 69700,
-        "costKrw": 703000,
-        "priceKrw": 837000
+        "costKrw": 669120,
+        "priceKrw": 802600
       },
       {
         "color": "Wheat Desert",
@@ -35963,8 +36057,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 69700,
-        "costKrw": 703000,
-        "priceKrw": 837000
+        "costKrw": 669120,
+        "priceKrw": 802600
       }
     ]
   },
@@ -35977,12 +36071,12 @@ export const CATALOG: CatalogProduct[] = [
     "category": "outerwear",
     "originCountry": null,
     "originNote": null,
-    "material": "100% 폴리에스터 Crosshatch 겉감",
-    "care": "기계 세탁 가능",
+    "material": null,
+    "care": null,
     "manufacturer": "Nobis",
     "cadCents": 76700,
-    "costKrw": 773000,
-    "priceKrw": 920300,
+    "costKrw": 736320,
+    "priceKrw": 883200,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -36018,8 +36112,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 76700,
-        "costKrw": 773000,
-        "priceKrw": 920300
+        "costKrw": 736320,
+        "priceKrw": 883200
       },
       {
         "color": "Navy",
@@ -36035,8 +36129,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 76700,
-        "costKrw": 773000,
-        "priceKrw": 920300
+        "costKrw": 736320,
+        "priceKrw": 883200
       }
     ]
   },
@@ -36053,8 +36147,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Nobis",
     "cadCents": 69700,
-    "costKrw": 703000,
-    "priceKrw": 837000,
+    "costKrw": 669120,
+    "priceKrw": 802600,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -36090,8 +36184,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 69700,
-        "costKrw": 703000,
-        "priceKrw": 837000
+        "costKrw": 669120,
+        "priceKrw": 802600
       },
       {
         "color": "Duck Green",
@@ -36108,8 +36202,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 69700,
-        "costKrw": 703000,
-        "priceKrw": 837000
+        "costKrw": 669120,
+        "priceKrw": 802600
       },
       {
         "color": "Poseidon",
@@ -36125,8 +36219,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 69700,
-        "costKrw": 703000,
-        "priceKrw": 837000
+        "costKrw": 669120,
+        "priceKrw": 802600
       }
     ]
   },
@@ -36143,8 +36237,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "기계 세탁 가능",
     "manufacturer": "Nobis",
     "cadCents": 89700,
-    "costKrw": 903000,
-    "priceKrw": 1075000,
+    "costKrw": 861120,
+    "priceKrw": 1032900,
     "krRetailKrw": null,
     "shippingKrw": 99000,
     "smartstoreUrl": null,
@@ -36179,8 +36273,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 89700,
-        "costKrw": 903000,
-        "priceKrw": 1075000
+        "costKrw": 861120,
+        "priceKrw": 1032900
       },
       {
         "color": "Concrete",
@@ -36194,8 +36288,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 89700,
-        "costKrw": 903000,
-        "priceKrw": 1075000
+        "costKrw": 861120,
+        "priceKrw": 1032900
       },
       {
         "color": "Marine",
@@ -36211,8 +36305,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": null,
         "smartstoreUrl": null,
         "cadCents": 89700,
-        "costKrw": 903000,
-        "priceKrw": 1075000
+        "costKrw": 861120,
+        "priceKrw": 1032900
       }
     ]
   },
@@ -36229,8 +36323,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "TUMI",
     "cadCents": 64000,
-    "costKrw": 646000,
-    "priceKrw": 817800,
+    "costKrw": 614400,
+    "priceKrw": 784000,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -36262,8 +36356,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.tumi.com/en/p/dynamic-backpack-01426141041/",
         "smartstoreUrl": null,
         "cadCents": 64000,
-        "costKrw": 646000,
-        "priceKrw": 817800
+        "costKrw": 614400,
+        "priceKrw": 784000
       }
     ]
   },
@@ -36280,8 +36374,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "TUMI",
     "cadCents": 84500,
-    "costKrw": 851000,
-    "priceKrw": 1077300,
+    "costKrw": 811200,
+    "priceKrw": 1035100,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -36312,8 +36406,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.tumi.com/en/p/search-backpack-01424801041/",
         "smartstoreUrl": null,
         "cadCents": 84500,
-        "costKrw": 851000,
-        "priceKrw": 1077300
+        "costKrw": 811200,
+        "priceKrw": 1035100
       }
     ]
   },
@@ -36330,8 +36424,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "TUMI",
     "cadCents": 90000,
-    "costKrw": 906000,
-    "priceKrw": 1146900,
+    "costKrw": 864000,
+    "priceKrw": 1102500,
     "krRetailKrw": null,
     "shippingKrw": 79000,
     "smartstoreUrl": null,
@@ -36363,8 +36457,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://ca.tumi.com/en/p/tumi-brief-pack--01589571041/",
         "smartstoreUrl": null,
         "cadCents": 90000,
-        "costKrw": 906000,
-        "priceKrw": 1146900
+        "costKrw": 864000,
+        "priceKrw": 1102500
       }
     ]
   },
@@ -36381,8 +36475,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 220300,
+    "costKrw": 161280,
+    "priceKrw": 205800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -36431,8 +36525,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-anthracite",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300,
+        "costKrw": 161280,
+        "priceKrw": 205800,
         "modelImages": [
           "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-1.webp",
           "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-model-2.webp",
@@ -36461,8 +36555,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-bamboo-green",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Black",
@@ -36478,8 +36572,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-black",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "California Blue",
@@ -36496,8 +36590,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-california-blue",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Candy Heart Pink",
@@ -36514,8 +36608,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-candy-heart-pink",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Deep Gravel",
@@ -36532,8 +36626,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-deep-gravel",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Dune Grass",
@@ -36550,8 +36644,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-dune-grass",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Emerald Isle",
@@ -36569,8 +36663,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-emerald-isle",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Espresso",
@@ -36587,8 +36681,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51314r-7-8-high-waist-airlift-legging-espresso",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Gravel",
@@ -36605,8 +36699,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-gravel-1",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Light Provence Blue",
@@ -36624,8 +36718,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-light-provence-blue",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Midnight Green",
@@ -36641,8 +36735,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Moonshadow Blue",
@@ -36658,8 +36752,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-moonshadow-blue",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Navy",
@@ -36675,8 +36769,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51314r-7-8-high-waist-airlift-legging-navy",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Paradise Pink",
@@ -36692,8 +36786,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-paradise-pink",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Summer Romance Red",
@@ -36710,8 +36804,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-summer-romance-red",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Sun Kissed Brown",
@@ -36728,8 +36822,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-sun-kissed-brown",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Vintage Pink",
@@ -36747,8 +36841,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-vintage-pink",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Winter Frost",
@@ -36764,8 +36858,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w5766r-7-8-high-waist-airlift-legging-winter-frost",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       }
     ]
   },
@@ -36782,8 +36876,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 17800,
-    "costKrw": 184000,
-    "priceKrw": 233000,
+    "costKrw": 170880,
+    "priceKrw": 218100,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -36833,8 +36927,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-bamboo-green",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Black",
@@ -36851,8 +36945,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-black",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "California Blue",
@@ -36869,8 +36963,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-california-blue",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Espresso",
@@ -36888,8 +36982,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-espresso",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Navy",
@@ -36907,8 +37001,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-navy",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000,
+        "costKrw": 170880,
+        "priceKrw": 218100,
         "modelImages": [
           "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-1.webp",
           "/images/products/alo-alo-softsculpt-7-8-define-legging-women-navy-model-2.webp",
@@ -36937,8 +37031,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-rich-bordeaux",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Summer Romance Red",
@@ -36956,8 +37050,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54599r-alo-softsculpt-7-8-define-legging-summer-romance-red",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       }
     ]
   },
@@ -36974,8 +37068,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 14000,
-    "costKrw": 146000,
-    "priceKrw": 184900,
+    "costKrw": 134400,
+    "priceKrw": 171500,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -37025,8 +37119,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-black",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Espresso",
@@ -37043,8 +37137,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-espresso",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Java Brown",
@@ -37060,8 +37154,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-java-brown",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Moonshadow Blue",
@@ -37078,8 +37172,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-moonshadow-blue",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Navy",
@@ -37097,8 +37191,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-navy",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Olive Tree",
@@ -37115,8 +37209,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-olive-tree",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Paradise Pink",
@@ -37135,8 +37229,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-paradise-pink",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Summer Romance Red",
@@ -37152,8 +37246,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54234r-alo-softsculpt-high-waist-legging-summer-romance-red",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       }
     ]
   },
@@ -37170,8 +37264,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 12800,
-    "costKrw": 134000,
-    "priceKrw": 169700,
+    "costKrw": 122880,
+    "priceKrw": 156800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -37219,8 +37313,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-black",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700,
+        "costKrw": 122880,
+        "priceKrw": 156800,
         "modelImages": [
           "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-1.webp",
           "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-black-model-2.webp",
@@ -37250,8 +37344,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-espresso",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Java Brown",
@@ -37267,8 +37361,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-java-brown",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Midnight Green",
@@ -37284,8 +37378,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Moonshadow Blue",
@@ -37301,8 +37395,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-moonshadow-blue",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Navy",
@@ -37319,8 +37413,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-navy",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Sun Kissed Brown",
@@ -37338,8 +37432,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-sun-kissed-brown",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "White",
@@ -37357,8 +37451,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3967r-alo-softsculpt-precision-1-4-zip-long-sleeve-white",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       }
     ]
   },
@@ -37375,8 +37469,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 17800,
-    "costKrw": 184000,
-    "priceKrw": 233000,
+    "costKrw": 170880,
+    "priceKrw": 218100,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -37413,8 +37507,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-athletic-heather-grey",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000,
+        "costKrw": 170880,
+        "priceKrw": 218100,
         "modelImages": [
           "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-1.webp",
           "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-model-2.webp",
@@ -37444,8 +37538,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-black",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Deep Gravel",
@@ -37462,8 +37556,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-deep-gravel",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Espresso",
@@ -37481,8 +37575,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-espresso",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Ivory",
@@ -37499,8 +37593,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-ivory",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000,
+        "costKrw": 170880,
+        "priceKrw": 218100,
         "modelImages": [
           "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-1.webp",
           "/images/products/alo-accolade-1-4-zip-pullover-women-ivory-model-2.webp",
@@ -37528,8 +37622,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Moonshadow Blue",
@@ -37546,8 +37640,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-moonshadow-blue",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Navy",
@@ -37564,8 +37658,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-navy",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "White Heather",
@@ -37583,8 +37677,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3040rg-accolade-1-4-zip-pullover-white-heather",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       }
     ]
   },
@@ -37601,8 +37695,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물에 단독으로 약하게 기계 세탁, 낮은 온도로 약하게 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 220300,
+    "costKrw": 161280,
+    "priceKrw": 205800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -37653,8 +37747,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-athletic-heather-grey",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Black",
@@ -37671,8 +37765,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-black",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Dark Ruby",
@@ -37689,8 +37783,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-dark-ruby",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300,
+        "costKrw": 161280,
+        "priceKrw": 205800,
         "modelImages": [
           "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-1.webp",
           "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-model-2.webp",
@@ -37720,8 +37814,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-espresso",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Frosted Pearl",
@@ -37738,8 +37832,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-frosted-pearl",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Gravel",
@@ -37757,8 +37851,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-gravel-1",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Moonshadow Blue",
@@ -37774,8 +37868,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-moonshadow-blue",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Navy",
@@ -37792,8 +37886,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-navy",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Paradise Pink",
@@ -37811,8 +37905,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-paradise-pink",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Pink Marshmallow",
@@ -37829,8 +37923,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-pink-marshmallow",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Sun Kissed Brown",
@@ -37847,8 +37941,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-sun-kissed-brown",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Warm Butter",
@@ -37865,8 +37959,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-warm-butter",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "White",
@@ -37883,8 +37977,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3031rg-accolade-crew-neck-pullover-white",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       }
     ]
   },
@@ -37901,8 +37995,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 17800,
-    "costKrw": 184000,
-    "priceKrw": 233000,
+    "costKrw": 170880,
+    "priceKrw": 218100,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -37939,8 +38033,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-athletic-heather-grey",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000,
+        "costKrw": 170880,
+        "priceKrw": 218100,
         "modelImages": [
           "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-1.webp",
           "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-model-2.webp",
@@ -37970,8 +38064,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-black",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Gravel",
@@ -37989,8 +38083,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-gravel",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Java Brown",
@@ -38006,8 +38100,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-java-brown",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Navy",
@@ -38024,8 +38118,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u3041rg-accolade-full-zip-hoodie-navy",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       }
     ]
   },
@@ -38042,8 +38136,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 220300,
+    "costKrw": 161280,
+    "priceKrw": 205800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -38080,8 +38174,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-black",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Brownstone",
@@ -38098,8 +38192,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-brownstone",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "California Blue",
@@ -38116,8 +38210,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-california-blue",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Dark Ruby",
@@ -38134,8 +38228,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-dark-ruby",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300,
+        "costKrw": 161280,
+        "priceKrw": 205800,
         "modelImages": [
           "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-1.webp",
           "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-model-2.webp",
@@ -38164,8 +38258,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-deep-gravel",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Dune Grass",
@@ -38183,8 +38277,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-dune-grass",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Espresso",
@@ -38202,8 +38296,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-espresso",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Frosted Pearl",
@@ -38220,8 +38314,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-frosted-pearl",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Gravel",
@@ -38239,8 +38333,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-gravel-1",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Java Brown",
@@ -38257,8 +38351,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-java-brown",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Light Provence Blue",
@@ -38276,8 +38370,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-light-provence-blue",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Midnight Green",
@@ -38294,8 +38388,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Moonshadow Blue",
@@ -38312,8 +38406,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-moonshadow-blue",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Navy",
@@ -38330,8 +38424,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-navy",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Sun Kissed Brown",
@@ -38348,8 +38442,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-sun-kissed-brown",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "White Heather",
@@ -38365,8 +38459,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/u5012rg-accolade-straight-leg-sweatpant-white-heather",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       }
     ]
   },
@@ -38383,10 +38477,10 @@ export const CATALOG: CatalogProduct[] = [
     "care": "뒤집어서 같은 색끼리 찬물에 약하게 기계 세탁, 수건과 함께 세탁 금지, 낮은 온도로 건조기 사용, 낮은 온도 다림질, 드라이클리닝 금지",
     "manufacturer": "Alo Yoga",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 207200,
+    "costKrw": 161280,
+    "priceKrw": 193500,
     "krRetailKrw": null,
-    "shippingKrw": 30000,
+    "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
       "description": "허리를 잘록하게 잡아 주는 코르셋 바디, 앞쪽의 곡선 커팅, 매끈하게 정리되는 슬림 핏을 모두 갖췄습니다. 몸매를 돋보이게 하는 데서 그치지 않고 풀 지퍼, 엄지 구멍, 힙 포켓 같은 기능성 디테일도 담았습니다. 면처럼 부드럽게 감싸 안기는 느낌의 알로 시그니처 원단 Airbrush로 만들었습니다.",
@@ -38432,8 +38526,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-candy-heart-pink",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 207200
+        "costKrw": 161280,
+        "priceKrw": 193500
       },
       {
         "color": "Frosted Pearl",
@@ -38449,8 +38543,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-frosted-pearl",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 207200,
+        "costKrw": 161280,
+        "priceKrw": 193500,
         "modelImages": [
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-1.webp",
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-model-2.webp",
@@ -38480,8 +38574,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-light-provence-blue",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 207200
+        "costKrw": 161280,
+        "priceKrw": 193500
       },
       {
         "color": "Navy",
@@ -38499,8 +38593,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-navy",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 207200
+        "costKrw": 161280,
+        "priceKrw": 193500
       },
       {
         "color": "White",
@@ -38517,8 +38611,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4529r-airbrush-corset-full-zip-jacket-white",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 207200,
+        "costKrw": 161280,
+        "priceKrw": 193500,
         "modelImages": [
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-1.webp",
           "/images/products/alo-airbrush-corset-full-zip-jacket-women-white-model-2.webp",
@@ -38548,8 +38642,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "뒤집어서 찬물 기계 세탁, 자연 건조",
     "manufacturer": "Alo Yoga",
     "cadCents": 17800,
-    "costKrw": 184000,
-    "priceKrw": 233000,
+    "costKrw": 170880,
+    "priceKrw": 218100,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -38598,8 +38692,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-black",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Gravel",
@@ -38616,8 +38710,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-gravel",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Light Provence Blue",
@@ -38633,8 +38727,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-light-provence-blue",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Midnight Green",
@@ -38652,8 +38746,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Navy",
@@ -38671,8 +38765,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-navy",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Summer Romance Red",
@@ -38690,8 +38784,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51154r-airlift-high-waist-7-8-line-up-legging-summer-romance-red",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       }
     ]
   },
@@ -38708,8 +38802,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물에 단독 손세탁, 뉘어서 건조, 낮은 온도 다림질, 드라이클리닝 금지",
     "manufacturer": "Alo Yoga",
     "cadCents": 8800,
-    "costKrw": 94000,
-    "priceKrw": 119000,
+    "costKrw": 84480,
+    "priceKrw": 107800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -38758,8 +38852,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-anthracite",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Bamboo Green",
@@ -38775,8 +38869,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-bamboo-green",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Black",
@@ -38793,8 +38887,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9679r-airlift-intrigue-bra-black",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000,
+        "costKrw": 84480,
+        "priceKrw": 107800,
         "modelImages": [
           "/images/products/alo-airlift-intrigue-bra-women-black-model-1.webp",
           "/images/products/alo-airlift-intrigue-bra-women-black-model-2.webp",
@@ -38822,8 +38916,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-candy-heart-pink",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Emerald Isle",
@@ -38841,8 +38935,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-emerald-isle",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Espresso",
@@ -38859,8 +38953,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9679r-airlift-intrigue-bra-espresso",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Frosted Pearl",
@@ -38876,8 +38970,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-frosted-pearl",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Gravel",
@@ -38893,8 +38987,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-gravel-1",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Light Cocoa",
@@ -38910,8 +39004,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-light-cocoa",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Midnight Green",
@@ -38927,8 +39021,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Moonshadow Blue",
@@ -38944,8 +39038,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-moonshadow-blue",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Navy",
@@ -38962,8 +39056,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9679r-airlift-intrigue-bra-navy",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Olive Tree",
@@ -38980,8 +39074,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-olive-tree",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Rich Bordeaux",
@@ -38998,8 +39092,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-rich-bordeaux",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Satsuma Breeze",
@@ -39016,8 +39110,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-satsuma-breeze",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Sun Kissed Brown",
@@ -39034,8 +39128,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-sun-kissed-brown",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Sunshine",
@@ -39053,8 +39147,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-sunshine",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Vintage Pink",
@@ -39072,8 +39166,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-vintage-pink",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Warm Butter",
@@ -39090,8 +39184,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-warm-butter",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "White",
@@ -39109,8 +39203,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-white",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       },
       {
         "color": "Winter Frost",
@@ -39126,8 +39220,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9557r-airlift-intrigue-bra-winter-frost",
         "smartstoreUrl": null,
         "cadCents": 8800,
-        "costKrw": 94000,
-        "priceKrw": 119000
+        "costKrw": 84480,
+        "priceKrw": 107800
       }
     ]
   },
@@ -39144,8 +39238,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 12800,
-    "costKrw": 134000,
-    "priceKrw": 169700,
+    "costKrw": 122880,
+    "priceKrw": 156800,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -39194,8 +39288,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-anthracite",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Black",
@@ -39213,8 +39307,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-black",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "Midnight Green",
@@ -39233,8 +39327,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700
+        "costKrw": 122880,
+        "priceKrw": 156800
       },
       {
         "color": "White",
@@ -39251,8 +39345,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3694r-alosoft-1-2-zip-rapid-pullover-white",
         "smartstoreUrl": null,
         "cadCents": 12800,
-        "costKrw": 134000,
-        "priceKrw": 169700,
+        "costKrw": 122880,
+        "priceKrw": 156800,
         "modelImages": [
           "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-1.webp",
           "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-white-model-2.webp",
@@ -39282,8 +39376,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 31000,
-    "costKrw": 316000,
-    "priceKrw": 376200,
+    "costKrw": 297600,
+    "priceKrw": 357000,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -39331,8 +39425,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4827r-altitude-full-zip-jacket-black",
         "smartstoreUrl": null,
         "cadCents": 31000,
-        "costKrw": 316000,
-        "priceKrw": 376200,
+        "costKrw": 297600,
+        "priceKrw": 357000,
         "modelImages": [
           "/images/products/alo-altitude-full-zip-jacket-women-black-model-1.webp",
           "/images/products/alo-altitude-full-zip-jacket-women-black-model-2.webp",
@@ -39362,8 +39456,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4827r-altitude-full-zip-jacket-ivory",
         "smartstoreUrl": null,
         "cadCents": 31000,
-        "costKrw": 316000,
-        "priceKrw": 376200
+        "costKrw": 297600,
+        "priceKrw": 357000
       },
       {
         "color": "Midnight Green",
@@ -39381,8 +39475,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4827r-altitude-full-zip-jacket-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 31000,
-        "costKrw": 316000,
-        "priceKrw": 376200
+        "costKrw": 297600,
+        "priceKrw": 357000
       }
     ]
   },
@@ -39399,8 +39493,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 22000,
-    "costKrw": 226000,
-    "priceKrw": 286100,
+    "costKrw": 211200,
+    "priceKrw": 269500,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -39449,8 +39543,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54665r-altitude-high-waist-wide-leg-pant-black",
         "smartstoreUrl": null,
         "cadCents": 22000,
-        "costKrw": 226000,
-        "priceKrw": 286100
+        "costKrw": 211200,
+        "priceKrw": 269500
       },
       {
         "color": "Midnight Green",
@@ -39467,8 +39561,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54665r-altitude-high-waist-wide-leg-pant-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 22000,
-        "costKrw": 226000,
-        "priceKrw": 286100,
+        "costKrw": 211200,
+        "priceKrw": 269500,
         "modelImages": [
           "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-model-1.webp",
           "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-model-2.webp",
@@ -39495,10 +39589,10 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 15800,
-    "costKrw": 164000,
-    "priceKrw": 207600,
+    "costKrw": 151680,
+    "priceKrw": 193600,
     "krRetailKrw": null,
-    "shippingKrw": 30000,
+    "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
       "description": "Cropped Serenity 커버업으로 운동 후 룩을 한층 끌어올려 보십시오. 골지 모크넥과 오버사이즈 박시 실루엣이 운동 후 회복하는 모든 순간에 잘 어울립니다. Serenity 스웨트팬츠와 함께 입으면 세련된 차림이 완성됩니다.",
@@ -39545,8 +39639,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-athletic-heather-grey",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Black",
@@ -39562,8 +39656,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-black",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Deep Gravel",
@@ -39579,8 +39673,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-deep-gravel",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Espresso",
@@ -39596,8 +39690,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-espresso",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Ivory",
@@ -39615,8 +39709,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-ivory",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Light Cocoa",
@@ -39629,8 +39723,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-light-cocoa",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Midnight Green",
@@ -39647,8 +39741,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Navy",
@@ -39665,8 +39759,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-navy",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Oatmeal Heather",
@@ -39682,8 +39776,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-oatmeal-heather",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Olive Tree",
@@ -39701,8 +39795,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-olive-tree",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Winter Frost",
@@ -39719,8 +39813,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3875r-cropped-serenity-coverup-winter-frost",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       }
     ]
   },
@@ -39737,8 +39831,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 11800,
-    "costKrw": 124000,
-    "priceKrw": 157000,
+    "costKrw": 113280,
+    "priceKrw": 144600,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -39786,8 +39880,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w31171r-dreamlight-full-length-cardigan-black",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Dark Ruby",
@@ -39805,8 +39899,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w31171r-dreamlight-full-length-cardigan-dark-ruby",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       },
       {
         "color": "Ivory",
@@ -39822,8 +39916,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w31171r-dreamlight-full-length-cardigan-ivory",
         "smartstoreUrl": null,
         "cadCents": 11800,
-        "costKrw": 124000,
-        "priceKrw": 157000
+        "costKrw": 113280,
+        "priceKrw": 144600
       }
     ]
   },
@@ -39840,8 +39934,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 28800,
-    "costKrw": 294000,
-    "priceKrw": 350000,
+    "costKrw": 276480,
+    "priceKrw": 331700,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -39891,8 +39985,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4313r-foxy-sherpa-jacket-black",
         "smartstoreUrl": null,
         "cadCents": 28800,
-        "costKrw": 294000,
-        "priceKrw": 350000
+        "costKrw": 276480,
+        "priceKrw": 331700
       },
       {
         "color": "Ivory",
@@ -39910,8 +40004,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4493r-foxy-sherpa-jacket-ivory",
         "smartstoreUrl": null,
         "cadCents": 28800,
-        "costKrw": 294000,
-        "priceKrw": 350000
+        "costKrw": 276480,
+        "priceKrw": 331700
       }
     ]
   },
@@ -39928,8 +40022,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 14000,
-    "costKrw": 146000,
-    "priceKrw": 184900,
+    "costKrw": 134400,
+    "priceKrw": 171500,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -39973,8 +40067,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-athletic-heather-grey",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Black",
@@ -39987,8 +40081,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-black",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Gravel Heather",
@@ -40005,8 +40099,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-gravel-heather",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Ivory",
@@ -40019,8 +40113,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-ivory",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       },
       {
         "color": "Navy",
@@ -40039,8 +40133,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3438r-muse-hoodie-navy",
         "smartstoreUrl": null,
         "cadCents": 14000,
-        "costKrw": 146000,
-        "priceKrw": 184900
+        "costKrw": 134400,
+        "priceKrw": 171500
       }
     ]
   },
@@ -40057,8 +40151,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 23800,
-    "costKrw": 244000,
-    "priceKrw": 290500,
+    "costKrw": 228480,
+    "priceKrw": 274100,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -40108,8 +40202,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w31214r-polar-fleece-cropped-retreat-full-zip-jacket-black",
         "smartstoreUrl": null,
         "cadCents": 23800,
-        "costKrw": 244000,
-        "priceKrw": 290500
+        "costKrw": 228480,
+        "priceKrw": 274100
       },
       {
         "color": "Midnight Green",
@@ -40127,8 +40221,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w31214r-polar-fleece-cropped-retreat-full-zip-jacket-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 23800,
-        "costKrw": 244000,
-        "priceKrw": 290500
+        "costKrw": 228480,
+        "priceKrw": 274100
       }
     ]
   },
@@ -40145,8 +40239,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 22000,
-    "costKrw": 226000,
-    "priceKrw": 286100,
+    "costKrw": 211200,
+    "priceKrw": 269500,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -40195,8 +40289,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54623r-polar-fleece-mid-rise-retreat-jogger-pant-black",
         "smartstoreUrl": null,
         "cadCents": 22000,
-        "costKrw": 226000,
-        "priceKrw": 286100
+        "costKrw": 211200,
+        "priceKrw": 269500
       },
       {
         "color": "Midnight Green",
@@ -40212,8 +40306,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54623r-polar-fleece-mid-rise-retreat-jogger-pant-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 22000,
-        "costKrw": 226000,
-        "priceKrw": 286100
+        "costKrw": 211200,
+        "priceKrw": 269500
       }
     ]
   },
@@ -40230,8 +40324,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 24800,
-    "costKrw": 254000,
-    "priceKrw": 302400,
+    "costKrw": 238080,
+    "priceKrw": 285600,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -40277,8 +40371,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-athletic-heather-grey",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       },
       {
         "color": "Black",
@@ -40295,8 +40389,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-black",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       },
       {
         "color": "Espresso",
@@ -40313,8 +40407,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-espresso",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       },
       {
         "color": "Ivory",
@@ -40331,8 +40425,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-ivory",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       },
       {
         "color": "White Heather",
@@ -40350,8 +40444,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w4601r-scholar-knit-cropped-full-zip-jacket-white-heather",
         "smartstoreUrl": null,
         "cadCents": 24800,
-        "costKrw": 254000,
-        "priceKrw": 302400
+        "costKrw": 238080,
+        "priceKrw": 285600
       }
     ]
   },
@@ -40368,10 +40462,10 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 15800,
-    "costKrw": 164000,
-    "priceKrw": 207600,
+    "costKrw": 151680,
+    "priceKrw": 193600,
     "krRetailKrw": null,
-    "shippingKrw": 30000,
+    "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
       "description": "Serenity 와이드 레그 스웨트팬츠로 운동 후 룩을 한층 끌어올려 보십시오. 시그니처 Accolade 원단으로 만들었고, 지퍼 포켓, 안쪽 드로코드, 골지 허리밴드까지 필요한 디테일을 모두 갖췄습니다. Cropped Serenity 커버업과 함께 입으면 세련된 룩이 완성됩니다.",
@@ -40417,8 +40511,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-bamboo-green",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Black",
@@ -40435,8 +40529,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-black",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Deep Gravel",
@@ -40452,8 +40546,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-deep-gravel",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Espresso",
@@ -40470,8 +40564,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-espresso",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Ivory",
@@ -40488,8 +40582,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-ivory",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Midnight Green",
@@ -40506,8 +40600,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Navy",
@@ -40524,8 +40618,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54162r-serenity-wide-leg-sweatpant-navy",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       }
     ]
   },
@@ -40542,8 +40636,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 7800,
-    "costKrw": 84000,
-    "priceKrw": 106400,
+    "costKrw": 74880,
+    "priceKrw": 95600,
     "krRetailKrw": null,
     "shippingKrw": 19000,
     "smartstoreUrl": null,
@@ -40592,8 +40686,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-black",
         "smartstoreUrl": null,
         "cadCents": 7800,
-        "costKrw": 84000,
-        "priceKrw": 106400
+        "costKrw": 74880,
+        "priceKrw": 95600
       },
       {
         "color": "Emerald Isle / White",
@@ -40610,8 +40704,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-emerald-isle-white",
         "smartstoreUrl": null,
         "cadCents": 7800,
-        "costKrw": 84000,
-        "priceKrw": 106400
+        "costKrw": 74880,
+        "priceKrw": 95600
       },
       {
         "color": "Frosted Pearl / White",
@@ -40627,8 +40721,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-frosted-pearl-white",
         "smartstoreUrl": null,
         "cadCents": 7800,
-        "costKrw": 84000,
-        "priceKrw": 106400
+        "costKrw": 74880,
+        "priceKrw": 95600
       },
       {
         "color": "Ivory / Black",
@@ -40645,8 +40739,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-ivory-black",
         "smartstoreUrl": null,
         "cadCents": 7800,
-        "costKrw": 84000,
-        "priceKrw": 106400
+        "costKrw": 74880,
+        "priceKrw": 95600
       },
       {
         "color": "Navy / White",
@@ -40662,8 +40756,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-navy-white",
         "smartstoreUrl": null,
         "cadCents": 7800,
-        "costKrw": 84000,
-        "priceKrw": 106400
+        "costKrw": 74880,
+        "priceKrw": 95600
       },
       {
         "color": "Pink Marshmallow / White",
@@ -40679,8 +40773,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-pink-marshmallow-white",
         "smartstoreUrl": null,
         "cadCents": 7800,
-        "costKrw": 84000,
-        "priceKrw": 106400
+        "costKrw": 74880,
+        "priceKrw": 95600
       },
       {
         "color": "White / Black",
@@ -40697,8 +40791,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w9351rg-splendor-bra-white-black",
         "smartstoreUrl": null,
         "cadCents": 7800,
-        "costKrw": 84000,
-        "priceKrw": 106400
+        "costKrw": 74880,
+        "priceKrw": 95600
       }
     ]
   },
@@ -40715,8 +40809,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 17800,
-    "costKrw": 184000,
-    "priceKrw": 233000,
+    "costKrw": 170880,
+    "priceKrw": 218100,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -40764,8 +40858,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-bamboo-green",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Black",
@@ -40782,8 +40876,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-black",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Deep Gravel",
@@ -40799,8 +40893,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54699r-suit-up-trouser-long-deep-gravel",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Espresso",
@@ -40816,8 +40910,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-espresso",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Java Brown",
@@ -40833,8 +40927,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-java-brown",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Midnight Green",
@@ -40850,8 +40944,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54699r-suit-up-trouser-long-midnight-green",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Navy",
@@ -40869,8 +40963,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-navy",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "Rich Bordeaux",
@@ -40887,8 +40981,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-rich-bordeaux",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       },
       {
         "color": "White / Black",
@@ -40904,8 +40998,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54187r-suit-up-trouser-long-white-black",
         "smartstoreUrl": null,
         "cadCents": 17800,
-        "costKrw": 184000,
-        "priceKrw": 233000
+        "costKrw": 170880,
+        "priceKrw": 218100
       }
     ]
   },
@@ -40922,10 +41016,10 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물에 단독으로 약하게 기계 세탁, 낮은 온도로 약하게 건조기 사용, 낮은 온도 다림질",
     "manufacturer": "Alo Yoga",
     "cadCents": 15800,
-    "costKrw": 164000,
-    "priceKrw": 207600,
+    "costKrw": 151680,
+    "priceKrw": 193600,
     "krRetailKrw": null,
-    "shippingKrw": 30000,
+    "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
       "description": "편안한 팬츠의 조건을 모두 갖춘 Sway 부츠컷 스웨트팬츠는 단정한 라인과 다리가 길어 보이는 부츠컷으로 라운지 룩을 한층 세련되게 만듭니다. 버터처럼 부드러운 코튼 모달 원단이 움직임을 따라가고, 바깥 드로코드와 하트 모양 뒤 요크가 힙 라인을 올려 보이게 합니다.",
@@ -40972,8 +41066,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-black",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Deep Gravel",
@@ -40989,8 +41083,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-deep-gravel",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Espresso",
@@ -41007,8 +41101,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-espresso",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Java Brown",
@@ -41025,8 +41119,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-java-brown",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "Olive Tree",
@@ -41044,8 +41138,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-olive-tree",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       },
       {
         "color": "White Heather",
@@ -41062,8 +41156,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w51304r-sway-bootcut-sweatpant-white-heather",
         "smartstoreUrl": null,
         "cadCents": 15800,
-        "costKrw": 164000,
-        "priceKrw": 207600
+        "costKrw": 151680,
+        "priceKrw": 193600
       }
     ]
   },
@@ -41080,8 +41174,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 220300,
+    "costKrw": 161280,
+    "priceKrw": 205800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -41129,8 +41223,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-athletic-heather-grey",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Black",
@@ -41148,8 +41242,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-black",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Dark Ruby",
@@ -41166,8 +41260,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-dark-ruby",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Deep Gravel",
@@ -41183,8 +41277,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-deep-gravel",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Espresso",
@@ -41201,8 +41295,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-espresso",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Java Brown",
@@ -41220,8 +41314,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3980r-sway-full-zip-hoodie-java-brown",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       }
     ]
   },
@@ -41238,8 +41332,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 16800,
-    "costKrw": 174000,
-    "priceKrw": 220300,
+    "costKrw": 161280,
+    "priceKrw": 205800,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -41286,8 +41380,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3678r-thermal-weekend-escape-mock-neck-long-sleeve-black",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       },
       {
         "color": "Ivory",
@@ -41304,8 +41398,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w3678r-thermal-weekend-escape-mock-neck-long-sleeve-ivory",
         "smartstoreUrl": null,
         "cadCents": 16800,
-        "costKrw": 174000,
-        "priceKrw": 220300
+        "costKrw": 161280,
+        "priceKrw": 205800
       }
     ]
   },
@@ -41322,8 +41416,8 @@ export const CATALOG: CatalogProduct[] = [
     "care": "찬물 기계 세탁, 낮은 온도로 건조기 사용",
     "manufacturer": "Alo Yoga",
     "cadCents": 18000,
-    "costKrw": 186000,
-    "priceKrw": 235500,
+    "costKrw": 172800,
+    "priceKrw": 220500,
     "krRetailKrw": null,
     "shippingKrw": 30000,
     "smartstoreUrl": null,
@@ -41371,8 +41465,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-black",
         "smartstoreUrl": null,
         "cadCents": 18000,
-        "costKrw": 186000,
-        "priceKrw": 235500
+        "costKrw": 172800,
+        "priceKrw": 220500
       },
       {
         "color": "Dark Ruby",
@@ -41388,8 +41482,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-dark-ruby",
         "smartstoreUrl": null,
         "cadCents": 18000,
-        "costKrw": 186000,
-        "priceKrw": 235500
+        "costKrw": 172800,
+        "priceKrw": 220500
       },
       {
         "color": "Frosted Pearl",
@@ -41406,8 +41500,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-frosted-pearl",
         "smartstoreUrl": null,
         "cadCents": 18000,
-        "costKrw": 186000,
-        "priceKrw": 235500
+        "costKrw": 172800,
+        "priceKrw": 220500
       },
       {
         "color": "Ivory",
@@ -41424,8 +41518,8 @@ export const CATALOG: CatalogProduct[] = [
         "officialUrl": "https://www.aloyoga.com/en-ca/products/w54499r-waffle-weekend-escape-wide-leg-pant-ivory",
         "smartstoreUrl": null,
         "cadCents": 18000,
-        "costKrw": 186000,
-        "priceKrw": 235500
+        "costKrw": 172800,
+        "priceKrw": 220500
       }
     ]
   }

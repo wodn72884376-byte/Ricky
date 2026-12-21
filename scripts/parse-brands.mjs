@@ -274,8 +274,17 @@ export async function parsePolo() {
     const gender = genderDir === '남성' ? 'men' : genderDir === '여성' ? 'women' : kidsSizes ? 'kids' : null;
     if (!gender) continue;
 
-    for (const name of await dirs(join(src, genderDir))) {
-      const productDir = join(src, genderDir, name);
+    for (const folderName of await dirs(join(src, genderDir))) {
+      const productDir = join(src, genderDir, folderName);
+      /*
+       * `Mini-Cable Cotton Cardigan [658170]` — 공식몰 이름은 같은데 **페이지·정가가 다른** 상품을
+       * 따로 등록할 때 (운영자 결정 2026-12-21). 공식몰이 색상마다 다른 스타일을 같은 이름으로 판다
+       * (여아 미니 케이블 가디건 Polo Black 89.5 / Outback Green 65, 폴로 베어 베이비 175 / 190).
+       * 할인이 아니라 원래 가격이 다르므로 한 상품의 색상으로 묶으면 판매가가 틀린다.
+       * 대괄호 안(공식몰 페이지 번호)은 slug 에만 쓰고 고객에게 보이는 이름에서는 뺀다.
+       */
+      const split = /^(.*?)\s*\[(\d+)\]$/.exec(folderName);
+      const name = split ? split[1] : folderName;
       const details = await readText(join(productDir, 'details.txt'));
       const priceCad = priceCadOf(details);
       const colors = [];
@@ -304,7 +313,7 @@ export async function parsePolo() {
       if (colors.length === 0) {
         const loose = (await readdir(productDir)).filter(isImage).length;
         parseWarnings.push(
-          `폴로 ${genderDir}/${name}: 색상 폴더가 없어 건너뜀` +
+          `폴로 ${genderDir}/${folderName}: 색상 폴더가 없어 건너뜀` +
             (loose > 0
               ? ` — 이미지 ${loose}장이 상품 폴더에 바로 있다. 색상명 폴더를 만들어 옮겨라`
               : ' — 이미지가 없다'),
@@ -313,7 +322,7 @@ export async function parsePolo() {
       }
       if (!styleNoOf(details)) {
         parseWarnings.push(
-          `폴로 ${genderDir}/${name}: details.txt 에 Style Number 가 없다 — ` +
+          `폴로 ${genderDir}/${folderName}: details.txt 에 Style Number 가 없다 — ` +
             '상품코드가 없으면 캐나다 공식몰 재고 조회 대상에서 빠진다',
         );
       }
@@ -322,6 +331,7 @@ export async function parsePolo() {
         brand: 'Polo Ralph Lauren',
         brandSlug: 'polo',
         name,
+        ...(split ? { slugName: `${name} ${split[2]}` } : {}),
         gender,
         category: poloCategory(name),
         sizes: kidsSizes ?? POLO_SIZES[gender],
@@ -666,8 +676,17 @@ export async function parseNobis() {
     const gender = genderDir === '남성' ? 'men' : genderDir === '여성' ? 'women' : null;
     if (!gender) continue;
 
-    for (const name of await dirs(join(src, genderDir))) {
-      const productDir = join(src, genderDir, name);
+    for (const folderName of await dirs(join(src, genderDir))) {
+      const productDir = join(src, genderDir, folderName);
+      /*
+       * `Mini-Cable Cotton Cardigan [658170]` — 공식몰 이름은 같은데 **페이지·정가가 다른** 상품을
+       * 따로 등록할 때 (운영자 결정 2026-12-21). 공식몰이 색상마다 다른 스타일을 같은 이름으로 판다
+       * (여아 미니 케이블 가디건 Polo Black 89.5 / Outback Green 65, 폴로 베어 베이비 175 / 190).
+       * 할인이 아니라 원래 가격이 다르므로 한 상품의 색상으로 묶으면 판매가가 틀린다.
+       * 대괄호 안(공식몰 페이지 번호)은 slug 에만 쓰고 고객에게 보이는 이름에서는 뺀다.
+       */
+      const split = /^(.*?)\s*\[(\d+)\]$/.exec(folderName);
+      const name = split ? split[1] : folderName;
       const details = await readText(join(productDir, 'details.txt'));
       const priceCad = priceCadOf(details);
       const colors = [];
@@ -737,8 +756,17 @@ export async function parseAlo() {
     const gender = genderDir === '남성' ? 'men' : genderDir === '여성' ? 'women' : null;
     if (!gender) continue;
 
-    for (const name of await dirs(join(src, genderDir))) {
-      const productDir = join(src, genderDir, name);
+    for (const folderName of await dirs(join(src, genderDir))) {
+      const productDir = join(src, genderDir, folderName);
+      /*
+       * `Mini-Cable Cotton Cardigan [658170]` — 공식몰 이름은 같은데 **페이지·정가가 다른** 상품을
+       * 따로 등록할 때 (운영자 결정 2026-12-21). 공식몰이 색상마다 다른 스타일을 같은 이름으로 판다
+       * (여아 미니 케이블 가디건 Polo Black 89.5 / Outback Green 65, 폴로 베어 베이비 175 / 190).
+       * 할인이 아니라 원래 가격이 다르므로 한 상품의 색상으로 묶으면 판매가가 틀린다.
+       * 대괄호 안(공식몰 페이지 번호)은 slug 에만 쓰고 고객에게 보이는 이름에서는 뺀다.
+       */
+      const split = /^(.*?)\s*\[(\d+)\]$/.exec(folderName);
+      const name = split ? split[1] : folderName;
       const details = await readText(join(productDir, 'details.txt'));
       const priceCad = priceCadOf(details);
       const category = aloCategory(name);
