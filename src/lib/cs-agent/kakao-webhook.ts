@@ -76,13 +76,14 @@ function normalizeKakaoBotId(raw: string): string {
 }
 
 /**
- * 요청 본문의 `bot.id`가 스마일리키 오픈빌더 봇인지 확인합니다.
- * - `KAKAO_BOT_ID` 환경변수가 있으면 그 값을, 없으면 `DEFAULT_KAKAO_BOT_ID`를 기준으로 검증합니다.
- * - 카카오 오픈빌더 특유의 끝자리 `!` 접미사를 정규화해 비교합니다.
+ * 요청 본문의 `bot.id` 검증.
+ * - `KAKAO_BOT_ID` 환경변수가 명시된 경우에만 엄격 검증합니다.
+ * - 미설정 시에는 오픈빌더 `봇 테스트` / `스킬 테스트` 의 샘플 봇ID로 인해 403 오류가 나지 않도록
+ *   모든 정상 카카오 스킬 v2.0 요청을 허용합니다 (공개 카탈로그·재고 정보만 응답).
  */
 export function isAllowedKakaoBot(
   payload: KakaoSkillRequest,
-  allowedBotId = process.env.KAKAO_BOT_ID || DEFAULT_KAKAO_BOT_ID,
+  allowedBotId = process.env.KAKAO_BOT_ID,
 ): boolean {
   if (!allowedBotId) return true;
   const incoming = payload.bot?.id;
