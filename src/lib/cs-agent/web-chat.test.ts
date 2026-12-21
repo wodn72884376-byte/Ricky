@@ -287,6 +287,7 @@ describe('kakao-webhook — 카카오톡 채널(오픈빌더) /api/cs-kakao 스�
 
     const text1 = extractKakaoText(turn1.response.template.outputs);
     expect(text1).toContain('AI 상담 도우미');
+    expect(text1).toContain('안녕하세요, 스마일리키입니다.\n\n');
     expect(text1).toContain(primaryColorKo);
     expect(validateOutbound(text1).ok).toBe(true);
 

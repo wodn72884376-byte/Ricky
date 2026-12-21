@@ -422,7 +422,7 @@ export function CsChatWidget({ mode, product, className }: CsChatWidgetProps) {
                   : 'border-l-2 border-ink py-0.5 pl-3.5',
               )}
             >
-              <p>{msg.text}</p>
+              <p className="whitespace-pre-line">{msg.text}</p>
 
               {/* 고객센터에서 상품이 자동 식별된 경우 상품 상세 링크 제공 */}
               {mode === 'inline' && msg.resolvedProduct && (

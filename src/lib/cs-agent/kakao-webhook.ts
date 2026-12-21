@@ -250,7 +250,7 @@ function buildOutputs(
     if (mergedTexts.length < maxTextBubbles) {
       mergedTexts.push(t);
     } else {
-      mergedTexts[mergedTexts.length - 1] = `${mergedTexts[mergedTexts.length - 1]} ${t}`;
+      mergedTexts[mergedTexts.length - 1] = `${mergedTexts[mergedTexts.length - 1]}\n\n${t}`;
     }
   }
 
@@ -302,7 +302,7 @@ export async function handleKakaoSkill(
           outputs: [
             {
               simpleText: {
-                text: `${AI_NOTICE_KAKAO}\n\n안녕하세요, 스마일리키입니다. 상품명과 키·몸무게, 재고, 배송·관세, 교환·반품 문의를 남겨 주시면 바로 확인해 드리겠습니다.`,
+                text: `${AI_NOTICE_KAKAO}\n\n안녕하세요, 스마일리키입니다.\n\n상품명과 키·몸무게, 재고, 배송·관세, 교환·반품 문의를 남겨 주시면\n바로 확인해 드리겠습니다.`,
               },
             },
           ],

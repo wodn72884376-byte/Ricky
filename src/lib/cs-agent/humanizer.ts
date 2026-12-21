@@ -16,58 +16,85 @@ export function splitSentences(text: string): string[] {
 }
 
 /**
+ * 모바일 채팅 화면(카카오톡·웹 위젯·네이버 톡톡)에서 한눈에 읽히도록
+ * 인사말·핵심 안내·재고/후속 질문 단위로 자연스러운 줄바꿈을 넣습니다.
+ */
+export function formatReadableKorean(sentences: string[]): string {
+  if (sentences.length <= 1) return sentences[0] ?? '';
+
+  const GREETING_RE = /^안녕하세요/;
+  const SECTION_BREAK_RE = /^(?:현재\s|다만\s|참고로\s|추가로\s|반송|통관|교환|결제\s*후|정확한\s*확인)/;
+  const CLOSING_RE = /(?:알려\s*주시겠습니까|말씀해\s*주십시오|남겨\s*주십시오|남겨\s*주시기\s*바랍니다|이용해\s*주시기\s*바랍니다|확인해\s*보시기\s*바랍니다)\.?$/;
+
+  let out = sentences[0]!;
+  for (let i = 1; i < sentences.length; i++) {
+    const prev = sentences[i - 1]!;
+    const curr = sentences[i]!;
+    const isLast = i === sentences.length - 1;
+
+    const needsBlankLine =
+      GREETING_RE.test(prev) ||
+      SECTION_BREAK_RE.test(curr) ||
+      (isLast && sentences.length >= 3 && CLOSING_RE.test(curr));
+
+    out += needsBlankLine ? `\n\n${curr}` : `\n${curr}`;
+  }
+  return out;
+}
+
+/**
  * 채널 특성에 맞게 자연스러운 말풍선으로 분할합니다.
- * - Q&A / 고객문의: 단정한 한 문단
- * - 네이버 톡톡: 사람처럼 1~2문장씩 최대 3개 말풍선 (각 ~110자 내외)
- * - 카카오톡 채널: 500자 제한 준수 (안전 마진 450자 이내)
+ * - Q&A / 고객문의: 단정한 문단 줄바꿈
+ * - 네이버 톡톡 / 웹 위젯: 사람처럼 1~2문장씩 최대 3개 말풍선 (각 ~115자 내외)
+ * - 카카오톡 채널: 500자 제한 준수 (안전 마진 450자 이내) + 모바일 가독성 줄바꿈
  */
 export function splitIntoHumanBubbles(text: string, channel: CsChannel): string[] {
   const normalized = text.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!normalized) return [];
 
-  if (channel === 'naver_qna' || channel === 'naver_inquiry') {
-    return [normalized];
-  }
-
   const sentences = splitSentences(normalized);
+
+  if (channel === 'naver_qna' || channel === 'naver_inquiry') {
+    return [formatReadableKorean(sentences)];
+  }
 
   if (channel === 'kakao_channel') {
     const MAX_KAKAO = 450;
-    const bubbles: string[] = [];
-    let current = '';
+    const groups: string[][] = [];
+    let current: string[] = [];
     for (const s of sentences) {
-      if (!current) {
-        current = s;
-      } else if (current.length + 1 + s.length <= MAX_KAKAO) {
-        current = `${current} ${s}`;
+      if (current.length === 0) {
+        current = [s];
+      } else if (formatReadableKorean([...current, s]).length <= MAX_KAKAO) {
+        current.push(s);
       } else {
-        bubbles.push(current);
-        current = s;
+        groups.push(current);
+        current = [s];
       }
     }
-    if (current) bubbles.push(current);
+    if (current.length > 0) groups.push(current);
     // 혹시 단일 문장이 450자를 넘으면 어절(공백) 단위로 안전 분할
-    return bubbles.flatMap((b) => splitLongByWords(b, MAX_KAKAO));
+    return groups.flatMap((g) => splitLongByWords(formatReadableKorean(g), MAX_KAKAO));
   }
 
-  // naver_talktalk: 1~2문장씩 묶되 최대 3개 말풍선으로 자연스럽게 분배
+  // naver_talktalk / web_widget: 1~2문장씩 묶되 최대 3개 말풍선으로 자연스럽게 분배
   const MAX_TT_BUBBLE = 115;
-  const bubbles: string[] = [];
-  let current = '';
+  const groups: string[][] = [];
+  let current: string[] = [];
   for (const s of sentences) {
-    if (!current) {
-      current = s;
-    } else if (current.length + 1 + s.length <= MAX_TT_BUBBLE && bubbles.length < 2) {
-      current = `${current} ${s}`;
-    } else if (bubbles.length < 2) {
-      bubbles.push(current);
-      current = s;
+    if (current.length === 0) {
+      current = [s];
+    } else if (formatReadableKorean([...current, s]).length <= MAX_TT_BUBBLE && groups.length < 2) {
+      current.push(s);
+    } else if (groups.length < 2) {
+      groups.push(current);
+      current = [s];
     } else {
-      current = `${current} ${s}`;
+      current.push(s);
     }
   }
-  if (current) bubbles.push(current);
-  return bubbles;
+  if (current.length > 0) groups.push(current);
+  return groups.map(formatReadableKorean);
 }
 
 function splitLongByWords(text: string, maxLen: number): string[] {
