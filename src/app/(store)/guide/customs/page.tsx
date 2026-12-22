@@ -36,7 +36,7 @@ export default function CustomsGuidePage() {
     <DocShell
       eyebrow="CUSTOMS"
       title="관세 안내"
-      lede="RICKY의 가격에는 한국 관세와 부가세가 포함되어 있지 않습니다. 대신 결제 전에 예상 세액을 계산해 보여드립니다. 아래는 그 숫자가 어떻게 산출되는지에 대한 설명입니다."
+      lede="RICKY 판매가에는 한국 관세와 부가세가 포함되어 있지 않습니다. 결제 전 예상 세액을 미리 계산해 안내해 드리며, 아래에서 산출 기준과 유의사항을 확인하실 수 있습니다."
     >
       <DocSection id="threshold" title={`미화 ${dutyFreeThresholdUsd}달러 목록통관`}>
         <P>
@@ -46,7 +46,7 @@ export default function CustomsGuidePage() {
         </P>
         <P>
           이 기준을 판정할 때 <strong className="font-bold">한국행 국제 배송비는 포함되지 않습니다.</strong> 상품
-          금액만으로 판정합니다. 그래서 RICKY는 배송비를 상품가에 포함하지 않고 항상 별도 줄로 분리해 보여드립니다.
+          금액만으로 판정합니다. 이에 따라 RICKY는 국제 배송비를 상품가에 포함하지 않고 별도 항목으로 구분해 안내합니다.
         </P>
         <DocNote>
           기준을 판정하는 환율은 관세청이 매주 고시하는 과세환율입니다. 결제 시점에 보시는 예상 세액은 그 시점의
@@ -57,7 +57,7 @@ export default function CustomsGuidePage() {
       <DocSection id="taxed" title="150달러를 넘으면 어떻게 되나요">
         <P>
           초과한 금액에만 세금이 부과되는 것이 아니라, <strong className="font-bold">전체 금액에 부과됩니다.</strong>{' '}
-          151달러짜리 물건은 1달러가 아니라 151달러 전부가 과세 대상이 됩니다. 계산 순서는 다음과 같습니다.
+          예를 들어 151달러 상품은 초과분인 1달러가 아니라 151달러 전체가 과세 대상이 됩니다. 계산 순서는 다음과 같습니다.
         </P>
         <DocList
           items={[
@@ -99,10 +99,10 @@ export default function CustomsGuidePage() {
         </P>
       </DocSection>
 
-      <DocSection id="combined" title="같은 날 도착하면 합산해 계산됩니다">
+      <DocSection id="combined" title="같은 날 도착하면 합산 과세됩니다">
         <P>
-          같은 날 같은 수취인에게 도착한 물건은 합산해 과세됩니다. 각각 100달러짜리 두 건이 같은 날 도착하면
-          200달러로 보고 세금이 부과됩니다. 따로 주문하셨더라도 마찬가지입니다.
+          같은 날 동일한 수취인에게 도착한 해외 주문은 합산하여 과세됩니다. 예를 들어 각각 100달러인 주문 두 건이
+          같은 날 입항하면 총 200달러로 합산되어 세금이 부과됩니다. 따로 주문하셨더라도 동일하게 적용됩니다.
         </P>
         <P>
           장바구니 금액이 기준을 넘거나 최근 주문과 도착일이 겹칠 가능성이 있으면 결제 화면에서 미리 안내해 드립니다.
@@ -142,7 +142,7 @@ export default function CustomsGuidePage() {
           </ButtonLink>
         </div>
         <DocNote>
-          입력하신 번호는 통관 신고 목적으로만 사용하며, 화면에는 앞뒤 일부만 남기고 가려서 보여드립니다. 고객센터
+          입력하신 번호는 통관 신고 목적으로만 사용하며, 화면에는 일부를 마스킹 처리하여 안전하게 표시합니다. 고객센터
           상담 기록이나 오류 로그에도 원문을 남기지 않습니다.
         </DocNote>
       </DocSection>

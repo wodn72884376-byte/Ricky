@@ -52,12 +52,12 @@ export default async function BuyPage({
   const load = await loadBuyTarget(slug, color, size);
   if (!load.ok) {
     return load.reason === 'pick_size' ? (
-      <Notice title="사이즈를 골라 주십시오" back={back}>상품 페이지에서 사이즈를 고른 뒤 결제하기를 눌러 주십시오.</Notice>
+      <Notice title="사이즈를 선택해 주시기 바랍니다" back={back}>상품 페이지에서 사이즈를 선택한 뒤 결제하기를 눌러 주시기 바랍니다.</Notice>
     ) : load.reason === 'not_found' ? (
-      <Notice title="상품을 찾을 수 없습니다" back="/">주소가 바뀌었거나 판매가 끝난 상품입니다.</Notice>
+      <Notice title="상품을 찾을 수 없습니다" back="/">주소가 변경되었거나 판매가 종료된 상품입니다.</Notice>
     ) : (
-      <Notice title="지금은 이 옵션을 결제할 수 없습니다" back={back}>
-        캐나다 공식몰 재고를 확인하지 못했거나 품절입니다. 다른 색상·사이즈를 골라 주십시오.
+      <Notice title="현재 이 옵션은 결제하실 수 없습니다" back={back}>
+        캐나다 공식 스토어 재고가 확인되지 않았거나 품절되었습니다. 다른 색상이나 사이즈를 선택해 주시기 바랍니다.
       </Notice>
     );
   }
@@ -100,9 +100,9 @@ export default async function BuyPage({
         </dl>
         <p className="mt-3 text-meta leading-relaxed text-muted-text">
           {customs.dutyFree
-            ? '미화 150달러 이하라 관세·부가세 면제 예상입니다.'
+            ? '미화 150달러 이하로 관세·부가세 면제가 예상됩니다.'
             : `관세·부가세 약 ${formatKrw(customs.totalTaxKrw)} 예상 (결제 금액에 포함되지 않으며, 통관 시 수취인이 납부하셔야 합니다).`}
-          {!customs.dutyFree && customs.ckftaApplied && ' 캐나다산이라 관세는 면제되고 부가세 10%만 부과됩니다.'}
+          {!customs.dutyFree && customs.ckftaApplied && ' 캐나다 원산지 상품으로 CKFTA가 적용되어 관세는 면제되고 부가세 10%만 부과됩니다.'}
         </p>
 
         <BuyForm

@@ -43,8 +43,8 @@ export function formatCell(c: Cell): string {
   return Array.isArray(v) ? `${cm(v[0])}–${cm(v[1])}` : String(cm(v));
 }
 
-const BETWEEN_LARGER = '두 사이즈 사이라면 큰 쪽을 권합니다 (브랜드 공식 안내).';
-const BODY_NOTE = '옷의 실측이 아니라 입는 사람의 신체 치수입니다.';
+const BETWEEN_LARGER = '두 사이즈 사이에 해당하면 큰 사이즈를 권장합니다 (브랜드 공식 안내).';
+const BODY_NOTE = '제품 실측이 아닌 신체 치수 기준입니다.';
 
 // ── Arc'teryx ───────────────────────────────────────────────────
 // arcteryx.com/ca/en/help/sizing — "Your body measurements in centimetres"
@@ -65,7 +65,7 @@ const ARCTERYX_MEN: SizeChart = {
   notes: [
     BODY_NOTE,
     '소매길이는 목 뒤 중앙에서 어깨를 지나 손목까지 잰 값입니다.',
-    '두 사이즈 사이라면 여유 있게 입으실 때는 큰 쪽, 몸에 맞게 입으실 때는 작은 쪽을 고르십시오 (브랜드 공식 안내).',
+    '두 사이즈 사이에 해당하면 여유 있는 핏은 큰 사이즈, 딱 맞는 핏은 작은 사이즈를 권장합니다 (브랜드 공식 안내).',
   ],
   source: { label: "Arc'teryx 공식 사이즈 가이드", url: 'https://arcteryx.com/ca/en/help/sizing/mens/tops', checked: CHECKED },
 };
@@ -83,7 +83,7 @@ const ARCTERYX_WOMEN: SizeChart = {
   notes: [
     ...ARCTERYX_MEN.notes,
     // 공식몰 표 제목이 "former fit/sizing" 이다. 새 기준 표는 공식몰에 없다 (2026-11-09).
-    '브랜드 공식몰이 이 표를 "이전 핏 기준"으로 표기합니다. 최근 출시 상품은 핏이 다를 수 있습니다.',
+    '브랜드 공식몰 기준 이전 핏 표기이므로, 최근 출시 상품은 실제 핏에 차이가 있을 수 있습니다.',
   ],
   source: { ...ARCTERYX_MEN.source, url: 'https://arcteryx.com/ca/en/help/sizing/womens/tops' },
 };
@@ -317,7 +317,7 @@ const POLO_WOMEN_BODY: LuluTable = {
   ],
   notes: [
     BODY_NOTE,
-    'Polo Ralph Lauren 은 슬림하고 모던한 핏으로 디자인합니다. 여유 있게 입으시려면 한 사이즈 크게 고르십시오 (브랜드 공식 안내).',
+    'Polo Ralph Lauren은 슬림하고 모던한 핏으로 제작됩니다. 여유 있게 착용하시려면 한 사이즈 크게 선택하시기 바랍니다 (브랜드 공식 안내).',
   ],
 };
 const POLO_WOMEN_SOURCE = {
@@ -397,7 +397,7 @@ const ALO_WOMEN_BRA: SizeChart = {
     { size: 'C컵', cells: ['S', 'S', 'S/M', 'M/L', 'L', 'XL', 'XL/2XL'] },
     { size: 'D컵', cells: ['S', 'S', 'S/M', 'M/L', 'L', 'XL', 'XL/2XL'] },
   ],
-  notes: ['평소 입는 브라 사이즈(밑가슴 밴드와 컵)로 알로 사이즈를 찾는 표입니다.', '열 머리는 미국 밴드 / 한국 밴드입니다. 28·30 은 한국 표기가 없습니다.', '두 사이즈가 함께 적힌 칸은 어느 쪽도 맞습니다.'],
+  notes: ['평소 착용하는 브라 사이즈(밑가슴 밴드와 컵)로 알로 사이즈를 찾는 표입니다.', '표 상단은 미국 밴드 / 한국 밴드 기준이며, 28·30은 한국 표기가 없습니다.', '두 사이즈가 함께 표기된 칸은 두 사이즈 모두 착용 가능합니다.'],
   source: ALO_SOURCE,
 };
 
@@ -412,7 +412,7 @@ const ALO_LENGTH: SizeChart = {
     { size: '7/8', cells: [[61, 63.5], '발목 위'] },
     { size: 'CAPRI', cells: [[53.5, 54.5], '종아리 아래쪽'] },
   ],
-  notes: ['길이마다 다른 상품입니다. 상품명에 적힌 길이(예: 7/8)를 확인해 주십시오.'],
+  notes: ['기장에 따라 별도 상품으로 구분되므로 상품명의 기장 표기(예: 7/8)를 확인해 주시기 바랍니다.'],
   source: ALO_SOURCE,
 };
 
@@ -426,7 +426,7 @@ const ALO_LENGTH: SizeChart = {
 const POLO_KIDS_SOURCE = { label: 'Ralph Lauren 공식몰 사이즈 가이드', url: 'https://www.ralphlauren.ca/', checked: '2026-12-14' };
 const POLO_KIDS_NOTES = [
   BODY_NOTE,
-  '공용(유니섹스) 상품은 남아 사이즈 기준입니다. 평소 폴로 여아 사이즈를 입는다면 한 사이즈 작게 고르시길 권합니다 (브랜드 공식 안내).',
+  '공용(유니섹스) 상품은 남아 사이즈 기준입니다. 평소 폴로 여아 사이즈를 착용한다면 한 사이즈 작게 선택하시길 권장합니다 (브랜드 공식 안내).',
   '모든 치수는 근사치입니다.',
 ];
 const POLO_KIDS_COLUMNS = ['남아', '여아', '키', '몸무게 (kg)', '허리둘레'];
@@ -481,9 +481,9 @@ const POLO_BABY: SizeChart = {
   ],
   notes: [
     BODY_NOTE,
-    '폴로 베이비 옷은 작게 나옵니다. 망설여지면 한 사이즈 크게 고르십시오 (브랜드 공식 안내).',
-    '영아용(NB–24M)은 둥근 아기 체형에, 유아용(2T–5)은 활동량이 많아진 날씬한 체형에 맞춰 재단합니다.',
-    '사이즈는 나이와 일치하지 않습니다. 두 사이즈 사이라면 큰 쪽을 고르십시오.',
+    '폴로 베이비 제품은 다소 작게 나오는 편입니다. 사이즈가 고민되시면 한 사이즈 크게 선택하시기 바랍니다 (브랜드 공식 안내).',
+    '영아용(NB–24M)은 둥근 아기 체형에, 유아용(2T–5)은 활동량이 많아진 날씬한 체형에 맞춰 제작됩니다.',
+    '표기 사이즈는 실제 나이와 다를 수 있으며, 두 사이즈 사이에 해당하면 큰 사이즈를 권장합니다.',
     '모든 치수는 근사치입니다.',
   ],
   source: POLO_KIDS_SOURCE,
@@ -525,12 +525,12 @@ const POLO_MEN_BODY: SizeChart = {
 // ── Polo Ralph Lauren — 상품 페이지 'Size medium has …' (인치, 옷 실측) ──
 type PoloFit = { url: string; length: number; shoulder?: number; chest?: number; sleeve: number; model: string; fit?: string };
 const POLO: Record<string, PoloFit> = {
-  'polo-cable-knit-cotton-cardigan-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-cardigan/100066198.html', length: 26.75, shoulder: 16.75, chest: 41, sleeve: 25.5, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴이 넉넉한 현대적 실루엣' },
-  'polo-cable-knit-cotton-full-zip-sweater-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-full-zip-sweater/634135.html', length: 26.75, shoulder: 17.5, chest: 41.5, sleeve: 25.5, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴이 넉넉한 현대적 실루엣' },
-  'polo-cable-knit-cotton-polo-sweater-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-polo-sweater-/650001.html', length: 26.75, shoulder: 16, chest: 40, sleeve: 0, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴이 넉넉한 현대적 실루엣' },
-  'polo-cable-knit-wool-cashmere-cardigan-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-wool-cashmere-cardigan/100103776.html', length: 27, shoulder: 17.5, chest: 42.5, sleeve: 25.5, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴이 넉넉한 현대적 실루엣' },
-  'polo-cable-knit-wool-cashmere-sweater-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-wool-cashmere-sweater/100066187.html', length: 26.5, shoulder: 16.75, chest: 41.5, sleeve: 25.75, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴이 넉넉한 현대적 실루엣' },
-  'polo-cable-knit-wool-cashmere-sweater2-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-wool-cashmere-sweater/625239.html', length: 26.75, shoulder: 18, chest: 41.5, sleeve: 25.25, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴이 넉넉한 현대적 실루엣' },
+  'polo-cable-knit-cotton-cardigan-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-cardigan/100066198.html', length: 26.75, shoulder: 16.75, chest: 41, sleeve: 25.5, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴 둘레에 여유가 있는 모던한 실루엣' },
+  'polo-cable-knit-cotton-full-zip-sweater-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-full-zip-sweater/634135.html', length: 26.75, shoulder: 17.5, chest: 41.5, sleeve: 25.5, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴 둘레에 여유가 있는 모던한 실루엣' },
+  'polo-cable-knit-cotton-polo-sweater-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-cotton-polo-sweater-/650001.html', length: 26.75, shoulder: 16, chest: 40, sleeve: 0, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴 둘레에 여유가 있는 모던한 실루엣' },
+  'polo-cable-knit-wool-cashmere-cardigan-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-wool-cashmere-cardigan/100103776.html', length: 27, shoulder: 17.5, chest: 42.5, sleeve: 25.5, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴 둘레에 여유가 있는 모던한 실루엣' },
+  'polo-cable-knit-wool-cashmere-sweater-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-wool-cashmere-sweater/100066187.html', length: 26.5, shoulder: 16.75, chest: 41.5, sleeve: 25.75, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴 둘레에 여유가 있는 모던한 실루엣' },
+  'polo-cable-knit-wool-cashmere-sweater2-men': { url: 'https://www.ralphlauren.ca/men-clothing-sweaters/cable-knit-wool-cashmere-sweater/625239.html', length: 26.75, shoulder: 18, chest: 41.5, sleeve: 25.25, model: '키 185cm 모델이 M 착용', fit: '레귤러 핏 — 가슴 둘레에 여유가 있는 모던한 실루엣' },
   'polo-cable-knit-cotton-crewneck-cardigan-women': { url: 'https://www.ralphlauren.ca/women-clothing-sweaters/cable-knit-cotton-crewneck-cardigan/638619.html', length: 22.25, sleeve: 24.5, model: '키 178cm 모델이 S 착용' },
   'polo-cable-knit-cotton-crewneck-sweater-women': { url: 'https://www.ralphlauren.ca/women-clothing-sweaters/cable-knit-cotton-crewneck-sweater/638616.html', length: 22.75, sleeve: 24.75, model: '키 178cm 모델이 S 착용' },
   'polo-cable-knit-cotton-quarter-zip-sweater-women': { url: 'https://www.ralphlauren.ca/women-clothing-sweaters/cable-knit-cotton-quarter-zip-sweater/100040971.html', length: 21.25, sleeve: 20, model: '키 178cm 모델이 S 착용' },
@@ -552,7 +552,7 @@ function poloChart(p: CatalogProduct, f: PoloFit): SizeChart {
     columns: shown.map(([label]) => label),
     rows: [{ size: 'M', cells: shown.map(([, v]) => inch(v)) }],
     notes: [
-      '옷 한 벌을 잰 값입니다. 다른 사이즈는 한 단계마다 조금씩 달라집니다.',
+      'M 사이즈 제품 1벌 기준 실측값이며, 사이즈별로 단계에 따라 차이가 있습니다.',
       ...(f.fit ? [f.fit] : []),
       f.model,
       '공식 표기는 인치이며 cm 는 환산 후 반올림한 값입니다.',

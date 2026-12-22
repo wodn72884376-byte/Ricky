@@ -122,7 +122,7 @@ export default async function Home() {
               Editor&rsquo;s Picks
             </h2>
             <p className="mt-2 text-body text-muted-text">
-              스마일리키가 직접 엄선한 이번 시즌 하이라이트 아이템
+              RICKY가 추천하는 이번 시즌 주요 상품입니다.
             </p>
           </div>
           <BrandBento tiles={HOME_BRAND_TILES} />

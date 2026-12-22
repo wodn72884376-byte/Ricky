@@ -113,7 +113,7 @@ export default async function OrderPage({ params }: PageProps<'/orders/[orderNo]
     return (
       <Container as="section" className="py-20">
         <NarrowShell width="prose">
-          <h1 className="text-headline font-bold">주문을 볼 수 없습니다</h1>
+          <h1 className="text-headline font-bold">주문을 확인할 수 없습니다</h1>
           <p className="mt-4 text-body text-ink">
             주문번호가 일치하지 않거나 조회 권한이 없습니다. 주문하신 계정으로
             로그인되어 있는지 확인해 주시기 바랍니다.

@@ -218,7 +218,7 @@ export function ProductOptions({
         {stock === null ? (
           <p className="mt-3 text-meta text-muted-text">재고를 확인하고 있습니다</p>
         ) : allSoldOut ? (
-          <p className="mt-3 text-meta text-muted-text">지금은 재입고를 기다리는 중입니다</p>
+          <p className="mt-3 text-meta text-muted-text">현재 품절로 재입고를 기다리고 있습니다</p>
         ) : null}
         {error && <p role="alert" className="mt-3 text-label text-error">{error}</p>}
       </fieldset>
@@ -297,7 +297,7 @@ export function ProductOptions({
         같은 블록으로 묶고 행간만으로 나눈다 (2026-08-28 운영자 지적).
       */}
       <div className="mt-4 text-meta leading-relaxed text-muted-text">
-        <p>주 3회 출고 · 영업일 7~14일 · 상품 1개씩 주문</p>
+        <p>주 3회 출고 · 영업일 7~14일 · 상품별 개별 주문</p>
         <p className="mt-0.5">
           <Link href="/policy/returns" className="text-ink underline underline-offset-4">
             교환·반품 안내

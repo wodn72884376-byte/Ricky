@@ -63,7 +63,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
           <h1 className="mt-8 text-headline font-bold">{signup ? '회원가입' : '로그인'}</h1>
           <p className="mt-3 text-body text-muted-text">
             {signup
-              ? '사용 중인 소셜 계정으로 간편하게 시작하실 수 있으며, 별도 비밀번호를 설정하지 않습니다.'
+              ? '별도 비밀번호 설정 없이 사용 중인 소셜 계정으로 간편하게 가입하실 수 있습니다.'
               : '가입하신 소셜 계정을 선택해 로그인해 주시기 바랍니다.'}
           </p>
 
@@ -89,20 +89,20 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
           {/* 소셜 로그인은 가입과 로그인이 같은 동작이다. 그 사실을 숨기지 않는다. */}
           <p className="mt-3 text-meta text-muted-text">
             {signup
-              ? '이미 가입된 계정으로 선택하시면 바로 로그인됩니다.'
+              ? '이미 가입된 계정을 선택하시면 바로 로그인됩니다.'
               : '처음 이용하시는 계정이라면 회원가입이 함께 진행됩니다.'}
           </p>
 
           <p className="mt-10 text-meta text-muted-text">
-            가입하면{' '}
+            가입 시{' '}
             <Link href="/policy/terms" className="text-ink underline underline-offset-4">
               이용약관
             </Link>
-            {' '}과{' '}
+            과{' '}
             <Link href="/policy/privacy" className="text-ink underline underline-offset-4">
               개인정보처리방침
             </Link>
-            에 동의하는 것으로 봅니다.
+            에 동의하게 됩니다.
           </p>
         </div>
       </div>

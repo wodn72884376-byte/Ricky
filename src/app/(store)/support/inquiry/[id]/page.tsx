@@ -148,7 +148,7 @@ export default async function InquiryThreadPage({ params }: PageProps<'/support/
         </p>
 
         <dl className="mt-10 flex flex-col border-t border-outline">
-          <Row term="답변 받을 곳">{thread.contactEmail}</Row>
+          <Row term="답변 받을 이메일">{thread.contactEmail}</Row>
           <Row term="연결된 주문">
             {thread.orderNo ? (
               <Link
@@ -193,7 +193,7 @@ export default async function InquiryThreadPage({ params }: PageProps<'/support/
         )}
 
         <section className="mt-16">
-          <h2 className="text-editorial font-bold text-ink">주고받은 이야기</h2>
+          <h2 className="text-editorial font-bold text-ink">문의 및 답변 내역</h2>
 
           <ul className="mt-6 border-t border-outline">
             {/* 처음 남긴 글도 대화의 한 줄이다. 위에 따로 떼어 두면 순서가 끊긴다 */}
@@ -281,7 +281,7 @@ function Unavailable() {
   return (
     <Container as="section" className="py-20">
       <NarrowShell>
-        <h1 className="text-headline font-bold">문의를 볼 수 없습니다</h1>
+        <h1 className="text-headline font-bold">문의를 확인할 수 없습니다</h1>
         <p className="mt-4 text-body text-ink">
           접수번호가 일치하지 않거나 조회 권한이 없습니다. 문의를 남기신 계정으로
           로그인되어 있는지 확인해 주시기 바랍니다.

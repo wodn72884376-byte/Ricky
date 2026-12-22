@@ -42,7 +42,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
       <Container as="section" className="py-20">
         <NarrowShell width="prose">
           <h1 className="text-editorial font-bold text-ink">주문을 찾을 수 없습니다</h1>
-          <p className="mt-4 text-body text-muted-text">로그인한 계정의 주문만 볼 수 있습니다.</p>
+          <p className="mt-4 text-body text-muted-text">로그인하신 계정의 주문 내역만 확인하실 수 있습니다.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/account/orders" chevron>주문 내역 보기</ButtonLink>
           </div>
@@ -102,7 +102,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
               <p>
                 카드사 승인 결과를 기다리고 있습니다.
                 <br />
-                보통 몇 초 안에 끝나며, 확인되면 이 화면이 「결제가 완료되었습니다」로 바뀝니다.
+                보통 몇 초 안에 확인이 완료되며, 승인 시 자동으로 결제 완료 화면으로 전환됩니다.
               </p>
               <p>결제창을 닫으셨다면 결제는 진행되지 않았습니다. 이 주문은 30분 뒤 자동으로 취소됩니다.</p>
             </div>
@@ -116,7 +116,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
 
           {paid && (
             <section className="mt-12">
-              <h2 className="text-label font-bold text-ink">이후 진행</h2>
+              <h2 className="text-label font-bold text-ink">주문 진행 안내</h2>
               {/* 실제 순서가 있는 과정이라 번호를 쓴다. 현재 단계만 반전 블랙 (§14 — 색이 아니라 반전) */}
               <ol className="mt-4 border-t border-outline">
                 {ORDER_FLOW.slice(0, 4).map((step, i) => {
@@ -203,7 +203,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
             </dl>
             <p className="mt-3 text-meta text-muted-text">
               관세·부가세는 결제 금액에 포함되어 있지 않습니다.
-              {order.duty_free_expected === false ? ' 통관 시 수취인이 납부하셔야 합니다.' : ' 이 주문은 면세 예상입니다.'}
+              {order.duty_free_expected === false ? ' 통관 시 수취인이 납부하셔야 합니다.' : ' 이 주문은 관세·부가세 면제가 예상됩니다.'}
             </p>
           </section>
 

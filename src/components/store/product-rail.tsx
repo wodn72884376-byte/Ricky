@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils/cn';
 export function ProductRail({
   products,
   title = 'BEST',
-  description = '한국 정발가와 가장 크게 벌어지는 상품입니다.',
+  description = '',
   className,
 }: {
   products: (ProductCardProps & { id: string })[];

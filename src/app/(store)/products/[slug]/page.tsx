@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: PageProps<'/products/[slug]'>
   const { slug } = await params;
   const p = findProduct(slug);
   // 없는 상품이면 페이지가 notFound() 를 부르지만 메타데이터는 그 전에 만들어진다
-  return { title: p ? p.name : '없는 상품입니다' };
+  return { title: p ? p.name : '상품을 찾을 수 없습니다' };
 }
 
 export default async function ProductPage({ params, searchParams }: PageProps<'/products/[slug]'>) {
@@ -179,7 +179,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<'/
         <div className="max-w-[var(--measure-prose)] text-body leading-relaxed text-ink">
           {/* TODO(content): 상품 설명은 아직 없다. 지어내지 않고 사실만 둔다. */}
           <p>
-            캘거리 현지 공식 매장에서 직접 매입한 {product.brand} {product.name}입니다.
+            캐나다 공식 스토어에서 직접 매입한 {product.brand} {product.name}입니다.
             {product.variants.length > 1 && ` 색상은 ${product.variants.map((v) => v.colorKo).join(', ')} 중에서 선택하실 수 있습니다.`}
           </p>
           <p className="mt-4">

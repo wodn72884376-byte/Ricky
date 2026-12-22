@@ -79,7 +79,7 @@ function WishForm({
       <Submit disabled={size === null || pendingKeys} wished={wished} />
 
       {size === null && (
-        <p className="mt-2 text-meta text-muted-text">사이즈를 고르시면 찜할 수 있습니다.</p>
+        <p className="mt-2 text-meta text-muted-text">사이즈를 선택하시면 찜하실 수 있습니다.</p>
       )}
       {state.status === 'signin' && (
         <p role="status" className="mt-2 text-meta leading-relaxed text-muted-text">

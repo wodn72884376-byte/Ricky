@@ -191,8 +191,8 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
             {order.dutyFree
               ? '관세·부가세 면제 예상입니다.'
               : order.estimatedTaxKrw === null
-              ? '관세·부가세는 통관할 때 확정됩니다. 결제 금액에는 포함되어 있지 않습니다.'
-              : `관세·부가세 약 ${formatKrw(order.estimatedTaxKrw)}이 통관 시 따로 부과됩니다. 결제 금액에는 포함되어 있지 않습니다.`}
+              ? '관세·부가세는 통관 시점에 확정됩니다. 결제 금액에는 포함되어 있지 않습니다.'
+              : `관세·부가세 약 ${formatKrw(order.estimatedTaxKrw)}이 통관 시 별도로 부과됩니다. 결제 금액에는 포함되어 있지 않습니다.`}
           </p>
         </section>
       </div>

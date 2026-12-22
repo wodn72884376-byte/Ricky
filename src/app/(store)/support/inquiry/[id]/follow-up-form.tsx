@@ -26,12 +26,12 @@ export function FollowUpForm({ ticketNo }: { ticketNo: string }) {
     <form action={action} className="mt-6 flex flex-col gap-4">
       <input type="hidden" name="ticketNo" value={ticketNo} />
       <TextAreaField
-        label="이어서 남기기"
+        label="추가 문의 남기기"
         name="body"
         required
         // 저장에 실패하면 서버가 쓴 글을 돌려준다. 다시 치게 만들지 않는다.
         defaultValue={state.status === 'error' ? (state.body ?? '') : ''}
-        placeholder="답변에 이어서 궁금하신 점을 입력해 주시기 바랍니다."
+        placeholder="추가로 궁금하신 점을 입력해 주시기 바랍니다."
         error={state.status === 'error' ? state.message : undefined}
       />
       <SubmitButton />

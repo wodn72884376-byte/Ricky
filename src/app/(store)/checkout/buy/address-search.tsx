@@ -126,7 +126,7 @@ export function AddressSearch({
         onChange={(e) => setAddress1(e.target.value)}
         readOnly={readOnly}
         onClick={readOnly ? openSearch : undefined}
-        placeholder={readOnly ? '주소 검색을 눌러 선택해 주십시오' : undefined}
+        placeholder={readOnly ? '주소 검색을 눌러 주소를 선택해 주시기 바랍니다' : undefined}
         autoComplete="address-line1"
         required
         error={errors.address1}

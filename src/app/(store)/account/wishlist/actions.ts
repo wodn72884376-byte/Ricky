@@ -46,7 +46,7 @@ export async function toggleWish(_prev: WishState, formData: FormData): Promise<
   const color = String(formData.get('color') ?? '');
   const size = String(formData.get('size') ?? '');
   if (!slug || !color || !size) {
-    return { status: 'error', message: '색상과 사이즈를 먼저 골라 주십시오.' };
+    return { status: 'error', message: '색상과 사이즈를 먼저 선택해 주시기 바랍니다.' };
   }
 
   const variantId = await findVariantId(slug, color, size);
@@ -69,7 +69,7 @@ export async function toggleWish(_prev: WishState, formData: FormData): Promise<
       .delete()
       .eq('customer_id', user.id)
       .eq('variant_id', variantId);
-    if (error) return { status: 'error', message: '잠시 후 다시 시도해 주십시오.' };
+    if (error) return { status: 'error', message: '잠시 후 다시 시도해 주시기 바랍니다.' };
     revalidatePath('/account/wishlist');
     return { status: 'removed' };
   }

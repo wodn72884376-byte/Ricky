@@ -80,7 +80,7 @@ export function BuyForm({
       <label className="flex items-start gap-3 text-meta leading-relaxed text-ink">
         <input type="checkbox" name="agree" className="mt-1 size-4 shrink-0 accent-ink" />
         <span>
-          주문 상품과 결제 금액을 확인했고, 관세·부가세는 결제 금액에 포함되지 않음에 동의합니다.{' '}
+          주문 상품과 결제 금액을 확인했으며, 관세·부가세가 결제 금액에 포함되지 않음을 확인하고 동의합니다.{' '}
           <Link href="/policy/returns" className="underline underline-offset-4">교환·반품 안내</Link>
         </span>
       </label>
@@ -102,7 +102,7 @@ function Submit({ totalLabel }: { totalLabel: string }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" variant="inverted" size="lg" disabled={pending} className="w-full">
-      {pending ? '결제창을 여는 중입니다' : `${totalLabel} 결제하기`}
+      {pending ? '결제창으로 이동 중입니다' : `${totalLabel} 결제하기`}
     </Button>
   );
 }

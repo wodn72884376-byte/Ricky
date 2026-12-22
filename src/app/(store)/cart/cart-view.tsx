@@ -34,7 +34,7 @@ export function CartView() {
       <Container as="section" className="py-16">
         <h1 className="text-headline font-bold">장바구니</h1>
         <EmptyState
-          message="장바구니가 비어있습니다."
+          message="장바구니가 비어 있습니다."
           action={<ButtonLink href="/" chevron>상품 둘러보기</ButtonLink>}
         />
       </Container>
@@ -139,12 +139,12 @@ export function CartView() {
             {/* 합산과세 — 같은 날 도착분은 합쳐서 과세된다 */}
             {totals.customs.dutyFree ? (
               <p className="mt-3 text-meta text-muted-text">
-                {formatKrw(totals.headroomKrw)}까지 더 담아도 면세 예상입니다. 다만 같은 날 도착하는
-                다른 주문이 있으면 합산해서 과세됩니다.
+                {formatKrw(totals.headroomKrw)}까지 추가하셔도 면세 기준(미화 150달러) 이내입니다. 다만 같은 날
+                입항하는 다른 해외 주문이 있으면 합산 과세됩니다.
               </p>
             ) : (
               <p className="mt-3 text-meta text-muted-text">
-                미화 150달러를 넘어 과세 대상입니다. 같은 날 도착하는 다른 주문이 있으면 합산됩니다.
+                미화 150달러를 초과하여 과세 대상입니다. 같은 날 입항하는 다른 해외 주문이 있으면 합산 과세됩니다.
               </p>
             )}
 

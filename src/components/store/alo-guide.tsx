@@ -59,10 +59,10 @@ export function AloFabricCompare({ current }: { current: AloFabric['key'] }) {
                   {mine && <span className="ml-2 text-meta font-normal text-muted">이 상품</span>}
                 </p>
                 <dl className="mt-3 space-y-3 text-body text-ink">
-                  <Item label="보이는 느낌">{f.look}</Item>
+                  <Item label="소재감">{f.look}</Item>
                   <Item label="착용감">{f.feel.join(' · ')}</Item>
                   <Item label="핏">{f.fit}</Item>
-                  <Item label="어울리는 곳">{f.where}</Item>
+                  <Item label="추천 활동">{f.where}</Item>
                 </dl>
               </li>
             );

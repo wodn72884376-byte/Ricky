@@ -30,7 +30,7 @@ export default function Error({
         <p className="text-meta font-bold tracking-wide text-muted-text">ERROR</p>
         <h1 className="text-editorial font-bold text-ink">화면을 불러오지 못했습니다</h1>
         <p className="max-w-[var(--measure-prose)] text-body text-muted-text">
-          잠시 후 다시 시도해 주십시오. 계속 같은 화면이 나오면 고객센터로 알려 주십시오.
+          잠시 후 다시 시도해 주시기 바랍니다. 같은 문제가 반복되면 고객센터로 문의해 주시기 바랍니다.
         </p>
       </div>
 

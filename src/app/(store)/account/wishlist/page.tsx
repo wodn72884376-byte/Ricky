@@ -159,7 +159,7 @@ export default async function WishlistPage() {
                   <form action={removeWish}>
                     <input type="hidden" name="variantId" value={item.variantId} />
                     <Button type="submit" variant="ghost" size="sm">
-                      빼기
+                      삭제
                     </Button>
                   </form>
                 </div>

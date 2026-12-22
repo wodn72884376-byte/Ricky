@@ -74,7 +74,7 @@ export default async function ShopPage({ searchParams }: PageProps<'/shop'>) {
         <div>
           <h1 className="text-headline font-bold">{gender ? GENDER_LABEL[gender] : '전체 상품'}</h1>
           <p className="mt-2 text-body text-muted-text">
-            캘거리에서 직접 골라 매입한 상품입니다.
+            캘거리 현지에서 직접 고른 상품입니다.
           </p>
         </div>
         {scoped.length > 0 && (

@@ -30,7 +30,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/brands/[slug]'>) {
   const { slug } = await params;
   const brand = BRAND_COLUMNS.find((b) => b.slug === slug);
-  return { title: brand ? brand.label : '없는 브랜드입니다' };
+  return { title: brand ? brand.label : '브랜드를 찾을 수 없습니다' };
 }
 
 function sortProducts<T extends { priceKrw: number; compareAtKrw?: number; arrivedAt: string }>(
@@ -125,12 +125,12 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
                `Nobis은`이 되지 않도록 항상 `상품은`을 사이에 둔다 */
             message={
               gender
-                ? `${brand.label} ${GENDER_LABEL[gender]} 상품은 아직 준비하고 있습니다.`
-                : `${brand.label} 상품은 아직 준비하고 있습니다. 매입이 시작되면 여기에 올라옵니다.`
+                ? `${brand.label} ${GENDER_LABEL[gender]} 상품은 현재 준비 중입니다.`
+                : `${brand.label} 상품은 현재 준비 중입니다. 입고가 시작되면 이곳에서 확인하실 수 있습니다.`
             }
             action={
               <ButtonLink href="/brands/arcteryx" chevron>
-                지금 있는 상품 보기
+                판매 중인 상품 보기
               </ButtonLink>
             }
           />

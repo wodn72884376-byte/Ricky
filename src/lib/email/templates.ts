@@ -18,7 +18,7 @@ const LEGAL = [
   `${BUSINESS.name} (${BUSINESS.nameKo}) · 대표 ${BUSINESS.owner}`,
   BUSINESS.address,
   `CRA 사업자번호 ${BUSINESS.businessNumber} · 캘거리시 사업자 면허 ${BUSINESS.cityLicence}`,
-  '이 메일은 발신 전용입니다. 문의는 사이트의 1:1 문의를 이용해 주십시오.',
+  '이 메일은 발신 전용입니다. 문의 사항은 웹사이트 1:1 문의를 이용해 주시기 바랍니다.',
 ]
   .map(esc)
   .join('<br>');
@@ -29,7 +29,7 @@ function legalText(): string {
     BUSINESS.address,
     `CRA 사업자번호 ${BUSINESS.businessNumber}`,
     'GST/HST 0% (zero-rated export)',
-    '이 메일은 발신 전용입니다. 문의는 사이트의 1:1 문의를 이용해 주십시오.',
+    '이 메일은 발신 전용입니다. 문의 사항은 웹사이트 1:1 문의를 이용해 주시기 바랍니다.',
   ].join('\n');
 }
 
@@ -72,7 +72,7 @@ export function welcomeEmail({ site }: { site: string }): EmailContent {
       <h1 style="margin:0;font-family:${FONT};font-size:28px;line-height:38px;font-weight:700;color:${INK};">RICKY 회원이 되신 것을<br>환영합니다</h1>
     </td></tr>
     <tr><td style="padding:12px 32px 36px 32px;">
-      ${p('한국에 없는 것을, 캘거리에서 직접 사서 보냅니다. 아크테릭스·룰루레몬·코치를 비롯한 캐나다의 프리미엄 패션을 원화 가격 하나로 만나 보실 수 있습니다.')}
+      ${p('한국에 없는 것을, 캘거리에서 직접 사서 보냅니다. 아크테릭스·룰루레몬·코치 등 캐나다 현지 프리미엄 브랜드를 투명한 원화 가격으로 만나 보실 수 있습니다.')}
     </td></tr>
     ${RULE}
     <tr><td style="padding:32px 32px 20px 32px;">
@@ -174,7 +174,7 @@ export function invoiceEmail(i: InvoiceInput): EmailContent {
   // 국가를 적는다 — 수출 사실이 인보이스에 남는다 (회계 재무 2026-12-20)
   const address = esc(`(${i.postcode}) ${i.address1}${i.address2 ? ` ${i.address2}` : ''}, 대한민국`);
   const taxLine = i.dutyFree
-    ? '미화 150달러 이하라 관세·부가세 면제 예상입니다.'
+    ? '미화 150달러 이하로 관세·부가세 면제가 예상됩니다.'
     : `관세·부가세 약 ${formatKrw(i.estimatedTaxKrw)} 예상입니다. 결제 금액에 포함되지 않았으며, 통관 시 수취인이 납부하셔야 합니다.`;
 
   const body = `
@@ -226,7 +226,7 @@ export function invoiceEmail(i: InvoiceInput): EmailContent {
       </table>
     </td></tr>
     <tr><td style="padding:32px 32px 12px 32px;">
-      ${p('캐나다 공식 온라인 스토어에서 매입하고 검수를 마치면 출고합니다. 주 3회 출고하며, 출고 후 한국 자택까지 영업일 기준 7~14일 걸립니다. 진행 상황은 주문 상세에서 확인하실 수 있습니다.')}
+      ${p('캐나다 공식 온라인 스토어에서 매입 및 실물 검수를 마친 뒤 출고됩니다. 주 3회 정기 출고하며, 출고 후 한국 자택까지 영업일 기준 7~14일이 소요됩니다. 진행 상황은 주문 상세에서 확인하실 수 있습니다.')}
     </td></tr>
     <tr><td style="padding:20px 32px 48px 32px;">${ctaButton(`${i.site}/orders/${encodeURIComponent(i.orderNo)}`, '주문 상세 보기')}</td></tr>`;
 
