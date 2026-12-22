@@ -101,16 +101,21 @@ export type Sellability = 'sellable' | 'sold_out' | 'unknown' | 'stale' | 'never
 
 /**
  * 주문매입 옵션 하나를 지금 팔 수 있는가 — **store_variants 뷰의 `purchasable` 과 같은 판정**.
- * 6시간 신선도 게이트는 제거됐다(2026-12-15): 한 번이라도 확인된 마지막 재고 표기로 판정한다.
+ * 마지막 성공 확인이 재고 있음이고 판매 유효 기간(기본 48시간, 20261222000033) 안이면 판다.
+ * 기간이 지났으면 `stale` — 마지막 표기가 재고 있음이어도 팔지 않는다.
  * 한 번도 확인되지 않았거나(`never`) 공식몰 미등록(`unlisted`)이면 팔지 않는다.
  */
 export function supplierSellability(
   listing: { availability: string; last_success_at: string | null } | null,
-  _opts?: { hours?: number; now?: Date },
+  opts: { sellWindowHours: number; now?: Date },
 ): Sellability {
   if (!listing) return 'unlisted';
-  if (!listing.last_success_at || Number.isNaN(new Date(listing.last_success_at).getTime())) return 'never';
-  if ((SELLABLE_AVAILABILITY as readonly string[]).includes(listing.availability)) return 'sellable';
+  const t = listing.last_success_at ? new Date(listing.last_success_at).getTime() : Number.NaN;
+  if (Number.isNaN(t)) return 'never';
+  if ((SELLABLE_AVAILABILITY as readonly string[]).includes(listing.availability)) {
+    const now = (opts.now ?? new Date()).getTime();
+    return now - t < opts.sellWindowHours * 3_600_000 ? 'sellable' : 'stale';
+  }
   if (listing.availability === 'unknown') return 'unknown';
   return 'sold_out';
 }

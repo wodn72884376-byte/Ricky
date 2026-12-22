@@ -216,7 +216,7 @@ describe('pipelineStalled — 수집이 통째로 멈췄나', () => {
 
 describe('주문매입 판매 가능 판정 (store_variants 와 같은 기준)', () => {
   const now = new Date('2026-10-06T12:00:00Z');
-  const opts = { hours: 6, now };
+  const opts = { sellWindowHours: 48, now };
   const recent = '2026-10-06T11:00:00Z';
   it('신선하고 재고 있음·적음이면 판매 가능', () => {
     expect(supplierSellability({ availability: 'in_stock', last_success_at: recent }, opts)).toBe('sellable');
@@ -227,9 +227,12 @@ describe('주문매입 판매 가능 판정 (store_variants 와 같은 기준)',
     expect(supplierSellability({ availability: 'discontinued', last_success_at: recent }, opts)).toBe('sold_out');
     expect(supplierSellability({ availability: 'unknown', last_success_at: recent }, opts)).toBe('unknown');
   });
-  it('확인이 6시간을 넘겨도 마지막 확인이 재고 있음이면 판매 가능이다 (2026-12-15 신선도 게이트 제거)', () => {
+  it('판매 유효 기간(48시간) 안이면 판매 가능, 넘기면 stale (2026-12-22)', () => {
     expect(supplierSellability({ availability: 'in_stock', last_success_at: '2026-10-06T05:00:00Z' }, opts)).toBe('sellable');
-    expect(supplierSellability({ availability: 'in_stock', last_success_at: '2026-09-01T00:00:00Z' }, opts)).toBe('sellable');
+    expect(supplierSellability({ availability: 'in_stock', last_success_at: '2026-10-04T12:30:00Z' }, opts)).toBe('sellable');
+    expect(supplierSellability({ availability: 'in_stock', last_success_at: '2026-10-04T12:00:00Z' }, opts)).toBe('stale');
+    expect(supplierSellability({ availability: 'low_stock', last_success_at: '2026-09-01T00:00:00Z' }, opts)).toBe('stale');
+    expect(supplierSellability({ availability: 'out_of_stock', last_success_at: '2026-09-01T00:00:00Z' }, opts)).toBe('sold_out');
     expect(supplierSellability({ availability: 'in_stock', last_success_at: null }, opts)).toBe('never');
     expect(supplierSellability(null, opts)).toBe('unlisted');
   });

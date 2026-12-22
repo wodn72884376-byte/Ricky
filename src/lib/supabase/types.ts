@@ -457,6 +457,24 @@ export type IntakeRequestRow = {
   finished_at: string | null;
 }
 
+/* ── 20261222000034: 새 색상 후보 (관리자 전용, 원가 포함) ── */
+export type ColourCandidateRow = {
+  id: string;
+  product_id: string;
+  colour: string;
+  url: string;
+  sizes: string[];
+  in_stock: number;
+  cad_cents: number | null;
+  list_cad_cents: number | null;
+  on_sale: boolean;
+  status: 'new' | 'requested' | 'ignored' | 'added';
+  intake_request_id: string | null;
+  first_seen_at: string;
+  last_seen_at: string;
+  updated_at: string;
+}
+
 /* ── 20261214000024: CS 에이전트 전용 테이블 5종 ── */
 export type CsNaverProductMapRow = {
   id: string;
@@ -556,6 +574,7 @@ export type Database = {
       inquiries: TableDef<InquiryRow>;
       inquiry_attachments: TableDef<InquiryAttachmentRow>;
       intake_requests: TableDef<IntakeRequestRow>;
+      colour_candidates: TableDef<ColourCandidateRow>;
       inquiry_replies: TableDef<InquiryReplyRow>;
       wishlists: TableDef<WishlistRow>;
       restock_alerts: TableDef<RestockAlertRow>;

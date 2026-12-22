@@ -74,9 +74,13 @@ if (slugs) {
 /**
  * 옵션·판매가·구매 가능 여부. store_variants 뷰는 게시(active) 상품만 보여 주는데, 게시 조건에
  * 스마트스토어 주소가 들어 있어 아직 등록 전인 상품은 전부 draft 다. 그래서 뷰와 **같은 판정**을
- * 여기서 한다 (20261215000026: 공식몰 재고가 in_stock/low_stock 이고 한 번이라도 확인됨).
+ * 여기서 한다 (20261222000033: 공식몰 재고가 in_stock/low_stock 이고 마지막 성공 확인이
+ * 판매 유효 기간 settings.stock_sell_window 안, 기본 48시간).
  * product_variants 에서 원가 열은 고르지 않는다 (CLAUDE.md 규칙 1).
  */
+const { data: windowRow } = await db.from('settings').select('value').eq('key', 'stock_sell_window').maybeSingle();
+const sellWindowMs = (Number(windowRow?.value?.hours) > 0 ? Number(windowRow.value.hours) : 48) * 3_600_000;
+const sellSince = Date.now() - sellWindowMs;
 const variantsByProduct = new Map();
 const ids = products.map((p) => p.id);
 for (let i = 0; i < ids.length; i += 50) {
@@ -94,7 +98,11 @@ for (let i = 0; i < ids.length; i += 50) {
       const purchasable =
         v.stock_type === 'on_demand' &&
         (v.supplier_listings ?? []).some(
-          (l) => l.active && ['in_stock', 'low_stock'].includes(l.availability) && l.last_success_at,
+          (l) =>
+            l.active &&
+            ['in_stock', 'low_stock'].includes(l.availability) &&
+            l.last_success_at &&
+            new Date(l.last_success_at).getTime() > sellSince,
         );
       if (v.stock_type !== 'on_demand') warn(v.sku, '선매입 옵션 — 창고 재고 판정은 아직 없다, 0 으로 낸다');
       variantsByProduct.set(v.product_id, [...(variantsByProduct.get(v.product_id) ?? []), { ...v, purchasable }]);

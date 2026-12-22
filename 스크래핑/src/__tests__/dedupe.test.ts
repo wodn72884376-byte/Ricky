@@ -122,6 +122,8 @@ describe('urlSelectsColour', () => {
     expect(urlSelectsColour('https://www.canadagoose.com/en-ca/products/x-2081m?variant=5')).toBe(true);
     expect(urlSelectsColour('https://www.canadagoose.com/ca/en/pr/x-2081MB.html?Color=9061')).toBe(true);
     expect(urlSelectsColour('https://www.ralphlauren.ca/a/634135.html?dwvar_634135_colorname=Fawn')).toBe(true);
+    // 공식몰 실제 모양은 dwvar 뒤에 밑줄이 없다 (scripts/product-urls.json, 2026-12-22)
+    expect(urlSelectsColour('https://www.ralphlauren.ca/a/546351.html?dwvar546351_colorname=Andover%20Cream')).toBe(true);
     expect(urlSelectsColour('https://www.ralphlauren.ca/a/634135.html#lang=en_CA&q=x')).toBe(false);
   });
 });

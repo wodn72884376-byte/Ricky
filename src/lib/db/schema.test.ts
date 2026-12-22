@@ -465,7 +465,7 @@ describe('확장 브랜드', () => {
   });
 });
 
-describe('6시간 신선도 게이트 제거 (20261215000026_remove_freshness_gate.sql)', () => {
+describe('판매 유효 기간 48시간 (20261215000026 게이트 제거 → 20261222000033_stock_sell_window.sql)', () => {
   async function seedOnDemandVariant(availability: string, lastSuccessSql: string) {
     const { rows } = await db.query<{ variant_id: string }>(`
       with b as (select id from brands where slug = 'lululemon'),
@@ -489,13 +489,36 @@ describe('6시간 신선도 게이트 제거 (20261215000026_remove_freshness_ga
     return rows[0]!.variant_id;
   }
 
-  it('6시간을 넘긴 in_stock 확인값도 store_variants.purchasable 이 true 다', async () => {
+  const purchasable = async (vid: string) =>
+    (await db.query<{ purchasable: boolean }>(`select purchasable from store_variants where variant_id = $1`, [vid])).rows[0]?.purchasable;
+
+  it('6시간을 넘겨도 48시간 안의 in_stock 확인값은 판매 가능이다 — 6시간은 경보 기준일 뿐이다', async () => {
+    expect(await purchasable(await seedOnDemandVariant('in_stock', `now() - interval '24 hours'`))).toBe(true);
+  });
+
+  it('마지막 성공 확인이 48시간을 넘기면 재고 있음이어도 판매 불가다 (2026-12-22)', async () => {
+    expect(await purchasable(await seedOnDemandVariant('in_stock', `now() - interval '72 hours'`))).toBe(false);
+  });
+
+  it('기간은 settings.stock_sell_window 로 바꾼다 — 마이그레이션 없이', async () => {
     const vid = await seedOnDemandVariant('in_stock', `now() - interval '72 hours'`);
-    const { rows } = await db.query<{ purchasable: boolean }>(
-      `select purchasable from store_variants where variant_id = $1`,
+    await db.query(`update settings set value = '{"hours": 96}' where key = 'stock_sell_window'`);
+    try {
+      expect(await purchasable(vid)).toBe(true);
+    } finally {
+      await db.query(`update settings set value = '{"hours": 48}' where key = 'stock_sell_window'`);
+    }
+  });
+
+  it('색상 노출(store_stock_status)도 같은 기간을 쓴다', async () => {
+    const vid = await seedOnDemandVariant('in_stock', `now() - interval '72 hours'`);
+    const { rows } = await db.query<{ sellable: boolean; checked: boolean }>(
+      `select s.sellable, s.checked from store_stock_status s
+         join products p on p.slug = s.slug join product_variants v on v.product_id = p.id
+        where v.id = $1`,
       [vid],
     );
-    expect(rows[0]?.purchasable).toBe(true);
+    expect(rows[0]).toEqual({ sellable: false, checked: true });
   });
 
   it('한 번도 확인되지 않은(last_success_at null) 옵션은 여전히 판매 불가다', async () => {
@@ -514,5 +537,40 @@ describe('6시간 신선도 게이트 제거 (20261215000026_remove_freshness_ga
       [vid],
     );
     expect(rows[0]?.purchasable).toBe(false);
+  });
+});
+
+describe('새 색상 후보 (20261222000034_colour_candidates.sql)', () => {
+  async function product() {
+    const { rows } = await db.query<{ id: string }>(`
+      insert into products (brand_id, name, slug, category, status)
+      select id, 'Sweater Jacket', 'polo-cand-' || gen_random_uuid(), 'outerwear', 'draft' from brands where slug = 'polo'
+      returning id`);
+    return rows[0]!.id;
+  }
+
+  it('같은 상품·색상은 한 줄이다 — 적재가 갱신하고 새로 쌓지 않는다', async () => {
+    const pid = await product();
+    await db.query(`insert into colour_candidates (product_id, colour, url) values ($1, 'Hunter Navy', 'https://www.ralphlauren.ca/x/100103909.html')`, [pid]);
+    await expect(
+      db.query(`insert into colour_candidates (product_id, colour, url) values ($1, 'Hunter Navy', 'https://www.ralphlauren.ca/x/100103909.html')`, [pid]),
+    ).rejects.toThrow(/duplicate key|unique/);
+  });
+
+  it('상태는 new · requested · ignored · added 뿐이고 기본은 new 다', async () => {
+    const pid = await product();
+    const { rows } = await db.query<{ status: string }>(
+      `insert into colour_candidates (product_id, colour, url) values ($1, 'Polo Black', 'https://x/1.html') returning status`,
+      [pid],
+    );
+    expect(rows[0]?.status).toBe('new');
+    await expect(db.query(`update colour_candidates set status = 'done' where product_id = $1`, [pid])).rejects.toThrow(/check/);
+  });
+
+  it('원가가 담긴 표라 RLS 가 켜져 있고 관리자 정책 하나뿐이다', async () => {
+    const { rows } = await db.query<{ rls: boolean }>(`select relrowsecurity as rls from pg_class where relname = 'colour_candidates'`);
+    expect(rows[0]?.rls).toBe(true);
+    const { rows: pol } = await db.query<{ policyname: string }>(`select policyname from pg_policies where tablename = 'colour_candidates'`);
+    expect(pol.map((p) => p.policyname)).toEqual(['colour_candidates_admin_all']);
   });
 });

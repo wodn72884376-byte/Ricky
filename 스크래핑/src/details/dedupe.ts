@@ -78,7 +78,7 @@ export function codesOf(brand: BrandKey, p: KnownProduct): Set<string> {
 
 /** 주소가 색상을 고르는가 — 그러면 같은 코드라도 다른 색상일 수 있다 (캐나다구스 `?variant=`). */
 export function urlSelectsColour(url: string): boolean {
-  return /[?&](variant|color|colour|dwvar_[^=&]*colou?r[^=&]*)=/i.test(url);
+  return /[?&](variant|color|colour|dwvar_?[^=&]*colou?r[^=&]*)=/i.test(url);
 }
 
 const normName = (s: string) =>

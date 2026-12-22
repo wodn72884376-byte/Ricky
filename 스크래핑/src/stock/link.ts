@@ -118,6 +118,11 @@ export type LinkedVariant = {
   checkedAt: string;
   /** 어떤 경로로 얻었는지 — 사람이 본 값과 자동 폴링은 신선도가 다르다 */
   source: StockRow['source'];
+  /**
+   * 이 색상을 페이지에서 **실제로 본** 가장 최근 시각. 품절 칸을 빼는 사이트에서 색상이 통째로 빠져
+   * 품절로 채운 경우(soldOutColour)는 null — 본 게 아니라 안 보여서 적은 값이다 (colour-diff.ts)
+   */
+  seenAt?: string | null;
 };
 
 export type LinkReport = {
@@ -126,6 +131,8 @@ export type LinkReport = {
   unlinked: { slug: string; brand: string; sku: string; color: string }[];
   /** 카탈로그에 없는 수집분. 공급처에만 있는 색상이라 버린다 */
   orphanRows: number;
+  /** 그 행들. 새 색상을 찾는 데 쓴다 (colour-diff.ts) */
+  orphans: StockRow[];
 };
 
 /** 카탈로그 SKU를 (상품코드, 색상 꼬리)로 가른다. */
@@ -189,7 +196,7 @@ export type CatalogLike = readonly {
 }[];
 
 /** 쿼리·해시를 뗀 주소. 색상 선택이 붙어도 같은 페이지로 본다. */
-function urlKey(url: string | null | undefined): string | null {
+export function urlKey(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
     const u = new URL(url);
@@ -354,7 +361,7 @@ export function linkStock(input: StockRow[], catalog: CatalogLike): LinkReport {
          */
         const soldOut = BRANDS[brand].ca.omitsSoldOut ? soldOutColour(rows, variant.sku) : null;
         if (soldOut) {
-          linked.push({ ...soldOut, slug: product.slug, brand, sku: variant.sku, color: variant.color });
+          linked.push({ ...soldOut, slug: product.slug, brand, sku: variant.sku, color: variant.color, seenAt: null });
           continue;
         }
         unlinked.push({ slug: product.slug, brand, sku: variant.sku, color: variant.color });
@@ -395,9 +402,11 @@ export function linkStock(input: StockRow[], catalog: CatalogLike): LinkReport {
         sizes,
         checkedAt,
         source,
+        seenAt: checkedAt,
       });
     }
   }
 
-  return { linked, unlinked, orphanRows: rows.filter((r) => !used.has(r)).length };
+  const orphans = rows.filter((r) => !used.has(r));
+  return { linked, unlinked, orphanRows: orphans.length, orphans };
 }

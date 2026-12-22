@@ -32,6 +32,7 @@ import { canonicalSize, listingRows } from '../src/lib/db/seed-rows.ts';
 import { latestReportTag, reportsToPrune, summarizeReport } from '../src/lib/db/stock-report.ts';
 import { COMPETITOR_MAX_AGE_DAYS, competitorTotalKrw, latestObserved, planPriceSync } from '../src/lib/db/price-sync.ts';
 import { planListingCleanup } from '../src/lib/db/stock-retire.ts';
+import { colourCandidates, colourKey, goneColourListings } from '../src/lib/db/colour-sync.ts';
 
 // 프로젝트 경로에 한글이 포함되므로 URL.pathname 대신 fileURLToPath를 쓴다
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -424,6 +425,45 @@ const cleanup = planListingCleanup({
   gone: goneUrls,
   unreadable: unreadableUrls,
 });
+/*
+ * 공식몰 페이지에서 빠진 색상 (src/lib/db/colour-sync.ts, 2026-12-22).
+ * 위 정리는 그 페이지의 다른 우리 색상이 이번에 읽혔을 때만 '빠짐' 을 안다. 우리 색상이 하나도
+ * 안 남은 페이지는 '수집기가 못 읽은 것' 으로 남겨 뒀다 — 실측: 폴로 Sweater Jacket 은
+ * Dark Granite Heather 가 빠지고 Hunter Navy 만 남았는데 4일째 12-18 의 '재고 있음' 이었다.
+ * 수집기가 회차마다 싣는 colourChanges.missing 을 모아, 48시간·3회 넘게 안 보인 것만 단종으로 적는다.
+ */
+{
+  const planned = new Set([...cleanup.discontinue, ...cleanup.deactivate, ...cleanup.unconfirm].map((x) => x.id));
+  const missing = payloads.flatMap((p) => p.colourChanges?.missing ?? []).map((m) => ({ slug: m.slug, color: m.color, url: m.url, readAt: m.readAt }));
+  const gone = goneColourListings({
+    active: activeListings.flatMap((l) => {
+      const slug = dbVariantById.get(l.variant_id)?.products?.slug;
+      return slug ? [{ id: l.id, slug, color: l.product_variants.color, product_url: l.product_url, last_success_at: l.last_success_at, availability: l.availability }] : [];
+    }),
+    missing,
+    now: new Date(),
+  }).filter((g) => !planned.has(g.id));
+  for (const g of gone) cleanup.discontinue.push({ id: g.id, at: g.at, why: 'colour' });
+  if (gone.length > 0) console.log(`  공식몰에서 빠진 색상(48시간·3회 넘게 안 보임) ${gone.length}행 → 단종`);
+}
+
+/*
+ * 새 색상 후보 (20261222000034). 카탈로그에 넣지 않고 관리자 화면 「새 색상 후보」 에 적는다.
+ * 같은 상품·색상은 마지막에 본 값으로 갱신하고 status(사람이 고른 것)는 건드리지 않는다.
+ */
+const productRows = [];
+for (let from = 0; ; from += 1000) {
+  const { data, error } = await db.from('products').select('id, slug, status').range(from, from + 999);
+  if (error) dbUnreachable('상품을 읽지 못했다', error);
+  productRows.push(...data);
+  if (data.length < 1000) break;
+}
+const coloursOf = new Map();
+for (const v of dbVariants) coloursOf.set(v.products.id, [...(coloursOf.get(v.products.id) ?? []), v.color]);
+const candidateProducts = productRows.map((p) => ({ id: p.id, slug: p.slug, status: p.status, colours: coloursOf.get(p.id) ?? [] }));
+const candidates = colourCandidates(payloads.flatMap((p) => p.colourChanges?.fresh ?? []), candidateProducts);
+console.log(`새 색상 후보 ${candidates.length}건 (상품 ${new Set(candidates.map((c) => c.product_id)).size}개) — 관리자 「새 색상 후보」`);
+
 {
   const count = (xs, why) => xs.filter((x) => x.why === why).length;
   const urlOf = new Map(activeListings.map((l) => [l.id, l.product_url]));
@@ -579,6 +619,47 @@ const STOCK_CHECKS_RETENTION_DAYS = 30;
     }
   }
   console.log(`리스팅 정리: 단종 ${done}행 · 끔 ${offDone}행 · 미확인 ${unDone}행`);
+}
+
+// ── 새 색상 후보 ────────────────────────────────────────────────
+{
+  const known = [];
+  let readable = true;
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from('colour_candidates').select('id, product_id, colour, status, last_seen_at').range(from, from + 999);
+    if (error) {
+      console.error(`  새 색상 후보를 읽지 못했다(마이그레이션 20261222000034 적용 전이면 정상): ${error.message}`);
+      readable = false;
+      break;
+    }
+    known.push(...data);
+    if (data.length < 1000) break;
+  }
+  if (readable) {
+  const byKey = new Map(known.map((k) => [`${k.product_id}|${k.colour}`, k]));
+  const inserts = [];
+  let refreshed = 0;
+  for (const c of candidates) {
+    const prev = byKey.get(`${c.product_id}|${c.colour}`);
+    if (!prev) { inserts.push(c); continue; }
+    if (c.last_seen_at <= prev.last_seen_at) continue;
+    const { error } = await db
+      .from('colour_candidates')
+      .update({ url: c.url, sizes: c.sizes, in_stock: c.in_stock, cad_cents: c.cad_cents, list_cad_cents: c.list_cad_cents, on_sale: c.on_sale, last_seen_at: c.last_seen_at })
+      .eq('id', prev.id);
+    if (!error) refreshed += 1;
+  }
+  for (let i = 0; i < inserts.length; i += 200) {
+    const { error } = await db.from('colour_candidates').insert(inserts.slice(i, i + 200));
+    if (error) console.error(`  새 색상 후보 저장 실패: ${error.message}`);
+  }
+  // 카탈로그에 그 색상이 생겼으면 끝난 후보다
+  const added = known
+    .filter((k) => (k.status === 'new' || k.status === 'requested') && (coloursOf.get(k.product_id) ?? []).some((c) => colourKey(c) === colourKey(k.colour)))
+    .map((k) => k.id);
+  if (added.length) await db.from('colour_candidates').update({ status: 'added' }).in('id', added);
+  console.log(`새 색상 후보: 새로 ${inserts.length}건 · 갱신 ${refreshed}건 · 카탈로그에 생김 ${added.length}건`);
+  }
 }
 
 // ── 판매가 연동 ──────────────────────────────────────────────────

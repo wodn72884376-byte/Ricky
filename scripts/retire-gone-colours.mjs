@@ -24,6 +24,9 @@ const GONE = [
   { slug: 'alo-7-8-high-waist-airlift-legging-women', color: 'Dune Grass' },
   // 404 확인: 2026-12-14 19:43 MST 부터. 마지막 정상 수집 14:19 (XS 만 재고)
   { slug: 'alo-sway-bootcut-sweatpant-women', color: 'Java Brown' },
+  // 폴로는 한 페이지에 색상 여럿 — 페이지는 살아 있고 이 색상만 빠졌다. 2026-12-22 05:43Z 수집에서
+  // 100103909 에 Hunter Navy 만 남음. 마지막 정상 수집 12-18 20:43Z (전 사이즈 품절). 운영자 확인 2026-12-22
+  { slug: 'polo-relaxed-fit-cable-knit-sweater-jacket-men', color: 'Dark Granite Heather' },
 ];
 
 const ids = [];

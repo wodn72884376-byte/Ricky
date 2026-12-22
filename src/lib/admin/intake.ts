@@ -113,7 +113,7 @@ export function parseIntakeLines(text: string): IntakeLine[] {
 }
 
 /** 주소가 색상을 고르는가 (캐나다구스 `?variant=` · `?Color=`). 스크래핑 dedupe.ts 의 urlSelectsColour 와 같은 규칙 */
-const SELECTS_COLOUR = /[?&](variant|color|colour|dwvar_[^=&]*colou?r[^=&]*)=/i;
+const SELECTS_COLOUR = /[?&](variant|color|colour|dwvar_?[^=&]*colou?r[^=&]*)=/i;
 
 const pagePath = (u: string) => {
   try {

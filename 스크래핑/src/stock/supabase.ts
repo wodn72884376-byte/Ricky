@@ -24,6 +24,7 @@ import type { BrandKey } from '../core/types.ts';
 import { linkStock, type CatalogLike, type LinkedVariant } from './link.ts';
 import type { StockRow } from './types.ts';
 import { catalogProducts } from './products.ts';
+import { colourChanges, type ColourChanges } from './colour-diff.ts';
 
 export type VariantSize = {
   label: string;
@@ -92,6 +93,11 @@ export type SupabasePayload = {
    * 싣는다(`unreadablePages`). 적재가 이 주소의 '판매 가능' 리스팅을 미확인으로 내린다.
    */
   unreadableUrls?: { url: string; checkedAt: string }[];
+  /**
+   * 페이지와 카탈로그의 색상 차이 (2026-12-22, colour-diff.ts). 이번에 안 보인 색상과 카탈로그에 없는 색상.
+   * 판단(단종·새 색상 후보)은 적재가 여러 회차를 모아 한다. 옛 연동 파일에는 없다.
+   */
+  colourChanges?: ColourChanges;
 };
 
 /**
@@ -185,7 +191,8 @@ export function toSupabasePayload(
   },
 ): SupabasePayload {
   const catalog = meta.catalog ?? (catalogProducts() as PricedCatalog);
-  const { linked, unlinked, orphanRows } = linkStock(rows, catalog as CatalogLike);
+  const report = linkStock(rows, catalog as CatalogLike);
+  const { linked, unlinked, orphanRows } = report;
   const cad = catalogCad(catalog);
 
   const variants: VariantStock[] = linked.map((v) => {
@@ -227,6 +234,7 @@ export function toSupabasePayload(
     priceAlerts: priceAlerts(variants),
     goneUrls: meta.gone ?? [],
     unreadableUrls: meta.unreadable ?? [],
+    colourChanges: colourChanges(rows, catalog as CatalogLike, report),
   };
 }
 

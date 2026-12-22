@@ -87,7 +87,7 @@ export default async function AdminInventoryPage({ searchParams }: PageProps<'/a
       brandName: b?.name ?? '',
       brandSlug: b?.slug ?? '',
       listing,
-      status: supplierSellability(listing, { hours: settings.freshnessHours }),
+      status: supplierSellability(listing, { sellWindowHours: settings.sellWindowHours }),
     };
   });
 
