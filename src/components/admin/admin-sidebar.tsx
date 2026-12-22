@@ -55,6 +55,7 @@ const SECTIONS: { heading?: string; items: NavItem[] }[] = [
     items: [
       { href: '/admin/monitoring', label: '공급처 모니터링', Icon: Radar },
       { href: '/admin/monitoring/report', label: '재고 리포트', Icon: Layers },
+      { href: '/admin/monitoring/combined', label: '통합 재고 현황', Icon: Layers },
       { href: '/admin/reports', label: '매출·마진', Icon: Chart },
       { href: '/admin/settings', label: '설정', Icon: Gear },
     ],
