@@ -253,3 +253,44 @@ describe('배열 size (룰루레몬 기장 상품, 실측 2026-11-20)', () => {
     expect(v?.color).toBe('Legacy Green');
   });
 });
+
+describe('빈 ProductGroup + 쌍둥이 Product · 형제 스타일 (코치, 실측 2026-12-22)', () => {
+  const ld = (o: unknown) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
+  const page = (mainVariants: unknown[]) =>
+    ld({ '@type': 'ProductGroup', productGroupID: 'CDP30', name: 'Teri Mini Crossbody Bag With Quilting', hasVariant: mainVariants }) +
+    // 같은 페이지의 형제 스타일(색상 칸) — 대표 상품 대신 쓰면 안 된다
+    ld({
+      '@type': 'ProductGroup', productGroupID: 'CW323', name: 'Teri Mini Crossbody Bag In Signature Canvas',
+      hasVariant: [{ '@type': 'Product', sku: 'CW323 IMXAQ', color: 'Gold/Walnut/Black', offers: { '@type': 'Offer', price: 250, priceCurrency: 'CAD', availability: 'https://schema.org/InStock' } }],
+    }) +
+    ld({ '@type': 'Product', name: 'Teri Mini Crossbody Bag With Quilting', sku: 'CDP30 IMBLK', gtin12: '198685052886', color: 'Gold/Black', offers: { '@type': 'Offer', price: 229, priceCurrency: 'CAD', availability: 'https://schema.org/OutOfStock' } });
+
+  it('그룹이 비면 같은 스타일코드의 Product 를 품절 variant 로 읽는다', () => {
+    const p = extractProduct(page([]), 'CAD');
+    expect(p?.productCode).toBe('CDP30');
+    expect(p?.availability).toBe('out_of_stock');
+    expect(p?.variants).toHaveLength(1);
+    expect(p?.variants[0]).toMatchObject({ sku: 'CDP30 IMBLK', color: 'Gold/Black', availability: 'out_of_stock', priceMinor: 22900, gtin: '198685052886' });
+  });
+
+  it('기본값에서는 형제 스타일 그룹(CW323)을 싣지 않는다 — 다른 브랜드는 상품코드가 페이지 단위다', () => {
+    const p = extractProduct(page([]), 'CAD');
+    expect(p?.variants.some((v) => v.sku?.startsWith('CW323'))).toBe(false);
+  });
+
+  it('siblingGroups(코치)면 형제 스타일 variant 를 행으로 보태되, 대표가·재고 판단은 자기 것만 쓴다', () => {
+    const p = extractProduct(page([]), 'CAD', { siblingGroups: true });
+    expect(p?.variants.map((v) => v.sku)).toEqual(['CDP30 IMBLK', 'CW323 IMXAQ']);
+    expect(p?.productCode).toBe('CDP30');
+    expect(p?.availability).toBe('out_of_stock');
+    expect(p?.priceMinor).toBe(22900);
+  });
+
+  it('그룹에 variant 가 있으면 쌍둥이 Product 는 무시한다', () => {
+    const p = extractProduct(
+      page([{ '@type': 'Product', sku: 'CDP30 IMMPL', color: 'Gold/Maple', offers: { '@type': 'Offer', price: 229, priceCurrency: 'CAD', availability: 'https://schema.org/InStock' } }]),
+      'CAD',
+    );
+    expect(p?.variants.map((v) => v.sku)).toEqual(['CDP30 IMMPL']);
+  });
+});

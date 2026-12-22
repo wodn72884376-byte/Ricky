@@ -141,7 +141,7 @@ export function createGenericAdapter(cfg: BrandConfig): BrandAdapter {
       if (!got) return null;
 
       const expected = currencyFor(region);
-      const product = extractProduct(got.html, expected);
+      const product = extractProduct(got.html, expected, { siblingGroups: cfg.key === 'coach' });
 
       if (!product) {
         // JSON-LD 가 없으면 OpenGraph 로 최소한 이름·가격이라도 건진다.

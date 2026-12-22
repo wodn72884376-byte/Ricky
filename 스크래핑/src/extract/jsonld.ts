@@ -358,8 +358,23 @@ function readOfferVariants(node: Json, expected: 'CAD' | 'KRW'): Variant[] {
  * HTML 에서 상품 1건을 뽑는다. 없으면 null.
  * @param expected 이 페이지에서 나와야 하는 통화. 다르면 수집분을 무효 처리한다.
  */
-export function extractProduct(html: string, expected: 'CAD' | 'KRW'): JsonLdProduct | null {
-  return extractProductFromNodes(parseJsonLdBlocks(html), expected);
+export type ExtractOptions = {
+  /**
+   * 같은 페이지의 다른 ProductGroup 의 variant 도 싣는다 (Coach 전용, 2026-12-22).
+   *
+   * Coach 페이지의 색상 칸(스와치)은 스타일코드가 다른 형제 상품들이다 — Teri Mini Crossbody
+   * 페이지에 CDP30·CW323·CFQ23… 이 각자 ProductGroup 으로 실린다. 우리 카탈로그도 한 상품에
+   * 여러 스타일코드의 색상을 묶어 두고, link.ts 는 행마다 **SKU 의 스타일코드**로 붙인다.
+   * 그래서 첫 그룹만 읽으면 나머지 스타일의 우리 색상이 '페이지에서 빠짐' → 단종으로 잘못 적혔다.
+   *
+   * 다른 브랜드에는 켜지 않는다 — 상품코드가 페이지 단위라, 추천 상품의 'Black' 이
+   * 우리 상품의 Black 에 붙는다.
+   */
+  siblingGroups?: boolean;
+};
+
+export function extractProduct(html: string, expected: 'CAD' | 'KRW', opts: ExtractOptions = {}): JsonLdProduct | null {
+  return extractProductFromNodes(parseJsonLdBlocks(html), expected, opts);
 }
 
 /**
@@ -371,6 +386,7 @@ export function extractProduct(html: string, expected: 'CAD' | 'KRW'): JsonLdPro
 export function extractProductFromNodes(
   raw: Array<Record<string, unknown>>,
   expected: 'CAD' | 'KRW',
+  opts: ExtractOptions = {},
 ): JsonLdProduct | null {
   const nodes = raw.filter(isProductish);
   if (nodes.length === 0) return null;
@@ -388,6 +404,28 @@ export function extractProductFromNodes(
   const groupOffer = readOffer(node.offers);
 
   /*
+   * 빈 ProductGroup 옆의 쌍둥이 Product (Coach, 실측 2026-12-22).
+   *
+   * Coach 는 그 상품의 색상이 전부 품절이면 자기 ProductGroup 의 hasVariant 를 `[]` 로 비우고,
+   * 대표 색상 하나를 따로 `Product`(sku "CDP30 IMBLK", offers OutOfStock)로 싣는다.
+   * 그룹만 보면 variant 가 없어 '수집 실패' 로 남았다 — 7개 상품이 몇 주째 그랬다.
+   * 같은 스타일코드(productGroupID)로 시작하는 sku 의 Product 만 쓴다. 같은 페이지의 다른
+   * ProductGroup 은 형제 스타일(색상 칸, CW323 등)이라 대표 상품 대신 쓰지 않는다 —
+   * 코치는 아래 siblingGroups 로 행만 보탠다.
+   */
+  let solo: Json = node;
+  const groupId = str(node.productGroupID);
+  if (variants.length === 0 && groupId && typeOf(node).includes('ProductGroup')) {
+    const twin = nodes.find((n) => {
+      if (n === node || typeOf(n).includes('ProductGroup')) return false;
+      const code = str(n.sku) ?? str(n.mpn) ?? str(n.productID);
+      return code !== null && (code === groupId || code.startsWith(`${groupId} `));
+    });
+    if (twin) solo = twin;
+  }
+  const soloOffer = solo === node ? groupOffer : readOffer(solo.offers);
+
+  /*
    * hasVariant 가 없는 단일 상품.
    *
    * 색상·사이즈가 하나뿐인 상품(가방, 단일 컬러웨이 의류)이나 @graph 안에 실린
@@ -395,25 +433,42 @@ export function extractProductFromNodes(
    * 이걸 "variant 없음 = 수집 실패"로 처리하면 멀쩡한 상품이 통째로 버려진다.
    * 노드 자신을 variant 하나로 세워 준다.
    */
-  if (variants.length === 0 && (groupOffer.priceMinorCad !== null || groupOffer.priceKrw !== null)) {
-    if (!groupOffer.currency || groupOffer.currency === expected) {
+  if (variants.length === 0 && (soloOffer.priceMinorCad !== null || soloOffer.priceKrw !== null)) {
+    if (!soloOffer.currency || soloOffer.currency === expected) {
       variants = [
         {
-          sku: str(node.sku) ?? str(node.mpn),
-          gtin: str(node.gtin14) ?? str(node.gtin13) ?? str(node.gtin) ?? null,
-          color: str(node.color),
-          size: sizeOf(node.size),
-          priceMinor: expected === 'CAD' ? groupOffer.priceMinorCad : groupOffer.priceKrw,
+          sku: str(solo.sku) ?? str(solo.mpn),
+          gtin: str(solo.gtin14) ?? str(solo.gtin13) ?? str(solo.gtin12) ?? str(solo.gtin) ?? null,
+          color: str(solo.color),
+          size: sizeOf(solo.size),
+          priceMinor: expected === 'CAD' ? soloOffer.priceMinorCad : soloOffer.priceKrw,
           listPriceMinor: null,
-          availability: groupOffer.availability,
-          imageUrl: firstImage(node.image),
+          availability: soloOffer.availability,
+          imageUrl: firstImage(solo.image),
         },
       ];
     }
   }
 
+  /*
+   * 형제 스타일 (ExtractOptions.siblingGroups). 대표가·정가·상품 재고 판단은 이 상품 자신의
+   * variant 로만 한다 — 형제 가격이 섞이면 없는 세일을 지어낸다. 행 단위 재고만 보탠다.
+   */
+  const ownVariants = variants;
+  if (opts.siblingGroups) {
+    const seen = new Set(variants.map((v) => v.sku).filter(Boolean));
+    for (const n of nodes) {
+      if (n === node || !typeOf(n).includes('ProductGroup')) continue;
+      for (const v of dropRepresentative(readVariants(n, expected))) {
+        if (v.sku && seen.has(v.sku)) continue;
+        if (v.sku) seen.add(v.sku);
+        variants = [...variants, v];
+      }
+    }
+  }
+
   // 대표가 = 실제로 살 수 있는 최저 variant 가. variant 가 없으면 그룹 offer 를 쓴다.
-  const variantPrices = variants
+  const variantPrices = ownVariants
     .map((v) => v.priceMinor)
     .filter((p): p is number => typeof p === 'number' && p > 0);
 
@@ -435,11 +490,11 @@ export function extractProductFromNodes(
   const listPriceMinor =
     groupPrice !== null && priceMinor !== null && groupPrice > priceMinor ? groupPrice : null;
 
-  const currency = groupOffer.currency ?? (variants.length > 0 ? expected : null);
+  const currency = groupOffer.currency ?? (ownVariants.length > 0 ? expected : null);
 
-  const availability: Availability = variants.some((v) => v.availability === 'in_stock')
+  const availability: Availability = ownVariants.some((v) => v.availability === 'in_stock')
     ? 'in_stock'
-    : variants.length > 0 && variants.every((v) => v.availability === 'out_of_stock')
+    : ownVariants.length > 0 && ownVariants.every((v) => v.availability === 'out_of_stock')
       ? 'out_of_stock'
       : groupOffer.availability;
 

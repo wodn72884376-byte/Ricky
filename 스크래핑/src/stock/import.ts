@@ -189,7 +189,7 @@ export function captureToStock(capture: StockCapture): ProductStock {
     }
   }
 
-  const product = extractProductFromNodes(nodes, 'CAD');
+  const product = extractProductFromNodes(nodes, 'CAD', { siblingGroups: brand === 'coach' });
   if (!product) {
     return { ...base, brand, error: '상품 JSON-LD 가 없다 (상품 상세 페이지에서 눌렀는지 확인)' };
   }
