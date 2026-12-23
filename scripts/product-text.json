@@ -1026,7 +1026,7 @@
     "lines": [
       "High Rise, 28\" Length",
       "Full length intended to sit at ankle",
-      "Hidden waistband pocket fits a card or key, and won’t get in your way",
+      "Hidden waistband pocket fits a card or a key, and won’t get in your way",
       "This collection’s great for low-impact workouts like yoga or whenever you want to feel really, really comfortable",
       "Buttery-Soft and Weightless Nulu™ Fabric",
       "So buttery soft, it feels weightless",
@@ -1365,7 +1365,8 @@
   "lululemon-flow-y-bra-nulu-light-support-a-c-cups": {
     "description": null,
     "lines": [
-      "Light Support, A–C Cups",
+      "Fit",
+      "Intended to provide support for A-C cups",
       "Intended for low-impact activities",
       "Pockets for optional, removable cups",
       "Buttery-Soft and Weightless Nulu™ Fabric",
@@ -1654,7 +1655,7 @@
       "Relaxed Fit, Hip Length",
       "A loose fit with a little extra room",
       "Sits below the waistband for moderate, everyday coverage",
-      "Zippered hand pockets with hidden phone sleeve",
+      "Zippered hand pockets, one with a hidden phone sleeve",
       "Locker loop for easy hanging",
       "Lightweight Swift Fabric",
       "Lightweight",
@@ -2174,6 +2175,21 @@
       "Style Number: 652138"
     ]
   },
+  "polo-mini-cable-cotton-cardigan-658170-kids-girls": {
+    "description": null,
+    "lines": [
+      "100% cotton.",
+      "Machine washable.",
+      "Size medium has an 18.5\" body length (front and back) and a 20\" sleeve length.",
+      "Signature embroidered Pony at the left chest.",
+      "Crewneck.",
+      "Buttoned placket. Grosgrain trim along the underplacket.",
+      "Long sleeves with rib-knit cuffs.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 658170"
+    ]
+  },
   "polo-cable-cotton-sweater-skirt-kids-girls": {
     "description": null,
     "lines": [
@@ -2338,19 +2354,18 @@
       "Style Number: 100108719"
     ]
   },
-  "polo-polo-bear-sweater-kids-baby": {
+  "polo-polo-bear-cotton-sweater-100108713-kids-baby": {
     "description": null,
     "lines": [
-      "Shell: 100% cotton. Decoration: 90% cotton, 8% wool, 1% cashmere, 1% other fibers.",
+      "100% cotton.",
       "Machine washable.",
       "Size 9 months has a 12.25\" body length (front and back) and a 9.25\" sleeve length.",
       "Crewneck. Two-button placket at the left shoulder. Buttons custom-developed with a “Ralph Lauren” logo.",
-      "Long sleeves with folded rib-knit cuffs.",
+      "Long sleeves with rib-knit cuffs.",
       "Polo Bear intarsia-knit at the center front. Embroidered details.",
-      "“RL” cross-stitched above the left hem.",
-      "Rib-knit hem.",
+      "“RL” cross-stitched above the left hem. Rib-knit hem.",
       "Imported.",
-      "Style Number: 100093643"
+      "Style Number: 100108713"
     ]
   },
   "polo-cotton-v-neck-cardigan-kids-baby": {
@@ -2444,6 +2459,21 @@
       "Signature name tag label at the interior. Fully lined and filled.",
       "Imported.",
       "Style Number: 100028015"
+    ]
+  },
+  "polo-polo-bear-sweater-kids-baby": {
+    "description": null,
+    "lines": [
+      "Shell: 100% cotton. Decoration: 90% cotton, 8% wool, 1% cashmere, 1% other fibers.",
+      "Machine washable.",
+      "Size 9 months has a 12.25\" body length (front and back) and a 9.25\" sleeve length.",
+      "Crewneck. Two-button placket at the left shoulder. Buttons custom-developed with a “Ralph Lauren” logo.",
+      "Long sleeves with folded rib-knit cuffs.",
+      "Polo Bear intarsia-knit at the center front. Embroidered details.",
+      "“RL” cross-stitched above the left hem.",
+      "Rib-knit hem.",
+      "Imported.",
+      "Style Number: 100093643"
     ]
   }
 }

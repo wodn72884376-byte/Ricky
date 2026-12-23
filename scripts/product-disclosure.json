@@ -562,7 +562,7 @@
     "source": "collected"
   },
   "lululemon-cross-chill-performance-jacket-women": {
-    "material": "Pocket Lining: 100% Polyester (recycled)",
+    "material": "Side Panels: 82% Nylon, 18% Lycra Elastane",
     "care": "Machine Wash Cold",
     "source": "collected"
   },
@@ -807,6 +807,11 @@
     "care": "Machine washable.",
     "source": "collected"
   },
+  "polo-mini-cable-cotton-cardigan-658170-kids-girls": {
+    "material": "100% cotton.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
   "polo-cable-cotton-sweater-skirt-kids-girls": {
     "material": "100% cotton.",
     "care": "Machine washable.",
@@ -862,8 +867,8 @@
     "care": "Machine washable.",
     "source": "collected"
   },
-  "polo-polo-bear-sweater-kids-baby": {
-    "material": "Shell: 100% cotton. Decoration: 90% cotton, 8% wool, 1% cashmere, 1% other fibers.",
+  "polo-polo-bear-cotton-sweater-100108713-kids-baby": {
+    "material": "100% cotton.",
     "care": "Machine washable.",
     "source": "collected"
   },
@@ -897,7 +902,17 @@
     "care": "Machine washable. Machine washable.",
     "source": "collected"
   },
+  "polo-polo-bear-sweater-kids-baby": {
+    "material": "Shell: 100% cotton. Decoration: 90% cotton, 8% wool, 1% cashmere, 1% other fibers.",
+    "care": "Machine washable.",
+    "source": "collected"
+  },
   "nobis-alta-performance-shell-jacket-men": {
+    "care": "Machine washable",
+    "source": "collected"
+  },
+  "nobis-heritage-furless-parka-men": {
+    "material": "100% Polyester Crosshatch shell",
     "care": "Machine washable",
     "source": "collected"
   },
