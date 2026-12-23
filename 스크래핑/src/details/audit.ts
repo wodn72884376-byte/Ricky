@@ -102,7 +102,10 @@ export function missedMaterial(sections: DocSection[], material: string | null):
     const t = unglue(s.t ?? '');
     const joined = /^materials?\s*(?:&|and)\s*care/i.test(h);
     if (!joined && t.length > 160) continue;
-    for (const m of t.matchAll(/(\d{1,3})\s?%\s+(?!(?:of|off)\b)([A-Za-z]+)/gi)) {
+    // 숫자가 하나뿐인 긴 문장은 라벨이 아니라 소개 글이다 (실측 노비스: `Premium 100% Canadian origin White Duck Down traps …`)
+    if (!joined && (t.match(/%/g) ?? []).length === 1 && t.split(/\s+/).length >= 15) continue;
+    // 앞에 빼기표가 붙으면 할인율이다 (실측 노비스 색상 칩: `-40% Clover`)
+    for (const m of t.matchAll(/(?<![-–−]\s?)(?<!\d)(\d{1,3})\s?%\s+(?!(?:of|off)\b)([A-Za-z]+)/gi)) {
       if (!haveKey.includes(key(`${m[1]}${m[2]}`))) out.add(`${m[1]}% ${m[2]}`);
     }
   }

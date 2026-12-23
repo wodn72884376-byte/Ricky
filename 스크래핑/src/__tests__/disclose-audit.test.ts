@@ -34,6 +34,16 @@ describe('고시 누락 감지', () => {
     const r = [[{ h: '(혼용률·관리)', t: 'CYBER MONDAY: 30% OFF SELECT STYLES APPLIED IN CART' }]];
     expect(auditProduct('x', r, none).map((f) => f.kind)).toEqual(['absent', 'absent']);
   });
+
+  it('색상 할인율과 소개 문장의 숫자는 혼용률이 아니다 (실측 2026-12-23 노비스)', () => {
+    const r = [
+      ['-40% Clover', '-30% Black', 'Premium 100% Canadian origin White Duck Down traps body warmth in lofty clusters, delivering natural insulation with a light, comfortable feel.']
+        .map((t) => ({ h: '(혼용률·관리)', t })),
+    ];
+    expect(auditProduct('x', r, none).map((f) => f.kind)).toEqual(['absent', 'absent']);
+    const real = [[{ h: '(혼용률·관리)', t: 'Shell: 100% Nylon' }]];
+    expect(auditProduct('x', real, none)[0]).toMatchObject({ kind: 'missed', items: ['100% Nylon'] });
+  });
 });
 
 it('섬유유연제 금지를 빠뜨리지 않는다 (감지기가 찾음, 캐나다구스 유스 익스페디션)', () => {
