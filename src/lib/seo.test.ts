@@ -40,5 +40,7 @@ describe('브랜드 메타데이터', () => {
     const m = brandMetadata('arcteryx', "Arc'teryx");
     expect(m.alternates?.canonical).toBe('/brands/arcteryx');
     expect(m.description).toContain("Arc'teryx");
+    // 공유 카드 사진이 빠지지 않는다 (2026-12-23 배포 후 발견)
+    expect((m.openGraph?.images as { url: string }[])[0]!.url).toBe('/opengraph-image');
   });
 });

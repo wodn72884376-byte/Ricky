@@ -83,6 +83,8 @@ export function brandMetadata(slug: string, label: string): Metadata {
       title: `${label} — RICKY`,
       description,
       url,
+      // openGraph 를 덮어쓰면 사이트 기본 카드(app/opengraph-image)도 빠진다 — 다시 단다
+      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: `${label} — RICKY` }],
     },
   };
 }
