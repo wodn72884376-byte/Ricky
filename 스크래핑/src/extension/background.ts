@@ -339,8 +339,12 @@ function oldestFirst(list, lastRead) {
  * 막힌 뒤 나머지는 실패로 남고 차단만 길어진다. 막히는 지점 아래에서 멈추고
  * 나머지는 다음 회차로 넘긴다 — 53페이지가 네 회차(2시간 주기면 8시간)에 한 바퀴 돈다.
  */
+/*
+ * 2026-12-22: 16 → 10 (운영자 결정). PC 가 룰루레몬만 맡은 첫 회차가 12번째에서 막혔다.
+ * 2시간 주기면 한 바퀴가 길어지지만 판매 유효 기간(48시간) 안에는 넉넉히 돈다.
+ */
 const HOST_LIMITS = {
-  'shop.lululemon.com': { maxPerRun: 16, minGapMs: 45000 },
+  'shop.lululemon.com': { maxPerRun: 10, minGapMs: 45000 },
 };
 
 function hostOf(url) {

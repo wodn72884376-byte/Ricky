@@ -918,7 +918,7 @@ describe('사이트별 한도 — 룰루레몬을 연달아 열지 않는다 (20
   });
 
   it('룰루레몬 한도가 배경 스크립트에 실제로 걸려 있다', () => {
-    expect(BACKGROUND_SOURCE).toMatch(/'shop\.lululemon\.com': \{ maxPerRun: 16, minGapMs: 45000 \}/);
+    expect(BACKGROUND_SOURCE).toMatch(/'shop\.lululemon\.com': \{ maxPerRun: 10, minGapMs: 45000 \}/);
     expect(BACKGROUND_SOURCE).toContain('interleaveByHost(capped, hostOf)');
   });
 });

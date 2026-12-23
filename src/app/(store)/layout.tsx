@@ -4,6 +4,7 @@ import { AnnouncementBar } from '@/components/layout/announcement-bar';
 import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { FloatingControls } from '@/components/layout/floating-controls';
+import { GoogleTagManager } from '@/components/analytics/google-tag-manager';
 
 /**
  * 스토어 셸. 고지 바·헤더·푸터·우하단 플로팅 컨트롤은 모든 고객 대면 화면이 공유한다.
@@ -23,6 +24,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       <SiteFooter />
       <FloatingControls />
+      <GoogleTagManager />
     </>
   );
 }
