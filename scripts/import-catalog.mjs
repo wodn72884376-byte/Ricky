@@ -596,13 +596,25 @@ function koLabel(label) {
 /** 케어 라벨 어휘. 고시 표에 영문을 그대로 두지 않기 위한 최소 사전이다. */
 const FABRIC_KO = [
   // 부정형이 먼저다. `dry clean`을 먼저 치환하면 `Do Not Dry Clean`이 반만 번역된다.
+  /*
+   * 2026-12-23 — 상세 수집기가 세탁 항목을 전부 읽게 되면서 새로 들어온 문장들.
+   * 짧은 단어(`fabric` · `back` · `gentle`)보다 먼저 와야 통째로 옮겨진다.
+   */
+  [/remove backpack straps before cleaning/gi, '세탁 전 백팩 스트랩 분리'],
+  [/wash inside out with zipper fully closed/gi, '지퍼를 끝까지 잠그고 뒤집어서 세탁'],
+  [/turn (?:the )?garment inside out/gi, '뒤집어서 세탁'],
+  [/(?:cool|low) iron if needed/gi, '필요하면 낮은 온도로 다림질'],
+  [/do not use fabric softener/gi, '섬유유연제 사용 금지'],
+  [/gentle cycle with mild detergent/gi, '약한 코스, 중성세제 사용'], [/gentle cycle/gi, '약한 코스'],
+  [/hand wash cold/gi, '찬물 손세탁'],
+  [/line dry/gi, '그늘에 걸어 건조'], [/do not wash/gi, '물세탁 금지'],
   [/do not dry ?clean/gi, '드라이클리닝 금지'], [/do not bleach/gi, '표백 금지'],
   [/do not iron/gi, '다림질 금지'], [/do not tumble dry/gi, '건조기 사용 금지'],
   [/dry clean only/gi, '드라이클리닝 전용'], [/dry ?clean/gi, '드라이클리닝'],
   [/machine washable/gi, '기계 세탁 가능'], [/machine wash cold/gi, '찬물 세탁'],
   [/machine wash/gi, '기계 세탁'], [/hand wash/gi, '손세탁'],
   [/tumble dry low/gi, '낮은 온도 건조기'], [/lay flat to dry/gi, '뉘어서 건조'],
-  [/wash with like colors/gi, '같은 색끼리 세탁'], [/wash separately/gi, '단독 세탁'],
+  [/wash with like colors/gi, '같은 색끼리 세탁'], [/with like colou?rs/gi, '같은 색끼리'], [/wash separately/gi, '단독 세탁'],
   [/\bgentle\b/gi, '약하게'], [/\bimported\b/gi, ''],
   [/exclusive of decoration/gi, '장식 제외'],
   [/wipe clean with (?:a )?damp cloth/gi, '젖은 천으로 닦기'],
@@ -634,6 +646,25 @@ const FABRIC_KO = [
   [/\bback\b/gi, '뒷면'], [/\bpocket\b/gi, '포켓'], [/\bhem band\b/gi, '밑단 밴드'],
   [/\bxtra life\b/gi, 'Xtra Life'],
 
+  // 2026-12-23 — 충전재 · 소재 · 부위 (캐나다구스 · 폴로 · 룰루레몬 고시를 전부 읽으면서 남은 영문)
+  [/\bfill power\b/gi, '필파워'], [/responsibly sourced down/gi, '책임 조달 다운'],
+  [/\b(white|grey|gray) goose (down|feathers?)\b/gi, (_, c, d) => `${/white/i.test(c) ? '화이트' : '그레이'} 구스 ${/down/i.test(d) ? '다운' : '깃털'}`],
+  [/\bduck down\b/gi, '덕 다운'], [/\bduck feathers?\b/gi, '덕 깃털'],
+  [/\bdown\b/gi, '다운'], [/\bfeathers?\b/gi, '깃털'],
+  [/\btrim filling\b/gi, '트림 충전재'], [/\bfilling\b/gi, '충전재'], [/\bfill\b/gi, '충전재'],
+  [/exclusive of trim/gi, '트림 제외'], [/\bother fibers\b/gi, '기타 섬유'], [/\bother\b/gi, '기타'],
+  [/\borganic\b/gi, '오가닉'], [/\bcupro\b/gi, '큐프라'], [/\balpaca\b/gi, '알파카'],
+  [/\bcamel hair\b/gi, '낙타털'], [/\bextrafine\b/gi, '엑스트라파인'], [/\bmerino\b/gi, '메리노'],
+  [/\bpolyurethane\b/gi, '폴리우레탄'], [/\btencel lyocell\b/gi, '텐셀 라이오셀'],
+  [/\bbiobased\b/gi, '바이오 기반'], [/\belastine\b/gi, '엘라스테인'],
+  [/\btop collar\b/gi, '윗칼라'], [/\bcollar\b/gi, '칼라'], [/\bcuffs?\b/gi, '커프스'],
+  [/\bhood\b/gi, '후드'], [/\bsleeve\b/gi, '소매'], [/\btrim\b/gi, '트림'], [/\brib\b/gi, '립'],
+  [/\bdecoration\b/gi, '장식'], [/\bcontrast\b/gi, '배색'], [/\bliner\b/gi, '라이너'],
+  [/\bpockets\b/gi, '포켓'], [/\bside panels\b/gi, '사이드 패널'], [/\bpalm side\b/gi, '손바닥 쪽'],
+  [/\bknuckle side\b/gi, '손등 쪽'], [/\bside\b/gi, '사이드'], [/\binner\b/gi, '안쪽'],
+  [/\bcup foam\b/gi, '컵 폼'], [/\bcup\b/gi, '컵'], [/\bface\b/gi, '겉면'], [/\bmiddle\b/gi, '중간층'],
+  [/\bdesign\b/gi, '디자인'], [/\bbaby\b/gi, '베이비'],
+
   // 접속사는 마지막에 — 앞선 구문 매칭을 깨뜨리지 않도록
   [/\bor\b/gi, '또는'], [/\band\b/gi, '및'],
 ];
@@ -652,6 +683,8 @@ function ko(text) {
   if (!text) return null;
   let out = text;
   for (const [re, to] of FABRIC_KO) out = out.replace(re, to);
+  // `충전재: Fill: 75% duck down` → 수집기가 붙인 머리말과 원문의 부위 이름이 겹친다 (2026-12-23 폴로·룰루레몬)
+  out = out.replace(/충전재:\s*충전재:/g, '충전재:');
   return out.replace(/\s{2,}/g, ' ').replace(/\s+([,.])/g, '$1').trim() || null;
 }
 
