@@ -9,7 +9,10 @@
  */
 import { estimateCustoms, type CustomsEstimate } from '@/lib/customs';
 
-/** 관세 안내용 고시환율. TODO(fx): fx_rates 테이블에서 읽는다 (PROJECT.md §5) */
+/**
+ * 관세 안내용 고시환율의 **대체값**. 실제 값은 `fx_rates` 에서 읽는다(`customs-rate.server.ts` loadCustomsRate).
+ * 기록이 없을 때만 쓰고, 그때는 관리자 대시보드가 알린다.
+ */
 export const CUSTOMS_USD_KRW = 1380;
 
 export type CheckoutLine = {
@@ -45,7 +48,7 @@ export type CheckoutTotals = {
   hasBlocked: boolean;
 };
 
-export function computeTotals(lines: CheckoutLine[]): CheckoutTotals {
+export function computeTotals(lines: CheckoutLine[], usdKrwRate: number): CheckoutTotals {
   const subtotalKrw = lines.reduce((s, l) => s + l.unitPriceKrw * l.qty, 0);
   /*
     배송비는 **상품마다 정해진 금액의 합**이다 (2026-08-28 운영자 결정).
@@ -61,12 +64,12 @@ export function computeTotals(lines: CheckoutLine[]): CheckoutTotals {
   const customs = estimateCustoms({
     goodsValueKrw: subtotalKrw,
     internationalShippingKrw: shippingKrw,
-    usdKrwRate: CUSTOMS_USD_KRW,
+    usdKrwRate,
     category: lines[0]?.category,
     ckftaEligible: allCanadian,
   });
 
-  const thresholdKrw = 150 * CUSTOMS_USD_KRW;
+  const thresholdKrw = 150 * usdKrwRate;
   return {
     subtotalKrw,
     shippingKrw,

@@ -264,6 +264,9 @@ describe('컬럼 단위 grant — 원가·환율이 고객 롤에 없다 (CLAUDE
       'refunded_cad_cents',
       'dispute_status',
       'dispute_opened_at',
+      'stripe_livemode',
+      'dispute_loss_cad_cents',
+      'dispute_fee_cad_cents',
     ],
     order_items: ['cost_snapshot_cad_cents'],
     shipments: ['shipping_cost_cad_cents'],
@@ -424,7 +427,7 @@ describe('상품 정보 제공 고시 게이트', () => {
    * 재고 연동이 화면까지 오지 못한다.
    *
    * 살 수 없다는 사실은 화면이 이미 정직하게 말한다 — 구매 경로가 없으면 `바로 구매` 를
-   * 그리지 않고 "아직 판매를 준비하고 있어요" 를 보여 준다(product-options.tsx).
+   * 그리지 않고 "아직 판매를 준비하고 있어요" 를 보여 준다(product-main.tsx).
    */
   it('스마트스토어 주소가 없어도 게시할 수 있다 — 화면이 판매 준비 중으로 알린다', async () => {
     await expect(insertProduct('active', { ...FULL, smartstore_url: null })).resolves.toBeDefined();

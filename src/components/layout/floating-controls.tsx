@@ -13,11 +13,11 @@ import { ScrollTop } from './scroll-top';
  * `z-floating(300)` 이며 `z-sheet(500)` 보다 낮다: 시트가 열리면 둘 다 가려진다
  * (DESIGN.md §5) — 지면 밖 어포던스 두 개가 시트 위에 떠 있으면 안 된다.
  *
- * 모서리에서 한 칸 더 안쪽으로 둔다. 가장자리에 붙으면 스크롤바·제스처 영역과 겹친다.
+ * 모바일 상품 화면에서 하단 담기 바가 뜨면 그 위로 비켜선다 (`globals.css` .floating-controls).
  */
 export function FloatingControls() {
   return (
-    <div className="fixed bottom-10 right-10 z-[var(--z-floating)] flex flex-col items-center gap-3">
+    <div className="floating-controls fixed bottom-6 right-4 z-[var(--z-floating)] flex flex-col items-center gap-2 lg:right-6">
       <KakaoChat />
       <ScrollTop />
     </div>

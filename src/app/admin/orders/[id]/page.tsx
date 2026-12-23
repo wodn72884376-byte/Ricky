@@ -4,10 +4,17 @@ import { InvertedChip } from '@/components/ui/states';
 import { formatElapsed, formatKoDateTime } from '@/lib/date';
 import { maskPccc } from '@/lib/customs';
 import { hasSupabaseEnv } from '@/lib/env';
-import { formatKrw } from '@/lib/money';
 import { ORDER_STATUS_KO, isOrderInFlight } from '@/lib/orders';
+import { hasStripeEnv } from '@/lib/env';
+import { loadRefundState, type RefundState } from '@/lib/stripe-refund.server';
+import { RefundControl } from './refund-control';
+import { requireAdminPage } from '@/lib/admin/guard';
+import { centsToCadInput } from '@/lib/admin/ops';
+import { formatCad, formatKrw } from '@/lib/money';
+import { CLOSED_DISPUTE_STATUSES, DISPUTE_STATUS_KO, stripePaymentUrl } from '@/lib/stripe-settlement';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
-import { StatusControl, TrackingControl } from './order-controls';
+import { FreightControl, StatusControl, TrackingControl } from './order-controls';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +24,8 @@ export const dynamic = 'force-dynamic';
  * **`select('*')` 를 쓰지 않는다.** `orders` · `order_items` · `shipments` 는 컬럼 단위
  * grant라 원가·환율 컬럼이 `authenticated` 에 없다 — `*` 는 그 컬럼까지 요구해서
  * 통째로 permission denied 가 난다 (20260830000011).
+ *
+ * 정산·환불 CAD·분쟁·운임도 그 컬럼들이라, 관리자 확인 뒤에 service_role 로 따로 읽는다.
  *
  * 마진을 여기 두지 않는다. 그건 `/admin/reports` 의 일이고, 그 화면은 service_role 로
  * 읽어야 한다 (CLAUDE.md 규칙 1 · 위 마이그레이션 주석).
@@ -32,6 +41,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default async function AdminOrderPage({ params }: PageProps<'/admin/orders/[id]'>) {
   const { id } = await params;
   if (!hasSupabaseEnv() || !UUID.test(id)) notFound();
+  await requireAdminPage(`/admin/orders/${id}`);
 
   const supabase = await createClient();
 
@@ -58,6 +68,23 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
   ]);
 
   const shipment = shipments?.[0] ?? null;
+
+  const admin = createAdminClient();
+  const [{ data: pay, error: payError }, { data: freight }] = await Promise.all([
+    admin
+      .from('orders')
+      .select('stripe_payment_intent_id, stripe_livemode, settled_gross_cad_cents, stripe_fee_cad_cents, settled_net_cad_cents, refunded_krw, refunded_at, refunded_cad_cents, dispute_status, dispute_opened_at, dispute_loss_cad_cents, dispute_fee_cad_cents')
+      .eq('id', id)
+      .maybeSingle(),
+    shipment
+      ? admin.from('shipments').select('shipping_cost_cad_cents').eq('id', shipment.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const intent = pay?.stripe_payment_intent_id ?? null;
+  // 환불 한도와 내역은 DB 가 아니라 Stripe 의 지금 값이다. 못 읽으면 환불을 열지 않는다
+  let refund: RefundState | null = null;
+  if (intent && hasStripeEnv()) refund = await loadRefundState(intent).catch(() => null);
+  const freightCents = freight?.shipping_cost_cad_cents ?? null;
 
   return (
     <>
@@ -152,9 +179,25 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
         </section>
       </div>
 
+      {payError ? (
+        <section className="mt-12 border-t border-outline pt-8">
+          <h2 className="text-editorial font-bold text-ink">카드 결제</h2>
+          <p role="alert" className="mt-4 text-body text-error">정산 정보를 불러오지 못했습니다.</p>
+        </section>
+      ) : pay && intent ? (
+        <CardPayment pay={pay} intent={intent} status={order.status}>
+          <Refunds refund={refund} orderId={order.id} orderNo={order.order_no} />
+        </CardPayment>
+      ) : null}
+
       <section className="mt-12 border-t border-outline pt-8">
         <h2 className="text-editorial font-bold text-ink">처리</h2>
-        <StatusControl orderId={order.id} current={order.status} />
+        <StatusControl orderId={order.id} current={order.status} isCard={intent !== null} />
+        <p className="mt-3 text-meta text-muted-text">
+          {intent
+            ? '환불 완료는 직접 고를 수 없습니다. 위 카드 결제에서 전액 환불하면 자동으로 바뀝니다. 취소로 바꿔도 돈은 돌아가지 않습니다.'
+            : '상태를 바꿔도 고객에게 돈이 돌아가지 않습니다.'}
+        </p>
       </section>
 
       <section className="mt-10">
@@ -164,6 +207,7 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
           carrier={shipment?.carrier ?? null}
           trackingNo={shipment?.tracking_no ?? null}
         />
+        <FreightControl orderId={order.id} value={freightCents == null ? '' : centsToCadInput(freightCents)} />
         {shipment?.shipped_at && (
           <p className="mt-3 text-meta text-muted-text">
             {formatKoDateTime(shipment.shipped_at)} 출고
@@ -172,6 +216,119 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
         )}
       </section>
     </>
+  );
+}
+
+type CardPay = {
+  stripe_livemode: boolean | null;
+  settled_gross_cad_cents: number | null;
+  stripe_fee_cad_cents: number | null;
+  settled_net_cad_cents: number | null;
+  refunded_krw: number;
+  refunded_at: string | null;
+  refunded_cad_cents: number;
+  dispute_status: string | null;
+  dispute_opened_at: string | null;
+  dispute_loss_cad_cents: number;
+  dispute_fee_cad_cents: number;
+};
+
+/** 카드 결제의 정산·환불·분쟁. 값은 전부 Stripe 웹훅이 적은 것이다 — 여기서 계산하지 않는다 */
+function CardPayment({ pay, intent, status, children }: { pay: CardPay; intent: string; status: string; children: React.ReactNode }) {
+  const openDispute = pay.dispute_status !== null && !(CLOSED_DISPUTE_STATUSES as readonly string[]).includes(pay.dispute_status);
+  return (
+    <section className="mt-12 border-t border-outline pt-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-editorial font-bold text-ink">
+          카드 결제
+          {pay.stripe_livemode === false && <span className="ml-2 text-meta font-normal text-muted-text">테스트 결제 · 매출에서 제외</span>}
+        </h2>
+        <a
+          href={stripePaymentUrl(intent, pay.stripe_livemode)}
+          target="_blank"
+          rel="noreferrer"
+          className="text-meta text-ink underline underline-offset-4"
+        >
+          Stripe 에서 보기
+        </a>
+      </div>
+
+      {status === 'refunded' && pay.refunded_krw === 0 && (
+        <p role="alert" className="mt-4 text-body text-error">
+          상태는 환불 완료인데 Stripe 환불 기록이 없습니다. 고객에게 돈이 돌아가지 않았을 수 있습니다.
+        </p>
+      )}
+
+      <dl className="mt-4 flex max-w-[var(--measure-form)] flex-col gap-3 text-util">
+        {pay.settled_gross_cad_cents == null ? (
+          <Row term="정산">아직 기록되지 않았습니다.</Row>
+        ) : (
+          <>
+            <Row term="결제액"><span data-numeric>{formatCad(pay.settled_gross_cad_cents)}</span></Row>
+            <Row term="수수료"><span data-numeric>−{formatCad(pay.stripe_fee_cad_cents ?? 0)}</span></Row>
+            <Row term="입금 순액"><span data-numeric className="font-bold">{formatCad(pay.settled_net_cad_cents ?? 0)}</span></Row>
+          </>
+        )}
+        {pay.refunded_krw > 0 && (
+          <Row term="환불">
+            <span data-numeric>{formatKrw(pay.refunded_krw)} · {formatCad(pay.refunded_cad_cents)}</span>
+            {pay.refunded_at && <span className="text-muted-text"> · {formatKoDateTime(pay.refunded_at)}</span>}
+          </Row>
+        )}
+        {pay.dispute_status && (
+          <Row term="분쟁">
+            <span className={openDispute ? 'font-bold text-sale' : undefined}>{DISPUTE_STATUS_KO[pay.dispute_status] ?? pay.dispute_status}</span>
+            {pay.dispute_opened_at && <span className="text-muted-text"> · {formatKoDateTime(pay.dispute_opened_at)} 접수</span>}
+            {pay.dispute_loss_cad_cents > 0 && (
+              <span data-numeric className="block text-muted-text">
+                빠져나간 금액 {formatCad(pay.dispute_loss_cad_cents)} (분쟁 수수료 {formatCad(pay.dispute_fee_cad_cents)} 포함)
+              </span>
+            )}
+          </Row>
+        )}
+      </dl>
+      {children}
+    </section>
+  );
+}
+
+const REFUND_STATUS_KO: Record<string, string> = {
+  succeeded: '환불됨', pending: '처리 중', requires_action: '확인 필요', failed: '실패', canceled: '취소됨',
+};
+
+/** 환불 내역(Stripe 의 지금 값)과 환불 실행 */
+function Refunds({ refund, orderId, orderNo }: { refund: RefundState | null; orderId: string; orderNo: string }) {
+  return (
+    <div className="mt-8">
+      <h3 className="text-body font-bold text-ink">환불</h3>
+      {!refund ? (
+        <p role="alert" className="mt-3 text-body text-error">Stripe 에서 지금 결제 상태를 확인하지 못해 환불을 열지 않았습니다. Stripe 화면에서 확인해 주십시오.</p>
+      ) : (
+        <>
+          {refund.refunds.length > 0 && (
+            <ul className="mt-3 border-t border-outline">
+              {refund.refunds.map((r) => (
+                <li key={r.id} className="flex flex-wrap justify-between gap-3 border-b border-outline py-3 text-util">
+                  <span className="text-ink">
+                    {REFUND_STATUS_KO[r.status] ?? r.status}
+                    <span className="text-muted-text"> · {formatKoDateTime(r.createdAt)}{r.note && ` · ${r.note}`}</span>
+                  </span>
+                  <span data-numeric className="font-bold text-ink">{formatKrw(r.amountKrw)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {refund.disputed ? (
+            <p role="alert" className="mt-3 text-body text-error">분쟁이 있는 결제라 환불을 막았습니다. 분쟁과 환불로 돈이 두 번 나갈 수 있습니다. Stripe 에서 분쟁부터 처리해 주십시오.</p>
+          ) : refund.remainingKrw > 0 ? (
+            /* 환불하면 한도가 바뀐다. key 로 폼을 새로 만들지 않는다 — 요청 결과 문장이 사라진다 */
+            <RefundControl orderId={orderId} orderNo={orderNo} remainingKrw={refund.remainingKrw} />
+          ) : (
+            <p className="mt-3 text-body text-muted-text">전액 환불했습니다.</p>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 

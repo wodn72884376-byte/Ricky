@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { Container } from '@/components/layout/container';
 import { LinkedFilterBar } from '@/components/store/linked-filter-bar';
-import { ProductCard } from '@/components/store/product-card';
+import { ProductGrid } from '@/components/store/product-grid';
 import type { SortKey } from '@/components/store/product-filter-bar';
 import { ButtonLink } from '@/components/ui/button';
 import { EmptyResult } from '@/components/ui/states';
@@ -36,7 +36,7 @@ export default async function BestPage({ searchParams }: PageProps<'/best'>) {
   return (
     <Container as="section" className="py-10 lg:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-headline font-bold">BEST</h1>
+        <h1 className="text-headline font-medium">BEST</h1>
         <p data-numeric className="text-body text-muted-text">
           {visible.length}개
         </p>
@@ -54,11 +54,7 @@ export default async function BestPage({ searchParams }: PageProps<'/best'>) {
           </ButtonLink>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-          {visible.map((product, i) => (
-            <ProductCard key={product.id} {...product} priority={i < 6} />
-          ))}
-        </div>
+        <ProductGrid products={visible} priorityCount={5} />
       )}
     </Container>
   );

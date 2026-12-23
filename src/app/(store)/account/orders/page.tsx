@@ -80,7 +80,7 @@ export default async function AccountOrdersPage() {
 
   return (
     <Container as="section" className="py-12 lg:py-16">
-      <h1 className="text-headline font-bold">주문 내역</h1>
+      <h1 className="text-headline font-medium">주문 내역</h1>
 
       {!result.ok ? (
         <Unavailable />

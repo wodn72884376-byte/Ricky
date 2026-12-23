@@ -289,6 +289,7 @@ export async function handleKakaoSkill(
     loadProductContext?: LiveContextLoader;
     siteBaseUrl?: string;
     onAlert?: (text: string) => Promise<void> | void;
+    usdKrwRate?: number;
     gemini?: GeminiHybridOptions;
   } = {},
 ): Promise<{ response: KakaoSkillResponse; escalated: boolean; resolvedProductSlug?: string; usedLlm?: boolean }> {
@@ -360,7 +361,7 @@ export async function handleKakaoSkill(
     fitProfiles,
     stockProvider: (product) => stockBySlug.get(product.slug) ?? [],
     orderCache: [],
-    usdKrwRate: CUSTOMS_USD_KRW,
+    usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
     siteBaseUrl: baseUrl,
     timeScale: 0.001,
     onOperatorAlert: (alert) => {
@@ -426,7 +427,7 @@ export async function handleKakaoSkill(
       stockList: resolvedProductObj ? stockBySlug.get(resolvedProductObj.slug) : undefined,
       rememberedMetrics: agent.exportSession('kakao_channel', userId)?.rememberedMetrics,
       history: existing.recentHistory,
-      usdKrwRate: CUSTOMS_USD_KRW,
+      usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
     },
     {
       timeoutMs: 3500,

@@ -57,7 +57,7 @@ export function EditorialTile({
             fill
             sizes={isGateway ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
             priority={priority}
-            className="object-cover transition-transform duration-[var(--motion-standard)] ease-out group-hover:scale-[var(--scale-image-hover)]"
+            className="object-cover"
           />
         </div>
 
@@ -65,7 +65,7 @@ export function EditorialTile({
           {latinLabel && (
             // 라틴 라벨은 디스플레이 사이즈로. 잡지 목차의 레지스터다 (§3 Principles)
             <div className="flex items-baseline gap-3">
-              <h2 className="text-subhead font-bold lg:text-headline">{latinLabel}</h2>
+              <h2 className="text-subhead font-medium lg:text-headline">{latinLabel}</h2>
               {count && (
                 <span data-numeric className="text-meta text-muted-text">
                   {count}
@@ -75,7 +75,7 @@ export function EditorialTile({
           )}
           <h3
             className={cn(
-              'font-bold text-ink',
+              'font-semibold text-ink',
               latinLabel ? 'text-body font-normal' : 'text-editorial',
             )}
           >

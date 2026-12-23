@@ -14,7 +14,7 @@ export function ProductPackaging({ product }: { product: CatalogProduct }) {
 
   return (
     <section className="mt-20 grid gap-8 border-t border-outline pt-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
-      <h2 className="text-editorial font-bold text-ink">포장</h2>
+      <h2 className="text-editorial font-medium text-ink">포장</h2>
 
       <div className="max-w-[var(--measure-prose)]">
         <p className="text-label leading-relaxed text-ink">{p.body}</p>

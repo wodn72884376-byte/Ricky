@@ -23,12 +23,12 @@ export default function ReturnsPolicyPage() {
         <DocList
           items={[
             <>
-              <strong className="font-bold">수령일로부터 7일 이내</strong>에 신청하실 수 있습니다. 전자상거래법이 정한
+              <strong className="font-semibold">수령일로부터 7일 이내</strong>에 신청하실 수 있습니다. 전자상거래법이 정한
               청약철회 기간입니다.
             </>,
             <>
               상품에 하자가 있거나 주문과 다른 상품이 배송된 경우{' '}
-              <strong className="font-bold">사실을 인지하신 날로부터 30일</strong>, 수령일로부터 3개월 이내에 신청하실 수
+              <strong className="font-semibold">사실을 인지하신 날로부터 30일</strong>, 수령일로부터 3개월 이내에 신청하실 수
               있습니다.
             </>,
             '교환·반품 신청은 먼저 고객센터 1:1 문의를 통해 접수해 주시기 바랍니다. 주문 내역을 확인한 뒤 반송 절차를 안내해 드립니다.',
@@ -44,11 +44,11 @@ export default function ReturnsPolicyPage() {
         <DocList
           items={[
             <>
-              <strong className="font-bold">RICKY 부담</strong> — 상품 하자, 오배송, 설명과 다른 상품, 배송 중 파손·분실.
+              <strong className="font-semibold">RICKY 부담</strong> — 상품 하자, 오배송, 설명과 다른 상품, 배송 중 파손·분실.
               왕복 배송비를 저희가 부담하고, 교환품은 다음 출고 편에 바로 보내드립니다.
             </>,
             <>
-              <strong className="font-bold">고객 부담</strong> — 단순 변심, 사이즈 교환, 주소나 개인통관고유부호 오기로
+              <strong className="font-semibold">고객 부담</strong> — 단순 변심, 사이즈 교환, 주소나 개인통관고유부호 오기로
               인한 반송. 반송 비용과 재발송 비용이 실비로 발생합니다.
             </>,
           ]}

@@ -38,7 +38,7 @@ export default function TermsPage() {
 
       <Clause no="제3조" title="회사의 지위">
         <p>
-          1. 회사는 캐나다 현지 공식 매장에서 상품을 <strong className="font-bold">회사의 자기 계산과 자기 명의로 직접 매입</strong>하여
+          1. 회사는 캐나다 현지 공식 매장에서 상품을 <strong className="font-semibold">회사의 자기 계산과 자기 명의로 직접 매입</strong>하여
           이용자에게 재판매하는 소매 사업자입니다. 이용자를 대리하여 상품을 구매하는 구매 대행인이 아닙니다.
         </p>
         <p>
@@ -82,7 +82,7 @@ export default function TermsPage() {
           선택의 절차를 거쳐 구매를 신청합니다.
         </p>
         <p>
-          2. 매매계약은 회사가 구매 신청에 대한 <strong className="font-bold">수신확인통지</strong>를 이용자에게 도달시킨 시점에
+          2. 매매계약은 회사가 구매 신청에 대한 <strong className="font-semibold">수신확인통지</strong>를 이용자에게 도달시킨 시점에
           성립합니다.
         </p>
         <p>
@@ -176,7 +176,7 @@ export default function TermsPage() {
 
       <Clause no="제13조" title="배송 중 파손·분실에 대한 책임">
         <p>
-          1. <strong className="font-bold">
+          1. <strong className="font-semibold">
             캐나다 출고 시점부터 이용자에게 인도되기까지의 국제 운송 과정에서 발생한 상품의 파손, 분실, 도난에 대한
             1차적 재무 책임은 회사가 부담합니다.
           </strong>{' '}

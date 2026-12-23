@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { handleTalkTalkWebhook, type TalkTalkWebhookPayload } from '@/lib/cs-agent/talktalk-webhook';
 
 /**
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const outcome = await handleTalkTalkWebhook(body);
+    const outcome = await handleTalkTalkWebhook(body, { usdKrwRate: (await loadCustomsRate()).rate });
     return NextResponse.json(outcome, {
       status: 200,
       headers: { 'cache-control': 'no-store' },

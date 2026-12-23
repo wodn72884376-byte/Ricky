@@ -104,7 +104,7 @@ export default async function WishlistPage() {
 
   return (
     <Container as="section" className="py-12 lg:py-16">
-      <h1 className="text-headline font-bold">찜한 상품</h1>
+      <h1 className="text-headline font-medium">찜한 상품</h1>
 
       {!result.ok ? (
         <Unavailable />
@@ -153,7 +153,7 @@ export default async function WishlistPage() {
                 </div>
 
                 <div className="flex shrink-0 flex-col items-end gap-3">
-                  <p data-numeric className="text-product font-bold text-ink">
+                  <p data-numeric className="text-product font-semibold text-ink">
                     {item.priceKrw === null ? '--' : formatKrw(item.priceKrw)}
                   </p>
                   <form action={removeWish}>

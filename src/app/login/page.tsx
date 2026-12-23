@@ -61,7 +61,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
             <RickyWordmark className="h-[15px] w-auto" />
           </Link>
 
-          <h1 className="mt-8 text-headline font-bold">{signup ? '회원가입' : '로그인'}</h1>
+          <h1 className="mt-8 text-headline font-medium">{signup ? '회원가입' : '로그인'}</h1>
           <p className="mt-3 text-body text-muted-text">
             {signup
               ? '별도 비밀번호 설정 없이 사용 중인 소셜 계정으로 간편하게 가입하실 수 있습니다.'
@@ -82,7 +82,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
             {signup ? '이미 계정이 있으신가요? ' : '아직 계정이 없으신가요? '}
             <Link
               href={signup ? '/login' : '/login?mode=signup'}
-              className="font-bold text-ink underline underline-offset-4"
+              className="font-semibold text-ink underline underline-offset-4"
             >
               {signup ? '로그인' : '회원가입'}
             </Link>

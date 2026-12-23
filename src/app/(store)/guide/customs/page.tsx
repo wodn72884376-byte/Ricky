@@ -45,7 +45,7 @@ export default function CustomsGuidePage() {
           미국발 200달러 기준과는 다르므로 참고해 주시기 바랍니다.
         </P>
         <P>
-          이 기준을 판정할 때 <strong className="font-bold">한국행 국제 배송비는 포함되지 않습니다.</strong> 상품
+          이 기준을 판정할 때 <strong className="font-semibold">한국행 국제 배송비는 포함되지 않습니다.</strong> 상품
           금액만으로 판정합니다. 이에 따라 RICKY는 국제 배송비를 상품가에 포함하지 않고 별도 항목으로 구분해 안내합니다.
         </P>
         <DocNote>
@@ -56,19 +56,19 @@ export default function CustomsGuidePage() {
 
       <DocSection id="taxed" title="150달러를 넘으면 어떻게 되나요">
         <P>
-          초과한 금액에만 세금이 부과되는 것이 아니라, <strong className="font-bold">전체 금액에 부과됩니다.</strong>{' '}
+          초과한 금액에만 세금이 부과되는 것이 아니라, <strong className="font-semibold">전체 금액에 부과됩니다.</strong>{' '}
           예를 들어 151달러 상품은 초과분인 1달러가 아니라 151달러 전체가 과세 대상이 됩니다. 계산 순서는 다음과 같습니다.
         </P>
         <DocList
           items={[
             <>
-              <strong className="font-bold">과세가격</strong> = 상품 금액 + 국제 배송비
+              <strong className="font-semibold">과세가격</strong> = 상품 금액 + 국제 배송비
             </>,
             <>
-              <strong className="font-bold">관세</strong> = 과세가격 × 품목별 관세율
+              <strong className="font-semibold">관세</strong> = 과세가격 × 품목별 관세율
             </>,
             <>
-              <strong className="font-bold">부가세</strong> = (과세가격 + 관세) × {vatRate * 100}%
+              <strong className="font-semibold">부가세</strong> = (과세가격 + 관세) × {vatRate * 100}%
             </>,
           ]}
         />
@@ -89,7 +89,7 @@ export default function CustomsGuidePage() {
       <DocSection id="ckfta" title="캐나다산은 관세가 0%입니다">
         <P>
           한국과 캐나다 사이에는 자유무역협정(CKFTA)이 있어, 원산지가 캐나다인 물건은 관세율이 0%가 됩니다.
-          다만 <strong className="font-bold">부가세 {vatRate * 100}%는 그대로 부과됩니다.</strong> 완전히 면세가
+          다만 <strong className="font-semibold">부가세 {vatRate * 100}%는 그대로 부과됩니다.</strong> 완전히 면세가
           되는 것은 아닙니다.
         </P>
         <P>
@@ -113,16 +113,16 @@ export default function CustomsGuidePage() {
       <DocSection id="pccc" title="개인통관고유부호">
         <P>
           관세청이 개인정보 유출을 막기 위해 만든 번호입니다. 해외에서 물건을 들여올 때 주민등록번호 대신 사용하며,
-          <strong className="font-bold"> 직구에는 반드시 필요합니다.</strong> RICKY에서도 주문하실 때 반드시
+          <strong className="font-semibold"> 직구에는 반드시 필요합니다.</strong> RICKY에서도 주문하실 때 반드시
           입력하셔야 합니다.
         </P>
         <DocList
           items={[
             <>
-              형식은 <strong className="font-bold">P로 시작하는 13자리</strong>입니다. 예: P1234****9012
+              형식은 <strong className="font-semibold">P로 시작하는 13자리</strong>입니다. 예: P1234****9012
             </>,
             <>
-              <strong className="font-bold">수취인 본인 명의</strong>의 번호여야 통관됩니다. 주문자와 수취인이
+              <strong className="font-semibold">수취인 본인 명의</strong>의 번호여야 통관됩니다. 주문자와 수취인이
               다른 경우 반드시 수취인 명의의 번호를 입력해 주시기 바랍니다.
             </>,
             '발급하실 때는 본인 명의 휴대폰이나 공동인증서가 필요합니다.',

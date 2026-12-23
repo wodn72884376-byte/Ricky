@@ -101,7 +101,7 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
       <Container as="section" className="py-10 lg:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            {!logo && <h1 className="text-headline font-bold">{brand.label}</h1>}
+            {!logo && <h1 className="text-headline font-medium">{brand.label}</h1>}
             {gender && (
               <p className="text-meta text-muted-text">
                 {GENDER_LABEL[gender]}
@@ -154,7 +154,7 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
                 </ButtonLink>
               </div>
             ) : (
-              // key 가 바뀌면 필터·정렬을 바꾼 것이다 — 다시 처음 18개부터
+              // key 가 바뀌면 필터·정렬을 바꾼 것이다 — 다시 처음 20개부터
               <PagedProductGrid key={`${gender}-${category}-${sort}`} products={visible} />
             )}
           </>

@@ -5,7 +5,6 @@ import { useActionState, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Field, SelectField, TextAreaField } from '@/components/ui/field';
 import { AlertLine } from '@/components/ui/states';
-import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { estimateCustoms } from '@/lib/customs';
 import { formatCad, formatKrw } from '@/lib/money';
 import { STORE_PRICING, computeStorePrice, storeMargin } from '@/lib/pricing';
@@ -170,7 +169,10 @@ export function ProductForm({
   action,
   defaults = EMPTY_DEFAULTS,
   current,
+  usdKrwRate,
 }: {
+  /** 예상 세액 계산용 고시환율 (loadCustomsRate) */
+  usdKrwRate: number;
   mode: 'create' | 'edit';
   brands: { value: string; label: string }[];
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -226,7 +228,7 @@ export function ProductForm({
   const customs = estimateCustoms({
     goodsValueKrw: priceKrw,
     internationalShippingKrw: ship.shippingKrw,
-    usdKrwRate: CUSTOMS_USD_KRW,
+    usdKrwRate,
     category: calc.category,
     ckftaEligible: calc.originCountry.trim().toUpperCase() === 'CA',
   });
@@ -677,7 +679,7 @@ export function ProductForm({
 
               <p className="mt-6 text-meta leading-relaxed text-muted-text">
                 옵션 {variantCount || 0}개가 만들어집니다. 세액은 관세청 고시환율{' '}
-                <span data-numeric>{CUSTOMS_USD_KRW.toLocaleString('ko-KR')}</span>원 기준 예상치입니다.
+                <span data-numeric>{usdKrwRate.toLocaleString('ko-KR')}</span>원 기준 예상치입니다.
               </p>
             </>
           )}

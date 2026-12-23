@@ -137,8 +137,8 @@ export default async function InquiryThreadPage({ params }: PageProps<'/support/
           고객센터
         </Link>
 
-        <p data-numeric className="mt-6 text-meta font-bold text-ink">{thread.ticketNo}</p>
-        <h1 className="mt-2 text-headline font-bold text-ink">{thread.subject}</h1>
+        <p data-numeric className="mt-6 text-meta font-semibold text-ink">{thread.ticketNo}</p>
+        <h1 className="mt-2 text-headline font-medium text-ink">{thread.subject}</h1>
         <p className="mt-3 text-meta text-muted-text">
           {formatKoDate(thread.createdAt)} 접수 · {thread.category} ·{' '}
           {INQUIRY_STATUS_KO[thread.status]}
@@ -168,7 +168,7 @@ export default async function InquiryThreadPage({ params }: PageProps<'/support/
 
         {thread.attachments.length > 0 && (
           <section className="mt-12">
-            <h2 className="text-product font-bold text-ink">첨부 사진</h2>
+            <h2 className="text-product font-semibold text-ink">첨부 사진</h2>
             <ul className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
               {thread.attachments.map((att) => (
                 <li key={att.id}>
@@ -193,7 +193,7 @@ export default async function InquiryThreadPage({ params }: PageProps<'/support/
         )}
 
         <section className="mt-16">
-          <h2 className="text-editorial font-bold text-ink">문의 및 답변 내역</h2>
+          <h2 className="text-editorial font-medium text-ink">문의 및 답변 내역</h2>
 
           <ul className="mt-6 border-t border-outline">
             {/* 처음 남긴 글도 대화의 한 줄이다. 위에 따로 떼어 두면 순서가 끊긴다 */}
@@ -259,7 +259,7 @@ function Message({ who, at, body }: { who: string; at: string; body: string }) {
   return (
     <li className="border-b border-outline py-6">
       <p className="text-meta text-muted-text">
-        <span className="font-bold text-ink">{who}</span> · {formatKoDateTime(at)}
+        <span className="font-semibold text-ink">{who}</span> · {formatKoDateTime(at)}
       </p>
       {/* 줄바꿈을 살린다 — 문단으로 쓴 글을 한 덩어리로 뭉개지 않는다 */}
       <p className="mt-3 whitespace-pre-wrap text-body leading-relaxed text-ink">{body}</p>
@@ -281,7 +281,7 @@ function Unavailable() {
   return (
     <Container as="section" className="py-20">
       <NarrowShell>
-        <h1 className="text-headline font-bold">문의를 확인할 수 없습니다</h1>
+        <h1 className="text-headline font-medium">문의를 확인할 수 없습니다</h1>
         <p className="mt-4 text-body text-ink">
           접수번호가 일치하지 않거나 조회 권한이 없습니다. 문의를 남기신 계정으로
           로그인되어 있는지 확인해 주시기 바랍니다.

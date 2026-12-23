@@ -44,6 +44,8 @@ type CsChatWidgetProps = {
   /** PDP에서 보고 있는 상품·색상 컨텍스트. 고객센터에서는 생략한다. */
   product?: CsChatProductContext;
   className?: string;
+  /** 'sheet' 트리거의 모양 */
+  triggerClassName?: string;
 };
 
 const AI_DISCLOSURE_NOTICE = '실시간 재고와 사이즈 확인을 위해 AI 상담 도우미가 먼저 응대합니다.';
@@ -139,7 +141,7 @@ function TypingDots() {
   );
 }
 
-export function CsChatWidget({ mode, product, className }: CsChatWidgetProps) {
+export function CsChatWidget({ mode, product, className, triggerClassName }: CsChatWidgetProps) {
   const [open, setOpen] = useState(mode === 'inline');
   const [messages, setMessages] = useState<ChatEntry[]>(() => [welcomeEntry(product)]);
   const [session, setSession] = useState<WebChatSessionSnapshot | undefined>(undefined);
@@ -354,7 +356,7 @@ export function CsChatWidget({ mode, product, className }: CsChatWidgetProps) {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Chat size={18} className="shrink-0 text-ink" />
-            <h2 id={headingId} className="text-product font-bold text-ink">
+            <h2 id={headingId} className="text-product font-semibold text-ink">
               RICKY AI 사이즈·재고 상담
             </h2>
           </div>
@@ -411,7 +413,7 @@ export function CsChatWidget({ mode, product, className }: CsChatWidgetProps) {
               msg.role === 'user' ? 'items-end' : 'items-start',
             )}
           >
-            <span className="text-meta font-bold text-muted-text">
+            <span className="text-meta font-semibold text-muted-text">
               {msg.role === 'user' ? '고객님' : 'RICKY AI'}
             </span>
             <div
@@ -429,7 +431,7 @@ export function CsChatWidget({ mode, product, className }: CsChatWidgetProps) {
                 <p className="mt-2.5">
                   <Link
                     href={msg.resolvedProduct.href}
-                    className="inline-flex items-center gap-1 text-meta font-bold text-ink underline underline-offset-4"
+                    className="inline-flex items-center gap-1 text-meta font-semibold text-ink underline underline-offset-4"
                   >
                     {msg.resolvedProduct.brand} {msg.resolvedProduct.name} 보기
                   </Link>
@@ -458,7 +460,7 @@ export function CsChatWidget({ mode, product, className }: CsChatWidgetProps) {
 
         {loading && (
           <div className="flex flex-col items-start gap-1.5">
-            <span className="text-meta font-bold text-muted-text">RICKY AI</span>
+            <span className="text-meta font-semibold text-muted-text">RICKY AI</span>
             <div className="border-l-2 border-ink py-1 pl-3.5">
               <TypingDots />
             </div>
@@ -475,7 +477,7 @@ export function CsChatWidget({ mode, product, className }: CsChatWidgetProps) {
                   key={qp.label}
                   type="button"
                   onClick={() => void sendMessage(qp.message)}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-ghost border border-outline bg-paper px-3.5 py-2 text-left text-meta font-bold text-ink transition-colors hover:border-ink"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-ghost border border-outline bg-paper px-3.5 py-2 text-left text-meta font-semibold text-ink transition-colors hover:border-ink"
                 >
                   <span>{qp.label}</span>
                   <ChevronRight size={14} />
@@ -533,23 +535,16 @@ export function CsChatWidget({ mode, product, className }: CsChatWidgetProps) {
 
   return (
     <div className={className}>
-      {/* PDP 인라인 트리거 — 구매 CTA(반전 블랙)와 경쟁하지 않도록 고스트 규격 유지 */}
+      {/* 상품 상세의 트리거 — 구매 버튼과 경쟁하지 않게 글자 링크로 둔다 */}
       <button
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-ghost border border-outline bg-paper px-4 py-2.5 text-left text-label text-ink transition-colors hover:border-ink"
+        className={cn('flex min-h-11 items-center gap-1.5 text-label text-ink', triggerClassName)}
       >
-        <span className="flex items-center gap-2 font-bold">
-          <Chat size={18} className="shrink-0" />
-          <span>AI 사이즈·재고 상담</span>
-        </span>
-        <span className="flex items-center gap-1 text-meta text-muted-text">
-          <span>키·몸무게로 바로 확인</span>
-          <ChevronRight size={14} className="text-ink" />
-        </span>
+        AI 사이즈·재고 상담
       </button>
 
       {open &&

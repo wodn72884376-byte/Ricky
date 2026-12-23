@@ -43,10 +43,10 @@ export default function ShippingPolicyPage() {
         <DocList
           items={[
             <>
-              <strong className="font-bold">주 3회 정기 출고</strong> — 매입 및 검수가 완료된 순서대로 다음 출고 편에 발송합니다.
+              <strong className="font-semibold">주 3회 정기 출고</strong> — 매입 및 검수가 완료된 순서대로 다음 출고 편에 발송합니다.
             </>,
             <>
-              <strong className="font-bold">현지 매입 및 검수</strong> — 모든 상품은 결제 확인 후 캐나다 현지 공식 스토어에서
+              <strong className="font-semibold">현지 매입 및 검수</strong> — 모든 상품은 결제 확인 후 캐나다 현지 공식 스토어에서
               직접 매입해 출고하며, 매입 및 검수에 영업일 기준 1~3일이 소요됩니다.
             </>,
             '캘거리 출고 후 인천 도착·통관·국내 배송까지 영업일 기준 7~14일이 소요됩니다.',
@@ -62,7 +62,7 @@ export default function ShippingPolicyPage() {
       <DocSection id="weight" title="무게는 어떻게 계산되나요">
         <P>
           국제 항공 운송은 실제 무게뿐만 아니라 박스가 차지하는 부피도 함께 고려해 운임을 산정합니다. 따라서 운임은{' '}
-          <strong className="font-bold">실무게와 부피무게 중 무거운 값</strong>을 기준으로 계산되며, 이는 국제 항공
+          <strong className="font-semibold">실무게와 부피무게 중 무거운 값</strong>을 기준으로 계산되며, 이는 국제 항공
           화물의 공통 기준입니다.
         </P>
         <DocDefsInline />
@@ -78,7 +78,7 @@ export default function ShippingPolicyPage() {
 
       <DocSection id="rates" title="배송 요금표">
         <P>
-          <strong className="font-bold">배송비는 상품마다 정해져 있습니다.</strong> 상품 페이지의 가격 아래에 표시된
+          <strong className="font-semibold">배송비는 상품마다 정해져 있습니다.</strong> 상품 페이지의 가격 아래에 표시된
           금액이 해당 상품 1개 기준의 배송비입니다. 여러 상품을 주문하시면 각 상품의 배송비가 합산됩니다.
         </P>
         <P>
@@ -140,11 +140,11 @@ function DocDefsInline() {
   return (
     <dl className="flex flex-col">
       <div className="flex flex-col gap-1 border-b border-outline py-4 md:flex-row md:gap-6">
-        <dt className="text-product font-bold text-ink md:w-32 md:shrink-0">실무게</dt>
+        <dt className="text-product font-semibold text-ink md:w-32 md:shrink-0">실무게</dt>
         <dd className="flex-1 text-product text-ink">포장을 완료한 상품의 실제 무게입니다.</dd>
       </div>
       <div className="flex flex-col gap-1 border-b border-outline py-4 md:flex-row md:gap-6">
-        <dt className="text-product font-bold text-ink md:w-32 md:shrink-0">부피무게</dt>
+        <dt className="text-product font-semibold text-ink md:w-32 md:shrink-0">부피무게</dt>
         <dd className="flex-1 text-product text-ink">
           <span className="tabular-nums">가로 × 세로 × 높이 (cm) ÷ {volumetricDivisor.toLocaleString('ko-KR')}</span>
           으로 계산한 값입니다.

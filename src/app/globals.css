@@ -23,33 +23,32 @@
 
   --color-sale: #e8005d;      /* 4.58:1 — 할인 배지 전용 */
   --color-error: #ed0038;     /* 4.51:1 — 인라인 폼 에러 전용 */
+  --color-plate: #f3f3f3;     /* 상품 사진 받침·고지 바 전용. 섹션 배경으로 쓰지 않는다 (§2) */
   --color-skeleton: #f5f5f5;  /* 로딩 플레이스홀더 전용 (텍스트 아님) */
 
   /* Typography — §3. 한 패밀리, 세 웨이트, 이탤릭 없음. */
   --font-sans: "Pretendard Variable", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
-  /* 디스플레이 사이즈는 뷰포트에 따라 자란다. 폭 캡을 없앴으므로 고정 px로 두면
-     넓은 화면에서 헤드라인이 상대적으로 작아 보인다. */
-  --text-headline: clamp(32px, 3.5vw, 64px);   /* 섹션 헤드라인 (대담한 스케일 적용) */
-  --text-headline--line-height: 1.13;
-  --text-subhead: clamp(24px, 1.9vw, 34px);    /* 벤토 소형 타일 */
-  /* 2행 편집형 메뉴 — 라이브 29cm 실측 40px/700. 모바일까지 40px는 과하므로 하한을 둔다.
-     하한을 28→24로 낮췄다 (2026-09-02): 1024~1280 구간에서 vw 항이 하한에 눌려
-     노트북·패드가 데스크톱과 같은 28px을 썼고, 그 폭에서는 메뉴가 지면을 눌렀다.
-     24px이면 1090px부터 vw 항이 살아나 폭에 따라 실제로 자란다. */
-  --text-navlead: clamp(24px, 2.2vw, 40px);
-  --text-subhead--line-height: 1.21;
-  --text-editorial: clamp(22px, 1.5vw, 28px);  /* 편집 카드 타이틀 — 시스템의 시그니처 단위 */
+  /* 디스플레이 — DESIGN.md §3. 굵기는 500 이다. 크기는 뷰포트에 따라 자라지만 폭이 좁다 —
+     취급 브랜드들의 제목이 24~32px/400 이다 (2026-12-23 실측). */
+  --text-display: clamp(30px, 3.2vw, 52px);    /* 홈 첫 화면 제목 하나 */
+  --text-display--line-height: 1.22;
+  --text-headline: clamp(24px, 2vw, 30px);     /* 페이지·섹션 제목 */
+  --text-headline--line-height: 1.3;
+  --text-index: clamp(22px, 2.3vw, 34px);      /* 홈 브랜드 목록 */
+  --text-index--line-height: 1.3;
+  --text-subhead: 20px;                        /* 메뉴 브랜드 이름 */
+  --text-subhead--line-height: 1.4;
+  --text-editorial: clamp(20px, 1.5vw, 24px);  /* 상세 아래 섹션 제목 · 합계 금액 */
   --text-editorial--line-height: 1.36;
 
   /* 본문 계열은 한 단계씩 올렸다. 12px 상품명은 좁은 카드 기준의 값이라
      풀블리드 그리드에서는 읽히지 않는다. */
   --text-body: 16px;                  /* 편집 본문 */
   --text-body--line-height: 1.55;
-  /* 실측(16/13)보다 40% 키웠다 — 풀블리드 지면에서는 실측값이 작아 보인다. */
-  --text-nav: 22px;              /* 3행 브랜드 행 */
-  --text-util: 18px;             /* 1행 유틸리티 */
+  --text-nav: 18px;              /* 모바일 메뉴의 계정 항목 */
+  --text-util: 16px;             /* 폼·상세 컨트롤 */
   --text-cta: 15px;                   /* 고스트 CTA */
   --text-label: 14px;                 /* 푸터 · 조밀한 내비 행 */
   --text-label--line-height: 1.45;
@@ -74,11 +73,9 @@
      읽기 위한 텍스트만 --measure-prose / --measure-form으로 제한한다. */
   --measure-prose: 640px;
   --measure-form: 480px;
-  /* 라이브 29cm의 main 폭(1905/1920)만 보고 좁혔더니 실제 화면에서 너무 붙었다.
-     그 측정값은 좌측 필터 사이드바가 있는 목록 페이지 기준이라 체감 여백과 달랐다. */
-  --gutter-mobile: 20px;
-  --gutter-tablet: 32px;
-  --gutter-desktop: 48px;
+  --gutter-mobile: 16px;
+  --gutter-tablet: 24px;
+  --gutter-desktop: 32px;
 
   --cols-product-mobile: 2;
   --cols-product-tablet: 3;
@@ -113,10 +110,11 @@
   /*
     지면 위에 늘 얹히는 크롬의 높이. 히어로가 첫 화면에 다 들어오려면 이만큼을 빼야 한다.
     **`site-header.tsx` 와 `announcement-bar.tsx` 의 실제 높이와 묶여 있다** —
-    행 높이를 바꾸면 여기도 함께 고칠 것. (측정값: 고지바 44 + 헤더 65 / 233, 보더 1px 포함)
+    행 높이를 바꾸면 여기도 함께 고칠 것. (고지바 36 + 헤더 57 / 69, 보더 1px 포함)
   */
-  --h-chrome-mobile: 109px;
-  --h-chrome-desktop: 277px;
+  --h-chrome-mobile: 93px;
+  --h-chrome-desktop: 105px;
+  --h-header: 69px;
 
   --h-gateway-mobile: 60svh;
   --h-gateway-tablet: 70svh;
@@ -151,11 +149,7 @@
   --motion-stagger: 100ms;
   --motion-skeleton-pulse: 1000ms;
   --motion-toast-dwell: 3000ms;   /* dwell은 모션이 아니다 — 아래에서 붕괴시키지 않는다 */
-  /* 갤러리 확대 — 표준(250ms)보다 훨씬 느리다. 돋보기는 튀는 물건이 아니다 */
-  --motion-gallery-zoom: 900ms;
-  /* 카드 컷 전환 — 두 사진이 겹치는 시간. 짧으면 '깜빡'이고 길어야 '넘어간다'로 읽힌다 */
-  --motion-card-cut: 600ms;
-  --scale-image-hover: 1.04;
+  --motion-cut: 200ms;            /* 사진이 다른 사진으로 바뀔 때 — 카드 호버, 브랜드 목록 */
 
   /* Z-index — §5. Tailwind에 z 네임스페이스 확장이 없어 커스텀 속성으로 둔다.
      임의 리터럴(z-index: 9999) 금지. 층이 부족하면 DESIGN.md §5를 고친다. */
@@ -179,9 +173,7 @@
     --motion-page: 0ms;
     --motion-stagger: 0ms;
     --motion-skeleton-pulse: 0ms;
-    --motion-gallery-zoom: 0ms;
-    --motion-card-cut: 0ms;
-    --scale-image-hover: 1;
+    --motion-cut: 0ms;
     /* --motion-toast-dwell은 유지한다. 읽을 시간을 뺏지 않는다. */
   }
 }
@@ -268,14 +260,6 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* 확대는 모션이지 정보가 아니다. 줄이도록 설정했으면 아예 하지 않는다 (§15-6) —
-   0ms로 두면 즉시 튀어서 오히려 더 급하게 읽힌다. */
-@media (prefers-reduced-motion: reduce) {
-  .cursor-zoom-ricky img:hover {
-    transform: none !important;
-  }
-}
-
 /* §14 Skeleton — 1.0s 페이드 펄스. 시머(그라디언트 스윕)를 쓰지 않는다. */
 @keyframes skeleton-pulse {
   0%, 100% { opacity: 1; }
@@ -339,66 +323,62 @@ a {
   }
 }
 
-/*
-  갤러리 확대 커서 — 동그라미 안에 +.
-  브라우저 기본 `zoom-in`은 OS마다 모양이 달라서 이 지면과 어긋난다.
-  선 두께 1.5는 셰브런·계정 아이콘과 같다 (DESIGN.md §4).
-  hotspot은 원의 중심(14 14)에 둔다 — 커서 끝이 아니라 원 가운데가 가리키는 지점이다.
-
-  **원의 채움은 40%다** (2026-08-31 운영자 요청). 0.9는 사진 위에 흰 원반을 얹어서
-  보려는 지점을 가렸다 — 커서는 사진을 가리키는 물건이지 덮는 물건이 아니다.
-  테두리와 +는 불투명하게 남긴다. 흰 사진 위에서 원반이 사라져도 그 둘이 커서를 지탱한다.
-*/
-.cursor-zoom-ricky {
-  cursor: url("data:image/svg+xml;utf8,\
-<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'>\
-<circle cx='14' cy='14' r='12' fill='rgba(255,255,255,0.4)' stroke='%23000000' stroke-width='1.5'/>\
-<path d='M14 9v10M9 14h10' stroke='%23000000' stroke-width='1.5' stroke-linecap='round'/>\
-</svg>") 14 14, zoom-in;
-}
-
-/*
-  메가 패널 등장 — 8px 아래에서 올라오며 페이드인.
-  성별을 바꿀 때 내용만 조용히 갈리면 바뀐 줄 모른다. 이 모션이 "다른 목록"임을 알린다.
-  §15-2의 타일 등장과 같은 문법이되 거리는 절반이다 — 드롭다운은 편집 타일이 아니다.
-*/
+/* 메뉴 패널 등장 — 움직이지 않고 나타난다 (§15) */
 @keyframes panel-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 .animate-panel-in {
-  animation: panel-in var(--motion-standard) var(--ease-out) both;
+  animation: panel-in var(--motion-quick) var(--ease-out) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-panel-in { animation: none; }
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+/*
+  옆에서 열리는 시트 (components/ui/sheet.tsx) — 모바일 메뉴와 장바구니.
+  네이티브 <dialog> 라 포커스 가두기·Esc·뒤 지면 비활성화를 브라우저가 한다.
+  `@starting-style` 을 모르는 브라우저에서는 모션 없이 바로 열린다.
+*/
+.sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(420px, 100%);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  overscroll-behavior: contain;
+  transform: translateX(100%);
+  transition: transform var(--motion-standard) var(--ease-out),
+    overlay var(--motion-standard) allow-discrete, display var(--motion-standard) allow-discrete;
 }
-.animate-fade-up {
-  animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.sheet[data-side='left'] {
+  inset: 0 auto 0 0;
+  transform: translateX(-100%);
 }
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-up { animation: none; }
+.sheet[open] { transform: none; }
+.sheet::backdrop {
+  background: #000000;
+  opacity: 0;
+  transition: opacity var(--motion-standard) var(--ease-out),
+    overlay var(--motion-standard) allow-discrete, display var(--motion-standard) allow-discrete;
+}
+.sheet[open]::backdrop { opacity: 0.4; }
+@starting-style {
+  .sheet[open] { transform: translateX(100%); }
+  .sheet[data-side='left'][open] { transform: translateX(-100%); }
+  .sheet[open]::backdrop { opacity: 0; }
 }
 
-/* 홈 브랜드 마퀴 (components/store/brand-marquee.tsx). 같은 줄 두 개를 -50% 흘려 이음매 없이 반복 */
-@keyframes brand-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.brand-marquee__rail {
-  animation: brand-marquee 40s linear infinite;
-}
-.brand-marquee:hover .brand-marquee__rail,
-.brand-marquee:focus-within .brand-marquee__rail {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .brand-marquee { overflow-x: auto; }
-  .brand-marquee__rail { animation: none; }
-  .brand-marquee__track[aria-hidden] { display: none; }
-  .brand-marquee__track { padding-inline: var(--gutter-mobile); }
+/* 시트·사진 뷰어가 열려 있는 동안 뒤 지면은 스크롤되지 않는다. 스크롤바 자리는 남겨 밀리지 않게 한다 */
+:root { scrollbar-gutter: stable; }
+:root:has(dialog[open]) { overflow: hidden; }
+
+/* 모바일 상품 화면의 하단 담기 바가 떠 있으면 우하단 컨트롤이 그 위로 비켜선다 */
+.floating-controls { transition: bottom var(--motion-standard) var(--ease-out); }
+@media (max-width: 1023px) {
+  :root:has([data-buybar='on']) .floating-controls { bottom: 88px; }
 }

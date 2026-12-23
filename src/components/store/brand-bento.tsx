@@ -58,12 +58,12 @@ function BentoCard({ tile, priority }: { tile: BentoTile; priority: boolean }) {
           fill
           sizes="(max-width: 768px) 100vw, 33vw"
           priority={priority}
-          className="object-cover transition-transform duration-[var(--motion-standard)] ease-out group-hover:scale-[var(--scale-image-hover)]"
+          className="object-cover"
         />
       </div>
 
       <div className="flex flex-col flex-1 gap-2 mt-5 md:mt-6">
-        <h3 className="font-bold text-ink text-[22px] lg:text-[26px] leading-tight">
+        <h3 className="font-semibold text-ink text-[22px] lg:text-[26px] leading-tight">
           {tile.label}
         </h3>
         {tile.count && (

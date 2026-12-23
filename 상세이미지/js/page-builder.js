@@ -358,11 +358,10 @@
         return `
 <section id="sec-intro">
   <div class="eyebrow">About</div>
-  <h2 class="h2">${esc(josa(p.brandKo, "이/가"))} 설명하는<br>${esc(p.name)}</h2>
+  <h2 class="h2">${esc(p.name)}<br>살펴보기</h2>
   ${plan.intro ? `<div class="intro-shot"><img src="${esc(plan.intro)}" alt="${esc(p.name)} 착용" data-replace="intro"></div>` : ""}
   <div class="desc mt-l">${paras.map((t) => `<p>${esc(t)}</p>`).join("")}</div>
   ${tip ? `<div class="tipbox"><b>공식몰 팁</b>${esc(ft(tip))}</div>` : ""}
-  <p class="note">브랜드 공식몰 설명을 한국어로 옮겼습니다.</p>
 </section>`;
       },
     },
@@ -469,7 +468,6 @@
   <div class="eyebrow">Information</div>
   <h2 class="h2">상품 정보</h2>
   <div class="spec">${rows.map(([k, v]) => `<div class="tr"><div class="th">${esc(k)}</div><div class="td">${esc(v)}</div></div>`).join("")}</div>
-  <p class="note">소재·세탁 정보는 케어 라벨 또는 브랜드 공식몰 표기를 옮긴 것입니다.</p>
 </section>`;
       },
     },

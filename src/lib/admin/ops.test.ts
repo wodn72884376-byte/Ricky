@@ -15,6 +15,7 @@ import {
   parseCadToCents,
   purchaseGstCents,
   purchaseTotalCents,
+  quarterlyTax,
   supplierSellability,
   summarizeByBrand,
   type ReportOrder,
@@ -87,26 +88,27 @@ describe('월별 매출·마진', () => {
 
   // 폴로 상의: CA$100 → 원가 100 × 1,000 = 100,000 (배대지 없음) · 목표는 (판매가 + 배송비)의 하한 5%
   const item = (over: Partial<ReportOrder['items'][number]> = {}): ReportOrder['items'][number] => ({
-    qty: 1, unit_price_krw: 200_000, cost_snapshot_cad_cents: 10_000, category: 'top', brand_slug: 'polo', ...over,
+    qty: 1, unit_price_krw: 200_000, cost_snapshot_cad_cents: 10_000, brand_slug: 'polo', ...over,
   });
   const order = (over: Partial<ReportOrder> = {}): ReportOrder => ({
     placed_at: '2026-09-10T00:00:00Z', status: 'paid', total_krw: 220_000, shipping_krw: 20_000,
-    fx_cad_krw: 1000, freight_cad_cents: 1_500, items: [item()], ...over,
+    fx_cad_krw: 1000, freight_cad_cents: 1_500, settled_gross_cad_cents: null, stripe_fee_cad_cents: null,
+    refunded_krw: 0, refunded_cad_cents: 0, dispute_loss_cad_cents: 0, purchases: [], items: [item()], ...over,
   });
 
   it('순이익 = 매출 − 수수료 6.63% − 원가 − 운임', () => {
     const [m] = monthlyReport([order()]);
     // 220,000 − 14,586 − 100,000 − 15,000 = 90,414
     expect(m).toMatchObject({
-      orders: 1, revenueKrw: 220_000, goodsKrw: 200_000, costedRevenueKrw: 220_000,
-      feeKrw: 14_586, costKrw: 100_000, freightKrw: 15_000, netKrw: 90_414,
-      targetNetKrw: 11_000, uncostedOrders: 0, unfreightedOrders: 0,
+      orders: 1, refundedOrders: 0, revenueKrw: 220_000, costedRevenueKrw: 220_000,
+      feeKrw: 14_586, costKrw: 100_000, freightKrw: 15_000, lossKrw: 0, netKrw: 90_414,
+      targetNetKrw: 11_000, uncostedOrders: 0, estimatedFreightOrders: 0, estimatedFxOrders: 0,
     });
     expect(netMarginRate(m)).toBeCloseTo(90_414 / 220_000);
     expect(targetNetMarginRate(m)).toBeCloseTo(0.05);
   });
 
-  it('결제 전·취소·환불은 매출에서 뺀다', () => {
+  it('결제 전·취소·환불(Stripe 환불 기록 없음)은 매출에서 뺀다', () => {
     const r = monthlyReport([
       order(),
       order({ status: 'cancelled' }),
@@ -126,14 +128,63 @@ describe('월별 매출·마진', () => {
     expect(netMarginRate(m)).toBeNull();
   });
 
-  it('운임이 아직 없으면 0 으로 두고 몇 건인지 센다', () => {
-    const [m] = monthlyReport([order({ freight_cad_cents: null })]);
-    expect(m).toMatchObject({ freightKrw: 0, netKrw: 105_414, unfreightedOrders: 1 });
+  it('운임이 아직 없으면 브랜드별 추정값을 쓰고 몇 건인지 센다', () => {
+    const [m] = monthlyReport([order({ freight_cad_cents: null, items: [item({ qty: 2 })] })]);
+    expect(m).toMatchObject({ freightKrw: 19_000, estimatedFreightOrders: 1 }); // 폴로 9,500 × 2
+  });
+
+  // 220,000원이 C$220.00 으로 정산됐다 → 1센트 = 10원
+  const settled = { settled_gross_cad_cents: 22_000, stripe_fee_cad_cents: 1_267 };
+
+  it('정산값이 있으면 Stripe 가 실제로 뗀 수수료를 쓴다', () => {
+    const [m] = monthlyReport([order(settled)]);
+    expect(m!.feeKrw).toBe(12_670);
+  });
+
+  it('정산된 주문은 실제 정산 환율로 계산한다 — 순이익이 CAD 순액 − 원가와 맞는다', () => {
+    // 2026-12-21 테스트 결제: 449,500원 → C$484.79, 수수료 C$27.94, 원가 C$380 → C$76.85
+    const [m] = monthlyReport([
+      order({ total_krw: 449_500, fx_cad_krw: 960, settled_gross_cad_cents: 48_479, stripe_fee_cad_cents: 2_794, freight_cad_cents: 0, items: [item({ cost_snapshot_cad_cents: 38_000 })] }),
+    ]);
+    expect(m!.netKrw / (449_500 / 484.79)).toBeCloseTo(76.85, 1);
+    expect(m!.estimatedFxOrders).toBe(0);
+  });
+
+  it('정산 전이고 환율이 대체값(960)이면 추정으로 센다', () => {
+    expect(monthlyReport([order({ fx_cad_krw: 960 })])[0]!.estimatedFxOrders).toBe(1);
+  });
+
+  it('연결된 매입이 수량을 채우면 그 금액(GST 제외)이 원가다. 덜 샀으면 주문 때 원가', () => {
+    const bought = { qty: 1, unit_cost_cad_cents: 9_000, handling_fee_cad_cents: 200 };
+    expect(monthlyReport([order({ purchases: [bought] })])[0]!.costKrw).toBe(92_000);
+    expect(monthlyReport([order({ purchases: [bought], items: [item({ qty: 2 })] })])[0]!.costKrw).toBe(200_000);
+    // 원가 스냅샷이 없어도 매입이 있으면 계산한다
+    expect(monthlyReport([order({ purchases: [bought], items: [item({ cost_snapshot_cad_cents: null })] })])[0]!.uncostedOrders).toBe(0);
+  });
+
+  it('부분 환불은 매출에서 빼고, 환율 차이는 손실로 센다', () => {
+    // 110,000원 환불에 C$112.00 이 나갔다 → 112,000 − 110,000 = 2,000원 손실
+    const [m] = monthlyReport([order({ ...settled, refunded_krw: 110_000, refunded_cad_cents: 11_200 })]);
+    expect(m).toMatchObject({ orders: 1, revenueKrw: 110_000, lossKrw: 2_000, targetNetKrw: 5_500 });
+    expect(m!.netKrw).toBe(110_000 - 12_670 - 100_000 - 15_000 - 2_000);
+  });
+
+  it('전액 환불은 매출 0 이고 수수료·산 상품값·적은 운임이 손실로 남는다', () => {
+    const refunded = { ...settled, status: 'refunded', refunded_krw: 220_000, refunded_cad_cents: 22_000, freight_cad_cents: null };
+    const [m] = monthlyReport([order(refunded)]);
+    expect(m).toMatchObject({ orders: 0, refundedOrders: 1, revenueKrw: 0, costKrw: 0, freightKrw: 0, netKrw: -12_670, estimatedFreightOrders: 0 });
+    const [b] = monthlyReport([order({ ...refunded, purchases: [{ qty: 1, unit_cost_cad_cents: 9_000, handling_fee_cad_cents: 0 }] })]);
+    expect(b!.netKrw).toBe(-12_670 - 90_000);
+  });
+
+  it('분쟁으로 빠진 돈을 손실로 센다', () => {
+    const [m] = monthlyReport([order({ ...settled, dispute_loss_cad_cents: 23_500 })]);
+    expect(m!.lossKrw).toBe(235_000);
   });
 
   it('모든 브랜드가 시세를 따르므로 목표는 (판매가 + 배송비)의 하한 5% 다 (2026-12-16)', () => {
     for (const brand_slug of ['polo', 'arcteryx', 'canada-goose', 'coach']) {
-      const [m] = monthlyReport([order({ items: [item({ brand_slug, category: 'outerwear' })] })]);
+      const [m] = monthlyReport([order({ items: [item({ brand_slug })] })]);
       expect(m.targetNetKrw).toBe(11_000); // 220,000 × 5%
     }
   });
@@ -142,7 +193,7 @@ describe('월별 매출·마진', () => {
     const [m] = monthlyReport([
       order({
         total_krw: 320_000,
-        items: [item({ brand_slug: 'coach', category: 'bag' }), item({ unit_price_krw: 100_000 })],
+        items: [item({ brand_slug: 'coach' }), item({ unit_price_krw: 100_000 })],
       }),
     ]);
     // 코치 (200,000 + 배송비 2/3 13,333.3) × 5% = 10,666.7 · 폴로 (100,000 + 6,666.7) × 5% = 5,333.3
@@ -164,6 +215,36 @@ describe('월별 매출·마진', () => {
     expect(r).toEqual([
       { month: '2026-10', count: 1, totalCents: 105 },
       { month: '2026-09', count: 2, totalCents: 26850 },
+    ]);
+  });
+});
+
+describe('분기 세금 집계', () => {
+  const o = { paid_at: '2026-10-15T00:00:00Z', is_card: true, settled_gross_cad_cents: 48_479, refunded_at: null, refunded_cad_cents: 0 };
+
+  it('매출은 캘거리 날짜로 분기를 자른다', () => {
+    // UTC 1/1 05:00 = 캘거리 12/31 22:00
+    const r = quarterlyTax([{ ...o, paid_at: '2027-01-01T05:00:00Z' }], []);
+    expect(r).toMatchObject([{ quarter: '2026 Q4', salesCadCents: 48_479, salesCount: 1 }]);
+  });
+
+  it('매입일은 적은 날짜 그대로 — 캘거리로 바꾸면 전날이 된다', () => {
+    const r = quarterlyTax([], [{ purchased_at: '2027-01-01T12:00:00+09:00', unit_cost_cad_cents: 10_000, qty: 2, gst_cad_cents: 1_000 }]);
+    expect(r).toMatchObject([{ quarter: '2027 Q1', purchasesCadCents: 20_000, purchaseGstCadCents: 1_000 }]);
+  });
+
+  it('환불은 환불한 분기에, 정산 전 카드 주문은 건수만, 카드가 아닌 주문은 넣지 않는다', () => {
+    const r = quarterlyTax(
+      [
+        { ...o, refunded_at: '2027-02-01T00:00:00Z', refunded_cad_cents: 5_000 },
+        { ...o, settled_gross_cad_cents: null },
+        { ...o, is_card: false },
+      ],
+      [],
+    );
+    expect(r).toMatchObject([
+      { quarter: '2027 Q1', refundsCadCents: 5_000, salesCount: 0 },
+      { quarter: '2026 Q4', salesCount: 1, unsettledCount: 1 },
     ]);
   });
 });

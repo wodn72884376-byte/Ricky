@@ -1,5 +1,5 @@
 import { Container, NarrowShell } from '@/components/layout/container';
-import { ProductCard } from '@/components/store/product-card';
+import { ProductGrid } from '@/components/store/product-grid';
 import { EmptyResult } from '@/components/ui/states';
 import { stockIndex } from '@/lib/stock-visibility.server';
 import { withStock } from '@/lib/stock-visibility';
@@ -22,8 +22,8 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
 
   return (
     <Container as="section" className="py-10 lg:py-14">
-      <NarrowShell width="form" className="mx-0">
-        <h1 className="text-headline font-bold">검색</h1>
+      <NarrowShell width="form" className="!mx-0">
+        <h1 className="text-headline font-medium">검색</h1>
         <SearchForm initialQuery={q} />
       </NarrowShell>
 
@@ -36,11 +36,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
           {results.length === 0 ? (
             <EmptyResult message="검색 결과가 없습니다. 다른 브랜드나 상품명으로 다시 검색해 보시기 바랍니다." />
           ) : (
-            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-              {results.map((product, i) => (
-                <ProductCard key={product.id} {...product} priority={i < 6} />
-              ))}
-            </div>
+            <ProductGrid products={results} priorityCount={5} className="mt-8" />
           )}
         </div>
       )}

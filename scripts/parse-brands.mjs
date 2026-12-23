@@ -739,7 +739,8 @@ export async function parseNobis() {
  * (스크래핑 dedupe.ts). 카테고리는 상품명이 말한다.
  */
 function aloCategory(name) {
-  if (/Sock|Cap|Hat|Beanie|Bag|Tote|Mat|Bottle|Headband|Scrunchie|Thong|Underwear|Glove/i.test(name)) return 'accessory';
+  // 단어 단위로만 맞춘다 — 예전에는 `Escape` 안의 `cap` 에 걸려 와플 모크넥·팬츠가 액세서리가 됐다(2026-12-23)
+  if (/\b(?:Sock|Cap|Hat|Beanie|Bag|Tote|Mat|Bottle|Headband|Scrunchie|Thong|Underwear|Glove)s?\b/i.test(name)) return 'accessory';
   if (/Jacket|Coat|Puffer|Bomber|Parka|Vest|Shacket|Windbreaker/i.test(name)) return 'outerwear';
   if (/Legging|Pant|Short|Jogger|Sweatpant|Trouser|Capri|Skirt|Bike|Flare|Tight/i.test(name)) return 'bottom';
   return 'top';

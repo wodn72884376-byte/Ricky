@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { Container, NarrowShell } from '@/components/layout/container';
 import { ButtonLink } from '@/components/ui/button';
 import { buyPath, optionLabel } from '@/lib/checkout-buy';
-import { CUSTOMS_USD_KRW } from '@/lib/checkout';
+import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { estimateCustoms } from '@/lib/customs';
 import { hasStripeEnv } from '@/lib/env';
 import { formatKrw } from '@/lib/money';
@@ -64,10 +64,11 @@ export default async function BuyPage({
 
   const t = load.target;
   const total = t.priceKrw + t.shippingKrw;
+  const { rate: usdKrwRate } = await loadCustomsRate();
   const customs = estimateCustoms({
     goodsValueKrw: t.priceKrw,
     internationalShippingKrw: t.shippingKrw,
-    usdKrwRate: CUSTOMS_USD_KRW,
+    usdKrwRate,
     category: t.product.category,
     ckftaEligible: t.product.originCountry === 'CA',
   });
@@ -76,7 +77,7 @@ export default async function BuyPage({
   return (
     <Container as="section" className="py-12 md:py-16">
       <NarrowShell width="form">
-        <h1 className="text-headline font-bold">카드 결제</h1>
+        <h1 className="text-headline font-medium">카드 결제</h1>
 
         {/* 주문 상품 — 사진 먼저, 가격 마지막 (DESIGN.md §12) */}
         <div className="mt-8 flex gap-4">
@@ -94,8 +95,8 @@ export default async function BuyPage({
           <Row label="상품 금액" value={formatKrw(t.priceKrw)} />
           <Row label="배송비" value={formatKrw(t.shippingKrw)} />
           <div className="mt-2 flex items-baseline justify-between border-t border-outline pt-4">
-            <dt className="font-bold text-ink">결제 금액</dt>
-            <dd data-numeric className="text-editorial font-bold text-ink">{formatKrw(total)}</dd>
+            <dt className="font-semibold text-ink">결제 금액</dt>
+            <dd data-numeric className="text-editorial font-medium text-ink">{formatKrw(total)}</dd>
           </div>
         </dl>
         <p className="mt-3 text-meta leading-relaxed text-muted-text">
@@ -130,7 +131,7 @@ function Notice({ title, back, children }: { title: string; back: string; childr
   return (
     <Container as="section" className="py-20">
       <NarrowShell width="prose">
-        <h1 className="text-editorial font-bold text-ink">{title}</h1>
+        <h1 className="text-editorial font-medium text-ink">{title}</h1>
         <p className="mt-4 text-body text-muted-text">{children}</p>
         <div className="mt-8">
           <ButtonLink href={back}>상품으로 돌아가기</ButtonLink>

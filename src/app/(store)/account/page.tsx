@@ -54,7 +54,7 @@ export default async function AccountPage() {
   return (
     <Container as="section" className="py-12 lg:py-16">
       <NarrowShell width="prose">
-        <h1 className="text-headline font-bold">내 정보</h1>
+        <h1 className="text-headline font-medium">내 정보</h1>
 
         <dl className="mt-10 border-t border-outline">
           <Row term="로그인 계정">

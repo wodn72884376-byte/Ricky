@@ -64,13 +64,13 @@ export function LinkedFilterBar({
       : [];
 
   return (
-    <div className="mb-10">
+    <div className="mb-6 mt-4">
       {genderTabs.length > 0 && (
         // 카테고리 탭과 같은 규격(16px · 웨이트+밑줄)이다. 위아래 두 줄이 같은 문법이어야
-        // 둘 다 필터로 읽힌다. 줄 사이 경계는 카테고리 바의 상단 룰이 맡는다.
+        // 둘 다 필터로 읽힌다.
         <div role="group" aria-label="성별" className="flex items-center gap-4">
           <FilterLabel>성별</FilterLabel>
-          <div className="-mx-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="-ml-3 flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {genderTabs.map((tab) => {
             const active = gender === tab.value;
             return (
@@ -82,7 +82,7 @@ export function LinkedFilterBar({
                 className={cn(
                   'flex h-12 shrink-0 items-center px-3 text-body whitespace-nowrap',
                   active
-                    ? 'font-extrabold text-ink underline decoration-2 underline-offset-[14px]'
+                    ? 'font-medium text-ink underline decoration-1 underline-offset-[10px]'
                     : 'font-normal text-muted-text hover:text-ink',
                 )}
               >

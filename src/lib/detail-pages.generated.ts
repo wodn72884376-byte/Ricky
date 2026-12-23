@@ -36,12 +36,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-7-8-high-waist-airlift-legging-women/06.webp",
       "w": 860,
-      "h": 1132
+      "h": 1313
     },
     {
       "src": "/images/detail-pages/alo-7-8-high-waist-airlift-legging-women/07.webp",
       "w": 860,
-      "h": 1408
+      "h": 1191
     },
     {
       "src": "/images/detail-pages/alo-7-8-high-waist-airlift-legging-women/08.webp",
@@ -66,12 +66,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-7-8-high-waist-airlift-legging-women/12.webp",
       "w": 860,
-      "h": 1116
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/alo-7-8-high-waist-airlift-legging-women/13.webp",
       "w": 860,
-      "h": 1025
+      "h": 1023
     }
   ],
   "alo-accolade-1-4-zip-pullover-women": [
@@ -103,12 +103,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-accolade-1-4-zip-pullover-women/06.webp",
       "w": 860,
-      "h": 1367
+      "h": 1263
     },
     {
       "src": "/images/detail-pages/alo-accolade-1-4-zip-pullover-women/07.webp",
       "w": 860,
-      "h": 1053
+      "h": 1277
     },
     {
       "src": "/images/detail-pages/alo-accolade-1-4-zip-pullover-women/08.webp",
@@ -118,7 +118,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-accolade-1-4-zip-pullover-women/09.webp",
       "w": 860,
-      "h": 1134
+      "h": 1132
     },
     {
       "src": "/images/detail-pages/alo-accolade-1-4-zip-pullover-women/10.webp",
@@ -133,12 +133,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-accolade-1-4-zip-pullover-women/12.webp",
       "w": 860,
-      "h": 1362
+      "h": 1469
     },
     {
       "src": "/images/detail-pages/alo-accolade-1-4-zip-pullover-women/13.webp",
       "w": 860,
-      "h": 1174
+      "h": 1231
     }
   ],
   "alo-accolade-crew-neck-pullover-women": [
@@ -170,12 +170,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-accolade-crew-neck-pullover-women/06.webp",
       "w": 860,
-      "h": 1469
+      "h": 1313
     },
     {
       "src": "/images/detail-pages/alo-accolade-crew-neck-pullover-women/07.webp",
       "w": 860,
-      "h": 1062
+      "h": 1234
     },
     {
       "src": "/images/detail-pages/alo-accolade-crew-neck-pullover-women/08.webp",
@@ -200,12 +200,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-accolade-crew-neck-pullover-women/12.webp",
       "w": 860,
-      "h": 1157
+      "h": 1227
     },
     {
       "src": "/images/detail-pages/alo-accolade-crew-neck-pullover-women/13.webp",
       "w": 860,
-      "h": 1023
+      "h": 1025
     }
   ],
   "alo-accolade-full-zip-hoodie-women": [
@@ -237,32 +237,37 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-accolade-full-zip-hoodie-women/06.webp",
       "w": 860,
-      "h": 1367
+      "h": 1263
     },
     {
       "src": "/images/detail-pages/alo-accolade-full-zip-hoodie-women/07.webp",
       "w": 860,
-      "h": 1494
+      "h": 1175
     },
     {
       "src": "/images/detail-pages/alo-accolade-full-zip-hoodie-women/08.webp",
       "w": 860,
-      "h": 1471
+      "h": 1077
     },
     {
       "src": "/images/detail-pages/alo-accolade-full-zip-hoodie-women/09.webp",
       "w": 860,
-      "h": 1331
+      "h": 1476
     },
     {
       "src": "/images/detail-pages/alo-accolade-full-zip-hoodie-women/10.webp",
       "w": 860,
-      "h": 1362
+      "h": 1319
     },
     {
       "src": "/images/detail-pages/alo-accolade-full-zip-hoodie-women/11.webp",
       "w": 860,
-      "h": 1175
+      "h": 1096
+    },
+    {
+      "src": "/images/detail-pages/alo-accolade-full-zip-hoodie-women/12.webp",
+      "w": 860,
+      "h": 1025
     }
   ],
   "alo-accolade-straight-leg-sweatpant-women": [
@@ -294,37 +299,37 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-accolade-straight-leg-sweatpant-women/06.webp",
       "w": 860,
-      "h": 1417
+      "h": 1313
     },
     {
       "src": "/images/detail-pages/alo-accolade-straight-leg-sweatpant-women/07.webp",
       "w": 860,
-      "h": 1494
+      "h": 1175
     },
     {
       "src": "/images/detail-pages/alo-accolade-straight-leg-sweatpant-women/08.webp",
       "w": 860,
-      "h": 1473
+      "h": 1077
     },
     {
       "src": "/images/detail-pages/alo-accolade-straight-leg-sweatpant-women/09.webp",
       "w": 860,
-      "h": 1182
+      "h": 1478
     },
     {
       "src": "/images/detail-pages/alo-accolade-straight-leg-sweatpant-women/10.webp",
       "w": 860,
-      "h": 1319
+      "h": 1329
     },
     {
       "src": "/images/detail-pages/alo-accolade-straight-leg-sweatpant-women/11.webp",
       "w": 860,
-      "h": 933
+      "h": 1378
     },
     {
       "src": "/images/detail-pages/alo-accolade-straight-leg-sweatpant-women/12.webp",
       "w": 860,
-      "h": 1023
+      "h": 1455
     }
   ],
   "alo-airbrush-corset-full-zip-jacket-women": [
@@ -356,12 +361,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-airbrush-corset-full-zip-jacket-women/06.webp",
       "w": 860,
-      "h": 1417
+      "h": 1209
     },
     {
       "src": "/images/detail-pages/alo-airbrush-corset-full-zip-jacket-women/07.webp",
       "w": 860,
-      "h": 967
+      "h": 1191
     },
     {
       "src": "/images/detail-pages/alo-airbrush-corset-full-zip-jacket-women/08.webp",
@@ -386,12 +391,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-airbrush-corset-full-zip-jacket-women/12.webp",
       "w": 860,
-      "h": 1197
+      "h": 1268
     },
     {
       "src": "/images/detail-pages/alo-airbrush-corset-full-zip-jacket-women/13.webp",
       "w": 860,
-      "h": 1025
+      "h": 1023
     }
   ],
   "alo-airlift-intrigue-bra-women": [
@@ -423,12 +428,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-airlift-intrigue-bra-women/06.webp",
       "w": 860,
-      "h": 1134
+      "h": 1263
     },
     {
       "src": "/images/detail-pages/alo-airlift-intrigue-bra-women/07.webp",
       "w": 860,
-      "h": 1397
+      "h": 1233
     },
     {
       "src": "/images/detail-pages/alo-airlift-intrigue-bra-women/08.webp",
@@ -453,12 +458,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-airlift-intrigue-bra-women/12.webp",
       "w": 860,
-      "h": 1157
+      "h": 1229
     },
     {
       "src": "/images/detail-pages/alo-airlift-intrigue-bra-women/13.webp",
       "w": 860,
-      "h": 1025
+      "h": 1023
     }
   ],
   "alo-alo-softsculpt-7-8-define-legging-women": [
@@ -490,45 +495,40 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-7-8-define-legging-women/06.webp",
       "w": 860,
-      "h": 1132
+      "h": 1313
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-7-8-define-legging-women/07.webp",
       "w": 860,
-      "h": 643
+      "h": 1338
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-7-8-define-legging-women/08.webp",
       "w": 860,
-      "h": 964
+      "h": 1344
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-7-8-define-legging-women/09.webp",
       "w": 860,
-      "h": 1344
+      "h": 1471
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-7-8-define-legging-women/10.webp",
       "w": 860,
-      "h": 1471
+      "h": 1184
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-7-8-define-legging-women/11.webp",
       "w": 860,
-      "h": 1184
+      "h": 1319
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-7-8-define-legging-women/12.webp",
       "w": 860,
-      "h": 1319
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-7-8-define-legging-women/13.webp",
-      "w": 860,
-      "h": 1116
-    },
-    {
-      "src": "/images/detail-pages/alo-alo-softsculpt-7-8-define-legging-women/14.webp",
       "w": 860,
       "h": 1025
     }
@@ -562,12 +562,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women/06.webp",
       "w": 860,
-      "h": 1134
+      "h": 1211
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women/07.webp",
       "w": 860,
-      "h": 1397
+      "h": 1233
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women/08.webp",
@@ -577,12 +577,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women/09.webp",
       "w": 860,
-      "h": 1473
+      "h": 1471
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women/10.webp",
       "w": 860,
-      "h": 1182
+      "h": 1184
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women/11.webp",
@@ -592,12 +592,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women/12.webp",
       "w": 860,
-      "h": 1025
+      "h": 1096
     },
     {
       "src": "/images/detail-pages/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women/13.webp",
       "w": 860,
-      "h": 1025
+      "h": 1023
     }
   ],
   "alo-alosoft-1-2-zip-rapid-pullover-women": [
@@ -629,12 +629,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-alosoft-1-2-zip-rapid-pullover-women/06.webp",
       "w": 860,
-      "h": 1417
+      "h": 1209
     },
     {
       "src": "/images/detail-pages/alo-alosoft-1-2-zip-rapid-pullover-women/07.webp",
       "w": 860,
-      "h": 1021
+      "h": 1193
     },
     {
       "src": "/images/detail-pages/alo-alosoft-1-2-zip-rapid-pullover-women/08.webp",
@@ -654,12 +654,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-alosoft-1-2-zip-rapid-pullover-women/11.webp",
       "w": 860,
-      "h": 1025
+      "h": 1096
     },
     {
       "src": "/images/detail-pages/alo-alosoft-1-2-zip-rapid-pullover-women/12.webp",
       "w": 860,
-      "h": 1025
+      "h": 1023
     }
   ],
   "alo-altitude-full-zip-jacket-women": [
@@ -691,12 +691,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-altitude-full-zip-jacket-women/06.webp",
       "w": 860,
-      "h": 1419
+      "h": 1211
     },
     {
       "src": "/images/detail-pages/alo-altitude-full-zip-jacket-women/07.webp",
       "w": 860,
-      "h": 967
+      "h": 1139
     },
     {
       "src": "/images/detail-pages/alo-altitude-full-zip-jacket-women/08.webp",
@@ -706,7 +706,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-altitude-full-zip-jacket-women/09.webp",
       "w": 860,
-      "h": 1473
+      "h": 1471
     },
     {
       "src": "/images/detail-pages/alo-altitude-full-zip-jacket-women/10.webp",
@@ -716,7 +716,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-altitude-full-zip-jacket-women/11.webp",
       "w": 860,
-      "h": 1116
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/alo-altitude-full-zip-jacket-women/12.webp",
@@ -753,12 +753,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-altitude-high-waist-wide-leg-pant-regular-women/06.webp",
       "w": 860,
-      "h": 1469
+      "h": 1209
     },
     {
       "src": "/images/detail-pages/alo-altitude-high-waist-wide-leg-pant-regular-women/07.webp",
       "w": 860,
-      "h": 1021
+      "h": 1243
     },
     {
       "src": "/images/detail-pages/alo-altitude-high-waist-wide-leg-pant-regular-women/08.webp",
@@ -768,7 +768,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-altitude-high-waist-wide-leg-pant-regular-women/09.webp",
       "w": 860,
-      "h": 1467
+      "h": 1469
     },
     {
       "src": "/images/detail-pages/alo-altitude-high-waist-wide-leg-pant-regular-women/10.webp",
@@ -778,19 +778,19 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/alo-altitude-high-waist-wide-leg-pant-regular-women/11.webp",
       "w": 860,
-      "h": 1116
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/alo-altitude-high-waist-wide-leg-pant-regular-women/12.webp",
       "w": 860,
-      "h": 1025
+      "h": 1023
     }
   ],
   "arcteryx-alpha-sl-jacket-men": [
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/01.webp",
       "w": 860,
-      "h": 713
+      "h": 663
     },
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/02.webp",
@@ -815,12 +815,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/06.webp",
       "w": 860,
-      "h": 1408
+      "h": 1356
     },
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/07.webp",
       "w": 860,
-      "h": 1442
+      "h": 1381
     },
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/08.webp",
@@ -830,7 +830,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/09.webp",
       "w": 860,
-      "h": 1394
+      "h": 1396
     },
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/10.webp",
@@ -845,24 +845,24 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/12.webp",
       "w": 860,
-      "h": 998
+      "h": 996
     },
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/13.webp",
       "w": 860,
-      "h": 1432
+      "h": 1315
     },
     {
       "src": "/images/detail-pages/arcteryx-alpha-sl-jacket-men/14.webp",
       "w": 860,
-      "h": 1175
+      "h": 1231
     }
   ],
   "arcteryx-altira-cropped-jacket-women": [
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/01.webp",
       "w": 860,
-      "h": 713
+      "h": 663
     },
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/02.webp",
@@ -887,54 +887,59 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/06.webp",
       "w": 860,
-      "h": 1485
+      "h": 1313
     },
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/07.webp",
       "w": 860,
-      "h": 1310
+      "h": 761
     },
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/08.webp",
       "w": 860,
-      "h": 1317
+      "h": 1389
     },
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/09.webp",
       "w": 860,
-      "h": 1394
+      "h": 769
     },
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/10.webp",
       "w": 860,
-      "h": 640
+      "h": 1394
     },
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/11.webp",
       "w": 860,
-      "h": 1473
+      "h": 638
     },
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/12.webp",
       "w": 860,
-      "h": 1320
+      "h": 1473
     },
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/13.webp",
       "w": 860,
-      "h": 1390
+      "h": 1320
     },
     {
       "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/14.webp",
       "w": 860,
-      "h": 1175
+      "h": 1482
+    },
+    {
+      "src": "/images/detail-pages/arcteryx-altira-cropped-jacket-women/15.webp",
+      "w": 860,
+      "h": 1023
     }
   ],
   "arcteryx-atom-hoody-women": [
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/01.webp",
       "w": 860,
-      "h": 713
+      "h": 663
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/02.webp",
@@ -959,27 +964,27 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/06.webp",
       "w": 860,
-      "h": 1467
+      "h": 1363
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/07.webp",
       "w": 860,
-      "h": 1471
+      "h": 1346
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/08.webp",
       "w": 860,
-      "h": 982
+      "h": 1150
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/09.webp",
       "w": 860,
-      "h": 1492
+      "h": 1491
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/10.webp",
       "w": 860,
-      "h": 1179
+      "h": 1181
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/11.webp",
@@ -1004,14 +1009,14 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-atom-hoody-women/15.webp",
       "w": 860,
-      "h": 1292
+      "h": 1231
     }
   ],
   "arcteryx-atom-sl-hoody-women": [
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/01.webp",
       "w": 860,
-      "h": 713
+      "h": 663
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/02.webp",
@@ -1031,59 +1036,64 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/05.webp",
       "w": 860,
-      "h": 674
+      "h": 675
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/06.webp",
       "w": 860,
-      "h": 1469
+      "h": 1313
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/07.webp",
       "w": 860,
-      "h": 1410
+      "h": 1292
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/08.webp",
       "w": 860,
-      "h": 1358
+      "h": 928
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/09.webp",
       "w": 860,
-      "h": 1394
+      "h": 641
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/10.webp",
       "w": 860,
-      "h": 638
+      "h": 1394
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/11.webp",
       "w": 860,
-      "h": 1473
+      "h": 638
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/12.webp",
       "w": 860,
-      "h": 1206
+      "h": 1473
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/13.webp",
       "w": 860,
-      "h": 1394
+      "h": 1206
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/14.webp",
       "w": 860,
-      "h": 1292
+      "h": 1394
+    },
+    {
+      "src": "/images/detail-pages/arcteryx-atom-sl-hoody-women/15.webp",
+      "w": 860,
+      "h": 1231
     }
   ],
   "arcteryx-atom-sv-hoody-women": [
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/01.webp",
       "w": 860,
-      "h": 713
+      "h": 663
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/02.webp",
@@ -1108,47 +1118,42 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/06.webp",
       "w": 860,
-      "h": 1132
+      "h": 1261
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/07.webp",
       "w": 860,
-      "h": 666
+      "h": 1066
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/08.webp",
       "w": 860,
-      "h": 1186
+      "h": 1347
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/09.webp",
       "w": 860,
-      "h": 1394
+      "h": 1179
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/10.webp",
       "w": 860,
-      "h": 638
+      "h": 1473
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/11.webp",
       "w": 860,
-      "h": 1475
+      "h": 1206
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/12.webp",
       "w": 860,
-      "h": 1204
+      "h": 1433
     },
     {
       "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/13.webp",
       "w": 860,
-      "h": 1435
-    },
-    {
-      "src": "/images/detail-pages/arcteryx-atom-sv-hoody-women/14.webp",
-      "w": 860,
-      "h": 1292
+      "h": 1231
     }
   ],
   "arcteryx-clarkia-ar-insulated-hoody-women": [
@@ -1180,22 +1185,22 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-clarkia-ar-insulated-hoody-women/06.webp",
       "w": 860,
-      "h": 1134
+      "h": 1261
     },
     {
       "src": "/images/detail-pages/arcteryx-clarkia-ar-insulated-hoody-women/07.webp",
       "w": 860,
-      "h": 1378
+      "h": 1435
     },
     {
       "src": "/images/detail-pages/arcteryx-clarkia-ar-insulated-hoody-women/08.webp",
       "w": 860,
-      "h": 1118
+      "h": 948
     },
     {
       "src": "/images/detail-pages/arcteryx-clarkia-ar-insulated-hoody-women/09.webp",
       "w": 860,
-      "h": 1444
+      "h": 1446
     },
     {
       "src": "/images/detail-pages/arcteryx-clarkia-ar-insulated-hoody-women/10.webp",
@@ -1215,12 +1220,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-clarkia-ar-insulated-hoody-women/13.webp",
       "w": 860,
-      "h": 1432
+      "h": 1313
     },
     {
       "src": "/images/detail-pages/arcteryx-clarkia-ar-insulated-hoody-women/14.webp",
       "w": 860,
-      "h": 1174
+      "h": 1231
     }
   ],
   "arcteryx-gamma-hoody-women": [
@@ -1252,27 +1257,27 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-gamma-hoody-women/06.webp",
       "w": 860,
-      "h": 1132
+      "h": 1313
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-hoody-women/07.webp",
       "w": 860,
-      "h": 718
+      "h": 1457
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-hoody-women/08.webp",
       "w": 860,
-      "h": 1306
+      "h": 640
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-hoody-women/09.webp",
       "w": 860,
-      "h": 1270
+      "h": 1446
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-hoody-women/10.webp",
       "w": 860,
-      "h": 1179
+      "h": 638
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-hoody-women/11.webp",
@@ -1292,19 +1297,19 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-gamma-hoody-women/14.webp",
       "w": 860,
-      "h": 1392
+      "h": 1482
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-hoody-women/15.webp",
       "w": 860,
-      "h": 1174
+      "h": 1023
     }
   ],
   "arcteryx-gamma-mx-hoody-women": [
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/01.webp",
       "w": 860,
-      "h": 713
+      "h": 663
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/02.webp",
@@ -1329,22 +1334,22 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/06.webp",
       "w": 860,
-      "h": 1123
+      "h": 1304
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/07.webp",
       "w": 860,
-      "h": 1453
+      "h": 1500
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/08.webp",
       "w": 860,
-      "h": 1466
+      "h": 1252
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/09.webp",
       "w": 860,
-      "h": 1444
+      "h": 1446
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/10.webp",
@@ -1364,24 +1369,24 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/13.webp",
       "w": 860,
-      "h": 998
+      "h": 996
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/14.webp",
       "w": 860,
-      "h": 1430
+      "h": 1315
     },
     {
       "src": "/images/detail-pages/arcteryx-gamma-mx-hoody-women/15.webp",
       "w": 860,
-      "h": 1175
+      "h": 1231
     }
   ],
   "arcteryx-kyanite-jacket-women": [
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/01.webp",
       "w": 860,
-      "h": 713
+      "h": 663
     },
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/02.webp",
@@ -1401,42 +1406,52 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/05.webp",
       "w": 860,
-      "h": 1131
+      "h": 675
     },
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/06.webp",
       "w": 860,
-      "h": 1344
+      "h": 1261
     },
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/07.webp",
       "w": 860,
-      "h": 638
+      "h": 1243
     },
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/08.webp",
       "w": 860,
-      "h": 1476
+      "h": 1394
     },
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/09.webp",
       "w": 860,
-      "h": 738
+      "h": 638
     },
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/10.webp",
       "w": 860,
-      "h": 1055
+      "h": 1478
     },
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/11.webp",
       "w": 860,
-      "h": 1351
+      "h": 738
     },
     {
       "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/12.webp",
       "w": 860,
-      "h": 1175
+      "h": 1055
+    },
+    {
+      "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/13.webp",
+      "w": 860,
+      "h": 1440
+    },
+    {
+      "src": "/images/detail-pages/arcteryx-kyanite-jacket-women/14.webp",
+      "w": 860,
+      "h": 1023
     }
   ],
   "arcteryx-naya-cropped-jacket-women": [
@@ -1468,49 +1483,54 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-naya-cropped-jacket-women/06.webp",
       "w": 860,
-      "h": 1417
+      "h": 1313
     },
     {
       "src": "/images/detail-pages/arcteryx-naya-cropped-jacket-women/07.webp",
       "w": 860,
-      "h": 1455
+      "h": 1340
     },
     {
       "src": "/images/detail-pages/arcteryx-naya-cropped-jacket-women/08.webp",
       "w": 860,
-      "h": 1337
+      "h": 821
     },
     {
       "src": "/images/detail-pages/arcteryx-naya-cropped-jacket-women/09.webp",
       "w": 860,
-      "h": 1179
+      "h": 1396
     },
     {
       "src": "/images/detail-pages/arcteryx-naya-cropped-jacket-women/10.webp",
       "w": 860,
-      "h": 1376
+      "h": 638
     },
     {
       "src": "/images/detail-pages/arcteryx-naya-cropped-jacket-women/11.webp",
       "w": 860,
-      "h": 1263
+      "h": 1376
     },
     {
       "src": "/images/detail-pages/arcteryx-naya-cropped-jacket-women/12.webp",
       "w": 860,
-      "h": 1432
+      "h": 1263
     },
     {
       "src": "/images/detail-pages/arcteryx-naya-cropped-jacket-women/13.webp",
       "w": 860,
-      "h": 1175
+      "h": 1313
+    },
+    {
+      "src": "/images/detail-pages/arcteryx-naya-cropped-jacket-women/14.webp",
+      "w": 860,
+      "h": 1231
     }
   ],
   "arcteryx-squamish-hoody-women": [
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/01.webp",
       "w": 860,
-      "h": 713
+      "h": 663
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/02.webp",
@@ -1530,57 +1550,52 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/05.webp",
       "w": 860,
-      "h": 674
+      "h": 675
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/06.webp",
       "w": 860,
-      "h": 1134
+      "h": 1261
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/07.webp",
       "w": 860,
-      "h": 718
+      "h": 1338
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/08.webp",
       "w": 860,
-      "h": 1494
+      "h": 1308
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/09.webp",
       "w": 860,
-      "h": 675
+      "h": 1394
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/10.webp",
       "w": 860,
-      "h": 1394
+      "h": 638
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/11.webp",
       "w": 860,
-      "h": 638
+      "h": 1475
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/12.webp",
       "w": 860,
-      "h": 1473
+      "h": 1147
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/13.webp",
       "w": 860,
-      "h": 1148
+      "h": 1440
     },
     {
       "src": "/images/detail-pages/arcteryx-squamish-hoody-women/14.webp",
       "w": 860,
-      "h": 1351
-    },
-    {
-      "src": "/images/detail-pages/arcteryx-squamish-hoody-women/15.webp",
-      "w": 860,
-      "h": 1175
+      "h": 1025
     }
   ],
   "arcteryx-thorium-jacket-women": [
@@ -1607,42 +1622,52 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/arcteryx-thorium-jacket-women/05.webp",
       "w": 860,
-      "h": 1432
+      "h": 675
     },
     {
       "src": "/images/detail-pages/arcteryx-thorium-jacket-women/06.webp",
       "w": 860,
-      "h": 1369
+      "h": 1252
     },
     {
       "src": "/images/detail-pages/arcteryx-thorium-jacket-women/07.webp",
       "w": 860,
-      "h": 1396
+      "h": 1428
     },
     {
       "src": "/images/detail-pages/arcteryx-thorium-jacket-women/08.webp",
       "w": 860,
-      "h": 638
+      "h": 1254
     },
     {
       "src": "/images/detail-pages/arcteryx-thorium-jacket-women/09.webp",
       "w": 860,
-      "h": 1473
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/arcteryx-thorium-jacket-women/10.webp",
       "w": 860,
-      "h": 1206
+      "h": 1179
     },
     {
       "src": "/images/detail-pages/arcteryx-thorium-jacket-women/11.webp",
       "w": 860,
-      "h": 1433
+      "h": 1475
     },
     {
       "src": "/images/detail-pages/arcteryx-thorium-jacket-women/12.webp",
       "w": 860,
-      "h": 1292
+      "h": 1204
+    },
+    {
+      "src": "/images/detail-pages/arcteryx-thorium-jacket-women/13.webp",
+      "w": 860,
+      "h": 1435
+    },
+    {
+      "src": "/images/detail-pages/arcteryx-thorium-jacket-women/14.webp",
+      "w": 860,
+      "h": 1231
     }
   ],
   "canada-goose-aethera-jacket-women": [
@@ -1674,12 +1699,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-aethera-jacket-women/06.webp",
       "w": 860,
-      "h": 1466
+      "h": 1263
     },
     {
       "src": "/images/detail-pages/canada-goose-aethera-jacket-women/07.webp",
       "w": 860,
-      "h": 975
+      "h": 1245
     },
     {
       "src": "/images/detail-pages/canada-goose-aethera-jacket-women/08.webp",
@@ -1699,12 +1724,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-aethera-jacket-women/11.webp",
       "w": 860,
-      "h": 1417
+      "h": 1457
     },
     {
       "src": "/images/detail-pages/canada-goose-aethera-jacket-women/12.webp",
       "w": 860,
-      "h": 1476
+      "h": 1415
     },
     {
       "src": "/images/detail-pages/canada-goose-aethera-jacket-women/13.webp",
@@ -1741,12 +1766,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-freestyle-crew-vest-men/06.webp",
       "w": 860,
-      "h": 1408
+      "h": 1252
     },
     {
       "src": "/images/detail-pages/canada-goose-freestyle-crew-vest-men/07.webp",
       "w": 860,
-      "h": 1073
+      "h": 1245
     },
     {
       "src": "/images/detail-pages/canada-goose-freestyle-crew-vest-men/08.webp",
@@ -1766,17 +1791,17 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-freestyle-crew-vest-men/11.webp",
       "w": 860,
-      "h": 1457
+      "h": 1417
     },
     {
       "src": "/images/detail-pages/canada-goose-freestyle-crew-vest-men/12.webp",
       "w": 860,
-      "h": 1476
+      "h": 1414
     },
     {
       "src": "/images/detail-pages/canada-goose-freestyle-crew-vest-men/13.webp",
       "w": 860,
-      "h": 1139
+      "h": 1141
     }
   ],
   "canada-goose-langford-parka-men": [
@@ -1808,47 +1833,52 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-langford-parka-men/06.webp",
       "w": 860,
-      "h": 1408
+      "h": 1304
     },
     {
       "src": "/images/detail-pages/canada-goose-langford-parka-men/07.webp",
       "w": 860,
-      "h": 1335
+      "h": 856
     },
     {
       "src": "/images/detail-pages/canada-goose-langford-parka-men/08.webp",
       "w": 860,
-      "h": 1344
+      "h": 650
     },
     {
       "src": "/images/detail-pages/canada-goose-langford-parka-men/09.webp",
       "w": 860,
-      "h": 1473
+      "h": 1344
     },
     {
       "src": "/images/detail-pages/canada-goose-langford-parka-men/10.webp",
       "w": 860,
-      "h": 1182
+      "h": 1471
     },
     {
       "src": "/images/detail-pages/canada-goose-langford-parka-men/11.webp",
       "w": 860,
-      "h": 1319
+      "h": 1184
     },
     {
       "src": "/images/detail-pages/canada-goose-langford-parka-men/12.webp",
       "w": 860,
-      "h": 1290
+      "h": 1319
     },
     {
       "src": "/images/detail-pages/canada-goose-langford-parka-men/13.webp",
       "w": 860,
-      "h": 1023
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/canada-goose-langford-parka-men/14.webp",
       "w": 860,
-      "h": 1141
+      "h": 1025
+    },
+    {
+      "src": "/images/detail-pages/canada-goose-langford-parka-men/15.webp",
+      "w": 860,
+      "h": 1139
     }
   ],
   "canada-goose-montgomery-coat-women": [
@@ -1880,12 +1910,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-montgomery-coat-women/06.webp",
       "w": 860,
-      "h": 1367
+      "h": 1263
     },
     {
       "src": "/images/detail-pages/canada-goose-montgomery-coat-women/07.webp",
       "w": 860,
-      "h": 1283
+      "h": 1401
     },
     {
       "src": "/images/detail-pages/canada-goose-montgomery-coat-women/08.webp",
@@ -1895,7 +1925,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-montgomery-coat-women/09.webp",
       "w": 860,
-      "h": 1471
+      "h": 1473
     },
     {
       "src": "/images/detail-pages/canada-goose-montgomery-coat-women/10.webp",
@@ -1905,7 +1935,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-montgomery-coat-women/11.webp",
       "w": 860,
-      "h": 1329
+      "h": 1227
     },
     {
       "src": "/images/detail-pages/canada-goose-montgomery-coat-women/12.webp",
@@ -1947,12 +1977,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-montgomery-jacket-women/06.webp",
       "w": 860,
-      "h": 1367
+      "h": 1263
     },
     {
       "src": "/images/detail-pages/canada-goose-montgomery-jacket-women/07.webp",
       "w": 860,
-      "h": 1283
+      "h": 1401
     },
     {
       "src": "/images/detail-pages/canada-goose-montgomery-jacket-women/08.webp",
@@ -1962,7 +1992,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-montgomery-jacket-women/09.webp",
       "w": 860,
-      "h": 1471
+      "h": 1473
     },
     {
       "src": "/images/detail-pages/canada-goose-montgomery-jacket-women/10.webp",
@@ -1972,12 +2002,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-montgomery-jacket-women/11.webp",
       "w": 860,
-      "h": 1457
+      "h": 1417
     },
     {
       "src": "/images/detail-pages/canada-goose-montgomery-jacket-women/12.webp",
       "w": 860,
-      "h": 1476
+      "h": 1414
     },
     {
       "src": "/images/detail-pages/canada-goose-montgomery-jacket-women/13.webp",
@@ -2014,12 +2044,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-mystique-parka-women/06.webp",
       "w": 860,
-      "h": 1363
+      "h": 1261
     },
     {
       "src": "/images/detail-pages/canada-goose-mystique-parka-women/07.webp",
       "w": 860,
-      "h": 1283
+      "h": 1401
     },
     {
       "src": "/images/detail-pages/canada-goose-mystique-parka-women/08.webp",
@@ -2034,12 +2064,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-mystique-parka-women/10.webp",
       "w": 860,
-      "h": 731
+      "h": 729
     },
     {
       "src": "/images/detail-pages/canada-goose-mystique-parka-women/11.webp",
       "w": 860,
-      "h": 1288
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/canada-goose-mystique-parka-women/12.webp",
@@ -2081,45 +2111,50 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-shelburne-parka-women/06.webp",
       "w": 860,
-      "h": 1356
+      "h": 1304
     },
     {
       "src": "/images/detail-pages/canada-goose-shelburne-parka-women/07.webp",
       "w": 860,
-      "h": 1387
+      "h": 804
     },
     {
       "src": "/images/detail-pages/canada-goose-shelburne-parka-women/08.webp",
       "w": 860,
-      "h": 1446
+      "h": 702
     },
     {
       "src": "/images/detail-pages/canada-goose-shelburne-parka-women/09.webp",
       "w": 860,
-      "h": 1179
+      "h": 1446
     },
     {
       "src": "/images/detail-pages/canada-goose-shelburne-parka-women/10.webp",
       "w": 860,
-      "h": 1476
+      "h": 1179
     },
     {
       "src": "/images/detail-pages/canada-goose-shelburne-parka-women/11.webp",
       "w": 860,
-      "h": 1396
+      "h": 1476
     },
     {
       "src": "/images/detail-pages/canada-goose-shelburne-parka-women/12.webp",
       "w": 860,
-      "h": 1290
+      "h": 1396
     },
     {
       "src": "/images/detail-pages/canada-goose-shelburne-parka-women/13.webp",
       "w": 860,
-      "h": 1023
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/canada-goose-shelburne-parka-women/14.webp",
+      "w": 860,
+      "h": 1023
+    },
+    {
+      "src": "/images/detail-pages/canada-goose-shelburne-parka-women/15.webp",
       "w": 860,
       "h": 1139
     }
@@ -2153,12 +2188,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-simcoe-zip-up-fleece-jacket-women/06.webp",
       "w": 860,
-      "h": 1408
+      "h": 1252
     },
     {
       "src": "/images/detail-pages/canada-goose-simcoe-zip-up-fleece-jacket-women/07.webp",
       "w": 860,
-      "h": 1061
+      "h": 1233
     },
     {
       "src": "/images/detail-pages/canada-goose-simcoe-zip-up-fleece-jacket-women/08.webp",
@@ -2173,12 +2208,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-simcoe-zip-up-fleece-jacket-women/10.webp",
       "w": 860,
-      "h": 731
+      "h": 729
     },
     {
       "src": "/images/detail-pages/canada-goose-simcoe-zip-up-fleece-jacket-women/11.webp",
       "w": 860,
-      "h": 1249
+      "h": 1190
     },
     {
       "src": "/images/detail-pages/canada-goose-simcoe-zip-up-fleece-jacket-women/12.webp",
@@ -2188,7 +2223,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/canada-goose-simcoe-zip-up-fleece-jacket-women/13.webp",
       "w": 860,
-      "h": 1141
+      "h": 1139
     }
   ],
   "lululemon-big-cozy-half-zip-women": [
@@ -2235,7 +2270,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-big-cozy-half-zip-women/09.webp",
       "w": 860,
-      "h": 1209
+      "h": 1268
     },
     {
       "src": "/images/detail-pages/lululemon-big-cozy-half-zip-women/10.webp",
@@ -2272,7 +2307,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-cross-chill-performance-jacket-women/06.webp",
       "w": 860,
-      "h": 967
+      "h": 914
     },
     {
       "src": "/images/detail-pages/lululemon-cross-chill-performance-jacket-women/07.webp",
@@ -2282,7 +2317,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-cross-chill-performance-jacket-women/08.webp",
       "w": 860,
-      "h": 1471
+      "h": 1473
     },
     {
       "src": "/images/detail-pages/lululemon-cross-chill-performance-jacket-women/09.webp",
@@ -2292,12 +2327,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-cross-chill-performance-jacket-women/10.webp",
       "w": 860,
-      "h": 1417
+      "h": 1496
     },
     {
       "src": "/images/detail-pages/lululemon-cross-chill-performance-jacket-women/11.webp",
       "w": 860,
-      "h": 1476
+      "h": 1415
     }
   ],
   "lululemon-dance-studio-mid-rise-pant-regular": [
@@ -2324,7 +2359,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-dance-studio-mid-rise-pant-regular/05.webp",
       "w": 860,
-      "h": 1380
+      "h": 1274
     },
     {
       "src": "/images/detail-pages/lululemon-dance-studio-mid-rise-pant-regular/06.webp",
@@ -2334,7 +2369,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-dance-studio-mid-rise-pant-regular/07.webp",
       "w": 860,
-      "h": 1471
+      "h": 1473
     },
     {
       "src": "/images/detail-pages/lululemon-dance-studio-mid-rise-pant-regular/08.webp",
@@ -2344,17 +2379,17 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-dance-studio-mid-rise-pant-regular/09.webp",
       "w": 860,
-      "h": 1396
+      "h": 1394
     },
     {
       "src": "/images/detail-pages/lululemon-dance-studio-mid-rise-pant-regular/10.webp",
       "w": 860,
-      "h": 1209
+      "h": 1268
     },
     {
       "src": "/images/detail-pages/lululemon-dance-studio-mid-rise-pant-regular/11.webp",
       "w": 860,
-      "h": 1023
+      "h": 1025
     }
   ],
   "lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone": [
@@ -2406,12 +2441,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone/10.webp",
       "w": 860,
-      "h": 1249
+      "h": 1268
     },
     {
       "src": "/images/detail-pages/lululemon-daydrift-low-rise-extra-wide-leg-trouser-regular-herringbone/11.webp",
       "w": 860,
-      "h": 1025
+      "h": 1023
     }
   ],
   "lululemon-define-cropped-hooded-jacket-nulu": [
@@ -2473,12 +2508,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-define-cropped-hooded-jacket-nulu/12.webp",
       "w": 860,
-      "h": 1209
+      "h": 1227
     },
     {
       "src": "/images/detail-pages/lululemon-define-cropped-hooded-jacket-nulu/13.webp",
       "w": 860,
-      "h": 1023
+      "h": 1025
     }
   ],
   "lululemon-define-cropped-jacket-nulu": [
@@ -2535,12 +2570,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-define-cropped-jacket-nulu/11.webp",
       "w": 860,
-      "h": 1209
+      "h": 1227
     },
     {
       "src": "/images/detail-pages/lululemon-define-cropped-jacket-nulu/12.webp",
       "w": 860,
-      "h": 1023
+      "h": 1025
     }
   ],
   "lululemon-define-jacket-nulu": [
@@ -2602,7 +2637,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-define-jacket-nulu/12.webp",
       "w": 860,
-      "h": 1208
+      "h": 1227
     },
     {
       "src": "/images/detail-pages/lululemon-define-jacket-nulu/13.webp",
@@ -2659,12 +2694,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-groove-nulu-high-rise-flared-pant-regular/10.webp",
       "w": 860,
-      "h": 1208
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/lululemon-groove-nulu-high-rise-flared-pant-regular/11.webp",
       "w": 860,
-      "h": 1025
+      "h": 1023
     }
   ],
   "lululemon-hold-tight-hooded-half-zip": [
@@ -2711,7 +2746,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-hold-tight-hooded-half-zip/09.webp",
       "w": 860,
-      "h": 1209
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/lululemon-hold-tight-hooded-half-zip/10.webp",
@@ -2773,12 +2808,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-lululemon-align-no-line-high-rise-short-6/11.webp",
       "w": 860,
-      "h": 1209
+      "h": 1227
     },
     {
       "src": "/images/detail-pages/lululemon-lululemon-align-no-line-high-rise-short-6/12.webp",
       "w": 860,
-      "h": 1023
+      "h": 1025
     }
   ],
   "lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve": [
@@ -2830,7 +2865,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve/10.webp",
       "w": 860,
-      "h": 1208
+      "h": 1227
     },
     {
       "src": "/images/detail-pages/lululemon-lululemon-energy-bra-medium-support-b-d-cups-evolve/11.webp",
@@ -2882,12 +2917,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-polartec-200-series-fleece-half-zip/09.webp",
       "w": 860,
-      "h": 1430
+      "h": 1417
     },
     {
       "src": "/images/detail-pages/lululemon-polartec-200-series-fleece-half-zip/10.webp",
       "w": 860,
-      "h": 1383
+      "h": 1415
     }
   ],
   "lululemon-scuba-cropped-funnel-neck-half-zip-waffle": [
@@ -2934,12 +2969,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-scuba-cropped-funnel-neck-half-zip-waffle/09.webp",
       "w": 860,
-      "h": 1428
+      "h": 1417
     },
     {
       "src": "/images/detail-pages/lululemon-scuba-cropped-funnel-neck-half-zip-waffle/10.webp",
       "w": 860,
-      "h": 1385
+      "h": 1415
     }
   ],
   "lululemon-scuba-evolve-oversized-jogger-regular": [
@@ -2996,12 +3031,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-scuba-evolve-oversized-jogger-regular/11.webp",
       "w": 860,
-      "h": 1209
+      "h": 1227
     },
     {
       "src": "/images/detail-pages/lululemon-scuba-evolve-oversized-jogger-regular/12.webp",
       "w": 860,
-      "h": 1023
+      "h": 1025
     }
   ],
   "lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length": [
@@ -3053,7 +3088,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length/10.webp",
       "w": 860,
-      "h": 1249
+      "h": 1227
     },
     {
       "src": "/images/detail-pages/lululemon-swiftly-tech-racerback-tank-top-2-0-waist-length/11.webp",
@@ -3110,12 +3145,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-wunder-puff-oversized-jacket/10.webp",
       "w": 860,
-      "h": 1249
+      "h": 1347
     },
     {
       "src": "/images/detail-pages/lululemon-wunder-puff-oversized-jacket/11.webp",
       "w": 860,
-      "h": 1023
+      "h": 1025
     }
   ],
   "lululemon-wunder-train-high-rise-tight-with-pockets-28": [
@@ -3177,7 +3212,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/lululemon-wunder-train-high-rise-tight-with-pockets-28/12.webp",
       "w": 860,
-      "h": 1209
+      "h": 1268
     },
     {
       "src": "/images/detail-pages/lululemon-wunder-train-high-rise-tight-with-pockets-28/13.webp",
@@ -3239,12 +3274,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/polo-cable-knit-cotton-crewneck-cardigan-women/11.webp",
       "w": 860,
-      "h": 1157
+      "h": 1095
     },
     {
       "src": "/images/detail-pages/polo-cable-knit-cotton-crewneck-cardigan-women/12.webp",
       "w": 860,
-      "h": 1023
+      "h": 1025
     }
   ],
   "polo-cable-knit-cotton-crewneck-sweater-women": [
@@ -3301,7 +3336,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/polo-cable-knit-cotton-crewneck-sweater-women/11.webp",
       "w": 860,
-      "h": 1249
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/polo-cable-knit-cotton-crewneck-sweater-women/12.webp",
@@ -3358,12 +3393,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/polo-cable-knit-cotton-quarter-zip-sweater-women/10.webp",
       "w": 860,
-      "h": 1249
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/polo-cable-knit-cotton-quarter-zip-sweater-women/11.webp",
       "w": 860,
-      "h": 1025
+      "h": 1023
     }
   ],
   "polo-cable-knit-wool-cashmere-cardigan-women": [
@@ -3430,7 +3465,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/polo-cable-knit-wool-cashmere-cardigan-women/13.webp",
       "w": 860,
-      "h": 1249
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/polo-cable-knit-wool-cashmere-cardigan-women/14.webp",
@@ -3487,7 +3522,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/polo-cable-knit-wool-cashmere-polo-sweater-women/10.webp",
       "w": 860,
-      "h": 1249
+      "h": 1188
     },
     {
       "src": "/images/detail-pages/polo-cable-knit-wool-cashmere-polo-sweater-women/11.webp",
@@ -3544,7 +3579,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/polo-cable-knit-wool-cashmere-v-neck-sweater-women/10.webp",
       "w": 860,
-      "h": 1385
+      "h": 1324
     }
   ],
   "polo-cable-wool-cashmere-half-zip-sweater-women": [
@@ -3596,7 +3631,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/polo-cable-wool-cashmere-half-zip-sweater-women/10.webp",
       "w": 860,
-      "h": 1383
+      "h": 1322
     }
   ],
   "polo-polo-bear-wool-cashmere-sweater-women": [
@@ -3643,17 +3678,12 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/polo-polo-bear-wool-cashmere-sweater-women/09.webp",
       "w": 860,
-      "h": 1417
+      "h": 1376
     },
     {
       "src": "/images/detail-pages/polo-polo-bear-wool-cashmere-sweater-women/10.webp",
       "w": 860,
-      "h": 1297
-    },
-    {
-      "src": "/images/detail-pages/polo-polo-bear-wool-cashmere-sweater-women/11.webp",
-      "w": 860,
-      "h": 219
+      "h": 1455
     }
   ],
   "polo-relaxed-fit-cable-knit-sweater-jacket-men": [
@@ -3705,12 +3735,7 @@ export const DETAIL_PAGES: Record<string, DetailPageImage[]> = {
     {
       "src": "/images/detail-pages/polo-relaxed-fit-cable-knit-sweater-jacket-men/10.webp",
       "w": 860,
-      "h": 1297
-    },
-    {
-      "src": "/images/detail-pages/polo-relaxed-fit-cable-knit-sweater-jacket-men/11.webp",
-      "w": 860,
-      "h": 219
+      "h": 1455
     }
   ]
 };

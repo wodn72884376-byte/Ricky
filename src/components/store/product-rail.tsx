@@ -31,7 +31,7 @@ export function ProductRail({
     if (!rail) return;
     // 카드 한 장 + 간격만큼 민다. 화면 폭으로 밀면 카드가 잘린 채 멈춘다.
     const card = rail.querySelector('li');
-    const step = card ? card.getBoundingClientRect().width + 16 : rail.clientWidth * 0.8;
+    const step = card ? card.getBoundingClientRect().width + 12 : rail.clientWidth * 0.8;
     rail.scrollBy({ left: step * direction * 2, behavior: 'smooth' });
   }
 
@@ -39,7 +39,7 @@ export function ProductRail({
     <div className={className}>
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-editorial font-bold lg:text-headline">{title}</h2>
+          <h2 className="text-headline font-medium">{title}</h2>
           {description && <p className="mt-1 text-body text-muted-text">{description}</p>}
         </div>
 
@@ -60,12 +60,12 @@ export function ProductRail({
           스냅은 유지한다 — 카드가 잘린 채 멈추지 않게 한다.
           `pb-4` 도 유지: 막대가 사라져도 카드와 다음 섹션 사이 숨은 필요하다.
         */
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 scrollbar-hide"
+        className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-4 md:gap-3 scrollbar-hide"
       >
         {products.map((product) => (
           <li
             key={product.id}
-            className="w-[calc(70%-8px)] shrink-0 snap-start sm:w-[calc(50%-8px)] md:w-[calc(33.333%-11px)] lg:w-[calc(25%-12px)] xl:w-[calc(20%-13px)] 2xl:w-[calc(16.666%-14px)]"
+            className="w-[44%] shrink-0 snap-start md:w-[calc((100%-24px)/3)] lg:w-[calc((100%-36px)/4)] 2xl:w-[calc((100%-48px)/5)]"
           >
             <ProductCard {...product} />
           </li>

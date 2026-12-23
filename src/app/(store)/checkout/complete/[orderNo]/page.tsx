@@ -41,7 +41,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
     return (
       <Container as="section" className="py-20">
         <NarrowShell width="prose">
-          <h1 className="text-editorial font-bold text-ink">주문을 찾을 수 없습니다</h1>
+          <h1 className="text-editorial font-medium text-ink">주문을 찾을 수 없습니다</h1>
           <p className="mt-4 text-body text-muted-text">로그인하신 계정의 주문 내역만 확인하실 수 있습니다.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/account/orders" chevron>주문 내역 보기</ButtonLink>
@@ -86,7 +86,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
             주문번호 {order.order_no} · {formatKoDate(order.placed_at)}
           </p>
           {/* 확인 중 → 완료로 바뀌는 순간을 스크린리더에도 알린다 */}
-          <h1 role="status" className="mt-4 text-headline font-bold text-ink">
+          <h1 role="status" className="mt-4 text-headline font-medium text-ink">
             {title}
           </h1>
 
@@ -116,7 +116,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
 
           {paid && (
             <section className="mt-12">
-              <h2 className="text-label font-bold text-ink">주문 진행 안내</h2>
+              <h2 className="text-label font-semibold text-ink">주문 진행 안내</h2>
               {/* 실제 순서가 있는 과정이라 번호를 쓴다. 현재 단계만 반전 블랙 (§14 — 색이 아니라 반전) */}
               <ol className="mt-4 border-t border-outline">
                 {ORDER_FLOW.slice(0, 4).map((step, i) => {
@@ -127,14 +127,14 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
                         aria-hidden="true"
                         className={
                           current
-                            ? 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-inverted bg-ink text-meta font-bold text-paper'
+                            ? 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-inverted bg-ink text-meta font-semibold text-paper'
                             : 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-inverted border border-outline text-meta text-muted-text'
                         }
                       >
                         {i + 1}
                       </span>
                       <div className="min-w-0">
-                        <p className={current ? 'text-product font-bold text-ink' : 'text-product text-ink'}>
+                        <p className={current ? 'text-product font-semibold text-ink' : 'text-product text-ink'}>
                           {step.label}
                           {current && <span className="sr-only"> (현재 단계)</span>}
                         </p>
@@ -163,7 +163,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
         {/* ── 요약 ── */}
         <aside aria-label="주문 요약" className="flex flex-col gap-12">
           <section>
-            <h2 className="text-label font-bold text-ink">주문 상품</h2>
+            <h2 className="text-label font-semibold text-ink">주문 상품</h2>
             <ul className="mt-4 border-t border-outline">
               {(items ?? []).map((it, i) => {
                 const img = imageOf.get(it.variant_id);
@@ -178,7 +178,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
                       <span className="text-meta text-muted-text">
                         {it.option_snapshot && `${it.option_snapshot} · `}수량 {it.qty}
                       </span>
-                      <span data-numeric className="mt-auto pt-2 text-product font-bold text-ink">
+                      <span data-numeric className="mt-auto pt-2 text-product font-semibold text-ink">
                         {formatKrw(it.unit_price_krw * it.qty)}
                       </span>
                     </div>
@@ -197,8 +197,8 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
                 <dd data-numeric className="text-ink">{formatKrw(order.shipping_krw)}</dd>
               </div>
               <div className="mt-3 flex items-baseline justify-between border-t border-ink pt-4">
-                <dt className="font-bold text-ink">{paid ? '결제 금액' : '주문 금액'}</dt>
-                <dd data-numeric className="text-editorial font-bold text-ink">{formatKrw(order.total_krw)}</dd>
+                <dt className="font-semibold text-ink">{paid ? '결제 금액' : '주문 금액'}</dt>
+                <dd data-numeric className="text-editorial font-medium text-ink">{formatKrw(order.total_krw)}</dd>
               </div>
             </dl>
             <p className="mt-3 text-meta text-muted-text">
@@ -208,7 +208,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
           </section>
 
           <section>
-            <h2 className="text-label font-bold text-ink">받는 분</h2>
+            <h2 className="text-label font-semibold text-ink">받는 분</h2>
             <dl className="mt-4 flex flex-col gap-3 border-t border-outline pt-4 text-product">
               <Row label="이름">{order.receiver_name}</Row>
               <Row label="주소">

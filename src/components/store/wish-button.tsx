@@ -11,13 +11,13 @@ import { cn } from '@/lib/utils/cn';
 /**
  * 찜 버튼.
  *
- * **사이즈를 고른 뒤에만 눌린다** — 찜은 옵션 단위이고, 사이즈가 없으면 무엇을 담을지
- * 정해지지 않는다 (src/lib/wishlist.ts). 고르기 전에는 눌리지 않고 그 이유를 옆에 적는다.
+ * 찜은 옵션 단위라 사이즈가 있어야 한다 (src/lib/wishlist.ts). 고르기 전에 누르면
+ * 담기 버튼과 똑같이 사이즈 칸으로 데려간다(`onNeedSize`).
  *
  * 비로그인이어도 **폼을 감추지 않는다.** 눌러 보고 나서 안내가 뜬다 —
  * 고른 색상·사이즈를 들고 로그인 화면으로 밀면 돌아왔을 때 선택이 날아간다.
  *
- * 반전 블랙을 쓰지 않는다. 화면당 하나뿐인 반전 CTA 는 구매가 갖는다 (DESIGN.md §4).
+ * 버튼 상자를 주지 않는다 — 구매 버튼과 다투지 않게 글자 링크로 둔다.
  * 활성 표시는 색이 아니라 **채움**이다 — 하트 안이 검게 찬다.
  */
 export function WishButton({
@@ -33,6 +33,8 @@ export function WishButton({
    * 상품을 누른 뒤 화면이 뜨기까지 몇 초가 걸렸다. 지금은 페이지가 먼저 뜨고 이 버튼만 뒤에 채워진다.
    */
   wishedKeys: Promise<string[]>;
+  onNeedSize: () => void;
+  className?: string;
 }) {
   return (
     // 확인 전에는 누를 수 없게 둔다. 이미 찜한 것을 모르고 누르면 찜이 풀린다
@@ -42,7 +44,10 @@ export function WishButton({
   );
 }
 
-function Resolved({ wishedKeys, ...props }: { slug: string; color: string; size: string | null; wishedKeys: Promise<string[]> }) {
+function Resolved({
+  wishedKeys,
+  ...props
+}: Omit<React.ComponentProps<typeof WishForm>, 'wishedKeys'> & { wishedKeys: Promise<string[]> }) {
   return <WishForm {...props} wishedKeys={use(wishedKeys)} />;
 }
 
@@ -52,6 +57,8 @@ function WishForm({
   size,
   wishedKeys,
   pendingKeys = false,
+  onNeedSize,
+  className,
 }: {
   slug: string;
   color: string;
@@ -59,6 +66,8 @@ function WishForm({
   wishedKeys: string[];
   /** 찜 목록을 아직 읽는 중 */
   pendingKeys?: boolean;
+  onNeedSize: () => void;
+  className?: string;
 }) {
   const [state, action] = useActionState(toggleWish, WISH_INITIAL);
 
@@ -71,18 +80,22 @@ function WishForm({
     state.status === 'saved' ? true : state.status === 'removed' ? false : initial;
 
   return (
-    <form action={action} className="mt-3">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (size !== null) return;
+        e.preventDefault();
+        onNeedSize();
+      }}
+    >
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="color" value={color} />
       <input type="hidden" name="size" value={size ?? ''} />
 
-      <Submit disabled={size === null || pendingKeys} wished={wished} />
+      <Submit disabled={pendingKeys} wished={wished} className={className} />
 
-      {size === null && (
-        <p className="mt-2 text-meta text-muted-text">사이즈를 선택하시면 찜하실 수 있습니다.</p>
-      )}
       {state.status === 'signin' && (
-        <p role="status" className="mt-2 text-meta leading-relaxed text-muted-text">
+        <p role="status" className="mb-2 text-meta leading-relaxed text-muted-text">
           찜은 회원 전용입니다.{' '}
           <Link
             href={`/login?next=${encodeURIComponent(`/products/${slug}`)}`}
@@ -93,13 +106,13 @@ function WishForm({
         </p>
       )}
       {state.status === 'error' && (
-        <p role="alert" className="mt-2 text-meta text-error">{state.message}</p>
+        <p role="alert" className="mb-2 text-meta text-error">{state.message}</p>
       )}
     </form>
   );
 }
 
-function Submit({ disabled, wished }: { disabled: boolean; wished: boolean }) {
+function Submit({ disabled, wished, className }: { disabled: boolean; wished: boolean; className?: string }) {
   const { pending } = useFormStatus();
   return (
     <button
@@ -107,10 +120,8 @@ function Submit({ disabled, wished }: { disabled: boolean; wished: boolean }) {
       disabled={disabled || pending}
       aria-pressed={wished}
       className={cn(
-        'flex h-13 w-full items-center justify-center gap-2 rounded-ghost border border-outline',
-        'bg-paper text-cta font-bold text-ink',
-        'transition-colors duration-[var(--motion-quick)] ease-out hover:border-ink',
-        'disabled:pointer-events-none disabled:opacity-40',
+        'flex min-h-11 items-center gap-1.5 disabled:pointer-events-none disabled:opacity-40',
+        className,
       )}
     >
       <Heart filled={wished} />

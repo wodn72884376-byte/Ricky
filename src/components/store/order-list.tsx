@@ -58,14 +58,14 @@ export function OrderList({ orders }: { orders: OrderSummary[] }) {
                 <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-meta">
                   <span className="text-muted-text">{formatKoDate(order.placedAt)}</span>
                   {/* 색이 아니라 웨이트로 진행 중인 주문을 올린다 (DESIGN.md §2) */}
-                  <span className={inFlight ? 'font-bold text-ink' : 'text-muted-text'}>
+                  <span className={inFlight ? 'font-semibold text-ink' : 'text-muted-text'}>
                     {ORDER_STATUS_KO[order.status]}
                   </span>
                 </p>
 
                 <p
                   data-numeric
-                  className="mt-2 text-editorial font-bold text-ink group-hover:underline group-hover:underline-offset-4"
+                  className="mt-2 text-editorial font-medium text-ink group-hover:underline group-hover:underline-offset-4"
                 >
                   {order.orderNo}
                 </p>
@@ -74,7 +74,7 @@ export function OrderList({ orders }: { orders: OrderSummary[] }) {
               </div>
 
               <div className="flex shrink-0 items-center justify-between gap-3 md:justify-end">
-                <span data-numeric className="text-product font-bold text-ink">
+                <span data-numeric className="text-product font-semibold text-ink">
                   {formatKrw(order.totalKrw)}
                 </span>
                 <ChevronRight className="text-muted" />

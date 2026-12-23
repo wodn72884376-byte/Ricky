@@ -36,10 +36,11 @@ export function sectionView<T extends Sortable>(products: readonly T[], tab: str
 }
 
 /**
- * 3줄이 가장 넓은 화면(6열)에서 필요로 하는 개수. 그 이상은 어차피 보이지 않으므로 그리지 않는다.
+ * 홈 그리드가 가장 넓은 화면에서 필요로 하는 개수. 첫 상품이 네 칸을 차지하므로
+ * 5열 3줄은 12개, 4열 3줄은 9개다. 그 이상은 보이지 않으므로 보내지 않는다.
  * 'use client' 파일이 아니라 여기 두는 이유: 클라이언트 모듈의 상수는 서버 컴포넌트에서 값이 아니다.
  */
-export const THREE_ROWS_MAX = 18;
+export const HOME_GRID_MAX = 12;
 
 /** 탭 · 정렬 조합의 키. 탭 `null`(전체)은 빈 문자열이다 */
 export const viewKey = (tab: string | null, sort: SortKey) => `${tab ?? ''}|${sort}`;

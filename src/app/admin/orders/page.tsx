@@ -17,7 +17,7 @@ export const metadata = { title: '주문' };
  * `fx_cad_krw` 가 `authenticated` 에 없다 — 관리자도 같은 롤이라 `*` 는 permission denied 다.
  * 필요한 컬럼만 적는다 (CLAUDE.md 규칙 1).
  *
- * 결제가 스마트스토어로 넘어가 있어서(20260828000007) 지금은 이 표가 비어 있는 것이 정상이다.
+ * 카드 결제(Stripe) 주문만 들어온다. 스마트스토어 주문은 이 DB 로 오지 않는다.
  * 빈 화면이 그 이유를 밝힌다 — "주문이 없다"와 "여기로는 안 들어온다"는 다르다.
  */
 
@@ -127,12 +127,12 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/admi
                 action={<ButtonLink href="/admin/products" chevron>상품 목록</ButtonLink>}
               />
               {/*
-                비어 있는 이유를 밝힌다. 결제가 스마트스토어에서 일어나므로 그쪽 주문은
+                비어 있는 이유를 밝힌다. 스마트스토어 주문은
                 이 표에 오지 않는다 — 모르면 "주문이 하나도 없다"로 읽는다 (§12-8).
               */}
               <p className="border-t border-outline px-6 py-4 text-meta leading-relaxed text-muted-text">
-                지금 결제는 네이버 스마트스토어에서 일어납니다. 그쪽 주문은 스마트스토어센터에서
-                확인하시고, 이 표는 자체 결제를 다시 열 때 채워집니다.
+                카드로 결제한 주문만 여기 들어옵니다. 스마트스토어 주문은 스마트스토어센터에서 확인해
+                주십시오.
               </p>
             </div>
           )}

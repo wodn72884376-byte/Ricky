@@ -36,7 +36,7 @@ export default function PrivacyPage() {
           />
         </div>
         <p className="mt-4">
-          회사는 주문 조회 시도의 남용을 막기 위하여 접속 IP를 <strong className="font-bold">해시값으로만</strong> 저장하며,
+          회사는 주문 조회 시도의 남용을 막기 위하여 접속 IP를 <strong className="font-semibold">해시값으로만</strong> 저장하며,
           원본 IP 주소를 보관하지 않습니다.
         </p>
       </Clause>

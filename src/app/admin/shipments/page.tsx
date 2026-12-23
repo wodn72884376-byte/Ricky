@@ -100,9 +100,9 @@ export default async function AdminShipmentsPage({ searchParams }: PageProps<'/a
           <div className="mt-8 border border-outline">
             <EmptyState
               className="items-center px-6 py-16 text-center"
-              /* 결제가 스마트스토어로 넘어가 있어(20260828000007) 주문·배송이 이 DB로 들어오지 않는다.
+              /* 스마트스토어 주문은 이 DB로 들어오지 않는다. 등록하는 기능도 없다.
                  "배송이 없다"와 "여기로는 안 들어온다"를 구분해 밝힌다. */
-              message="진행 중인 배송이 없습니다. 결제가 스마트스토어에서 일어나는 동안에는 주문을 여기 등록해야 배송도 쌓입니다."
+              message="진행 중인 배송이 없습니다. 카드 결제 주문에 송장을 적으면 여기 쌓입니다. 스마트스토어 배송은 스마트스토어센터에서 확인해 주십시오."
               action={<ButtonLink href="/admin/orders" chevron>주문 보기</ButtonLink>}
             />
           </div>

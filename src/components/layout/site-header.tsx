@@ -2,340 +2,208 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useCondensedHeader } from '@/lib/use-condensed-header';
-import { createPortal } from 'react-dom';
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import { useHiddenHeader } from '@/lib/use-hidden-header';
 import { Container } from './container';
 import { Bag, ChevronDown, Search } from '@/components/ui/icons';
 import { RickyWordmark } from '@/components/ui/ricky-logo';
+import { Sheet } from '@/components/ui/sheet';
 import { AccountMenu } from './account-menu';
-import { MegaMenu, type GenderMenus } from './mega-menu';
+import { MegaMenu, type BrandsMenu, type GenderMenus } from './mega-menu';
 import { SearchBar } from './search-bar';
 import { LanguageSwitch } from './language-switch';
-import { BRAND_COLUMNS, PRIMARY_NAV, brandHref, brandShort } from '@/lib/nav';
+import { PRIMARY_NAV, brandHref } from '@/lib/nav';
 import { getLines, getLinesOnServer, subscribe } from '@/lib/cart-store';
+import { openCart } from '@/lib/cart-sheet-store';
 import { cn } from '@/lib/utils/cn';
 
 /**
- * 글로벌 헤더 (docs/IA.md §2).
+ * 글로벌 헤더 — **한 줄**이다 (DESIGN.md §4 Navigation, 2026-12-23).
  *
- * 브랜드 3개를 **상시 노출**한다. 홈이 브랜드 3분할 관문 구조라, 사이즈를 찾아온 사람이
- * 관문 3개를 스크롤하지 않고 목록으로 갈 수 있어야 한다 (BRIEF §6 경로 B).
+ * 워드마크 · 메뉴 · 검색 · 아이콘. 브랜드는 `Brands` 패널과 홈의 브랜드 목록에 있다.
+ * 내리면 숨고 올리면 돌아온다 — 사진을 보는 동안 지면을 차지하지 않는다.
  *
- * 주문 확인은 `주문 내역`뿐이다 — 회원 전용 전환(2026-08-29)으로 비회원 조회 경로가 없어졌다.
- *
- * 로고는 중앙, 유틸리티는 16px/weight 200. 활성 항목만 800 (DESIGN.md §4 Navigation).
+ * 높이(68 / 56px + 보더)는 `globals.css` 의 `--h-chrome-*` · `--h-header` 와 묶여 있다.
  */
-
-// 모바일 시트에만 남기는 항목. 헤더 우측은 아이콘 셋으로 줄였다 (아래 Utilities).
-const UTILITY = [{ label: '주문 내역', href: '/account/orders' }];
-
-/**
- * 헤더 우측 유틸리티.
- *
- * **아이콘만 둔다** — 계정과 장바구니 둘뿐이다 (2026-08-28 레퍼런스).
- * 라벨을 붙이면 우측이 문장처럼 읽혀서 2행 편집 메뉴와 무게를 다툰다.
- *
- * 여기서 뺀 것들이 사라진 건 아니다:
- *   검색   → 2행 우측 입력 상자 (§ SearchBar). 축약·모바일에서만 아이콘으로 돌아온다
- *   주문 내역 → 계정 드롭다운 · 푸터 · 모바일 시트. 회원 전용이라 계정 메뉴가 제자리다
- *   찜     → 없앴다. 담아 두는 곳은 장바구니 하나다
- */
-function Utilities({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="flex items-center gap-1">
-      {/* 2행 검색 상자가 없는 축약·모바일에서만 아이콘으로 대체한다 */}
-      {compact && (
-        <Link href="/search" className="flex size-11 items-center justify-center text-ink">
-          <Search />
-          <span className="sr-only">검색</span>
-        </Link>
-      )}
-      {/* 언어 선택 — 지구본 드롭다운 (2026-11-10). 순서: 검색 > 언어 > 계정 > 장바구니 (운영자 지정) */}
-      <LanguageSwitch current="ko" />
-      <AccountMenu iconsOnly />
-      {/*
-        결제는 스마트스토어에서 상품 하나씩 일어나지만 장바구니는 남는다 —
-        배송비가 상품마다 정해져 있으니 담아 두면 합계를 알 수 있다 (2026-08-28 운영자 지적).
-      */}
-      <Link href="/cart" className="relative flex size-11 items-center justify-center text-ink">
-        <Bag />
-        <span className="sr-only">장바구니</span>
-        <CartCount />
-      </Link>
-    </div>
-  );
-}
-
-/**
- * 장바구니 개수. 저장소가 localStorage라 **서버에서는 0이다** —
- * 헤더 전체를 클라이언트 상태에 묶지 않고 이 숫자만 구독한다.
- */
-function CartCount() {
-  const lines = useSyncExternalStore(subscribe, getLines, getLinesOnServer);
-  const n = lines.reduce((s, l) => s + l.qty, 0);
-  if (n === 0) return null;
-  /* 아이콘만 남은 줄이라 개수는 배지로 붙인다. 0이면 아예 그리지 않는다 */
-  return (
-    <span
-      data-numeric
-      className="absolute right-1.5 top-1.5 min-w-[15px] rounded-full bg-ink px-1 text-center
-                 text-[10px] font-bold leading-[15px] text-paper"
-    >
-      {n}
-    </span>
-  );
-}
-
-/** 현재 경로에서 활성 내비 키를 고른다. */
-function activeKey(pathname: string): string | undefined {
-  if (pathname.startsWith('/best')) return 'best';
-  return undefined;
-}
-
-export function SiteHeader({ menus }: {
-  /** 성별별 브랜드·카테고리. 서버가 카탈로그를 보고 만든다 (§ MegaMenu) */
-  menus: GenderMenus;
-}) {
+export function SiteHeader({ menus, brandsMenu }: { menus: GenderMenus; brandsMenu: BrandsMenu }) {
   const pathname = usePathname();
-  const [sheetOpen, setSheetOpen] = useState(false);
-
-  // 시트가 열려 있는 동안 뒤 지면이 스크롤되지 않게 한다
-  useEffect(() => {
-    if (!sheetOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [sheetOpen]);
-
-  // Esc로 닫는다 — 시트에 갇히지 않게
-  useEffect(() => {
-    if (!sheetOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSheetOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [sheetOpen]);
-
-  const condensed = useCondensedHeader();
-
-  // 브랜드가 7개다. 좁은 데스크톱에서는 줄바꿈 대신 가로 스크롤로 흘린다 —
-  // 내비 행이 두 줄이 되면 헤더 높이가 흔들리고 스티키 계산이 깨진다.
-  //
-  // 글자는 lg에서 18px(`text-util`), 1440px부터 22px(`text-nav`)다 (2026-09-02).
-  // 22px 고정은 브랜드 7개 + Sizing/Customs 가(Sizing 은 2026-12-13 삭제) 1280px 노트북에서 끝까지 차서
-  // 가로 스크롤로 밀렸다 — 폭이 좁을수록 항목이 많이 보여야 하는 행이다.
-  const brandRow = (
-    <div className="flex min-w-0 items-center gap-6 overflow-x-auto whitespace-nowrap pr-2 scrollbar-hide">
-      {BRAND_COLUMNS.map((brand) => (
-        <Link
-          key={brand.slug}
-          href={brandHref(brand.slug)}
-          className={cn(
-            'flex shrink-0 items-center',
-            condensed ? 'h-9 text-body' : 'h-10 text-body',
-            pathname.startsWith(`/brands/${brand.slug}`)
-              ? 'font-extrabold text-ink'
-              : 'font-semibold text-ink',
-            /* 2행과 같은 호버 규칙 — 크기로만 알린다 (§ MegaMenu) */
-            'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',
-          )}
-        >
-          {brandShort(brand)}
-        </Link>
-      ))}
-      <span aria-hidden="true" className="h-3 w-px shrink-0 bg-outline" />
-      <Link href="/guide/customs" className={cn('flex shrink-0 items-center font-semibold text-ink', condensed ? 'h-9 text-body' : 'h-10 text-body', 'origin-bottom-left transition-transform duration-[var(--motion-quick)] ease-out hover:scale-[1.06] motion-reduce:hover:scale-100',)}>
-        Customs
-      </Link>
-    </div>
-  );
+  const [menuOpen, setMenuOpen] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  // 메뉴·계정·언어 패널이 펼쳐져 있으면 숨기지 않는다
+  const isBusy = useCallback(() => !!ref.current?.querySelector('[aria-expanded="true"]'), []);
+  const [hidden, setHidden] = useHiddenHeader(isBusy);
 
   return (
     <header
+      ref={ref}
+      // 숨은 헤더에 키보드 포커스가 들어오면 다시 보여 준다
+      onFocusCapture={() => setHidden(false)}
       className={cn(
         'sticky top-0 z-[var(--z-sticky)] border-b border-outline bg-paper',
-        'transition-[height] duration-[var(--motion-standard)] ease-out',
+        'transition-transform duration-[var(--motion-standard)] ease-out',
+        hidden && '-translate-y-full',
       )}
     >
-      {/* 축약 — 로고가 좌측으로 이동하고 두 행이 그 옆에 붙는다. 유틸리티는 아이콘만 남는다. */}
-      {condensed ? (
-        <Container className="hidden h-[106px] items-center gap-10 lg:flex">
-          <Link href="/" className="flex min-h-11 shrink-0 items-center text-ink">
-            <RickyWordmark className="h-[18px] w-auto" />
-          </Link>
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-            <MegaMenu activeKey={activeKey(pathname)} menus={menus} condensed />
-            {brandRow}
-          </div>
-          <Utilities compact />
-        </Container>
-      ) : (
-        <>
-          {/* 1행 — 워드마크(좌) + 유틸리티(우) */}
-          <Container className="hidden h-20 items-center justify-between gap-4 pt-6 lg:flex">
-            <Link href="/" className="flex min-h-11 items-center text-ink">
-              <RickyWordmark className="h-[21px] w-auto" />
-            </Link>
-            <Utilities />
-          </Container>
-
-          {/* 2행 — 편집형 대형 메뉴(좌) + 검색(우) */}
-          <div className="hidden lg:block">
-            <Container className="flex h-24 items-center justify-between gap-10">
-              <MegaMenu activeKey={activeKey(pathname)} menus={menus} />
-              <SearchBar className="shrink-0" />
-            </Container>
-          </div>
-
-          {/* 3행 — 브랜드 */}
-          <Container className="hidden h-14 items-center pb-2 lg:flex">{brandRow}</Container>
-        </>
-      )}
-
-      {/* 모바일 — 축약과 무관하게 한 행 */}
-      <Container className="flex h-16 items-center justify-between gap-4 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setSheetOpen(true)}
-          aria-expanded={sheetOpen}
-          aria-controls="nav-sheet"
-          className="-ml-2 flex size-11 items-center justify-center"
-        >
-          <span className="sr-only">메뉴 열기</span>
-          <span aria-hidden="true" className="flex w-5 flex-col gap-[5px]">
-            <span className="h-px bg-ink" />
-            <span className="h-px bg-ink" />
-            <span className="h-px bg-ink" />
-          </span>
-        </button>
-        <Link href="/" className="flex min-h-11 items-center text-ink">
-          <RickyWordmark className="h-[18px] w-auto" />
+      <Container className="hidden h-[68px] items-center gap-10 lg:flex">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center text-ink">
+          <RickyWordmark className="h-[19px] w-auto" />
         </Link>
-        <Utilities compact />
+        <div className="flex-1">
+          <MegaMenu
+            activeKey={pathname.startsWith('/best') ? 'best' : undefined}
+            menus={menus}
+            brandsMenu={brandsMenu}
+          />
+        </div>
+        <SearchBar className="shrink-0" />
+        <div className="-ml-6 -mr-2.5 flex items-center">
+          <LanguageSwitch current="ko" />
+          <AccountMenu iconsOnly />
+          <CartButton />
+        </div>
       </Container>
 
-      {sheetOpen && (
-        <MobileSheet utility={UTILITY} menus={menus} onClose={() => setSheetOpen(false)} />
-      )}
+      <Container className="relative flex h-14 items-center justify-between lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-haspopup="dialog"
+          className="-ml-3 flex size-11 items-center justify-center"
+        >
+          <span className="sr-only">메뉴 열기</span>
+          <span aria-hidden="true" className="flex w-[18px] flex-col gap-[7px]">
+            <span className="h-[1.5px] bg-ink" />
+            <span className="h-[1.5px] bg-ink" />
+          </span>
+        </button>
+        <Link
+          href="/"
+          className="absolute left-1/2 flex min-h-11 -translate-x-1/2 items-center text-ink"
+        >
+          <RickyWordmark className="h-4 w-auto" />
+        </Link>
+        <div className="-mr-2.5 flex items-center">
+          <Link href="/search" className="flex size-11 items-center justify-center text-ink">
+            <Search />
+            <span className="sr-only">검색</span>
+          </Link>
+          <AccountMenu iconsOnly />
+          <CartButton />
+        </div>
+      </Container>
+
+      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} side="left" title="메뉴">
+        <MobileMenu menus={menus} brandsMenu={brandsMenu} onNavigate={() => setMenuOpen(false)} />
+      </Sheet>
     </header>
   );
 }
 
 /**
- * 전체화면 시트.
- *
- * **body로 포털한다.** 헤더가 `sticky z-sticky(200)`이라 자체 쌓임 맥락을 만들고,
- * 그 안에서는 `z-sheet(500)`을 줘도 헤더 밖의 `z-floating(300)`을 못 넘는다.
- * 그러면 시트 위에 문의 버튼이 떠서 §5의 "두 어포던스가 동시에 떠 있으면 안 된다"가 깨진다.
- * z-index 값의 문제가 아니라 맥락의 문제이므로 값을 올려도 해결되지 않는다.
+ * 장바구니. 누르면 오른쪽 시트가 열린다 — 담은 것을 확인하려고 보던 상품을 떠나지 않게.
+ * 개수 저장소가 localStorage라 **서버에서는 0이다.** 헤더 전체가 아니라 이 버튼만 구독한다.
  */
-function MobileSheet({
-  utility,
-  menus,
-  onClose,
-}: {
-  utility: typeof UTILITY;
-  menus: GenderMenus;
-  onClose: () => void;
-}) {
-  // 마운트 가드가 필요 없다 — 이 컴포넌트는 sheetOpen이 true일 때만 렌더되고,
-  // 그건 사용자 클릭 이후이므로 항상 클라이언트다. SSR 중에는 렌더되지 않는다.
-  return createPortal(
-    <div
-      id="nav-sheet"
-      role="dialog"
-      aria-modal="true"
-      aria-label="전체 메뉴"
-      className="fixed inset-0 z-[var(--z-sheet)] flex flex-col bg-paper"
+function CartButton() {
+  const lines = useSyncExternalStore(subscribe, getLines, getLinesOnServer);
+  const n = lines.reduce((s, l) => s + l.qty, 0);
+  return (
+    <button
+      type="button"
+      onClick={() => openCart()}
+      aria-haspopup="dialog"
+      className="relative flex size-11 items-center justify-center text-ink"
     >
-      <Container className="flex h-[var(--size-tap-nav)] items-center justify-end">
-        <button type="button" onClick={onClose} className="flex size-11 items-center justify-center">
-          <span className="sr-only">메뉴 닫기</span>
-          <span aria-hidden="true" className="relative block size-4">
-            <span className="absolute inset-x-0 top-1/2 h-px rotate-45 bg-ink" />
-            <span className="absolute inset-x-0 top-1/2 h-px -rotate-45 bg-ink" />
-          </span>
-        </button>
-      </Container>
+      <Bag />
+      <span className="sr-only">장바구니</span>
+      {n > 0 && (
+        <span
+          data-numeric
+          className="absolute right-1 top-1.5 min-w-4 rounded-full bg-ink px-1 text-center
+                     text-[10px] font-semibold leading-4 text-paper"
+        >
+          {n}
+        </span>
+      )}
+    </button>
+  );
+}
 
-      {/* 데스크톱과 같은 위계를 유지한다 — 모바일이라고 항목을 줄이지 않는다 (§4) */}
-      <Container className="flex flex-col gap-1 overflow-y-auto pb-16 pt-4">
-        {PRIMARY_NAV.filter((n) => !n.hasMenu).map((entry) => (
-          <Link
-            key={entry.key}
-            href={entry.href}
-            onClick={onClose}
-            className="flex h-[var(--size-tap-nav)] items-center text-subhead font-bold text-ink"
-          >
+/** 모바일 메뉴. 데스크톱과 같은 항목이다 — 화면이 좁다고 줄이지 않는다 (§4) */
+function MobileMenu({
+  menus,
+  brandsMenu,
+  onNavigate,
+}: {
+  menus: GenderMenus;
+  brandsMenu: BrandsMenu;
+  onNavigate: () => void;
+}) {
+  const row = 'flex h-[var(--size-tap-nav)] w-full items-center justify-between text-[22px] font-medium text-ink';
+  const sub = 'flex min-h-11 items-center text-body text-ink';
+
+  return (
+    <nav aria-label="전체 메뉴" className="-mr-4 flex-1 overflow-y-auto pr-4">
+      {PRIMARY_NAV.map((entry) =>
+        entry.menu === null ? (
+          <Link key={entry.key} href={entry.href} onClick={onNavigate} className={row}>
             {entry.label}
           </Link>
-        ))}
-
-        {/* 성별 축은 아코디언으로 편다. 데스크톱 메가 패널과 같은 내용이다. */}
-        {PRIMARY_NAV.filter((n) => n.hasMenu).map((entry) => (
-          <details key={entry.key} className="border-b border-outline last:border-b-0">
-            <summary className="flex h-[var(--size-tap-nav)] cursor-pointer list-none items-center justify-between text-subhead font-bold text-ink">
+        ) : (
+          // 하나를 펴면 나머지는 접힌다 (같은 name)
+          <details key={entry.key} name="mobile-menu" className="group">
+            <summary className={cn(row, 'cursor-pointer list-none [&::-webkit-details-marker]:hidden')}>
               {entry.label}
-              <ChevronDown />
+              <ChevronDown className="transition-transform duration-[var(--motion-quick)] group-open:rotate-180" />
             </summary>
-            <div className="flex flex-col gap-5 pb-6 pl-1">
-              {menus[entry.gender].map((brand) => (
-                <div key={brand.slug}>
-                  <Link
-                    href={brandHref(brand.slug, entry.gender)}
-                    onClick={onClose}
-                    className="flex min-h-11 items-center text-body font-bold text-ink"
-                  >
-                    {brand.label}
-                  </Link>
-                  <ul className="pl-3">
-                    {brand.categories.map((cat) => (
-                      <li key={cat.label}>
-                        <Link
-                          href={brandHref(brand.slug, entry.gender, cat.value)}
-                          onClick={onClose}
-                          className="flex min-h-11 items-center text-body text-muted-text"
-                        >
-                          {cat.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            <ul className="pb-4">
+              {entry.menu === 'gender' ? (
+                <>
+                  <li>
+                    <Link href={entry.href} onClick={onNavigate} className={sub}>
+                      전체 보기
+                    </Link>
+                  </li>
+                  {menus[entry.gender].map((b) => (
+                    <li key={b.slug}>
+                      <Link href={brandHref(b.slug, entry.gender)} onClick={onNavigate} className={sub}>
+                        {b.label}
+                      </Link>
+                    </li>
+                  ))}
+                </>
+              ) : (
+                brandsMenu.brands.map((b) => (
+                  <li key={b.slug}>
+                    <Link href={brandHref(b.slug)} onClick={onNavigate} className={cn(sub, 'justify-between')}>
+                      {b.label}
+                      <span data-numeric className="text-meta text-muted-text">{b.count}</span>
+                    </Link>
+                  </li>
+                ))
+              )}
+            </ul>
           </details>
-        ))}
+        ),
+      )}
 
-        <hr className="my-4 border-outline" />
-        {utility.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onClose}
-            className="flex h-[var(--size-tap-nav)] items-center text-nav font-normal text-ink"
-          >
-            {item.label}
-          </Link>
-        ))}
+      <ul className="mt-4 border-t border-outline pt-3">
         {[
           { label: '내 정보', href: '/account' },
+          { label: '주문 내역', href: '/account/orders' },
           { label: '1:1 문의', href: '/support' },
-          { label: '로그인', href: '/login' },
         ].map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onClose}
-            className="flex h-[var(--size-tap-nav)] items-center text-nav font-normal text-ink"
-          >
-            {item.label}
-          </Link>
+          <li key={item.href}>
+            <Link href={item.href} onClick={onNavigate} className={sub}>
+              {item.label}
+            </Link>
+          </li>
         ))}
-      </Container>
-    </div>,
-    document.body,
+        <li>
+          <Link href="/ja" lang="ja" hrefLang="ja" onClick={onNavigate} className={sub}>
+            日本語
+          </Link>
+        </li>
+      </ul>
+    </nav>
   );
 }

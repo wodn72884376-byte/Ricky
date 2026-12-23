@@ -63,7 +63,7 @@ export function DotsLoader({ label = '불러오는 중' }: { label?: string }) {
 export function AlertLine({ message, detail }: { message: string; detail?: string }) {
   return (
     <p className="text-meta">
-      <span className="font-bold text-sale">{message}</span>
+      <span className="font-semibold text-sale">{message}</span>
       {detail && <span className="text-muted-text"> · {detail}</span>}
     </p>
   );
@@ -76,7 +76,7 @@ export function InvertedChip({ children }: { children: ReactNode }) {
   return (
     <span
       data-numeric
-      className="inline-flex items-center rounded-inverted bg-ink px-2 py-0.5 text-meta font-bold text-paper"
+      className="inline-flex items-center rounded-inverted bg-ink px-2 py-0.5 text-meta font-semibold text-paper"
     >
       {children}
     </span>

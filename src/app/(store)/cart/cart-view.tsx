@@ -22,17 +22,17 @@ import { formatKrw } from '@/lib/money';
  * 이 화면은 "담아 두고 총액을 확인하는 곳"이고, 구매 버튼은 줄마다 하나씩 있다
  * (2026-08-28). 합계 옆에 `주문하기` 하나를 두면 한 번에 결제되는 것처럼 읽혀서 그렇게 두지 않는다.
  */
-export function CartView() {
+export function CartView({ usdKrwRate }: { usdKrwRate: number }) {
   const stored = useSyncExternalStore(subscribe, getLines, getLinesOnServer);
 
   const lines: CheckoutLine[] = resolveCartLines(stored);
 
-  const totals = computeTotals(lines);
+  const totals = computeTotals(lines, usdKrwRate);
 
   if (lines.length === 0) {
     return (
       <Container as="section" className="py-16">
-        <h1 className="text-headline font-bold">장바구니</h1>
+        <h1 className="text-headline font-medium">장바구니</h1>
         <EmptyState
           message="장바구니가 비어 있습니다."
           action={<ButtonLink href="/" chevron>상품 둘러보기</ButtonLink>}
@@ -43,7 +43,7 @@ export function CartView() {
 
   return (
     <Container as="section" className="py-12 lg:py-16">
-      <h1 className="text-headline font-bold">장바구니</h1>
+      <h1 className="text-headline font-medium">장바구니</h1>
 
       {/*
         목록 컬럼에 폭 상한을 둔다. 1fr로 두면 넓은 화면에서 한 줄이 2000px가 되어
@@ -93,7 +93,7 @@ export function CartView() {
               </div>
 
               <div className="flex shrink-0 flex-col items-end gap-2">
-                <span data-numeric className="text-product font-bold text-ink">
+                <span data-numeric className="text-product font-semibold text-ink">
                   {formatKrw(line.unitPriceKrw * line.qty)}
                 </span>
                 <span data-numeric className="text-meta text-muted-text">
@@ -110,9 +110,9 @@ export function CartView() {
           ))}
         </ul>
 
-        <aside className="lg:sticky lg:top-[260px] lg:self-start">
+        <aside className="lg:sticky lg:top-[calc(var(--h-header)+32px)] lg:self-start">
           <div className="border border-outline p-6">
-            <h2 className="text-editorial font-bold">담은 상품 합계</h2>
+            <h2 className="text-editorial font-medium">담은 상품 합계</h2>
 
             <dl className="mt-5 flex flex-col gap-3 text-util">
               <div className="flex justify-between">
@@ -124,8 +124,8 @@ export function CartView() {
                 <dd data-numeric className="text-ink">{formatKrw(totals.shippingKrw)}</dd>
               </div>
               <div className="mt-2 flex justify-between border-t border-outline pt-4">
-                <dt className="font-bold text-ink">합계</dt>
-                <dd data-numeric className="text-editorial font-bold text-ink">{formatKrw(totals.totalKrw)}</dd>
+                <dt className="font-semibold text-ink">합계</dt>
+                <dd data-numeric className="text-editorial font-medium text-ink">{formatKrw(totals.totalKrw)}</dd>
               </div>
             </dl>
 

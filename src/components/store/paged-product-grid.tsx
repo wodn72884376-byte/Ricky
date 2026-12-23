@@ -2,17 +2,21 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ProductCard, type ProductCardProps } from './product-card';
-
-/** 한 번에 보여 주는 카드 수 (운영자 요청 2026-12-15). 6열 × 3줄, 4열이면 4줄 반이다. */
-export const PAGE_SIZE = 18;
+import type { ProductCardProps } from './product-card';
+import { ProductGrid } from './product-grid';
 
 /**
- * 목록 그리드. 18개를 먼저 그리고 `상품 더 보기` 로 18개씩 편다.
+ * 한 번에 보여 주는 카드 수. 2·4·5열에서 줄이 꽉 찬다.
+ * (운영자 요청 2026-12-15 는 18 이었다 — 6열 기준이라, 5열로 바꾸면서 20 으로 맞췄다)
+ */
+export const PAGE_SIZE = 20;
+
+/**
+ * 목록 그리드. 20개를 먼저 그리고 `상품 더 보기` 로 20개씩 편다.
  *
  * 무한 스크롤을 쓰지 않는다 — 푸터(사업자·정책 고지)에 닿을 수 없게 되고,
  * §4의 고스트 `더보기` 가 이 시스템의 목록 확장 어포던스다.
- * 필터·정렬이 바뀌면 부모가 `key` 를 바꿔 처음 18개로 돌아온다.
+ * 필터·정렬이 바뀌면 부모가 `key` 를 바꿔 처음 20개로 돌아온다.
  */
 export function PagedProductGrid({
   products,
@@ -24,11 +28,7 @@ export function PagedProductGrid({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-        {products.slice(0, shown).map((product, i) => (
-          <ProductCard key={product.id} {...product} priority={i < 6} />
-        ))}
-      </div>
+      <ProductGrid products={products.slice(0, shown)} priorityCount={5} />
 
       {rest > 0 && (
         <div className="mt-14 flex justify-center">

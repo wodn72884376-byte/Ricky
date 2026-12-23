@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { buyPath, optionLabel, parseBuyForm, stripeLineItems, type BuyField } from '@/lib/checkout-buy';
-import { CUSTOMS_USD_KRW } from '@/lib/checkout';
+import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { estimateCustoms } from '@/lib/customs';
 import { hasStripeEnv, publicEnv } from '@/lib/env';
 import { STORE_PRICING } from '@/lib/pricing';
@@ -88,10 +88,12 @@ export async function startCheckout(_prev: BuyState, formData: FormData): Promis
       .maybeSingle(),
     admin.from('product_variants').select('cost_cad_cents').eq('id', t.variantId).maybeSingle(),
   ]);
+  // 화면에 안내한 세액과 같은 환율로 적는다 (규칙 7 — 관세 안내용은 원가용과 따로)
+  const { rate: usdKrwRate } = await loadCustomsRate();
   const customs = estimateCustoms({
     goodsValueKrw: t.priceKrw,
     internationalShippingKrw: t.shippingKrw,
-    usdKrwRate: CUSTOMS_USD_KRW,
+    usdKrwRate,
     category: t.product.category,
     ckftaEligible: t.product.originCountry === 'CA',
   });
@@ -117,7 +119,7 @@ export async function startCheckout(_prev: BuyState, formData: FormData): Promis
       total_krw: t.priceKrw + t.shippingKrw,
       // fx_rates 에 시장환율이 없으면 판매가 계산에 실제로 쓴 환율을 적는다 — 마진 계산의 기준이 판매가와 같아야 한다
       fx_cad_krw: fx?.rate ?? STORE_PRICING.cadKrwRate,
-      fx_usd_krw_customs: CUSTOMS_USD_KRW,
+      fx_usd_krw_customs: usdKrwRate,
       declared_value_usd_cents: Math.round(customs.declaredValueUsd * 100),
       duty_free_expected: customs.dutyFree,
     })
@@ -166,10 +168,15 @@ export async function startCheckout(_prev: BuyState, formData: FormData): Promis
       },
       { idempotencyKey: `order-${order.id}` },
     );
-    await admin.from('orders').update({ stripe_checkout_session_id: session.id }).eq('id', order.id);
+    const { error: linkErr } = await admin.from('orders').update({ stripe_checkout_session_id: session.id }).eq('id', order.id);
+    if (linkErr) {
+      // 세션을 주문에 적지 못하면 웹훅이 결제를 반영하지 못한다 — 결제창을 닫고 보내지 않는다
+      await getStripe().checkout.sessions.expire(session.id);
+      throw new Error(`세션 저장 ${linkErr.code}`);
+    }
     url = session.url;
   } catch (e) {
-    console.error('[checkout] Stripe 세션 생성 실패', order.order_no, e instanceof Error ? e.message : e);
+    console.error('[checkout] 결제창 준비 실패', order.order_no, e instanceof Error ? e.message : e);
     await admin.from('orders').update({ status: 'cancelled' }).eq('id', order.id);
   }
   if (!url) return { status: 'error', message: '결제창을 열지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.', values };

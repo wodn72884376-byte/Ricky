@@ -6,7 +6,7 @@ import { ChevronRight } from './icons';
 /**
  * 버튼은 두 종류뿐이다 (DESIGN.md §4).
  *
- *   ghost    흰 배경 · 1px #c4c4c4 · 4px 반경 · 14px/700 · 52px — 주력
+ *   ghost    흰 배경 · 1px #c4c4c4 · 4px 반경 · 15px/500 · 52px — 주력
  *   inverted 검정 배경 · 흰 텍스트 · 2px 반경 — **화면당 하나**
  *
  * 세 번째 변형을 만들고 싶으면 DESIGN.md §4를 먼저 고친다.
@@ -26,24 +26,22 @@ const VARIANT: Record<Variant, string> = {
   ghost:
     'bg-paper text-ink border border-outline rounded-ghost ' +
     'hover:border-ink',
-  // 배경이 4% 밝아진다. 변형도, 그림자 추가도 없다 (§15-4)
+  // 배경만 밝아진다. 변형도, 그림자 추가도 없다 (§15-4)
   inverted:
     'bg-ink text-paper rounded-inverted ' +
-    'hover:bg-[#0a0a0a]',
-  // 사진 위 스크림에 얹는 고스트의 거울상. 흰 보더·흰 글자·투명 배경.
-  // 호버 시 흰색으로 채워지고 글자가 검게 반전된다 (§6 Inverted의 같은 원리).
+    'hover:bg-[#2a2a2a]',
+  // 사진 위 스크림에 얹는 고스트의 거울상. 호버하면 흰색으로 채워지고 글자가 검게 반전된다
   'on-image':
-    'bg-transparent text-paper border border-paper/80 rounded-ghost backdrop-blur-sm ' +
-    'transition-all duration-500 ease-out ' +
-    'hover:bg-paper hover:text-ink hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] hover:border-paper',
+    'bg-transparent text-paper border border-paper rounded-ghost ' +
+    'hover:bg-paper hover:text-ink',
 };
 
 const SIZE: Record<Size, string> = {
   // 52px — 고스트 CTA·구매 CTA·박스형 입력이 공유하는 컨트롤 높이
-  lg: 'h-13 px-5 text-cta font-bold',
+  lg: 'h-13 px-6 text-cta font-medium',
   // 44px — 52px 헤더 안에 들어가는 컴팩트 컨트롤. 탭 타깃 하한과 같은 값이라
   // 별도 히트영역 확장이 필요 없다 (회원가입 등).
-  md: 'h-11 px-4 text-cta font-bold',
+  md: 'h-11 px-4 text-cta font-medium',
   // 31px는 그려지는 높이다. 히트 영역은 의사요소로 상하 7px씩 확장해 44px를 확보한다 —
   // 보이는 높이를 키우지 않으면서 탭 타깃만 넓히는 방법 (DESIGN.md §5 size-control-sm).
   sm:

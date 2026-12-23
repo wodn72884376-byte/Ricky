@@ -72,7 +72,7 @@ export default async function ShopPage({ searchParams }: PageProps<'/shop'>) {
     <Container as="section" className="py-10 lg:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-headline font-bold">{gender ? GENDER_LABEL[gender] : '전체 상품'}</h1>
+          <h1 className="text-headline font-medium">{gender ? GENDER_LABEL[gender] : '전체 상품'}</h1>
           <p className="mt-2 text-body text-muted-text">
             캘거리 현지에서 직접 고른 상품입니다.
           </p>
@@ -93,7 +93,7 @@ export default async function ShopPage({ searchParams }: PageProps<'/shop'>) {
             <Link
               key={brand.slug}
               href={`/brands/${brand.slug}${query({})}`}
-              className={cn('flex h-11 shrink-0 items-center text-util font-semibold text-ink hover:underline')}
+              className={cn('flex h-11 shrink-0 items-center text-util font-medium text-ink hover:underline')}
             >
               {brand.label}
             </Link>

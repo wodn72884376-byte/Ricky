@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { auditProduct } from '../details/audit.ts';
+import { keepServerValues } from '../details/collect.ts';
 import { readDisclosure } from '../details/disclose.ts';
 import { needsDisclosure } from '../extension/build.ts';
 
@@ -68,4 +69,13 @@ describe('needsDisclosure — 구획을 다시 걷을 상품', () => {
   it('소재나 취급이 비면 브랜드와 상관없이 다시 걷는다', () => {
     expect(needsDisclosure({ ...p, care: null })).toBe(true);
   });
+});
+
+it('고시가 다 차서 더 읽지 않는 서버 상품도 값을 잃지 않는다 (실측 2026-12-23 노비스 헤리티지)', () => {
+  const prev = { heritage: { material: '100% Polyester', source: 'collected' }, gone: { care: 'x', source: 'collected' } };
+  const now = { polo: { care: 'Machine washable', source: 'collected' } };
+  // 카탈로그에서 빠진 상품(gone)까지 붙들지는 않는다
+  expect(keepServerValues(now, prev, ['heritage', 'polo'])).toEqual({ ...now, heritage: prev.heritage });
+  // 새로 읽은 값이 직전 값을 이긴다
+  expect(keepServerValues({ heritage: { material: 'new', source: 'collected' } }, prev, ['heritage']).heritage!.material).toBe('new');
 });

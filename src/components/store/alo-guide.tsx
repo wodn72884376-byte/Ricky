@@ -8,7 +8,7 @@ import { ALO_FABRICS, ALO_LENGTHS, ALO_RISES, type AloFabric, type AloFitCard } 
 export function AloFitGuide() {
   return (
     <section className="mt-20 grid gap-8 border-t border-outline pt-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
-      <h2 className="text-editorial font-bold text-ink">핏 가이드</h2>
+      <h2 className="text-editorial font-medium text-ink">핏 가이드</h2>
       <div className="min-w-0 space-y-12">
         <FitRow title="기장" model={ALO_LENGTHS.model} cards={ALO_LENGTHS.cards} />
         <FitRow title="라이즈" model={ALO_RISES.model} cards={ALO_RISES.cards} />
@@ -20,7 +20,7 @@ export function AloFitGuide() {
 function FitRow({ title, model, cards }: { title: string; model: string; cards: AloFitCard[] }) {
   return (
     <div>
-      <p className="text-label font-bold text-ink">{title}</p>
+      <p className="text-label font-semibold text-ink">{title}</p>
       <p className="mt-1 text-meta text-muted">{model}</p>
       <ul className="mt-4 grid grid-cols-3 gap-4">
         {cards.map((c) => (
@@ -30,7 +30,7 @@ function FitRow({ title, model, cards }: { title: string; model: string; cards: 
                 <Image src={c.image} alt={`${c.name} 착용 모습`} fill sizes="(min-width: 1024px) 20vw, 33vw" className="object-cover" />
               </div>
             )}
-            <p className="text-body font-bold text-ink">{c.name}</p>
+            <p className="text-body font-semibold text-ink">{c.name}</p>
             <p className="mt-1 text-body text-ink">{c.text}</p>
           </li>
         ))}
@@ -42,7 +42,7 @@ function FitRow({ title, model, cards }: { title: string; model: string; cards: 
 export function AloFabricCompare({ current }: { current: AloFabric['key'] }) {
   return (
     <section className="mt-20 grid gap-8 border-t border-outline pt-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
-      <h2 className="text-editorial font-bold text-ink">원단 비교</h2>
+      <h2 className="text-editorial font-medium text-ink">원단 비교</h2>
       <div className="min-w-0 overflow-x-auto">
         <ul className="grid min-w-[720px] grid-cols-4 gap-4">
           {ALO_FABRICS.map((f) => {
@@ -54,7 +54,7 @@ export function AloFabricCompare({ current }: { current: AloFabric['key'] }) {
                     <Image src={f.image} alt={`${f.name} 원단`} fill sizes="20vw" className="object-cover" />
                   </div>
                 )}
-                <p className="text-body font-bold text-ink">
+                <p className="text-body font-semibold text-ink">
                   {f.name}
                   {mine && <span className="ml-2 text-meta font-normal text-muted">이 상품</span>}
                 </p>

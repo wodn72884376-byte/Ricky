@@ -18,7 +18,7 @@ export default function AboutPage() {
           선보이는 셀렉트 리테일입니다.
         </P>
         <P>
-          가장 큰 차이는 <strong className="font-bold">직접 매입하여 판매한다</strong>는 점입니다. 수수료를 받는
+          가장 큰 차이는 <strong className="font-semibold">직접 매입하여 판매한다</strong>는 점입니다. 수수료를 받는
           방식이 아니라, 저희 자본으로 상품을 직접 매입해 책임지고 판매합니다. 따라서 결제 내역에 원가와 수수료가
           분리되지 않고 통합된 원화 가격 하나로 안내되며, 국제 배송 중 발생하는 파손·분실에 대한 1차 책임도 저희가
           부담합니다.
@@ -28,7 +28,7 @@ export default function AboutPage() {
       <DocSection id="why-calgary" title="왜 캘거리인가요">
         <P>
           캐나다의 소비세는 연방세(GST) 5%와 주 소비세(PST)로 나뉩니다.{' '}
-          <strong className="font-bold">알버타주는 주 소비세(PST)가 없어</strong> 연방세(GST) 5%만 적용됩니다.
+          <strong className="font-semibold">알버타주는 주 소비세(PST)가 없어</strong> 연방세(GST) 5%만 적용됩니다.
         </P>
         <P>
           12%(브리티시컬럼비아)나 13%(온타리오)의 소비세가 부과되는 다른 주와 비교하면 매입 시점부터 7~8%p의 가격
@@ -44,19 +44,19 @@ export default function AboutPage() {
         <DocList
           items={[
             <>
-              <strong className="font-bold">100% 정품.</strong> 모든 상품은 캐나다 공식 온라인 스토어에서 직접
+              <strong className="font-semibold">100% 정품.</strong> 모든 상품은 캐나다 공식 온라인 스토어에서 직접
               매입하며, 구매 인보이스를 함께 동봉해 드립니다.
             </>,
             <>
-              <strong className="font-bold">실물 검수 사진.</strong> 출고 전 실물 택, 시리얼, 사이즈 라벨, 봉제 상태를
+              <strong className="font-semibold">실물 검수 사진.</strong> 출고 전 실물 택, 시리얼, 사이즈 라벨, 봉제 상태를
               보정이나 워터마크 없이 있는 그대로 촬영해 기록합니다.
             </>,
             <>
-              <strong className="font-bold">주 3회 정기 출고.</strong> 캘거리 출고 후 한국 자택까지 영업일 기준
+              <strong className="font-semibold">주 3회 정기 출고.</strong> 캘거리 출고 후 한국 자택까지 영업일 기준
               7~14일이 소요됩니다.
             </>,
             <>
-              <strong className="font-bold">교환·반품 지원.</strong> 해외 배송 상품도 투명한 기준에 따라 교환과 반품을
+              <strong className="font-semibold">교환·반품 지원.</strong> 해외 배송 상품도 투명한 기준에 따라 교환과 반품을
               지원하며, 신청 조건과 비용을 사전에 정확히 안내합니다.
             </>,
           ]}

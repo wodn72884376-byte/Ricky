@@ -48,7 +48,7 @@ export default function JapaneseLayout({ children }: { children: ReactNode }) {
             필수 항목인 전화번호·이메일이 아직 정해지지 않았다(BUSINESS.email/phone = null).
             일본 주문은 Qoo10 에서 받으므로 그 표기는 Qoo10 상점 쪽에 둔다.
           */}
-          <h2 className="text-label font-bold text-ink">運営者情報</h2>
+          <h2 className="text-label font-semibold text-ink">運営者情報</h2>
           <dl className="mt-3 grid max-w-[var(--measure-prose)] grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-meta leading-relaxed text-muted-text">
             <dt>販売者</dt>
             <dd>{BUSINESS.name}</dd>

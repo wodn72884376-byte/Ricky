@@ -104,9 +104,15 @@ export function brandHref(slug: string, gender?: Gender, category?: string | nul
   return `/brands/${slug}${query ? `?${query}` : ''}`;
 }
 
+/**
+ * 헤더 한 줄. `menu` 가 있으면 펼쳐지는 패널이 있다 —
+ *   gender  그 성별에 상품이 있는 브랜드 × 카테고리
+ *   brands  브랜드 목록과 카테고리, 각각의 상품 수
+ */
 export const PRIMARY_NAV = [
-  { key: 'best', label: 'BEST', href: '/best', hasMenu: false },
-  { key: 'men', label: "Men's", href: '/shop?gender=men', hasMenu: true, gender: 'men' as const },
-  { key: 'women', label: "Women's", href: '/shop?gender=women', hasMenu: true, gender: 'women' as const },
-  { key: 'kids', label: 'Kids', href: '/shop?gender=kids', hasMenu: true, gender: 'kids' as const },
+  { key: 'women', label: "Women's", href: '/shop?gender=women', menu: 'gender', gender: 'women' },
+  { key: 'men', label: "Men's", href: '/shop?gender=men', menu: 'gender', gender: 'men' },
+  { key: 'kids', label: 'Kids', href: '/shop?gender=kids', menu: 'gender', gender: 'kids' },
+  { key: 'brands', label: 'Brands', href: '/#brands', menu: 'brands' },
+  { key: 'best', label: 'BEST', href: '/best', menu: null },
 ] as const;

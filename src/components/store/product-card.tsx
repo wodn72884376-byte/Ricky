@@ -1,26 +1,21 @@
-'use client';
-
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
-import { ChevronRight } from '@/components/ui/icons';
 import { cn } from '@/lib/utils/cn';
 import { PriceBlock } from './price-block';
 
 /**
- * 카탈로그의 기본 단위. 세로 리듬은 사진 → 상품명 → 가격 → 컬러칩이다 (DESIGN.md §12-2).
- * 이 순서를 뒤집는 것이 다른 커머스 디자인을 이 시스템으로 옮길 때 가장 흔한 실수다.
+ * 카탈로그의 기본 단위. 세로 리듬은 사진 → 브랜드 → 상품명 → 가격 → 컬러칩이다 (DESIGN.md §12-2).
  *
- * 관세 각주는 목록에서 뺐다(2026-08-28 운영자 요청). 카드마다 반복되면 각주가 아니라
- * 배경 소음이 된다 — 세액은 상세·장바구니·결제에서 계속 보여준다.
+ * 관세 각주는 목록에서 뺐다(2026-08-28 운영자 요청) — 세액은 상세·장바구니·결제에서 보여준다.
  *
- * **호버하면 확대되지 않고 다음 컷으로 넘어간다** (2026-08-28). 확대는 같은 사진을 크게
- * 보여줄 뿐이지만, 목록에서 알고 싶은 건 "뒷모습은 어떤가"다. 사진이 정보를 더 준다.
+ * **마우스를 올리면 두 번째 사진으로 바뀐다.** 확대하지 않고, 화살표도 두지 않는다 (2026-12-23).
+ * 목록에서 알고 싶은 것은 "다른 각도는 어떤가" 하나이고, 나머지 컷은 상세에 있다.
+ * 전부 CSS 라 상태가 없다 — 카드 수십 장이 자바스크립트를 들고 있지 않는다.
  *
- * 보더·그림자·반경 없음. 분리는 여백이 만든다 (§4 Product Card).
+ * 사진은 `plate` 위에 곱하기로 얹는다. 브랜드마다 흰색·회색으로 다른 배경이 같은 회색 판에
+ * 놓인 것처럼 이어진다.
  *
  * **링크는 카드당 하나다.** 상품명이 진짜 `<a>`이고 그 의사요소가 카드 전체를 덮는다.
- * 좌우 화살표는 `z-raised`를 얹어 그 덮개 위로 올린다 — 안 그러면 눌러도 상세로 간다.
  */
 
 export type ProductCardAvailability =
@@ -42,8 +37,8 @@ export type ProductCardProps = {
   id?: string;
   href: string;
   imageUrl: string;
-  /** 넘겨 볼 컷들. 없으면 `imageUrl` 한 장만 쓴다 */
-  images?: string[];
+  /** 마우스를 올리면 나오는 두 번째 사진 */
+  hoverUrl?: string;
   /** 사진이 무엇인지 설명한다. "상품 이미지" 같은 껍데기 문구를 쓰지 않는다 */
   imageAlt: string;
   brand: string;
@@ -57,6 +52,11 @@ export type ProductCardProps = {
   isNew?: boolean;
   /** 목록 첫 화면의 카드에만 true. LCP 이미지를 미루지 않는다 */
   priority?: boolean;
+  /** 우리 착용 컷. 있어도 `useModelShot` 일 때만 쓴다 — 어느 칸에 놓을지는 그리드가 정한다 */
+  modelShot?: { src: string; alt: string; hoverUrl: string };
+  useModelShot?: boolean;
+  /** 그리드 첫 상품을 2×2 로 크게 놓는다 (홈) */
+  lead?: boolean;
   className?: string;
 };
 
@@ -65,11 +65,17 @@ const STATUS_CAPTION: Record<Exclude<ProductCardAvailability, 'available'>, stri
   sold_out: '현재 품절로 재입고를 기다리고 있습니다',
 };
 
+const SIZES = '(max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1536px) 25vw, 20vw';
+const LEAD_SIZES = '(max-width: 768px) 100vw, (max-width: 1024px) 66vw, 50vw';
+
 export function ProductCard({
   href,
   imageUrl,
-  images,
+  hoverUrl,
   imageAlt,
+  modelShot,
+  useModelShot = false,
+  lead = false,
   brand,
   name,
   priceKrw,
@@ -81,82 +87,43 @@ export function ProductCard({
   className,
 }: ProductCardProps) {
   const dimmed = availability === 'sold_out';
-  const cuts = images && images.length > 0 ? images : [imageUrl];
-  const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
-  /*
-    컷 여섯 장을 카드마다 미리 받으면 목록 한 화면이 수십 MB가 된다.
-    **두 장만 미리 받는다** — 호버는 두 번째 컷으로만 가므로 이 둘이면 즉시 바뀐다.
-    나머지는 화살표를 실제로 쓴 다음에 붙인다.
-  */
-  const [allMounted, setAllMounted] = useState(false);
-  const rendered = allMounted ? cuts : cuts.slice(0, 2);
-
-  const many = cuts.length > 1;
-
-  function step(delta: number) {
-    setAllMounted(true);
-    setIndex((i) => (i + delta + cuts.length) % cuts.length);
-  }
+  const cut = useModelShot && modelShot ? modelShot : { src: imageUrl, alt: imageAlt, hoverUrl };
 
   return (
     <article
-      className={cn('group relative', className)}
-      onMouseEnter={() => {
-        setHovered(true);
-        // 호버하면 두 번째 컷으로. 한 장뿐이면 그대로 둔다.
-        if (many) setIndex(1);
-      }}
-      onMouseLeave={() => {
-        setHovered(false);
-        setIndex(0);
-      }}
+      className={cn('group relative', lead && 'col-span-2 flex flex-col md:row-span-2', className)}
     >
       {/*
         4:5 세로. 비율을 고정해야 열 수가 바뀌어도 그리드 리듬이 유지된다 (§5).
+        큰 칸(lead)은 옆 두 줄의 높이를 채운다.
         품절이어도 이미지를 흐리거나 회색조로 만들지 않는다 — 상품은 여전히 존재한다 (§14).
       */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-skeleton">
-        {/*
-          컷을 전부 겹쳐 두고 불투명도로 바꾼다. 매번 교체하면 새 파일을 그때 받느라
-          한 박자 늦게 나타난다 — 겹쳐 두면 첫 호버부터 즉시 바뀐다.
-        */}
-        {rendered.map((src, i) => (
-          <Image
-            key={src}
-            src={src}
-            alt={i === 0 ? imageAlt : ''}
-            aria-hidden={i === 0 ? undefined : true}
-            fill
-            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1536px) 25vw, 17vw"
-            priority={priority && i === 0}
-            loading={priority && i === 0 ? undefined : 'lazy'}
-            className={cn(
-              // 크로스페이드는 천천히. 호버 시 스케일(줌인) 효과를 동시 적용해 깊이감을 줌.
-              'object-cover transition-all duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
-              'group-hover:scale-[1.04]',
-              i === index ? 'opacity-100' : 'opacity-0',
-            )}
+      <div
+        className={cn(
+          'relative overflow-hidden bg-plate',
+          lead ? 'aspect-[4/5] md:aspect-auto md:flex-1' : 'aspect-[4/5]',
+        )}
+      >
+        <Cut src={cut.src} alt={cut.alt} lead={lead} priority={priority} />
+        {cut.hoverUrl && (
+          <Cut
+            src={cut.hoverUrl}
+            alt=""
+            lead={lead}
+            className="opacity-0 transition-opacity duration-[var(--motion-cut)] ease-out group-hover:opacity-100 [@media(hover:none)]:hidden"
           />
-        ))}
-
-        {many && (
-          <>
-            <CutButton dir="prev" shown={hovered} onClick={() => step(-1)} />
-            <CutButton dir="next" shown={hovered} onClick={() => step(1)} />
-          </>
         )}
       </div>
 
-      <div className="mt-3 flex flex-col gap-2">
-        <div className="flex flex-col gap-1">
+      <div className="mt-3 flex flex-col gap-1.5">
+        <div className="flex flex-col gap-0.5">
           {/*
             NEW 는 색이 아니라 굵기로만 말한다 — 세일 레드는 할인율 전용이다 (DESIGN.md §4 Sale Pill).
             사진 위에 얹지 않고 브랜드 줄 앞에 둔다. 스크린리더에는 '신상품'으로 읽힌다.
           */}
           <span className="flex items-center gap-2 text-meta text-muted-text">
             {isNew && (
-              <span className="font-bold tracking-wide text-ink">
+              <span className="font-semibold text-ink">
                 <span aria-hidden="true">NEW</span>
                 <span className="sr-only">신상품</span>
               </span>
@@ -165,7 +132,10 @@ export function ProductCard({
           </span>
           <h3 className={cn('text-product font-normal', dimmed ? 'text-muted-text' : 'text-ink')}>
             {/* 카드 전체를 덮는 유일한 링크 */}
-            <Link href={href} className="after:absolute after:inset-0 after:content-['']">
+            <Link
+              href={href}
+              className="after:absolute after:inset-0 after:content-[''] group-hover:underline"
+            >
               {name}
             </Link>
           </h3>
@@ -183,40 +153,31 @@ export function ProductCard({
   );
 }
 
-/**
- * 컷 넘김 버튼. 사진 위에 얹히므로 흰 바탕에 검은 셰브런이다 —
- * 반전 블랙을 쓰면 구매 CTA와 같은 무게가 되고, 투명하게 두면 밝은 사진에서 사라진다.
- *
- * 호버할 때만 나타난다. 목록의 지배적 상태는 여전히 "사진 한 장"이어야 한다 (§12-6).
- * 터치 기기에는 호버가 없으므로 항상 보이게 둔다 — 없으면 넘길 방법이 사라진다.
- */
-function CutButton({
-  dir,
-  shown,
-  onClick,
+/** 사진 한 장. 자기 판(`plate`)을 들고 있어야 두 번째 사진이 첫 사진을 완전히 가린다 */
+function Cut({
+  src,
+  alt,
+  lead,
+  priority = false,
+  className,
 }: {
-  dir: 'prev' | 'next';
-  shown: boolean;
-  onClick: () => void;
+  src: string;
+  alt: string;
+  lead: boolean;
+  priority?: boolean;
+  className?: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        // z-raised — 상품명 링크가 카드 전체에 덮은 의사요소보다 위여야 눌린다 (§5 Z-Index)
-        'absolute top-1/2 z-[var(--z-raised)] -translate-y-1/2',
-        'flex size-8 items-center justify-center rounded-full bg-paper/90 text-ink',
-        'transition-opacity duration-[var(--motion-quick)] ease-out',
-        dir === 'prev' ? 'left-2' : 'right-2',
-        // 포커스로 왔을 때도 보여야 키보드로 넘길 수 있다
-        shown ? 'opacity-100' : 'opacity-0 focus-visible:opacity-100',
-        '[@media(hover:none)]:opacity-100',
-      )}
-    >
-      <span className="sr-only">{dir === 'prev' ? '이전 사진' : '다음 사진'}</span>
-      <ChevronRight size={14} className={dir === 'prev' ? 'rotate-180' : undefined} />
-    </button>
+    <div className={cn('absolute inset-0 isolate bg-plate', className)}>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={lead ? LEAD_SIZES : SIZES}
+        priority={priority}
+        className="object-cover mix-blend-multiply"
+      />
+    </div>
   );
 }
 
@@ -268,7 +229,7 @@ export function ProductCardSkeleton() {
       <div className="mt-3 flex flex-col gap-2">
         <div className="h-4 w-16 animate-skeleton bg-skeleton" />
         <div className="h-4 w-3/4 animate-skeleton bg-skeleton" />
-        <span data-numeric className="text-meta font-bold text-muted-text">
+        <span data-numeric className="text-meta font-semibold text-muted-text">
           --
         </span>
       </div>

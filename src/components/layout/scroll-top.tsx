@@ -9,8 +9,7 @@ import { cn } from '@/lib/utils/cn';
  * 화면에 상시로 떠 있을 필요가 없고, 목록이 길어지는 이 스토어에서는
  * 되돌아갈 방법이 더 자주 필요하다 (2026-08-28 운영자 요청).
  *
- * **상시 노출한다** (2026-08-28 운영자 요청). 나타났다 사라지면 필요할 때 그 자리에 있는지
- * 확신할 수 없다 — 위치가 고정된 컨트롤은 찾는 데 시간이 들지 않는다.
+ * 지면을 300px 넘게 내려갔을 때만 나타난다. 맨 위에서는 할 일이 없는 버튼이다.
  *
  * 반전 블랙이다. 흰 배경에 회색 보더로는 사진 위에서 사라졌다.
  * §4가 반전 블랙을 "화면당 하나"로 제한하지만 그건 **구매 CTA 경쟁**에 대한 규칙이고,
@@ -50,11 +49,10 @@ export function ScrollTop() {
         'rounded-inverted bg-ink text-paper',
         // 흰 테두리 — 흰 지면에서는 보이지 않고, 반전 푸터(검정) 위에 올 때만 버튼 경계가 된다
         'border border-paper',
-        'hover:bg-[#0a0a0a]',
-        'transition-all duration-300',
-        show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'
+        'hover:bg-[#2a2a2a]',
+        // 안 보일 때는 자리도 비운다 — 위의 카카오톡 버튼이 빈칸 위에 떠서 첫 화면 버튼을 가렸다
+        !show && 'hidden',
       )}
-      aria-hidden={!show}
     >
       <span className="sr-only">맨 위로</span>
       <svg

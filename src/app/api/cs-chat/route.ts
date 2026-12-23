@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { handleWebChatRequest, webChatRequestSchema } from '@/lib/cs-agent/web-chat';
 
 /**
@@ -68,7 +69,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const response = await handleWebChatRequest(parsed.data);
+    const response = await handleWebChatRequest(parsed.data, { usdKrwRate: (await loadCustomsRate()).rate });
     return NextResponse.json(response, {
       status: 200,
       headers: { 'cache-control': 'no-store' },

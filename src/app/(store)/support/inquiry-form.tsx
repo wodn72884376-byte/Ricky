@@ -65,7 +65,7 @@ export function InquiryForm({
     return (
       <div role="status" className="mt-8 flex flex-col items-start gap-4">
         <p className="text-body text-muted-text">문의를 접수했습니다.</p>
-        <p data-numeric className="text-editorial font-bold text-ink">{state.ticketNo}</p>
+        <p data-numeric className="text-editorial font-medium text-ink">{state.ticketNo}</p>
         <p className="text-body leading-relaxed text-ink">
           접수 후 1영업일 이내에 입력하신 이메일로 답변을 보내드립니다. 캐나다와 한국의 시차로 인해
           다음 날 오전에 도착할 수 있습니다.
@@ -163,7 +163,7 @@ export function InquiryForm({
 
       {/* 클레임 증빙 사진 첨부 — DESIGN.md §4 박스형 입력 규격(#949494 보더, 4px 반경, 그림자 없음) */}
       <div className="flex flex-col gap-2">
-        <label htmlFor={fileInputId} className="text-meta font-bold text-ink">
+        <label htmlFor={fileInputId} className="text-meta font-semibold text-ink">
           사진 첨부{' '}
           <span className="font-normal text-muted-text">
             (선택 · 최대 {INQUIRY_ATTACHMENT_MAX_FILES}장)

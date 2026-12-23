@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils/cn';
  * 가격과 그 각주.
  *
  * 이 컴포넌트가 지키는 규칙 두 가지 (DESIGN.md §12-2, §12-9):
- *   1. 가격은 상품명보다 커지지 않는다. 카드에서 12px/700, 상세에서만 22px/700.
+ *   1. 가격은 상품명보다 커지지 않는다. 굵기(600)로만 구분하고, 상세에서만 한 단계 크다.
  *   2. 관세는 각주이지 경고가 아니다. 빨간색·아이콘·틴트 배경을 쓰지 않는다.
  *
  * 세액은 항상 `예상`이다 — 통관 시점에 확정되므로 단정하지 않는다 (§10).
@@ -52,7 +52,7 @@ export function PriceBlock({
           // 마케팅 surface의 유일한 채색 순간. 퍼센트 할인에만 쓴다 (§4 Sale Discount Pill)
           <span
             className={cn(
-              'font-bold text-sale',
+              'font-semibold text-sale',
               isLarge ? 'text-editorial' : 'text-product',
             )}
           >
@@ -62,7 +62,7 @@ export function PriceBlock({
         <span
           data-numeric
           className={cn(
-            'font-bold',
+            'font-semibold',
             // 가격은 상품명과 **같은 크기**다. 작아지면 카드 위계가 뒤집힌다 (§12-2).
             isLarge ? 'text-editorial' : 'text-product',
             dimmed ? 'text-muted-text' : 'text-ink',

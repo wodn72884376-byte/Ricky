@@ -1337,6 +1337,36 @@ for (const p of others) {
   if (changed) console.log(`사이즈를 공식몰 표기로 맞춤: ${changed}개 상품`);
 }
 
+/*
+ * 상품 설명은 RICKY 목소리로 다시 쓴 문구가 이긴다 (운영자 지시 2026-12-23, scripts/description-voice.json).
+ * 공식몰 번역은 직역이라 어색했다. 다시 쓴 문구가 없는 상품은 번역이 그대로 나가고 경고한다.
+ */
+{
+  const voice = JSON.parse(await readFile(join(ROOT, 'scripts/description-voice.json'), 'utf8'));
+  const resolve = (slug, seen = new Set()) => {
+    const v = voice[slug];
+    if (typeof v !== 'string' || seen.has(slug)) return null;
+    seen.add(slug);
+    return v.startsWith('=') ? resolve(v.slice(1), seen) : v;
+  };
+  const slugs = new Set(catalog.map((p) => p.slug));
+  let applied = 0;
+  const missing = [];
+  for (const p of catalog) {
+    if (!p.details?.description) continue;
+    const text = resolve(p.slug);
+    if (text) {
+      p.details.description = text;
+      applied++;
+    } else missing.push(p.slug);
+  }
+  for (const k of Object.keys(voice)) {
+    if (!k.startsWith('_') && !slugs.has(k)) warnings.push(`description-voice.json: 카탈로그에 없는 상품 ${k}`);
+  }
+  if (missing.length) warnings.push(`상품 설명을 다시 쓰지 않은 상품 ${missing.length}개 — 공식몰 번역이 나간다: ${missing.join(', ')}`);
+  console.log(`상품 설명 RICKY 문구 적용: ${applied}개 상품`);
+}
+
 {
   const owners = new Map();
   for (const p of catalog) {

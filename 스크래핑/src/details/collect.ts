@@ -93,13 +93,33 @@ export function sectionsBySlug(
  * 안 가므로, 여기서 한 번씩 받는다 — 고시는 바뀌지 않는 값이라 캐시에서 다시 쓴다.
  */
 export function serverDisclosurePages(): Array<{ slug: string; url: string }> {
-  return catalogProducts().filter((p) => {
-    const brand = toBrandKey(p.brandSlug);
-    if (!brand || !p.officialUrl) return false;
-    const ca = BRANDS[brand].ca;
-    const serverReadable = ca.platform === 'shopify' && ca.transport === 'http' && !ca.automation;
-    return serverReadable && (!p.material || !p.care);
-  }).map((p) => ({ slug: p.slug, url: p.officialUrl! }));
+  return catalogProducts()
+    .filter((p) => p.officialUrl && serverReadable(p.brandSlug) && (!p.material || !p.care))
+    .map((p) => ({ slug: p.slug, url: p.officialUrl! }));
+}
+
+function serverReadable(brandSlug: string): boolean {
+  const brand = toBrandKey(brandSlug);
+  if (!brand) return false;
+  const ca = BRANDS[brand].ca;
+  return ca.platform === 'shopify' && ca.transport === 'http' && !ca.automation;
+}
+
+/**
+ * 이번에 못 읽은 서버 상품의 직전 값을 되살린다.
+ *
+ * '이번에 읽으려던 페이지' 만 보면 안 된다 — 고시가 다 찬 상품은 읽을 대상에서 빠지므로, 다 채운
+ * 바로 다음 회차에 값이 파일에서 지워지고 그다음 카탈로그에서 소재·취급이 빈칸이 된다.
+ * 실측(2026-12-23): 노비스 헤리티지 파카.
+ */
+export function keepServerValues(
+  data: DisclosureFile,
+  previous: DisclosureFile,
+  serverSlugs: Iterable<string>,
+): DisclosureFile {
+  const out = { ...data };
+  for (const slug of serverSlugs) if (!out[slug] && previous[slug]) out[slug] = previous[slug]!;
+  return out;
 }
 
 async function readServerPages(
@@ -228,7 +248,6 @@ export async function writeDisclosure(
   serverPages: Array<{ slug: string; url: string }> = serverDisclosurePages(),
 ): Promise<{ path: string; count: number }> {
   const rounds = await readRounds(dir, slugOfUrl, serverPages);
-  const data = disclosureOf(rounds);
   const path = join(fileURLToPath(runtime.paths.app), 'scripts', 'product-disclosure.json');
   await writeProductText(rounds);
 
@@ -241,9 +260,10 @@ export async function writeDisclosure(
   const previous = await readFile(path, 'utf8')
     .then((t) => JSON.parse(t) as DisclosureFile)
     .catch(() => ({}) as DisclosureFile);
-  for (const pg of serverPages) {
-    if (!data[pg.slug] && previous[pg.slug]) data[pg.slug] = previous[pg.slug]!;
-  }
+  const data = keepServerValues(disclosureOf(rounds), previous, [
+    ...serverPages.map((p) => p.slug),
+    ...catalogProducts().filter((p) => serverReadable(p.brandSlug)).map((p) => p.slug),
+  ]);
 
   await writeAudit(auditRounds(rounds, data));
 

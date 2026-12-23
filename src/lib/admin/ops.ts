@@ -239,7 +239,7 @@ export function groupManualUrls(
 
 // ── 매출·마진 (규칙 7: 주문 시점 환율 스냅샷) ─────────────────────────────────
 
-/** 매출로 세지 않는 상태 — 돈이 들어오지 않았거나 돌려줬다 */
+/** 매출로 세지 않는 상태 — 돈이 들어오지 않았거나 돌려줬다. Stripe 로 돌려준 주문은 아래에서 손실로 센다 */
 export const NON_REVENUE_STATUSES = ['pending_payment', 'cancelled', 'refunded'] as const;
 
 export type ReportOrder = {
@@ -247,17 +247,25 @@ export type ReportOrder = {
   status: string;
   total_krw: number;
   shipping_krw: number;
-  /** 주문 시점 시장환율 스냅샷. 없으면 그 주문의 순이익은 계산하지 않는다 */
+  /** 주문 시점 환율 스냅샷. 없으면 그 주문의 순이익은 계산하지 않는다 */
   fx_cad_krw: number | null;
-  /** 이 주문에 기록된 국제 운임 합계(CAD cent). 출고 전이거나 아직 적지 않았으면 null */
+  /** 이 주문에 기록된 국제 운임 합계(CAD cent). 출고 전이거나 아직 적지 않았으면 null → 추정값을 쓴다 */
   freight_cad_cents: number | null;
+  /** Stripe 가 CAD 로 정산한 총액·수수료(cent). 카드 결제가 아니거나 정산 전이면 null */
+  settled_gross_cad_cents: number | null;
+  stripe_fee_cad_cents: number | null;
+  /** 환불 누적액 — 고객에게 돌려준 원화와, 그때 CAD 잔액에서 빠진 금액 */
+  refunded_krw: number;
+  refunded_cad_cents: number;
+  /** 분쟁으로 CAD 잔액에서 빠진 순액(분쟁 수수료 포함) */
+  dispute_loss_cad_cents: number;
+  /** 이 주문에 연결된 매입. 단가는 GST 제외 — GST 는 환급받으므로 원가가 아니다 */
+  purchases: { qty: number; unit_cost_cad_cents: number; handling_fee_cad_cents: number }[];
   items: {
     qty: number;
     unit_price_krw: number;
     cost_snapshot_cad_cents: number | null;
-    /** 목표 마진을 정한다 — 아우터 10% · 그 외 15% */
-    category: string | null;
-    /** 캐나다구스·코치는 배송비 포함 5% */
+    /** 운임 추정과 목표 마진을 정한다 */
     brand_slug: string | null;
   }[];
 };
@@ -265,27 +273,31 @@ export type ReportOrder = {
 export type MonthReport = {
   /** `2026-09` (KST 기준) */
   month: string;
+  /** 매출로 센 주문. 전액 환불은 refundedOrders 에 따로 센다 */
   orders: number;
-  /** 고객이 낸 돈 전부(상품 + 배송비 − 할인) */
+  refundedOrders: number;
+  /** 고객이 낸 돈(상품 + 배송비 − 할인)에서 환불액을 뺀 것 */
   revenueKrw: number;
-  /** 상품 매출(배송비 제외) */
-  goodsKrw: number;
-  /** 순이익을 계산한 주문(원가·환율이 다 있는 주문)의 매출. 순마진율의 분모 */
+  /** 순이익을 계산한 주문의 매출. 순마진율의 분모 */
   costedRevenueKrw: number;
-  /** 판매 수수료 (스마트스토어 6%, 배송비 포함 금액에 매긴다) */
+  /** 판매 수수료 — 카드는 Stripe 가 실제로 뗀 비율, 정산값이 없으면 판매가 공식의 6.63% */
   feeKrw: number;
-  /** 상품 원가 + 배대지 수수료, 주문 시점 환율로 환산 */
+  /** 상품 원가 — 연결된 매입이 있으면 그 금액(GST 제외), 없으면 주문 때 원가 */
   costKrw: number;
-  /** 기록된 국제 운임, 주문 시점 환율로 환산 */
+  /** 국제 운임 — 기록이 없으면 브랜드별 추정값 */
   freightKrw: number;
-  /** 매출 − 수수료 − 원가 − 운임 */
+  /** 환불할 때 환율 차이로 더(덜) 나간 돈 + 분쟁으로 빠진 돈 */
+  lossKrw: number;
+  /** 매출 − 수수료 − 원가 − 운임 − 손실 */
   netKrw: number;
   /** 판매가 공식의 목표 마진대로 팔았다면 남았을 순이익 */
   targetNetKrw: number;
   /** 원가나 환율이 빠져 순이익에서 제외된 주문 수 */
   uncostedOrders: number;
-  /** 순이익에 넣었지만 운임이 아직 기록되지 않은 주문 수 — 그만큼 순이익이 크게 잡힌다 */
-  unfreightedOrders: number;
+  /** 운임을 추정값으로 계산한 주문 수 */
+  estimatedFreightOrders: number;
+  /** 정산값도 시장환율 기록도 없어 판매가 공식의 환율(960)로 계산한 주문 수 */
+  estimatedFxOrders: number;
 };
 
 /** KST 기준 `YYYY-MM`. 서버가 UTC라 그대로 자르면 9시 전 주문이 전달로 간다 */
@@ -295,70 +307,162 @@ export function kstMonth(iso: string): string {
 }
 
 /**
- * 월별 매출·순이익. **환율은 주문에 저장된 스냅샷만 쓴다** — 오늘 환율로 지난달 마진을 다시
- * 계산하면 숫자가 매일 바뀐다(규칙 7).
+ * 월별 매출·순이익. **환율은 주문에 저장된 값만 쓴다** — 오늘 환율로 지난달 마진을 다시
+ * 계산하면 숫자가 매일 바뀐다(규칙 7). 카드 결제가 정산됐으면 그 결제의 실제 환율
+ * (고객이 낸 원화 ÷ 정산된 CAD)이고, 아니면 주문 때 저장한 `fx_cad_krw` 다 (회계 재무 2026-12-23).
  *
- *   순이익 = 매출 − 판매 수수료 − (원가 + 배대지) × 주문 환율 − 운임 × 주문 환율
+ *   순이익 = (매출 − 환불) − 판매 수수료 − 원가 − 운임 − 환불·분쟁 손실
  *
- * 수수료율·배대지는 판매가 공식과 같은 값(`STORE_PRICING`)이다. 판매가는 그 값으로 정하고
- * 리포트는 다른 값으로 재면 두 숫자를 비교할 수 없다.
+ * 실제로 일어난 값이 있으면 그것을, 없으면 판매가 공식과 같은 추정(`STORE_PRICING`)을 쓴다.
  *
- * 원가나 환율이 하나라도 빠진 주문은 매출에는 넣고 순이익에서는 **주문째** 뺀다 — 품목 일부만
+ * 전액 환불한 주문은 매출 0 이지만 사라지지 않는다 — 수수료는 돌려받지 못하고, 이미 산 상품값과
+ * 운임도 나갔다. 매입을 연결했거나 운임을 적은 만큼만 센다(안 샀으면 원가도 없다).
+ *
+ * 원가나 환율이 빠진 주문은 매출에는 넣고 순이익에서는 **주문째** 뺀다 — 품목 일부만
  * 넣으면 수수료·운임을 어디까지 빼야 할지 정할 수 없다. 몇 건 빠졌는지 밝힌다. 최신 달이 위.
  */
 export function monthlyReport(orders: ReportOrder[], cfg = STORE_PRICING): MonthReport[] {
   const map = new Map<string, MonthReport>();
   for (const o of orders) {
-    if ((NON_REVENUE_STATUSES as readonly string[]).includes(o.status)) continue;
+    // 상태만 환불·취소이고 Stripe 환불 기록이 없으면 매출도 손실도 확인할 수 없다 (대시보드가 따로 알린다)
+    if (o.refunded_krw <= 0 && (NON_REVENUE_STATUSES as readonly string[]).includes(o.status)) continue;
+    const fullyRefunded = o.refunded_krw > 0 && o.refunded_krw >= o.total_krw;
+    const revenue = Math.max(0, o.total_krw - o.refunded_krw);
+
     const month = kstMonth(o.placed_at);
     const m = map.get(month) ?? {
-      month, orders: 0, revenueKrw: 0, goodsKrw: 0, costedRevenueKrw: 0, feeKrw: 0, costKrw: 0,
-      freightKrw: 0, netKrw: 0, targetNetKrw: 0, uncostedOrders: 0, unfreightedOrders: 0,
+      month, orders: 0, refundedOrders: 0, revenueKrw: 0, costedRevenueKrw: 0, feeKrw: 0, costKrw: 0,
+      freightKrw: 0, lossKrw: 0, netKrw: 0, targetNetKrw: 0, uncostedOrders: 0, estimatedFreightOrders: 0, estimatedFxOrders: 0,
     };
     map.set(month, m);
-    m.orders += 1;
-    m.revenueKrw += o.total_krw;
-    const goodsOf = (it: ReportOrder['items'][number]) => it.unit_price_krw * it.qty;
-    const goods = o.items.reduce((a, it) => a + goodsOf(it), 0);
-    m.goodsKrw += goods;
+    if (fullyRefunded) m.refundedOrders += 1;
+    else m.orders += 1;
+    m.revenueKrw += revenue;
 
-    const fx = o.fx_cad_krw;
-    if (fx == null || o.items.length === 0 || o.items.some((it) => it.cost_snapshot_cad_cents == null)) {
+    const orderQty = o.items.reduce((a, it) => a + it.qty, 0);
+    const bought = o.purchases.reduce((a, p) => a + p.qty, 0);
+    const boughtCents = o.purchases.reduce((a, p) => a + p.unit_cost_cad_cents * p.qty + p.handling_fee_cad_cents, 0);
+    const hasSnapshot = o.items.length > 0 && o.items.every((it) => it.cost_snapshot_cad_cents != null);
+
+    // cent × 수량을 먼저 정수로 모은 뒤 한 번만 환산한다 — 품목마다 반올림하면 오차가 쌓인다
+    let costCents: number | null;
+    if (fullyRefunded || (orderQty > 0 && bought >= orderQty)) costCents = boughtCents;
+    else if (hasSnapshot) costCents = o.items.reduce((a, it) => a + (it.cost_snapshot_cad_cents! + Math.round(cfg.handlingCad * 100)) * it.qty, 0);
+    else costCents = null;
+
+    // 정산된 결제는 그 비율(고객이 낸 원화 ÷ 정산된 CAD)이 이 주문의 실제 환율이다. 정산 전이면 주문 때 저장한 환율
+    const gross = o.settled_gross_cad_cents;
+    const settled = gross != null && gross > 0;
+    const fx = settled ? (o.total_krw * 100) / gross : o.fx_cad_krw;
+    if (fx == null || costCents == null) {
       m.uncostedOrders += 1;
       continue;
     }
+    if (!settled && fx === cfg.cadKrwRate) m.estimatedFxOrders += 1;
+    const fromCad = (cents: number) => Math.round((cents * fx) / 100);
+    const cost = fromCad(costCents);
 
-    // cent × 수량을 먼저 정수로 모은 뒤 한 번만 환산한다 — 품목마다 반올림하면 오차가 쌓인다
-    const costCents = o.items.reduce(
-      (a, it) => a + (it.cost_snapshot_cad_cents! + Math.round(cfg.handlingCad * 100)) * it.qty,
-      0,
-    );
-    const cost = Math.round((costCents / 100) * fx);
-    const fee = Math.round(o.total_krw * cfg.feeRate);
-    let freight = 0;
-    if (o.freight_cad_cents == null) m.unfreightedOrders += 1;
-    else freight = Math.round((o.freight_cad_cents / 100) * fx);
+    let freight: number;
+    if (o.freight_cad_cents != null) freight = fromCad(o.freight_cad_cents);
+    else if (fullyRefunded) freight = 0;
+    else {
+      m.estimatedFreightOrders += 1;
+      freight = o.items.reduce((a, it) => a + (cfg.estimatedShipCostKrw[it.brand_slug ?? ''] ?? 0) * it.qty, 0);
+    }
+
+    const fee = settled && o.stripe_fee_cad_cents != null ? fromCad(o.stripe_fee_cad_cents) : Math.round(o.total_krw * cfg.feeRate);
+    const refundFxLoss = o.refunded_cad_cents > 0 ? fromCad(o.refunded_cad_cents) - o.refunded_krw : 0;
+    const loss = refundFxLoss + fromCad(o.dispute_loss_cad_cents);
 
     /*
      * 목표 순이익 — 판매가 공식의 하한(5%)을 (판매가 + 배송비)에 곱한다(targetMarginRate).
      * 모든 브랜드가 시세를 따르므로(2026-12-16) 시세에 맞춰 내린 상품도 이 아래로는 가지 않는다.
-     * 배송비는 상품 금액 비율로 나눠 붙인다.
+     * 배송비는 상품 금액 비율로 나눠 붙이고, 환불한 만큼 줄인다.
      */
+    const goodsOf = (it: ReportOrder['items'][number]) => it.unit_price_krw * it.qty;
+    const goods = o.items.reduce((a, it) => a + goodsOf(it), 0);
     let target = 0;
     for (const it of o.items) {
       const g = goodsOf(it);
       const share = goods > 0 ? (o.shipping_krw * g) / goods : 0;
       target += (g + share) * targetMarginRate(it.brand_slug ?? '', cfg);
     }
+    if (o.total_krw > 0) target *= revenue / o.total_krw;
 
-    m.costedRevenueKrw += o.total_krw;
+    m.costedRevenueKrw += revenue;
     m.feeKrw += fee;
     m.costKrw += cost;
     m.freightKrw += freight;
-    m.netKrw += o.total_krw - fee - cost - freight;
+    m.lossKrw += loss;
+    m.netKrw += revenue - fee - cost - freight - loss;
     m.targetNetKrw += Math.round(target);
   }
   return [...map.values()].sort((a, b) => b.month.localeCompare(a.month));
+}
+
+// ── 분기 세금 집계 (GST) ─────────────────────────────────────────────────────
+
+const EDMONTON_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Edmonton', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+/** 캘거리 날짜 `YYYY-MM-DD`. 신고는 사업장 날짜로 한다 */
+export function calgaryDate(iso: string): string {
+  return EDMONTON_DATE.format(new Date(iso));
+}
+
+/** `2026-12-23` → `2026 Q4` */
+export function quarterOf(date: string): string {
+  return `${date.slice(0, 4)} Q${Math.ceil(Number(date.slice(5, 7)) / 3)}`;
+}
+
+export type TaxQuarter = {
+  quarter: string;
+  /** 카드 매출 — Stripe 가 정산한 CAD 총액. 수수료를 빼기 전 */
+  salesCadCents: number;
+  salesCount: number;
+  /** 그 분기에 환불한 CAD */
+  refundsCadCents: number;
+  /** 카드로 받았지만 정산 CAD 가 아직 없는 주문 — 매출에 빠져 있다 */
+  unsettledCount: number;
+  /** 매입 금액(GST·수수료 제외)과 낸 GST */
+  purchasesCadCents: number;
+  purchaseGstCadCents: number;
+};
+
+/**
+ * 분기별 CAD 매출과 매입 GST. 스마트스토어 매출은 들어 있지 않다(CAD 환산 기준 미정).
+ *
+ * 매출·환불은 캘거리 날짜다. **매입일은 운영자가 고른 날짜 그대로** 쓴다 — 폼이 KST 정오로 저장하므로
+ * 캘거리로 바꾸면 하루 앞당겨져 분기 첫날 매입이 전 분기로 간다.
+ */
+export function quarterlyTax(
+  orders: { paid_at: string | null; is_card: boolean; settled_gross_cad_cents: number | null; refunded_at: string | null; refunded_cad_cents: number }[],
+  purchases: { purchased_at: string; unit_cost_cad_cents: number; qty: number; gst_cad_cents: number }[],
+): TaxQuarter[] {
+  const map = new Map<string, TaxQuarter>();
+  const at = (date: string) => {
+    const quarter = quarterOf(date);
+    const q = map.get(quarter) ?? { quarter, salesCadCents: 0, salesCount: 0, refundsCadCents: 0, unsettledCount: 0, purchasesCadCents: 0, purchaseGstCadCents: 0 };
+    map.set(quarter, q);
+    return q;
+  };
+  for (const o of orders) {
+    if (!o.is_card) continue;
+    if (o.paid_at) {
+      const q = at(calgaryDate(o.paid_at));
+      if (o.settled_gross_cad_cents == null) q.unsettledCount += 1;
+      else {
+        q.salesCount += 1;
+        q.salesCadCents += o.settled_gross_cad_cents;
+      }
+    }
+    if (o.refunded_at && o.refunded_cad_cents > 0) at(calgaryDate(o.refunded_at)).refundsCadCents += o.refunded_cad_cents;
+  }
+  for (const p of purchases) {
+    const q = at(new Date(new Date(p.purchased_at).getTime() + 9 * 3_600_000).toISOString().slice(0, 10));
+    q.purchasesCadCents += p.unit_cost_cad_cents * p.qty;
+    q.purchaseGstCadCents += p.gst_cad_cents;
+  }
+  return [...map.values()].sort((a, b) => b.quarter.localeCompare(a.quarter));
 }
 
 /** 순마진율(0~1). 순이익을 계산한 매출이 0이면 null — 0%로 보이게 두지 않는다 */

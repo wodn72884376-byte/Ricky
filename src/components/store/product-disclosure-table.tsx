@@ -45,7 +45,7 @@ export function ProductDisclosureTable({ product }: { product: CatalogProduct })
 
   return (
     <section className="mt-20 grid gap-8 border-t border-outline pt-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
-      <h2 className="text-editorial font-bold">상품 정보 및 제공 고시</h2>
+      <h2 className="text-editorial font-medium">상품 정보 및 제공 고시</h2>
       <div>
         <dl className="border-t border-outline">
           {rows.map((row) => (

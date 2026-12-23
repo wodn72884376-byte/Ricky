@@ -20,7 +20,13 @@ export const metadata = { title: '설정' };
  * 환율은 덮어쓰지 않고 쌓는다(규칙 7). 원가용과 관세 안내용을 따로 기록한다.
  */
 
-const KEY_ORDER = ['pricing', 'customs', 'shipping', 'stock_freshness', 'monitor'];
+const KEY_ORDER = ['pricing', 'stock_sell_window', 'stock_freshness', 'monitor'];
+
+/**
+ * 계산이 읽지 않는 키. 세율·면세 한도는 `src/lib/customs`, 배송비는 `src/lib/shipping` 의 상수가 정한다 —
+ * 여기서 바꿔도 아무 일이 없으므로 칸을 보여주지 않는다 (2026-12-23). 값은 DB 에 그대로 있다.
+ */
+const UNUSED_KEYS = ['customs', 'shipping'];
 
 /** KST 오늘 (`YYYY-MM-DD`). 서버는 UTC 로 돈다 */
 function kstToday(): string {
@@ -38,7 +44,7 @@ export default async function AdminSettingsPage() {
     supabase.from('fx_rates').select('id, pair, source, rate, effective_date').order('effective_date', { ascending: false }).limit(20),
   ]);
 
-  const sorted = [...(rows ?? [])].sort((a, b) => {
+  const sorted = (rows ?? []).filter((r) => !UNUSED_KEYS.includes(r.key)).sort((a, b) => {
     const ia = KEY_ORDER.indexOf(a.key);
     const ib = KEY_ORDER.indexOf(b.key);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.key.localeCompare(b.key);
@@ -63,10 +69,12 @@ export default async function AdminSettingsPage() {
         );
       })}
 
-      <section className="mt-12 border-t border-outline pt-8">
+      <section id="fx" className="mt-12 border-t border-outline pt-8">
         <h2 className="text-editorial font-bold text-ink">환율</h2>
         <p className="mt-1 text-body text-muted-text">
-          주문은 그 시점 환율을 따로 저장합니다. 여기 기록은 새 주문과 판매가 계산에 쓰입니다.
+          USD/KRW 관세청 고시환율은 고객에게 보여주는 예상 세액에 쓰입니다. 매주 바뀌므로 적용일과 함께 적어
+          주십시오. CAD/KRW 시장환율은 새 주문에 저장돼 순이익 계산에 쓰입니다. 판매가는 960원 고정이라 여기
+          기록으로 바뀌지 않습니다.
         </p>
         <FxForm today={kstToday()} />
 

@@ -31,7 +31,7 @@ export function Disclosure({
         aria-controls={id}
         className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left"
       >
-        <span className="text-util font-bold text-ink">{title}</span>
+        <span className="text-util font-semibold text-ink">{title}</span>
         <ChevronDown
           size={16}
           className={cn(

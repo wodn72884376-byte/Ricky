@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Field, SelectField } from '@/components/ui/field';
 import { ORDER_STATUS_KO } from '@/lib/orders';
 import type { OrderStatus } from '@/lib/supabase/types';
-import { saveTracking, setOrderStatus } from './actions';
+import { saveFreight, saveTracking, setOrderStatus } from './actions';
 import { ORDER_ACTION_INITIAL } from './state';
 
 const STATUS_OPTIONS = (Object.keys(ORDER_STATUS_KO) as OrderStatus[]).map((value) => ({
@@ -21,13 +21,15 @@ const STATUS_OPTIONS = (Object.keys(ORDER_STATUS_KO) as OrderStatus[]).map((valu
  * 취소·환불처럼 흐름 밖으로도 나가야 한다. 잘못 눌러도 다시 바꿀 수 있는 조작이라
  * 확인 대화상자를 두지 않는다.
  */
-export function StatusControl({ orderId, current }: { orderId: string; current: OrderStatus }) {
+export function StatusControl({ orderId, current, isCard }: { orderId: string; current: OrderStatus; isCard: boolean }) {
+  // 카드 주문의 환불 완료는 Stripe 환불이 정한다 — 손으로 고르면 돈은 안 나갔는데 환불로 보인다
+  const options = isCard && current !== 'refunded' ? STATUS_OPTIONS.filter((o) => o.value !== 'refunded') : STATUS_OPTIONS;
   const [state, action] = useActionState(setOrderStatus, ORDER_ACTION_INITIAL);
 
   return (
     <form action={action} className="mt-4 flex flex-wrap items-end gap-3">
       <input type="hidden" name="id" value={orderId} />
-      <SelectField label="주문 상태" name="status" defaultValue={current} options={STATUS_OPTIONS} />
+      <SelectField label="주문 상태" name="status" defaultValue={current} options={options} />
       <Submit idle="상태 바꾸기" busy="바꾸는 중…" />
       <Feedback state={state} />
     </form>
@@ -57,6 +59,20 @@ export function TrackingControl({
         placeholder="1234567890"
       />
       <Submit idle="송장 저장" busy="저장하는 중…" />
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** 실제로 낸 국제 운임. 비우면 기록을 지운다 — 리포트가 다시 추정값을 쓴다 */
+export function FreightControl({ orderId, value }: { orderId: string; value: string }) {
+  const [state, action] = useActionState(saveFreight, ORDER_ACTION_INITIAL);
+
+  return (
+    <form action={action} className="mt-4 flex flex-wrap items-end gap-3">
+      <input type="hidden" name="id" value={orderId} />
+      <Field label="실제 운임 (CAD)" name="freight" defaultValue={value} placeholder="18.50" inputMode="decimal" />
+      <Submit idle="운임 저장" busy="저장하는 중…" />
       <Feedback state={state} />
     </form>
   );

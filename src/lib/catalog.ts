@@ -8,6 +8,7 @@ import { CATALOG as GENERATED, type CatalogProduct, type CatalogVariant } from '
 import { koProductName } from './product-name-ko';
 import { swatchHex } from './color-swatch';
 import { addedAtOf, isNewProduct } from './new-products';
+import { isListShot } from './model-card-shots';
 import { BRAND_COLUMNS, type CategoryEntry, type Gender } from './nav';
 import { type CheckoutLine } from './checkout';
 import { quoteShipping } from './shipping';
@@ -86,19 +87,6 @@ export function shippingKrwOf(p: CatalogProduct): number {
   return p.shippingKrw ?? quoteShipping(weightGOf(p)).shippingKrw;
 }
 
-/** 대표로 뽑힌 컷을 뺀 나머지 착용 컷 — 같은 색상 먼저, 각 묶음 안은 무작위 */
-function hoverModels(
-  pool: { v: CatalogVariant; src: string }[],
-  lead: { v: CatalogVariant; src: string },
-): string[] {
-  const rest = pool.filter((x) => x.src !== lead.src);
-  const shuffle = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
-  return [
-    ...shuffle(rest.filter((x) => x.v === lead.v)),
-    ...shuffle(rest.filter((x) => x.v !== lead.v)),
-  ].map((x) => x.src);
-}
-
 /**
  * 상품 카드 props로 변환. 카드는 첫 색상의 대표 이미지를 쓴다.
  *
@@ -109,27 +97,26 @@ export function toCardProps(p: CatalogProduct): ProductCardProps & {
   id: string; category: string; arrivedAt: string; brandSlug: string;
 } {
   /*
-    우리 모델 착용 컷이 있으면 그것이 카드 대표다 (운영자 2026-12-15). 한 장만 고정하지 않고
-    뒷모습·클로즈업을 뺀 후보(modelCardImages, 전 색상) 중 **무작위로** 고른다 — 목록·브랜드 화면은
-    요청마다 그려지므로 들어올 때마다 다른 컷이 나온다. 고른 컷의 색상으로 카드를 세운다
-    (호버가 같은 색상의 공식 사진이 되게). 컬러칩은 어차피 전 색상을 보여 준다.
+    대표는 첫 색상의 공식 사진이다. 우리 착용 컷은 `modelShot` 으로 따로 넘기고, 실제로 쓸지는
+    그리드가 정한다 — 한 줄에 한 장까지라 순서를 알아야 고를 수 있다 (`model-card-shots.ts`).
+    후보가 여럿이면 무작위로 하나 고른다. 목록은 요청마다 그려져 들어올 때마다 바뀐다 (운영자 2026-12-15).
   */
-  const pool = p.variants.flatMap((x) => (x.modelCardImages ?? []).map((src) => ({ v: x, src })));
-  const pickd = pool.length ? pool[Math.floor(Math.random() * pool.length)]! : null;
-  const v = pickd?.v ?? p.variants[0]!;
-  const lead = pickd?.src ?? v.cardImage;
+  const v = p.variants[0]!;
+  const pool = p.variants.flatMap((x) =>
+    (x.modelCardImages ?? []).filter(isListShot).map((src) => ({ v: x, src })),
+  );
+  const shot = pool.length ? pool[Math.floor(Math.random() * pool.length)]! : null;
   return {
     id: p.slug,
     href: `/products/${p.slug}`,
-    imageUrl: lead,
-    /*
-      카드에서 넘겨 볼 컷들. 첫 장은 4:5로 자른 카드 컷이고, 그 원본(detailImages[0])은
-      같은 사진이라 건너뛴다 — 호버했는데 같은 사진이 나오면 안 바뀐 것처럼 보인다.
-      착용 컷이 대표면 호버도 우리 착용 컷이다 (운영자 2026-12-15) — 같은 색상 먼저, 무작위 순서.
-      후보가 한 장뿐이면 그다음인 같은 색상의 공식 카드 컷이 호버가 된다.
-    */
-    images: pickd ? [lead, ...hoverModels(pool, pickd), v.cardImage, ...v.detailImages.slice(1)] : [v.cardImage, ...v.detailImages.slice(1)],
+    imageUrl: v.cardImage,
+    // 카드 컷은 detailImages[0] 을 4:5 로 자른 것이라 그다음 컷을 쓴다 — 같은 사진이면 안 바뀐 것처럼 보인다
+    hoverUrl: v.detailImages[1],
     imageAlt: `${p.name} ${v.colorKo}`,
+    // 착용 컷에 올리면 같은 색상의 공식 사진이 나온다
+    modelShot: shot
+      ? { src: shot.src, alt: `${p.name} ${shot.v.colorKo} 착용`, hoverUrl: shot.v.cardImage }
+      : undefined,
     brand: p.brand,
     brandSlug: p.brandSlug,
     name: p.name,
@@ -249,6 +236,30 @@ export function brandMenu(gender: Gender): MenuBrand[] {
   }
 
   return menu;
+}
+
+/** 브랜드 목록의 한 줄 — 홈 `브랜드` 섹션과 헤더 Brands 메뉴가 같이 쓴다 */
+export type BrandEntry = { slug: string; label: string; count: number; imageUrl: string };
+
+/**
+ * 상품이 있는 브랜드와 그 수, 많은 순. 재고로 거른 목록을 넘겨야 숫자가 목록 화면과 맞는다.
+ * 사진은 그 브랜드의 첫 성인 상품이다 — 아기 옷이 브랜드를 대표하면 무엇을 파는지 오해한다.
+ */
+export function brandIndex(products: readonly CatalogProduct[]): BrandEntry[] {
+  return BRAND_COLUMNS.flatMap(({ slug, label }) => {
+    const mine = products.filter((p) => p.brandSlug === slug);
+    if (mine.length === 0) return [];
+    const face = mine.find((p) => p.gender !== 'kids') ?? mine[0]!;
+    return [{ slug, label, count: mine.length, imageUrl: face.variants[0]!.cardImage }];
+  }).sort((a, b) => b.count - a.count);
+}
+
+export type CategoryCount = { value: string; label: string; count: number };
+
+export function categoryCounts(products: CatalogProduct[]): CategoryCount[] {
+  return categoryTabs(products).flatMap((t) =>
+    t.value === null ? [] : [{ value: t.value, label: t.label, count: products.filter((p) => p.category === t.value).length }],
+  );
 }
 
 export function findProduct(slug: string) {

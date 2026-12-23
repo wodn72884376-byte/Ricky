@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { sectionView, THREE_ROWS_MAX, viewKey, type SortKey as ViewSortKey } from '@/lib/product-section-view';
-import { ProductCard, type ProductCardProps } from './product-card';
-import { cn } from '@/lib/utils/cn';
+import { HOME_GRID_MAX, sectionView, viewKey, type SortKey as ViewSortKey } from '@/lib/product-section-view';
+import type { ProductCardProps } from './product-card';
+import { ProductGrid } from './product-grid';
 import { EmptyResult } from '@/components/ui/states';
 import {
   ProductFilterBar,
@@ -27,30 +27,21 @@ export type SectionProduct = ProductCardProps & {
 };
 
 /**
- * 3줄까지만 노출할 때 그리드에 얹는 규칙.
- *
- * 열 수가 뷰포트마다 다르므로(2/3/4/5/6) "3줄"은 **고정된 개수가 아니다** —
- * 6·9·12·15·18개가 각각 3줄이다. 그래서 JS로 자르지 않고 CSS로 넘치는 것만 감춘다.
- *
- * 구간이 서로 겹치지 않게 `md:max-lg:` 처럼 **양끝을 다 묶었다.** `md:` 로만 쓰면
- * 좁은 구간에서 숨긴 것을 넓은 구간에서 다시 꺼내야 하는데, 같은 `display` 속성을
- * 같은 특이도로 두 번 거는 셈이라 어느 쪽이 이길지는 Tailwind 의 정렬 순서에 달린다.
- * 한 뷰포트가 정확히 한 규칙에만 걸리게 두면 그 문제가 사라진다.
+ * 홈 미리보기 그리드. 첫 상품이 2×2 라 네 칸을 차지한다. 줄이 꽉 차도록 자르는 개수가
+ * 열 수마다 다르다 — 2열 7개(4줄), 3열 9개(4줄), 4열 9개(3줄), 5열 12개(3줄).
+ * JS 로 자르지 않고 CSS 로 넘치는 것만 감춘다. 구간이 겹치지 않게 묶어 어느 규칙이 이길지
+ * 정렬 순서에 기대지 않는다.
  */
-const THREE_ROWS = [
-  'max-md:[&>*:nth-child(n+7)]:hidden',      // 2열 × 3줄 = 6
-  'md:max-lg:[&>*:nth-child(n+10)]:hidden',  // 3열 × 3줄 = 9
-  'lg:max-xl:[&>*:nth-child(n+13)]:hidden',  // 4열 × 3줄 = 12
-  'xl:max-2xl:[&>*:nth-child(n+16)]:hidden', // 5열 × 3줄 = 15
-  // 2xl 은 6열이라 18개가 그대로 3줄이다 — 감출 것이 없다
-].join(' ');
+const PREVIEW = 'max-md:[&>*:nth-child(n+8)]:hidden md:max-2xl:[&>*:nth-child(n+10)]:hidden';
+/** 이보다 적으면 큰 칸을 두지 않는다 — 옆이 비어 보인다 */
+const LEAD_MIN = 9;
 
 export function ProductSection({
   products,
   tabs,
   views: initialViews,
   loadView,
-  previewRows,
+  preview = false,
 }: {
   products: SectionProduct[];
   /**
@@ -62,11 +53,8 @@ export function ProductSection({
   /** `views` 에 없는 조합을 골랐을 때 그 목록을 받아 오는 서버 함수 */
   loadView?: (tab: string | null, sort: ViewSortKey) => Promise<SectionProduct[]>;
   tabs: CategoryTab[];
-  /**
-   * 3줄까지만 보여준다. 홈처럼 `더 보기` 로 전체 목록에 넘기는 자리에 쓴다.
-   * 리터럴 `3` 만 받는다 — 다른 값은 위 CSS가 지원하지 않으므로 타입에서 막는다.
-   */
-  previewRows?: 3;
+  /** 앞부분만 보여준다. 홈처럼 전체 목록으로 넘기는 자리에 쓴다 */
+  preview?: boolean;
 }) {
   const [tab, setTab] = useState<string | null>(null);
   const [sort, setSort] = useState<SortKey>('recommended');
@@ -112,22 +100,17 @@ export function ProductSection({
         onTabChange={setTab}
         sort={sort}
         onSortChange={setSort}
-        className="mb-10"
+        className="mb-6"
       />
 
       {visible.length === 0 ? (
         <EmptyResult />
       ) : (
-        <div
-          className={cn(
-            'grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6',
-            previewRows === 3 && THREE_ROWS,
-          )}
-        >
-          {(previewRows === 3 ? visible.slice(0, THREE_ROWS_MAX) : visible).map((product) => (
-            <ProductCard key={product.id} {...product} />
-          ))}
-        </div>
+        <ProductGrid
+          products={preview ? visible.slice(0, HOME_GRID_MAX) : visible}
+          lead={preview && visible.length >= LEAD_MIN}
+          className={preview && visible.length >= LEAD_MIN ? PREVIEW : undefined}
+        />
       )}
     </>
   );

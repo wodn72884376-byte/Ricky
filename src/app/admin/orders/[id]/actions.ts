@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSessionUser } from '@/lib/supabase/auth';
+import { parseCadToCents } from '@/lib/admin/ops';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { ORDER_STATUS_KO } from '@/lib/orders';
 import type { OrderStatus } from '@/lib/supabase/types';
@@ -32,6 +34,15 @@ export async function setOrderStatus(
 
   const supabase = await createClient();
 
+  if (next === 'refunded') {
+    // 결제 id 는 고객 롤이 읽지 못하는 컬럼일 수 있어 service_role 로 확인한다
+    const { data, error } = await createAdminClient().from('orders').select('status, stripe_payment_intent_id').eq('id', id).maybeSingle();
+    if (error || !data) return { status: 'error', message: '주문을 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+    if (data.stripe_payment_intent_id && data.status !== 'refunded') {
+      return { status: 'error', message: '카드 주문은 카드 결제 칸에서 환불해 주십시오. 전액 환불하면 상태가 자동으로 바뀝니다.' };
+    }
+  }
+
   /*
     `paid_at` 은 처음 `paid` 로 갈 때만 찍는다. 상태를 되돌렸다가 다시 올릴 때 덮어쓰면
     결제 시각이 실제와 달라진다 — 정산의 기준 시각이라 흔들리면 안 된다.
@@ -47,7 +58,14 @@ export async function setOrderStatus(
 
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath('/admin/orders');
-  return { status: 'ok', message: `${ORDER_STATUS_KO[next]}(으)로 바꿨습니다.` };
+  revalidatePath('/admin');
+  return {
+    status: 'ok',
+    message:
+      next === 'refunded'
+        ? '환불 완료로 바꿨습니다. 상태만 바뀌었으니 고객에게 돈을 따로 돌려주십시오.'
+        : `${ORDER_STATUS_KO[next]}(으)로 바꿨습니다.`,
+  };
 }
 
 /**
@@ -56,8 +74,7 @@ export async function setOrderStatus(
  * 배송 행이 없으면 만들고, 있으면 고친다 — 운영자는 "이 주문의 송장"을 다루지
  * "몇 번째 배송 행"을 다루지 않는다.
  *
- * `shipping_cost_cad_cents`(실제 운임)는 **건드리지 않는다.** 컬럼 grant 로
- * `authenticated` 에서 빠져 있고(20260830000011), 원가는 이 화면의 일이 아니다.
+ * 실제 운임은 `saveFreight` 가 따로 적는다 — 그 컬럼은 `authenticated` 가 읽지 못한다(20260830000011).
  */
 export async function saveTracking(
   _prev: OrderActionState,
@@ -73,12 +90,14 @@ export async function saveTracking(
 
   const supabase = await createClient();
 
-  const { data: existing } = await supabase
+  const { data: existing, error: findError } = await supabase
     .from('shipments')
     .select('id')
     .eq('order_id', id)
     .order('created_at', { ascending: false })
     .limit(1);
+  // 못 읽었는데 없다고 보고 새로 만들면 배송 행이 둘이 된다
+  if (findError) return { status: 'error', message: '배송 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
 
   const row = { carrier: carrier || null, tracking_no: trackingNo || null };
   const { error } = existing?.[0]
@@ -89,4 +108,39 @@ export async function saveTracking(
 
   revalidatePath(`/admin/orders/${id}`);
   return { status: 'ok', message: '송장을 저장했습니다.' };
+}
+
+/**
+ * 실제로 낸 국제 운임(CAD). 리포트의 순이익이 이 값을 쓰고, 비어 있으면 브랜드별 추정값을 쓴다.
+ *
+ * `shipping_cost_cad_cents` 는 관리자도 `authenticated` 롤로는 읽지 못하는 컬럼이라
+ * 관리자 확인 뒤 service_role 로 쓴다. 금액은 센트 정수다 (CLAUDE.md 규칙 2).
+ */
+export async function saveFreight(_prev: OrderActionState, formData: FormData): Promise<OrderActionState> {
+  if (!(await isAdmin())) return { status: 'error', message: '권한이 없습니다.' };
+
+  const id = String(formData.get('id') ?? '');
+  const raw = String(formData.get('freight') ?? '').trim();
+  if (!id) return { status: 'error', message: '주문을 찾을 수 없습니다.' };
+  const cents = raw === '' ? null : parseCadToCents(raw);
+  if (raw !== '' && cents === null) return { status: 'error', message: '운임을 CAD로 적어 주십시오. 예: 18.50' };
+
+  const admin = createAdminClient();
+  const { data: existing, error: findError } = await admin
+    .from('shipments')
+    .select('id')
+    .eq('order_id', id)
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (findError) return { status: 'error', message: '배송 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+  if (!existing[0] && cents === null) return { status: 'error', message: '운임을 적어 주십시오.' };
+
+  const { error } = existing[0]
+    ? await admin.from('shipments').update({ shipping_cost_cad_cents: cents }).eq('id', existing[0].id)
+    : await admin.from('shipments').insert({ order_id: id, shipping_cost_cad_cents: cents });
+  if (error) return { status: 'error', message: '운임을 저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+
+  revalidatePath(`/admin/orders/${id}`);
+  revalidatePath('/admin/reports');
+  return { status: 'ok', message: cents === null ? '운임 기록을 지웠습니다.' : '운임을 저장했습니다.' };
 }

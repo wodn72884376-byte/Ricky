@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { AdminSidebar, AdminTopBar } from '@/components/admin/admin-sidebar';
+import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { BRAND_COLUMNS } from '@/lib/nav';
 import { ProductForm } from '@/app/admin/products/product-form';
 import { createProduct } from '@/app/admin/products/new/actions';
@@ -27,6 +28,7 @@ export default function NewProductPreview() {
           </p>
           <ProductForm
             mode="create"
+            usdKrwRate={CUSTOMS_USD_KRW}
             action={createProduct}
             brands={BRAND_COLUMNS.map((b) => ({ value: b.slug, label: b.label }))}
           />

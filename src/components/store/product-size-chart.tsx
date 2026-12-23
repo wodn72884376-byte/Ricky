@@ -17,7 +17,7 @@ export function ProductSizeChart({ charts }: { charts: SizeChart[] }) {
       id="size-guide"
       className="mt-20 grid scroll-mt-32 gap-8 border-t border-outline pt-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16"
     >
-      <h2 className="text-editorial font-bold text-ink">사이즈</h2>
+      <h2 className="text-editorial font-medium text-ink">사이즈</h2>
       <div className="min-w-0 space-y-12">
         {charts.map((chart) => (
           <ChartBlock key={chart.title} chart={chart} />
@@ -30,7 +30,7 @@ export function ProductSizeChart({ charts }: { charts: SizeChart[] }) {
 function ChartBlock({ chart }: { chart: SizeChart }) {
   return (
     <div>
-      <p className="text-label font-bold text-ink">{chart.title}</p>
+      <p className="text-label font-semibold text-ink">{chart.title}</p>
 
       {/*
           폭은 읽기 폭(640px)까지만 — 화면 끝까지 늘리면 숫자 사이가 멀어 행을 따라 읽기 어렵다.
@@ -45,7 +45,7 @@ function ChartBlock({ chart }: { chart: SizeChart }) {
             <tr className="border-y border-outline">
               <th
                 scope="col"
-                className="py-3 pr-4 text-left font-bold text-ink"
+                className="py-3 pr-4 text-left font-semibold text-ink"
               >
                 {chart.rowHeader ?? '사이즈'}
               </th>
@@ -53,7 +53,7 @@ function ChartBlock({ chart }: { chart: SizeChart }) {
                 <th
                   key={c}
                   scope="col"
-                  className="px-3 py-3 text-right font-bold text-ink"
+                  className="px-3 py-3 text-right font-semibold text-ink"
                 >
                   {c}
                 </th>
@@ -65,7 +65,7 @@ function ChartBlock({ chart }: { chart: SizeChart }) {
               <tr key={r.size} className="border-b border-outline">
                 <th
                   scope="row"
-                  className="py-3 pr-4 text-left font-bold text-ink"
+                  className="py-3 pr-4 text-left font-semibold text-ink"
                 >
                   {r.size}
                 </th>

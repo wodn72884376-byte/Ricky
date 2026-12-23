@@ -61,13 +61,13 @@ describe('PRIMARY_NAV', () => {
   /* 헤더가 `menus[entry.gender]` 로 메가 패널을 찾는다. 여기 빠지면 런타임에 undefined 다. */
   it('메뉴가 걸린 항목의 gender 는 전부 파싱 가능한 값이다', () => {
     for (const entry of PRIMARY_NAV) {
-      if (!entry.hasMenu) continue;
+      if (entry.menu !== 'gender') continue;
       expect(parseGender(entry.gender)).toBe(entry.gender);
       expect(GENDER_LABEL[entry.gender]).toBeTruthy();
     }
   });
 
-  it('Kids 가 2행에 있다', () => {
+  it('Kids 가 헤더에 있다', () => {
     expect(PRIMARY_NAV.map((n) => n.key)).toContain('kids');
   });
 });

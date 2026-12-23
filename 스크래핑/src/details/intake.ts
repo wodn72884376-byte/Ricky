@@ -1291,7 +1291,7 @@ async function existingFolder(
     );
   }
   if (!v.existing) return null;
-  const found = await findProductDir(parent, v.existing.product.name);
+  const found = await findProductDir(parent, v.existing.product.name, listing.productCode);
   if (found && normFolder(found) !== normFolder(listing.name)) {
     log.info(`  이미 등록된 상품(${v.existing.by === 'code' ? `코드 ${listing.productCode}` : '같은 주소'}) — 기존 폴더 '${found}' 에 더한다`);
   }
@@ -1324,10 +1324,16 @@ const normFolder = (s: string) =>
 /**
  * 상품명으로 기존 상품 폴더를 찾는다. 폴더 이름에는 디스크 표기가 붙어 있을 수 있다
  * (`Garson Vest Black Disc` → 상품명 `Garson Vest`). 못 찾으면 null — 그때는 평소처럼 새로 만든다.
+ *
+ * **폴더 이름 끝에 `[상품코드]` 가 있으면 그 폴더가 먼저다.** 이름이 같고 정가가 다른 색상을 따로 등록한
+ * 상품은 폴더만 `Polo Bear Cotton Sweater [100108713]` 이고 상품명에는 코드가 없다. 이름으로만 찾으면
+ * 원래 상품 폴더에 들어간다 — 실측(2026-12-23): 190CAD 색상이 175CAD 상품에 중복으로 생겼다.
  */
-async function findProductDir(parent: string, productName: string): Promise<string | null> {
+export async function findProductDir(parent: string, productName: string, code?: string | null): Promise<string | null> {
   const want = normFolder(productName);
   const dirs = await readdir(parent, { withFileTypes: true }).catch(() => []);
+  const tagged = code ? dirs.find((d) => d.isDirectory() && d.name.trim().endsWith(`[${code}]`)) : undefined;
+  if (tagged) return tagged.name;
   return dirs.find((d) => d.isDirectory() && normFolder(d.name) === want)?.name ?? null;
 }
 
@@ -1466,7 +1472,7 @@ async function intakeOneCapture(item: BatchItem, opts: CaptureIntakeOptions): Pr
   /** 등록된 상품의 폴더가 실제로 있는가. 없으면 DB 에 색상이 있어도 다시 받는다 (아래 색상 건너뛰기) */
   let priorFolder: string | null = null;
   if (verdict.existing) {
-    const found = await findProductDir(join(APP_DIR, layout.root, ...(gender ? [gender] : [])), verdict.existing.product.name);
+    const found = await findProductDir(join(APP_DIR, layout.root, ...(gender ? [gender] : [])), verdict.existing.product.name, code);
     // 사진이 한 장도 없는 폴더(details.txt 만 남은 것)는 없는 것과 같다 — 카탈로그에 상품이 안 생긴다
     priorFolder = found && (await hasPhotos(join(APP_DIR, layout.root, ...(gender ? [gender] : []), found))) ? found : null;
     if (found && normFolder(found) !== normFolder(baseName)) {

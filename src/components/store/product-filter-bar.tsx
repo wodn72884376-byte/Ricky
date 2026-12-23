@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils/cn';
  * 상품 섹션의 필터 · 정렬 바.
  *
  * 좌: 카테고리 탭. 우: 정렬 드롭다운. 레퍼런스와 같은 배치다.
- * 탭은 색이 아니라 **웨이트와 밑줄**로 활성을 표시한다 (DESIGN.md §2 — 브랜드 컬러는 흑백).
+ * 탭은 색이 아니라 **잉크 농도와 밑줄**로 활성을 표시한다 (DESIGN.md §2 — 브랜드 컬러는 흑백).
  *
  * 실제 목록 페이지에서는 이 상태가 URL 검색 파라미터로 나가야 한다 (docs/IA.md §4).
  * 홈에서는 지역 상태로만 동작한다 — 홈은 정적 렌더를 유지해야 하기 때문이다.
@@ -68,14 +68,14 @@ export function ProductFilterBar({
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-4 border-y border-outline',
+        'flex items-center justify-between gap-4',
         className,
       )}
     >
       {/* 카테고리 탭 — 모바일에서는 가로 스크롤 (§8) */}
       {/* 스크롤바는 감춘다 — 레일과 같은 이유다 (2026-09-02). 탭 자체가 넘친다는 단서다 */}
       {label && <FilterLabel>{label}</FilterLabel>}
-      <div className="-mx-1 flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="-mx-3 flex flex-1 md:mx-0 md:-ml-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((tab) => {
           const active = activeTab === tab.value;
           return (
@@ -89,7 +89,7 @@ export function ProductFilterBar({
                 // 읽히게 만들어서 아래 상품 이름(15px)보다 무거웠다.
                 'flex h-12 shrink-0 items-center px-3 text-body whitespace-nowrap',
                 active
-                  ? 'font-extrabold text-ink underline decoration-2 underline-offset-[14px]'
+                  ? 'font-medium text-ink underline decoration-1 underline-offset-[10px]'
                   : 'font-normal text-muted-text hover:text-ink',
               )}
             >
@@ -135,7 +135,7 @@ export function ProductFilterBar({
                   }}
                   className={cn(
                     'flex min-h-11 w-full items-center px-4 text-left text-body hover:bg-skeleton',
-                    option.key === sort ? 'font-bold text-ink' : 'font-normal text-ink',
+                    option.key === sort ? 'font-medium text-ink' : 'font-normal text-ink',
                   )}
                 >
                   {option.label}

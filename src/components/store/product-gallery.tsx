@@ -1,106 +1,157 @@
 'use client';
 
-import Image from 'next/image';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import Image, { getImageProps } from 'next/image';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronRight } from '@/components/ui/icons';
 
 /**
- * 상품 이미지 그리드 — **가로 3열 × 2줄**.
+ * 상품 사진 (DESIGN.md §8 Image Behavior, 2026-12-23).
  *
- * 2열 세로 그리드는 컬럼 폭을 묶어야 컷이 부풀지 않아 넓은 화면에서 이 섹션만 좌우가 비었다.
- * 가로 스트립은 반대로 스크롤을 강요했다. 3열 2줄이 두 문제를 다 피한다 —
- * 첫 화면에 여섯 컷이 다 보이고, 폭이 넓어지면 컷이 커지는 게 아니라 지면을 채운다.
+ * 넓은 화면은 두 줄로 크게 세워 두고 전부 보인다 — 구매 패널이 옆에서 따라온다.
+ * 좁은 화면은 한 장씩 옆으로 넘기고 몇 번째인지 숫자로 알린다.
  *
- * 여섯 장을 넘으면 나머지는 `더보기`로 편다 (2026-08-28 운영자 요청).
- * 캐러셀 화살표를 그리지 않는다 — 다음 컷은 스크롤이 아니라 버튼 뒤에 있다.
- *
- * 비율은 `--aspect-product`(4:5)로 카드와 통일한다.
- *
- * 확대는 **천천히** 한다(`--motion-gallery-zoom`, 900ms). 250ms는 사진이 튀어나오는 것처럼
- * 읽혔다 — 돋보기는 손으로 가져다 대는 물건이지 튀는 물건이 아니다.
+ * 누르면 전체 화면에서 원본 비율로 본다. 마우스를 올렸을 때 확대하지 않는다 — 옆 사진을
+ * 보러 지나가는 동안에도 사진이 부풀었다.
  */
 
-const VISIBLE = 6;
+// 원본이 이미 q80 webp 다. 기본 75 로 다시 굽으면 옷감 그라데이션에 띠가 생긴다
+const QUALITY = 90;
+const SIZES = '(max-width: 1023px) 100vw, (min-width: 1800px) 26vw, 36vw';
 
-export function ProductGallery({
-  images,
-  alt,
-}: {
-  images: string[];
-  /** 각 컷을 설명할 접두 문구. `{alt} 컷 2` 처럼 쓰인다 */
-  alt: string;
-}) {
-  const [expanded, setExpanded] = useState(false);
+const unique = (images: string[]) => [...new Set(images)];
 
-  if (images.length === 0) {
-    return <div className="aspect-[4/5] w-full bg-skeleton" />;
+/** 색상에 마우스를 올렸을 때 첫 두 장을 미리 받는다. 갤러리와 같은 파일이 골라지도록 설정을 공유한다 */
+export function preloadGallery(images: string[]) {
+  for (const src of unique(images).slice(0, 2)) {
+    const { props } = getImageProps({ src, alt: '', fill: true, sizes: SIZES, quality: QUALITY });
+    const img = new window.Image();
+    img.sizes = props.sizes ?? '';
+    img.srcset = props.srcSet ?? '';
+    img.src = props.src;
   }
+}
 
-  // 같은 컷이 두 번 오면 한 번만 보여준다 — 카탈로그가 같은 뷰를 두 파일로 받은 적이 있다
-  const unique = [...new Set(images)];
-  const hidden = unique.length - VISIBLE;
-  const shown = expanded ? unique : unique.slice(0, VISIBLE);
+export function ProductGallery({ images, alt }: { images: string[]; alt: string }) {
+  const cuts = unique(images); // 카탈로그가 같은 뷰를 두 파일로 받은 적이 있다
+  const track = useRef<HTMLUListElement>(null);
+  const [at, setAt] = useState(0);
+  const [zoom, setZoom] = useState<number | null>(null);
+
+  if (cuts.length === 0) return <div className="aspect-[4/5] w-full bg-plate" />;
 
   return (
-    <div>
-      {/* 폭은 상위 컬럼이 정한다 — PDP가 갤러리 컬럼을 남는 폭의 80%로 잡는다 */}
-      <ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
-        {shown.map((src, i) => (
-          <GalleryCut key={src} src={src} alt={i === 0 ? alt : `${alt} 컷 ${i + 1}`} priority={i < 3} />
+    <div className="relative">
+      <ul
+        ref={track}
+        onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        className="scrollbar-hide flex snap-x snap-mandatory overflow-x-auto lg:grid lg:grid-cols-2 lg:gap-1
+                   lg:overflow-visible min-[1800px]:grid-cols-3"
+      >
+        {cuts.map((src, i) => (
+          <li key={src} className="w-full shrink-0 snap-start">
+            <button
+              type="button"
+              onClick={() => setZoom(i)}
+              aria-label={`사진 ${i + 1} 크게 보기`}
+              className="relative isolate block aspect-[4/5] w-full !cursor-zoom-in overflow-hidden bg-plate active:!transform-none lg:aspect-[3/4]"
+            >
+              <Image
+                src={src}
+                alt={i === 0 ? alt : `${alt} 컷 ${i + 1}`}
+                fill
+                sizes={SIZES}
+                quality={QUALITY}
+                priority={i < 2}
+                className="object-cover mix-blend-multiply"
+              />
+            </button>
+          </li>
         ))}
       </ul>
 
-      {hidden > 0 && !expanded && (
-        <div className="mt-4 flex justify-center">
-          <Button variant="ghost" size="lg" chevron onClick={() => setExpanded(true)}>
-            이미지 {hidden}장 더보기
-          </Button>
-        </div>
+      {cuts.length > 1 && (
+        <span
+          data-numeric
+          aria-hidden="true"
+          className="absolute bottom-3 right-3 rounded-inverted bg-paper px-2.5 py-1 text-meta text-ink lg:hidden"
+        >
+          {Math.min(at, cuts.length - 1) + 1} / {cuts.length}
+        </span>
+      )}
+
+      {zoom !== null && (
+        <Viewer cuts={cuts} alt={alt} index={zoom} onMove={setZoom} onClose={() => setZoom(null)} />
       )}
     </div>
   );
 }
 
-/**
- * 컷 하나. 호버하면 **커서가 있는 지점을 중심으로** 확대된다 —
- * `transform-origin`을 마우스 위치로 옮기는 방식이라 확대 배율은 그대로 두고
- * 보고 있는 지점이 화면 밖으로 밀려나지 않게 한다 (돋보기의 동작).
- *
- * 모션을 줄이도록 설정한 사용자에게는 `--scale-image-hover`가 1이 되어 아무 일도 일어나지 않는다.
- */
-function GalleryCut({ src, alt, priority }: { src: string; alt: string; priority: boolean }) {
-  const [origin, setOrigin] = useState('50% 50%');
+/** 전체 화면 사진. 네이티브 `<dialog>` 라 Esc·포커스를 브라우저가 챙긴다 */
+function Viewer({
+  cuts,
+  alt,
+  index,
+  onMove,
+  onClose,
+}: {
+  cuts: string[];
+  alt: string;
+  index: number;
+  onMove: (i: number) => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
+  const step = (d: number) => onMove((index + d + cuts.length) % cuts.length);
+  const control = 'absolute z-[var(--z-raised)] flex size-11 items-center justify-center bg-paper text-ink';
 
   return (
-    <li
-      /* 커서는 동그라미 안의 + — 여기서 확대된다는 걸 커서가 먼저 말한다 */
-      className="relative aspect-[4/5] cursor-zoom-ricky overflow-hidden bg-skeleton"
-      onMouseMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        const x = ((e.clientX - r.left) / r.width) * 100;
-        const y = ((e.clientY - r.top) / r.height) * 100;
-        setOrigin(`${x}% ${y}%`);
+    <dialog
+      ref={ref}
+      aria-label="상품 사진"
+      onClose={onClose}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight') step(1);
+        if (e.key === 'ArrowLeft') step(-1);
       }}
-      onMouseLeave={() => setOrigin('50% 50%')}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-paper"
     >
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        /*
-          확대 배율을 폭에 포함시킨다. 셀은 데스크톱에서 뷰포트의 12~21%지만
-          호버하면 1.9배가 되므로, 셀 크기에 맞춰 받으면 **확대한 순간 뭉개진다** —
-          브라우저는 확대를 모르고 `sizes`만 보고 고른다.
-          실측(2560/1920/1440/1024/390)에서 확대 후 최대치가 39.5vw라 40vw로 둔다.
-        */
-        sizes="(max-width: 768px) 85vw, 40vw"
-        /* 원본이 이미 q80 webp다. 기본 75로 다시 굽으면 옷감 그라데이션에 띠가 생긴다 */
-        quality={90}
-        priority={priority}
-        style={{ transformOrigin: origin }}
-        className="object-cover transition-transform duration-[var(--motion-gallery-zoom)] ease-out
-                   hover:scale-[1.9]"
-      />
-    </li>
+      <button type="button" autoFocus onClick={onClose} className={`${control} right-4 top-4`}>
+        <span className="sr-only">닫기</span>
+        <span aria-hidden="true" className="relative block size-5">
+          <span className="absolute inset-x-0 top-1/2 h-px rotate-45 bg-ink" />
+          <span className="absolute inset-x-0 top-1/2 h-px -rotate-45 bg-ink" />
+        </span>
+      </button>
+      <button type="button" onClick={onClose} tabIndex={-1} aria-hidden="true" className="absolute inset-0 !cursor-zoom-out active:!transform-none">
+        <Image
+          key={cuts[index]}
+          src={cuts[index]!}
+          alt=""
+          fill
+          sizes="100vw"
+          quality={QUALITY}
+          className="object-contain"
+        />
+      </button>
+      <p className="sr-only" aria-live="polite">{`${alt} 사진 ${index + 1} / ${cuts.length}`}</p>
+      {cuts.length > 1 && (
+        <>
+          <button type="button" onClick={() => step(-1)} className={`${control} left-4 top-1/2 -mt-5`}>
+            <span className="sr-only">이전 사진</span>
+            <ChevronRight className="rotate-180" />
+          </button>
+          <button type="button" onClick={() => step(1)} className={`${control} right-4 top-1/2 -mt-5`}>
+            <span className="sr-only">다음 사진</span>
+            <ChevronRight />
+          </button>
+        </>
+      )}
+    </dialog>
   );
 }

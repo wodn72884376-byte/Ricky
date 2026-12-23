@@ -1,3 +1,4 @@
+import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { hasStripeEnv } from '@/lib/env';
 import { CheckoutView } from './checkout-view';
 
@@ -16,6 +17,6 @@ export const metadata = { title: '주문' };
  *
  * 자체 결제(Stripe)로 돌아오면 벽도 함께 돌아온다 — 그때는 다시 주문을 만드는 화면이다.
  */
-export default function CheckoutPage() {
-  return <CheckoutView stripeEnabled={hasStripeEnv()} />;
+export default async function CheckoutPage() {
+  return <CheckoutView stripeEnabled={hasStripeEnv()} usdKrwRate={(await loadCustomsRate()).rate} />;
 }

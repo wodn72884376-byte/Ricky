@@ -10,7 +10,8 @@ import type { CatalogProduct } from '@/lib/catalog.generated';
  * `scripts/brand-details.mjs`(나머지)의 문장 사전이 하고,
  * 사전에 없는 문장은 원문을 그대로 내보내며 임포트가 경고한다 — 지어내지 않는다.
  * 원단 이름과 규격(GORE-TEX®·Coreloft™·데니어·gsm)은 옮기지 않는다. 옮기면 대조가 안 된다.
- * 어느 쪽이든 출처를 밝혀 고객이 원문을 확인할 수 있게 한다.
+ * 설명 문단은 번역이 아니라 RICKY 목소리로 다시 쓴 글이다(scripts/description-voice.json, 2026-12-23).
+ * "한국어로 옮겼다" 류의 출처 문구는 화면에 두지 않는다(운영자 지시 2026-12-23).
  *
  * 코치의 `ProductSpecs`(치수·소재)와 역할이 겹치지 않는다. 저쪽은 색상별 사양,
  * 여기는 상품 단위 설명이다.
@@ -24,7 +25,7 @@ export function ProductDetails({ product }: { product: CatalogProduct }) {
 
   return (
     <section className="mt-20 grid gap-8 border-t border-outline pt-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
-      <h2 className="text-editorial font-bold text-ink">제품 상세</h2>
+      <h2 className="text-editorial font-medium text-ink">제품 상세</h2>
 
       <div className="max-w-[var(--measure-prose)]">
         {d.description && (
@@ -46,7 +47,7 @@ export function ProductDetails({ product }: { product: CatalogProduct }) {
 
         {d.fit && (
           <div className="mt-8 border-t border-outline pt-6">
-            <p className="text-label font-bold text-ink">핏 · {d.fit.label}</p>
+            <p className="text-label font-semibold text-ink">핏 · {d.fit.label}</p>
             {d.fit.text && <p className="mt-2 text-label leading-relaxed text-ink">{d.fit.text}</p>}
           </div>
         )}
@@ -70,20 +71,6 @@ export function ProductDetails({ product }: { product: CatalogProduct }) {
               </div>
             ))}
           </dl>
-        )}
-
-        {d.sourceUrl && (
-          <p className="mt-6 text-meta text-muted-text">
-            {product.brand} 캐나다 공식몰 표기를 한국어로 옮긴 내용입니다.{' '}
-            <a
-              href={d.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ink underline underline-offset-4"
-            >
-              원문 보기
-            </a>
-          </p>
         )}
       </div>
     </section>

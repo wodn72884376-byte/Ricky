@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/ui/button';
 import { hasSupabaseEnv } from '@/lib/env';
 import { BRAND_COLUMNS } from '@/lib/nav';
 import { createClient } from '@/lib/supabase/server';
+import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { EMPTY_DEFAULTS, ProductForm, type FormDefaults } from '../../product-form';
 import { updateProduct } from './actions';
 
@@ -152,6 +153,7 @@ export default async function EditProductPage({ params }: PageProps<'/admin/prod
   return (
     <>
       <ProductForm
+        usdKrwRate={(await loadCustomsRate()).rate}
         mode="edit"
         brands={brands}
         action={updateProduct.bind(null, id)}

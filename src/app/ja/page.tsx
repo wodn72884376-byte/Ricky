@@ -45,8 +45,8 @@ export default function JapaneseHomePage() {
   return (
     <>
       <Container as="section" className="pb-16 pt-14 lg:pb-24 lg:pt-24">
-        <p className="text-label font-bold text-ink">Calgary, Alberta, Canada</p>
-        <h1 className="mt-4 max-w-[18em] text-headline font-bold text-ink [text-wrap:balance]">
+        <p className="text-label font-semibold text-ink">Calgary, Alberta, Canada</p>
+        <h1 className="mt-4 max-w-[18em] text-headline font-medium text-ink [text-wrap:balance]">
           カナダの公式店舗から、直接お届けします。
         </h1>
         <p className="mt-6 max-w-[var(--measure-prose)] text-body leading-[1.8] text-ink">
@@ -63,7 +63,7 @@ export default function JapaneseHomePage() {
             </>
           ) : (
             <>
-              <p className="text-body font-bold text-ink">Qoo10ショップ 準備中</p>
+              <p className="text-body font-semibold text-ink">Qoo10ショップ 準備中</p>
               <p className="mt-2 text-label leading-relaxed text-muted-text">
                 日本のお客様のご注文は、Qoo10ショップで承る予定です。現在、出店の準備を進めています。
               </p>
@@ -74,7 +74,7 @@ export default function JapaneseHomePage() {
 
       <section aria-labelledby="ja-brands" className="border-y border-outline py-10">
         <Container>
-          <h2 id="ja-brands" className="text-label font-bold text-ink">
+          <h2 id="ja-brands" className="text-label font-semibold text-ink">
             取り扱いブランド
           </h2>
           <ul className="mt-6 flex flex-wrap items-center gap-x-12 gap-y-6 md:gap-x-16">
@@ -96,11 +96,11 @@ export default function JapaneseHomePage() {
       </section>
 
       <Container as="section" className="pt-16 lg:pt-24">
-        <h2 className="text-editorial font-bold text-ink">RICKYについて</h2>
+        <h2 className="text-editorial font-medium text-ink">RICKYについて</h2>
         <ul className="mt-8 grid gap-10 md:grid-cols-3 md:gap-8">
           {PROMISES.map((p) => (
             <li key={p.title} className="border-t border-outline pt-5">
-              <h3 className="text-body font-bold text-ink">{p.title}</h3>
+              <h3 className="text-body font-semibold text-ink">{p.title}</h3>
               <p className="mt-3 text-label leading-[1.8] text-ink">{p.body}</p>
             </li>
           ))}

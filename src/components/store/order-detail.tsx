@@ -67,7 +67,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-body text-muted-text">주문번호</p>
-          <h1 data-numeric className="mt-1 text-headline font-bold">{order.orderNo}</h1>
+          <h1 data-numeric className="mt-1 text-headline font-medium">{order.orderNo}</h1>
           <p className="mt-2 text-meta text-muted-text">{order.placedAt} 주문</p>
         </div>
         <ButtonLink href="/support" size="md" chevron>
@@ -79,7 +79,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
         <p className="mt-10 border border-outline p-5 text-body text-ink">{terminal}</p>
       ) : (
         <section className="mt-12">
-          <h2 className="text-editorial font-bold">진행 상황</h2>
+          <h2 className="text-editorial font-medium">진행 상황</h2>
           {/* 색이 아니라 반전과 웨이트로 현재 단계를 표시한다 (§14) */}
           <ol className="mt-5 flex flex-col border border-outline">
             {ORDER_FLOW.map((step, i) => {
@@ -94,14 +94,14 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
                     aria-hidden="true"
                     className={
                       current
-                        ? 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-inverted bg-ink text-meta font-bold text-paper'
+                        ? 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-inverted bg-ink text-meta font-semibold text-paper'
                         : 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-inverted border border-outline text-meta text-muted-text'
                     }
                   >
                     {i + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className={current ? 'text-util font-bold text-ink' : done ? 'text-util text-ink' : 'text-util text-muted-text'}>
+                    <p className={current ? 'text-util font-semibold text-ink' : done ? 'text-util text-ink' : 'text-util text-muted-text'}>
                       {step.label}
                       {current && <span className="ml-2 text-meta font-normal text-muted-text">진행 중</span>}
                     </p>
@@ -114,7 +114,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
 
           {order.trackingNo ? (
             <p className="mt-4 text-util text-ink">
-              {order.carrier} <span data-numeric className="font-bold">{order.trackingNo}</span>
+              {order.carrier} <span data-numeric className="font-semibold">{order.trackingNo}</span>
             </p>
           ) : (
             <p className="mt-4 text-meta text-muted-text">출고 후 송장번호가 등록되면 안내해 드립니다.</p>
@@ -123,7 +123,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       )}
 
       <section className="mt-12">
-        <h2 className="text-editorial font-bold">주문 상품</h2>
+        <h2 className="text-editorial font-medium">주문 상품</h2>
         <ul className="mt-5 border-t border-outline">
           {order.items.map((item, i) => (
             <li
@@ -136,7 +136,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
                   {item.option && `${item.option} · `}수량 {item.qty}
                 </span>
               </div>
-              <span data-numeric className="shrink-0 text-product font-bold text-ink">
+              <span data-numeric className="shrink-0 text-product font-semibold text-ink">
                 {formatKrw(item.unitPriceKrw * item.qty)}
               </span>
             </li>
@@ -146,7 +146,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
 
       <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
         <section>
-          <h2 className="text-editorial font-bold">받는 분</h2>
+          <h2 className="text-editorial font-medium">받는 분</h2>
           <dl className="mt-5 flex flex-col gap-3 text-util">
             <div className="flex gap-4">
               <dt className="w-24 shrink-0 text-muted-text">이름</dt>
@@ -172,7 +172,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
         </section>
 
         <section>
-          <h2 className="text-editorial font-bold">결제 금액</h2>
+          <h2 className="text-editorial font-medium">결제 금액</h2>
           <dl className="mt-5 flex flex-col gap-3 text-util">
             <div className="flex justify-between">
               <dt className="text-muted-text">상품 금액</dt>
@@ -183,8 +183,8 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
               <dd data-numeric className="text-ink">{formatKrw(order.shippingKrw)}</dd>
             </div>
             <div className="mt-2 flex justify-between border-t border-outline pt-4">
-              <dt className="font-bold text-ink">결제 금액</dt>
-              <dd data-numeric className="text-editorial font-bold text-ink">{formatKrw(order.totalKrw)}</dd>
+              <dt className="font-semibold text-ink">결제 금액</dt>
+              <dd data-numeric className="text-editorial font-medium text-ink">{formatKrw(order.totalKrw)}</dd>
             </div>
           </dl>
           <p className="mt-4 text-meta text-muted-text">
@@ -198,7 +198,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       </div>
 
       <section className="mt-12">
-        <h2 className="text-editorial font-bold">검수 기록</h2>
+        <h2 className="text-editorial font-medium">검수 기록</h2>
         <p className="mt-3 max-w-[var(--measure-prose)] text-body text-ink">
           출고 전 실물 택과 시리얼, 사이즈 라벨, 봉제 상태를 촬영해 기록합니다.
           구매 인보이스는 상품과 함께 동봉해 발송합니다.
@@ -217,7 +217,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       </section>
 
       <section className="mt-12 border-t border-outline pt-8">
-        <h2 className="text-util font-bold text-ink">교환·반품</h2>
+        <h2 className="text-util font-semibold text-ink">교환·반품</h2>
         <p className="mt-2 max-w-[var(--measure-prose)] text-meta text-muted-text">
           해외 배송 상품도 투명한 기준에 따라 교환과 반품이 가능합니다. 국제 배송 중 발생한 파손·분실에 대한 1차 책임은
           RICKY가 부담합니다. 자세한 조건과 절차는{' '}

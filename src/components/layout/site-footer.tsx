@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { BUSINESS } from '@/lib/business';
-import { BRAND_COLUMNS, brandShort } from '@/lib/nav';
+import { PRIMARY_NAV } from '@/lib/nav';
 import { Container } from './container';
+import { FooterColumn } from './footer-column';
 import { RickyWordmark } from '@/components/ui/ricky-logo';
 
 /**
@@ -12,31 +12,29 @@ import { RickyWordmark } from '@/components/ui/ricky-logo';
  * 고지 문단은 `#5d5d5d` 가 검정 위에서 3.19:1 로 AA 미달이라 흰색 70%(#b3b3b3, 10.0:1)를 쓴다.
  * 포커스 링도 검정이면 사라지므로 이 안에서만 흰색으로 바꾼다.
  * 패딩 40px 상단 / 64px 하단 — 비대칭, 하단이 넉넉하다.
+ * 모바일에서는 링크 묶음을 접는다. 사업자 정보와 고지는 접지 않는다.
  *
  * 법적 고지 문구에 한해 `~합니다` 종결을 허용한다 (§10).
  */
 
 const COLUMNS = [
   {
-    heading: 'SHOP',
-    // 브랜드 목록의 출처는 nav.ts 하나다 — 푸터에 다시 적으면 반드시 어긋난다
+    heading: 'Shop',
+    // 메뉴의 출처는 nav.ts 하나다 — 푸터에 다시 적으면 반드시 어긋난다
     links: [
-      ...BRAND_COLUMNS.map((brand) => ({
-        label: brandShort(brand),
-        href: `/brands/${brand.slug}`,
-      })),
+      ...PRIMARY_NAV.map((n) => ({ label: n.key === 'brands' ? '브랜드 전체' : n.label, href: n.href })),
       { label: '전체 상품', href: '/shop' },
     ],
   },
   {
-    heading: 'GUIDE',
+    heading: 'Guide',
     links: [
       { label: '관세 안내', href: '/guide/customs' },
       { label: '검수와 정품', href: '/guide/inspection' },
     ],
   },
   {
-    heading: 'HELP',
+    heading: 'Help',
     links: [
       { label: '고객센터', href: '/support' },
       { label: '주문 내역', href: '/account/orders' },
@@ -44,7 +42,7 @@ const COLUMNS = [
     ],
   },
   {
-    heading: 'ABOUT',
+    heading: 'About',
     links: [
       { label: 'RICKY 소개', href: '/about' },
       { label: '이용약관', href: '/policy/terms' },
@@ -57,7 +55,7 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 bg-ink text-paper [&_:focus-visible]:outline-paper">
+    <footer className="mt-22 lg:mt-32 bg-ink text-paper [&_:focus-visible]:outline-paper">
       <Container className="pb-16 pt-10">
         {/*
           좌: 사업자·정책 고지 (큰 비중). 우: 링크 컬럼.
@@ -91,23 +89,9 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
+          <div className="grid flex-1 md:grid-cols-4 md:gap-x-8">
             {COLUMNS.map((column) => (
-              <nav key={column.heading} aria-label={column.heading}>
-                <h2 className="text-label font-bold text-paper">{column.heading}</h2>
-                <ul className="mt-1 flex flex-col">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        href={link.href}
-                        className="flex min-h-11 items-center text-label font-normal text-paper no-underline hover:underline"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+              <FooterColumn key={column.heading} {...column} />
             ))}
           </div>
         </div>

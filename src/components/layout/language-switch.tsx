@@ -91,7 +91,7 @@ export function LanguageSwitch({ current }: { current: SiteLanguage }) {
                 aria-disabled="true"
                 tabIndex={-1}
                 lang={l.code}
-                className="flex min-h-11 items-center px-4 text-body font-bold text-ink"
+                className="flex min-h-11 items-center px-4 text-body font-semibold text-ink"
               >
                 {l.label}
               </span>

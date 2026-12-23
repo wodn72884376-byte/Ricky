@@ -221,6 +221,7 @@ export async function handleTalkTalkWebhook(
     sendReply?: (userId: string, text: string) => Promise<void>;
     onAlert?: (text: string) => Promise<void> | void;
     bubbleGapMs?: number;
+    usdKrwRate?: number;
     gemini?: GeminiHybridOptions;
   } = {},
 ): Promise<TalkTalkWebhookOutcome> {
@@ -287,7 +288,7 @@ export async function handleTalkTalkWebhook(
     fitProfiles,
     stockProvider: (product) => stockBySlug.get(product.slug) ?? [],
     orderCache: [],
-    usdKrwRate: CUSTOMS_USD_KRW,
+    usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
     siteBaseUrl: siteUrl(),
     timeScale: 0.001,
     onOperatorAlert: (alert) => {
@@ -341,7 +342,7 @@ export async function handleTalkTalkWebhook(
       stockList: resolvedProductObj ? stockBySlug.get(resolvedProductObj.slug) : undefined,
       rememberedMetrics: agent.exportSession('naver_talktalk', userId)?.rememberedMetrics,
       history: existing.recentHistory,
-      usdKrwRate: CUSTOMS_USD_KRW,
+      usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
     },
     {
       timeoutMs: 5000,

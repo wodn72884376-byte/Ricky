@@ -37,7 +37,7 @@ export function BuyForm({
       <input type="hidden" name="color" value={color} />
       {size && <input type="hidden" name="size" value={size} />}
 
-      <h2 className="text-util font-bold text-ink">받는 분</h2>
+      <h2 className="text-util font-semibold text-ink">받는 분</h2>
       <Field label="성함" name="receiverName"
         defaultValue={v.receiverName} autoComplete="name" required error={errors.receiverName} />
       <Field

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { refundedCadCents, refundPatch, settlementPatch } from './stripe-settlement';
+import { decidePaid, disputeBlocksRefund, disputeLoss, parseKrw, refundedCadCents, refundPatch, settlementPatch } from './stripe-settlement';
 
 describe('settlementPatch', () => {
   it('CAD 정산값을 센트 그대로 옮긴다', () => {
@@ -63,5 +63,62 @@ describe('refundedCadCents', () => {
         { status: 'succeeded', balance_transaction: { amount: -500, currency: 'usd' } },
       ]),
     ).toEqual({ cents: 0, complete: false });
+  });
+});
+
+describe('decidePaid', () => {
+  const order = { status: 'pending_payment', total_krw: 449500, stripe_checkout_session_id: 'cs_1', stripe_payment_intent_id: null };
+  const s = { id: 'cs_1', currency: 'krw', amount_total: 449500, payment_intent: 'pi_1' };
+
+  it('결제 대기 주문이면 확정한다', () => expect(decidePaid(order, s)).toEqual({ kind: 'confirm' }));
+
+  it('같은 이벤트가 다시 오면 정산만 확인한다', () => {
+    expect(decidePaid({ ...order, status: 'sourcing', stripe_payment_intent_id: 'pi_1' }, s)).toEqual({ kind: 'settled_check' });
+  });
+
+  it('손으로 올린 주문에는 결제 id 를 이어 준다', () => {
+    expect(decidePaid({ ...order, status: 'paid' }, s)).toEqual({ kind: 'link' });
+  });
+
+  it.each([
+    ['order_missing', null, s],
+    ['cancelled_paid', { ...order, status: 'cancelled' }, s],
+    ['session_mismatch', { ...order, stripe_checkout_session_id: 'cs_2' }, s],
+    ['session_mismatch', { ...order, stripe_checkout_session_id: null }, s],
+    ['amount_mismatch', order, { ...s, amount_total: 449499 }],
+    ['amount_mismatch', order, { ...s, currency: 'cad' }],
+    ['already_paid', { ...order, status: 'paid', stripe_payment_intent_id: 'pi_0' }, s],
+  ] as const)('돈은 받았는데 반영할 수 없으면 기록으로 남긴다: %s', (issue, o, session) => {
+    expect(decidePaid(o, session)).toEqual({ kind: 'issue', issue });
+  });
+});
+
+describe('disputeLoss', () => {
+  const taken = { net: -49979, fee: 1500, currency: 'cad' };
+  it('원금과 수수료가 빠져나간다', () => {
+    expect(disputeLoss([taken])).toEqual({ dispute_loss_cad_cents: 49979, dispute_fee_cad_cents: 1500 });
+  });
+  it('이기면 원금이 돌아오고 수수료만 남는다', () => {
+    expect(disputeLoss([taken, { net: 48479, fee: 0, currency: 'cad' }])).toEqual({ dispute_loss_cad_cents: 1500, dispute_fee_cad_cents: 1500 });
+  });
+  it('수수료까지 돌아오면 0', () => {
+    expect(disputeLoss([taken, { net: 49979, fee: -1500, currency: 'cad' }])).toEqual({ dispute_loss_cad_cents: 0, dispute_fee_cad_cents: 0 });
+  });
+  it('사전 조회처럼 돈이 움직이지 않았으면 0', () => {
+    expect(disputeLoss([])).toEqual({ dispute_loss_cad_cents: 0, dispute_fee_cad_cents: 0 });
+  });
+});
+
+describe('관리자 환불', () => {
+  it('금액은 원 단위 정수', () => {
+    expect(parseKrw('449,500')).toBe(449500);
+    expect(parseKrw('449500원')).toBe(449500);
+    for (const bad of ['', '0', '-1', '1.5', '44,9500', '1e5']) expect(parseKrw(bad)).toBeNull();
+  });
+  it('진행 중이거나 진 분쟁이 있으면 막는다', () => {
+    expect(disputeBlocksRefund([])).toBe(false);
+    expect(disputeBlocksRefund(['won', 'warning_closed'])).toBe(false);
+    expect(disputeBlocksRefund(['needs_response'])).toBe(true);
+    expect(disputeBlocksRefund(['won', 'lost'])).toBe(true);
   });
 });

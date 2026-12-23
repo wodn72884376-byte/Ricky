@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { loadCustomsRate } from '@/lib/customs-rate.server';
 import {
   DEFAULT_KAKAO_BOT_ID,
   handleKakaoSkill,
@@ -68,7 +69,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { response } = await handleKakaoSkill(body);
+    const { response } = await handleKakaoSkill(body, { usdKrwRate: (await loadCustomsRate()).rate });
     return NextResponse.json(response, {
       status: 200,
       headers: { 'cache-control': 'no-store' },

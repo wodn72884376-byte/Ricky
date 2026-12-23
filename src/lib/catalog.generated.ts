@@ -118,7 +118,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 358,
     "details": {
-      "description": "알파 재킷은 1g도 아쉬운 빠르고 기술적인 등반을 위해 만들었습니다. 그러면서도 믿을 만한 알파인 보호막이라는 조건은 양보하지 않았습니다. GORE-TEX PRO ePE에 50D Hadron™ 겉감을 더해 방수·투습과 마모 저항 사이의 균형을 잡았고, 거친 지형과 변하는 날씨에서 매일 입기에 알맞습니다. 하네스와 함께 쓸 수 있는 구조와 정교한 입체 패턴으로, 어떤 날씨에서도 오를 수 있게 만든 재킷입니다.\n\n더 두꺼운 옵션이 필요하시면 Alpha SV Jacket를 확인해 보십시오.",
+      "description": "가볍게, 빠르게 오르고 싶은 날을 위한 재킷입니다. 알파 재킷은 1g까지 따지는 기술 등반을 염두에 두고 만들었지만, 알파인에서 믿고 기댈 보호력은 하나도 덜어내지 않았습니다.\n\nGORE-TEX PRO ePE에 50D Hadron™ 겉감을 더해 방수·투습과 마모 저항의 균형을 잡았습니다. 하네스를 차도 걸리지 않는 구조와 입체 패턴 덕분에 팔을 크게 뻗어도 옷이 따라 올라오지 않습니다. 거친 바위 지형이나 날씨가 수시로 바뀌는 산에서 매일 꺼내 입을 셸을 찾는 분께 맞습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -252,7 +252,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 232,
     "details": {
-      "description": "알파 SL 재킷은 가장 혹독한 알파인 조건 앞에서도 내구성과 투습, 방수를 갖추면서, 기술 등반과 긴 산행에 가져가는 일을 한 번도 망설이지 않을 만큼 가볍고 작게 접힙니다. 군더더기 없이 기능만 남겼고, 아크테릭스가 지금까지 만든 GORE-TEX PRO 셸 중 가장 가볍습니다.\n\n무엇이 달라졌나: GORE-TEX PRO ePE에 자체 개발한 Hadron™ 겉감을 20D 초경량으로 올려, PFAS를 의도적으로 넣지 않으면서 방수·투습 성능은 가장 높였습니다. 완전히 조절되는 헬멧 호환 StormHood™는 위와 옆 시야를 가리지 않고 딱 맞게 잡히고, 납작한 RECCO® 리플렉터를 더해 조난 시 수색 가능성을 높였습니다.",
+      "description": "아크테릭스 GORE-TEX PRO 셸 중 가장 가볍습니다. 알파 SL은 혹독한 알파인에서도 방수·투습·내구성을 지키면서, 배낭에 넣을지 말지 고민할 필요가 없을 만큼 작게 접힙니다. 군더더기 없이 기능만 남긴 재킷입니다.\n\n이번 버전은 GORE-TEX PRO ePE에 20D Hadron™ 초경량 겉감을 올렸고, PFAS를 의도적으로 넣지 않으면서 방수·투습 성능을 끌어올렸습니다. 헬멧 위로 쓰는 StormHood™는 머리에 딱 맞게 조여지면서 위·옆 시야를 가리지 않고, 납작한 RECCO® 리플렉터가 만일의 조난 수색을 돕습니다. 멀티피치나 장거리 알파인 루트처럼 무게가 곧 체력인 산행에 권합니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -408,7 +408,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 492,
     "details": {
-      "description": "산이 이빨을 드러낼 때 필요한 셸입니다. 알파 SV 재킷은 끝없이 혹독한 조건과 긴 등반, 세계에서 가장 거친 알파인 지형에서의 오랜 노출을 견디도록 만들었습니다. 두툼한 100D GORE-TEX PRO ePE로 만들어 흔들림 없는 방수·투습 성능과 믿을 만한 보호를 제공하고, 산이 최악일 때도 계속 오를 수 있게 합니다.",
+      "description": "산이 가장 험할 때 입는 셸입니다. 알파 SV는 긴 등반과 오랜 노출, 세계에서 가장 거친 알파인 지형을 버티도록 만든 아크테릭스의 대표 하드셸입니다.\n\n두툼한 100D GORE-TEX PRO ePE가 흔들림 없는 방수·투습 성능을 내고, 바위에 긁히고 쓸려도 쉽게 상하지 않습니다. 가볍게 입는 재킷이라기보다 한 벌로 오래 믿고 쓰는 장비에 가깝습니다. 겨울 고산이나 날씨를 예측하기 어려운 원정을 준비하는 분께 맞습니다.",
       "productTip": "새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
       "fit": {
         "label": "레귤러",
@@ -543,7 +543,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 492,
     "details": {
-      "description": "산이 이빨을 드러낼 때 필요한 셸입니다. 알파 SV 재킷은 끝없이 혹독한 조건과 긴 등반, 세계에서 가장 거친 알파인 지형에서의 오랜 노출을 견디도록 만들었습니다. 두툼한 100D GORE-TEX PRO ePE로 만들어 흔들림 없는 방수·투습 성능과 믿을 만한 보호를 제공하고, 산이 최악일 때도 계속 오를 수 있게 합니다.",
+      "description": "산이 가장 험할 때 입는 셸입니다. 알파 SV는 긴 등반과 오랜 노출, 세계에서 가장 거친 알파인 지형을 버티도록 만든 아크테릭스의 대표 하드셸입니다.\n\n두툼한 100D GORE-TEX PRO ePE가 흔들림 없는 방수·투습 성능을 내고, 바위에 긁히고 쓸려도 쉽게 상하지 않습니다. 가볍게 입는 재킷이라기보다 한 벌로 오래 믿고 쓰는 장비에 가깝습니다. 겨울 고산이나 날씨를 예측하기 어려운 원정을 준비하는 분께 맞습니다.",
       "productTip": "새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
       "fit": {
         "label": "레귤러",
@@ -678,7 +678,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 355,
     "details": {
-      "description": "아톰 후디는 \"어떤 재킷을 입지?\" 하는 고민의 답입니다. 바람 부는 능선을 지나는 쌀쌀한 숲길 하이킹, 암장에서의 클라이밍, 캠프사이트에서 단독으로 입어도 좋고, 투어링이나 습한 겨울 산행에서 미드레이어로도 좋습니다. Coreloft 신슐레이션은 가벼운 날씨 변화에도 온기를 지켜서, 활동량이 많은 날에는 사계절 내내 다운보다 나은 선택입니다.\n\n더 두꺼운 옵션이 필요하시면 Atom SV Hoody를 확인해 보십시오.",
+      "description": "\"오늘 뭐 입지?\" 싶은 날, 고민 없이 집게 되는 후디입니다. 쌀쌀한 숲길 하이킹, 실내외 클라이밍, 캠핑장에서는 한 벌로 입고, 스키 투어링이나 궂은 겨울 산행에서는 셸 안에 미드레이어로 받쳐 입습니다.\n\nCoreloft 합성 충전재는 가벼운 비나 땀에 젖어도 보온을 유지합니다. 그래서 많이 움직이는 날에는 계절과 상관없이 다운보다 편합니다. 산에서뿐 아니라 한국의 늦가을 출퇴근길이나 초겨울 주말 나들이에도 두루 손이 가는 옷입니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -1043,7 +1043,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 335,
     "details": {
-      "description": "아톰 후디의 좋은 점은 그대로 두고 후드만 뺐습니다. 아톰 재킷은 활동량 많은 여러 상황을 하나로 감당하는 레이어입니다. 바람 부는 능선을 지나는 쌀쌀한 숲길 하이킹, 암장에서의 클라이밍, 캠프사이트에서는 단독으로, 투어링이나 습한 겨울 산행에서는 미드레이어로 입습니다. Coreloft 신슐레이션은 가벼운 날씨 변화에도 온기를 지켜서, 활동량이 많은 날에는 사계절 내내 다운보다 나은 선택입니다.\n\n더 두꺼운 옵션이 필요하시면 Atom SV Jacket를 확인해 보십시오.",
+      "description": "아톰 후디에서 후드만 뺀 버전입니다. 장점은 그대로이고 목둘레가 깔끔해 일상에서 더 편하게 입을 수 있습니다.\n\n쌀쌀한 숲길 하이킹, 클라이밍, 캠핑장에서는 한 벌로, 스키 투어링이나 습한 겨울 산행에서는 미드레이어로 입습니다. Coreloft 합성 충전재가 젖어도 온기를 지켜 활동량이 많은 날에는 다운보다 다루기 쉽습니다. 후드가 거슬리는 분, 셸 후드와 겹치지 않게 레이어링하고 싶은 분께 권합니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -1177,7 +1177,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 490,
     "details": {
-      "description": "보온이 가장 중요할 때는 Atom SV 후디를 입습니다. 매서운 추위 속 하이킹과 수목한계선 위의 모험을 위해 만든 제품으로, 합성 충전재와 StormHood™가 열을 가둬 춥고 습하고 바람 부는 환경에서도 꾸준히 편안합니다. 통기가 가장 필요한 곳에 배치한 전장 사이드 패널이 정상 직전 마지막 구간에서 공기를 시원하게 통하게 합니다. 겨울 장비의 주력으로, 단독으로도 든든하게 보호하고 비나 눈이 쏟아질 때는 하드셸 안에 편하게 받쳐 입을 수 있습니다.\n\n더 가벼운 옵션이 필요하시면 Atom Hoody를 확인해 보십시오.",
+      "description": "보온이 가장 중요한 날을 위한 아톰입니다. 아톰 SV 후디는 매서운 추위 속 하이킹과 수목한계선 위의 산행을 위해 만들었습니다.\n\n합성 충전재와 StormHood™가 열을 가둬 춥고 습하고 바람 부는 날에도 꾸준히 따뜻합니다. 그러면서도 옆구리 전체에 신축 패널을 넣어, 정상 직전 숨이 차오르는 구간에서 열이 빠져나갈 길을 만들었습니다. 한 벌로도 든든하고, 눈비가 쏟아지면 하드셸 안에 편하게 받쳐 입을 수 있어 겨울 산행 장비의 중심이 되어 줍니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -1378,7 +1378,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 455,
     "details": {
-      "description": "When warmth is your priority, zip up the Atom SV Jacket. Made for frigid hikes and above-the-treeline adventures, its synthetic insulation seals in heat for consistent comfort in cold, damp, and windy conditions. Strategically placed for max breathability, full-length stretch side panels provide a welcome flow of air on that final summit stretch. The workhorse in your winter kit, the Atom SV delivers hefty protection on its own and rides comfortably under a hardshell when the sky opens up.",
+      "description": "추위가 매서운 날, 지퍼를 끝까지 올리고 싶은 재킷입니다. 아톰 SV 재킷은 한겨울 하이킹과 수목한계선 위 산행을 위해 만든 아톰 라인의 두툼한 버전입니다.\n\n합성 충전재가 열을 가둬 춥고 습하고 바람 부는 날에도 꾸준히 따뜻하고, 옆구리 전체에 넣은 신축 패널이 땀이 차기 쉬운 오르막에서 공기를 통하게 합니다. 한 벌로도 든든하고, 날씨가 궂어지면 하드셸 안에 겹쳐 입기 좋습니다. 산뿐 아니라 영하로 떨어지는 한국 겨울 일상에서도 믿고 입을 만한 보온 재킷입니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -1568,7 +1568,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 460,
     "details": {
-      "description": "매서운 겨울 하이킹부터 쾌청한 백컨트리까지, 베타 AR 재킷이 감당합니다. 어떤 산행에서도 먼저 집게 되는 하드셸로, 하이브리드 구조가 눈과 진눈깨비, 정상의 강한 바람을 견딥니다. 어깨 요크와 팔에는 아주 튼튼한 GORE-TEX PRO ePE가 마모를 막고, 몸판에는 더 가벼운 원단을 써서 무게와 부피를 줄였습니다. 필요한 자리에 필요한 성능을 넣은 재킷입니다.",
+      "description": "어떤 산행이든 먼저 손이 가는 하드셸입니다. 매서운 겨울 하이킹부터 맑은 날의 백컨트리까지, 베타 AR이 두루 감당합니다.\n\n하이브리드 구조가 핵심입니다. 배낭에 쓸리기 쉬운 어깨와 팔에는 아주 튼튼한 GORE-TEX PRO ePE를, 몸판에는 더 가벼운 원단을 써서 무게와 부피를 줄였습니다. 눈, 진눈깨비, 능선의 강풍을 막아야 하는 날이 많은 분, 재킷 하나로 사계절 산행을 하고 싶은 분께 맞습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -1806,7 +1806,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 640,
     "details": {
-      "description": "알파인을 만나는 방법은 여러 가지입니다. 베타 라인은 다재다능함과 내구성, 날씨 대응을 위해 만들어져 산이 내주는 것을 마음껏 겪게 해 줍니다. Coreloft™ Continuous 충전재와 더 지속가능한 방수·투습 40D GORE-TEX 원단을 써서, 충전재를 넣은 베타는 추운 날을 위한 재킷입니다. 헬멧과 함께 쓸 수 있는 StormHood™는 옆 시야를 최대한 열어 주도록 조절되고, 겨드랑이 지퍼로 열을 빼며, 안에 넣은 RECCO™ 리플렉터가 수색·구조를 돕습니다.",
+      "description": "추운 날을 위한 베타입니다. 하드셸의 방수 성능에 보온을 더해, 재킷 하나로 한겨울 산과 눈 덮인 길을 다닐 수 있게 했습니다.\n\nCoreloft™ Continuous 충전재와 방수·투습 40D GORE-TEX 원단을 썼습니다. 헬멧 위로 쓰는 StormHood™는 옆 시야를 최대한 열어 두도록 조절되고, 겨드랑이 지퍼로 오르막에서 차는 열을 빼낼 수 있습니다. 안에 RECCO™ 리플렉터가 들어 있어 수색·구조에도 도움이 됩니다. 레이어를 여러 벌 챙기기보다 한 벌로 끝내고 싶은 겨울 하이커, 스키어에게 권합니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -2020,7 +2020,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 375,
     "details": {
-      "description": "아크테릭스 GORE-TEX 셸 중 가장 두루 쓰이는 제품입니다. 튼튼한 80D 겉감과, 가볍고 강하며 PFAS를 의도적으로 넣지 않은 GORE‑TEX ePE(팽창 폴리에틸렌) 멤브레인으로 만들어, 탄소 발자국을 줄이면서 오래가는 방수·방풍·투습을 제공합니다. C-KNIT 이면 처리가 착용감을 높이고, 낮게 붙는 StormHood는 한 번 당기면 조절되어 머리를 덮으면서 시야를 지켜 줍니다. 입체 패턴이 움직임을 막지 않고, 안에 넣은 RECCO 리플렉터가 조난 수색에 도움이 됩니다.",
+      "description": "아크테릭스 GORE-TEX 셸 중 가장 두루 쓰이는 재킷입니다. 산에서도, 비 오는 출근길에서도 하나면 됩니다.\n\n튼튼한 80D 겉감에 가볍고 강한 GORE-TEX ePE 멤브레인을 써서 방수·방풍·투습을 오래 유지합니다. PFAS를 의도적으로 넣지 않아 탄소 발자국도 줄였습니다. C-KNIT 이면 처리로 안쪽 촉감이 부드럽고, 낮게 붙는 StormHood는 한 번 당기면 조절되어 머리를 덮으면서 시야를 가리지 않습니다. 입체 패턴이라 움직임이 편하고, 안에 넣은 RECCO 리플렉터가 조난 수색을 돕습니다. 첫 고어텍스 재킷을 고르는 분께 가장 먼저 권하는 모델입니다.",
       "productTip": "새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
       "fit": {
         "label": "레귤러",
@@ -2190,7 +2190,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 340,
     "details": {
-      "description": "베타 SL 재킷은 베타 중 가장 가벼우면서, 산에서 실제로 벌어지는 일을 염두에 두고 만들었습니다. 두루 쓰이도록 설계해 가볍게 접히는 성질을 잃지 않으면서 방수·방풍·투습을 온전히 갖췄습니다. GORE-TEX ePE 멤브레인은 가볍고 강하며 PFC를 쓰지 않았습니다. C-KNIT 이면 처리가 착용감과 통기를 높이고, 헬멧 위로 쓰는 StormHood는 시야를 가리지 않으면서 머리를 덮습니다. 겨드랑이 지퍼로 열을 빼고, RECCO 리플렉터가 조난 수색에 도움이 됩니다.\n\n더 두꺼운 옵션이 필요하시면 Beta Jacket를 확인해 보십시오.",
+      "description": "베타 중 가장 가벼운 재킷입니다. 가볍게 접어 다니면서도 방수·방풍·투습은 온전히 챙겼습니다.\n\nGORE-TEX ePE 멤브레인은 가볍고 강하며 PFC를 쓰지 않았습니다. C-KNIT 이면 처리가 착용감과 통기를 높이고, 헬멧 위로 쓰는 StormHood는 시야를 가리지 않으면서 머리를 덮습니다. 겨드랑이 지퍼로 열을 빼고, RECCO 리플렉터가 조난 수색을 돕습니다. 장마철 우산 대신, 여름 산행의 비상용 셸로 배낭에 늘 넣어 두기 좋습니다.",
       "productTip": "새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
       "fit": {
         "label": "피티드",
@@ -2374,7 +2374,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 340,
     "details": {
-      "description": "베타 SL 재킷은 베타 중 가장 가벼우면서, 산에서 실제로 벌어지는 일을 염두에 두고 만들었습니다. 두루 쓰이도록 설계해 가볍게 접히는 성질을 잃지 않으면서 방수·방풍·투습을 온전히 갖췄습니다. GORE-TEX ePE 멤브레인은 가볍고 강하며 PFAS를 의도적으로 넣지 않았습니다. C-KNIT 이면 처리가 착용감과 통기를 높이고, 헬멧 위로 쓰는 StormHood는 시야를 가리지 않으면서 머리를 덮습니다. 겨드랑이 지퍼로 열을 빼고, RECCO 리플렉터가 조난 수색에 도움이 됩니다.",
+      "description": "베타 중 가장 가벼운 재킷입니다. 가볍게 접어 다니면서도 방수·방풍·투습은 온전히 챙겼습니다.\n\nGORE-TEX ePE 멤브레인은 가볍고 강하며 PFAS를 의도적으로 넣지 않았습니다. C-KNIT 이면 처리가 착용감과 통기를 높이고, 헬멧 위로 쓰는 StormHood는 시야를 가리지 않으면서 머리를 덮습니다. 겨드랑이 지퍼로 열을 빼고, RECCO 리플렉터가 조난 수색을 돕습니다. 장마철 우산 대신, 여름 산행의 비상용 셸로 배낭에 늘 넣어 두기 좋습니다.",
       "productTip": "새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
       "fit": {
         "label": "피티드",
@@ -2531,7 +2531,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": null,
     "details": {
-      "description": "아크테릭스 리조트 재킷의 최상위 모델로, 다른 사람들은 실내로 들어가는 날씨를 위해 만들었습니다. 750 필파워 구스 다운을 채우고 검증된 GORE-TEX 방수 보호막으로 감싸 따뜻하고 젖지 않습니다. 칼라와 일체형인 탈착식 보온 후드가 머리와 목을 감싸 보온과 보호를 더하고, 본딩 배플 구조가 차가운 부분을 없앱니다. 여러 개의 포켓에 소지품을 넣을 수 있고, 파우더 스커트가 바람에 날리는 눈을 막으며, 군더더기 없는 디자인은 움직임이 자유롭도록 패턴을 설계했습니다.",
+      "description": "다들 실내로 들어가는 날씨에도 슬로프에 남고 싶은 분을 위한 재킷입니다. 아크테릭스 리조트 스키 재킷 중 최상위 모델입니다.\n\n750 필파워 구스 다운을 채우고 GORE-TEX 방수 보호막으로 감싸 따뜻하고 젖지 않습니다. 본딩 배플 구조라 바늘땀으로 생기는 차가운 틈이 없고, 칼라와 이어진 탈착식 보온 후드가 머리와 목을 감쌉니다. 파우더 스커트가 바람에 날리는 눈을 막고, 포켓이 넉넉해 리프트권과 장갑, 휴대폰을 나눠 넣기 좋습니다. 한겨울 리프트 위의 칼바람이 가장 걱정되는 분께 권합니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -2707,7 +2707,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 350,
     "details": {
-      "description": "마음이 이끄는 대로 나서십시오. 감마 라이트웨이트 후디는 감마 후디 중 가장 가볍고, 따뜻한 날을 염두에 두고 여러 지형과 조건, 활동을 감당하도록 만든 소프트셸이라 밖에서 보내는 시간이 많은 분께 잘 맞습니다. Fortius 1.0 소프트셸 원단은 바람을 막고 물을 튕겨 내면서 늘어나고 통기되며, UPF 50+ 자외선 차단을 제공하고 리사이클 나일론으로 만들었습니다. 빠르게 조절되는 StormHood가 머리를 덮고, 레귤러 핏은 움직임을 막지 않도록 패턴을 잡았습니다.\n\n더 두꺼운 옵션이 필요하시면 Gamma Hoody를 확인해 보십시오.",
+      "description": "가볍게 걸치고 어디든 나서기 좋은 소프트셸입니다. 감마 후디 중 가장 가볍고, 따뜻한 계절의 산행과 야외 활동에 맞췄습니다.\n\nFortius 1.0 원단은 바람을 막고 가벼운 물기를 튕겨 내면서 잘 늘어나고 통기됩니다. UPF 50+ 자외선 차단에 리사이클 나일론으로 만들었습니다. 빠르게 조절되는 StormHood가 머리를 덮고, 레귤러 핏이라 움직임이 편합니다. 봄·가을 산행이나 햇볕 강한 날의 자전거, 캠핑에 바람막이 대신 입기 좋습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -2862,7 +2862,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 370,
     "details": {
-      "description": "프로톤 SL 후디는 아크테릭스 인슐레이션 컬렉션에서 가장 가볍고 통기가 가장 좋은 선택입니다. 추운 날의 등반이나 서늘한 조건에서 활동량이 많은 운동을 할 때, 몸을 데우는 일에 더는 고민이 필요 없습니다. 니트 충전재는 배낭 바닥에 아무리 밀어 넣어도 부피감과 형태를 지킵니다. 더 중요한 것은 통기가 된다는 점입니다 — 크럭스를 넘느라 페이스를 올려도 땀범벅이 되지 않습니다.\n\n더 두꺼운 옵션이 필요하시면 Proton Hoody를 확인해 보십시오.",
+      "description": "아크테릭스 보온 재킷 중 가장 가볍고 숨을 잘 쉬는 후디입니다. 추운 날 등반이나 서늘한 날의 고강도 운동처럼, 몸을 데우면서도 땀이 차면 안 되는 상황을 위해 만들었습니다.\n\n니트 구조의 충전재는 배낭 바닥에 아무리 눌러 넣어도 부피와 형태가 돌아옵니다. 무엇보다 통기가 됩니다. 어려운 구간을 넘느라 페이스를 올려도 안이 땀범벅이 되지 않습니다. 겨울 트레일 러닝이나 백패킹처럼 계속 움직이는 날의 미드레이어로 권합니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -2988,7 +2988,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 919,
     "details": {
-      "description": "산에서 보내는 모든 순간을 위한 보온과 날씨 보호입니다. 랄레 다운 파카는 랄레 중 가장 따뜻하고, 구스다운 충전재에 PFAS를 넣지 않은 GORE-TEX를 더해 눈과 바람, 비를 막습니다. 충전재를 넣은 StormHood에는 충전 칼라가 이어져 있어 더 따뜻하고, 포켓이 여럿이라 넣을 곳이 넉넉합니다. 기장이 길어 보호 범위가 넓고, 입체 패턴이 움직임을 막지 않습니다.",
+      "description": "산에서 보내는 모든 순간을 따뜻하게 지켜 주는 파카입니다. 랄레 라인에서 가장 따뜻한 모델입니다.\n\n구스다운 충전재에 PFAS를 넣지 않은 GORE-TEX를 더해 눈, 바람, 비를 막습니다. 충전재를 넣은 StormHood가 칼라와 이어져 목까지 따뜻하고, 포켓이 여럿이라 수납도 넉넉합니다. 기장이 길어 엉덩이까지 덮어 주고, 입체 패턴이라 두툼해도 움직임이 편합니다. 한국 한겨울의 출퇴근길이나 겨울 캠핑에도 든든하게 입을 수 있습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -3115,7 +3115,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 835,
     "details": {
-      "description": "Sabre Insulated는 원하는 라인을 정확히 타는 데 필요한 움직임의 자유를 주는 핏을 갖췄고, Coreloft 충전재가 통기되는 보온으로 바람에 노출된 능선과 짧은 부트팩 구간에서도 편안하게 지켜 줍니다. 현대적인 실루엣과 기장에, 필수 장비를 넣는 지퍼 가슴 포켓을 하나 더 두고 바지와 연결해 눈이 들어오지 않게 하는 부착 장치 등 프리라이드에 맞춘 세심한 디테일을 더했습니다.",
+      "description": "원하는 라인을 정확히 타고 싶은 프리라이더를 위한 보온 재킷입니다. 몸을 크게 써도 걸리지 않는 핏을 먼저 생각하고 만들었습니다.\n\nCoreloft 충전재가 통기되는 보온을 줘서, 바람에 그대로 노출된 능선이나 짧게 걸어 오르는 부트팩 구간에서도 편안합니다. 요즘 스타일의 실루엣과 기장에 필수 장비를 넣는 지퍼 가슴 포켓을 하나 더 두었고, 스키 바지와 연결해 눈이 들어오지 않게 하는 장치도 달았습니다. 파우더 데이를 기다리는 분께 맞습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -3280,7 +3280,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 740,
     "details": {
-      "description": "세이버 SV는 아크테릭스가 만든 프리라이드 재킷 중 가장 튼튼합니다. 박음질로 붙인 핸드 포켓과 200D GORE-TEX PRO ePE 원단이 방수·방풍·투습을 제공합니다. 조금 짧게 잡은 프리라이드 전용 핏이 움직임을 자유롭게 합니다.",
+      "description": "아크테릭스 프리라이드 재킷 중 가장 튼튼한 모델입니다. 거친 날씨와 거친 라이딩을 모두 견디도록 만들었습니다.\n\n200D GORE-TEX PRO ePE 원단이 방수·방풍·투습을 책임지고, 박음질로 단단히 붙인 핸드 포켓이 오래 써도 쉽게 상하지 않습니다. 조금 짧게 잡은 프리라이드 전용 핏이라 무릎을 깊게 굽히고 몸을 비틀어도 옷이 걸리지 않습니다. 시즌 내내 한 벌을 험하게 입는 스키어, 보더에게 권합니다.",
       "productTip": "새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
       "fit": {
         "label": "레귤러",
@@ -3412,7 +3412,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 430,
     "details": {
-      "description": "보온만큼 신축성과 통기성에도 신경 쓴 Serratus 후디는 가장 어려운 등반을 위해 만들었습니다. 등판과 겨드랑이에는 더 가볍고 통기성이 뛰어난 원단을 써서 필요한 곳의 무게를 줄이고 통기성을 높였고, 마모가 많고 노출되는 부위에는 더 튼튼한 소프트셸 원단을 써서 벽에 쓸리거나 문질러져도 걱정할 필요가 없습니다.",
+      "description": "가장 어려운 등반을 위한 후디입니다. 보온만큼 신축성과 통기성에도 신경을 썼습니다.\n\n땀이 많이 나는 등판과 겨드랑이에는 더 가볍고 통기가 잘 되는 원단을 써서 무게를 줄이고 열이 잘 빠지게 했습니다. 바위에 자주 닿는 부위에는 더 튼튼한 소프트셸 원단을 써서, 벽에 쓸리고 비벼져도 걱정할 필요가 없습니다. 추운 날의 멀티피치나 겨울 암벽처럼 움직임이 많고 마찰이 잦은 등반에 맞습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -3540,7 +3540,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 150,
     "details": {
-      "description": "스쿼미시 후디는 가장 가벼운 레이어가 가장 큰 차이를 만든다는 것을 보여 줍니다. 티셔츠 위에 걸치든 플리스 위에 겹치든, 이 튼튼한 윈드셸은 무게보다 훨씬 큰 일을 합니다 — 바람을 막고 한기를 끊으며, 벽에서 움직임을 방해하지 않습니다. 바람이 불면 꺼내 입고, 해가 나면 가슴 포켓 안으로 접어 넣을 수 있습니다. 하네스에 걸어 두면 바람 부는 빌레이와 몸이 떨리는 크럭스에서 늘 손 닿는 곳에 있습니다.\n\n바뀐 점: 스쿼미시 후디의 발수 처리를 FC0 DWR(내구성 발수)로 바꿨습니다. 발수력은 그대로이면서 PFAS를 의도적으로 넣지 않았습니다.",
+      "description": "가장 가벼운 옷 하나가 가장 큰 차이를 만듭니다. 스쿼미시 후디는 티셔츠 위에도, 플리스 위에도 툭 걸치는 윈드셸입니다.\n\n무게는 가볍지만 하는 일은 큽니다. 바람을 막고 한기를 끊어 주면서도 움직임을 방해하지 않습니다. 바람이 불면 꺼내 입고, 해가 나면 가슴 포켓 안에 접어 넣으면 됩니다. 하네스에 걸어 두면 바람 부는 빌레이 지점에서도 늘 손 닿는 곳에 있습니다. 발수 처리는 PFAS를 의도적으로 넣지 않은 FC0 DWR로 바꿨고, 발수력은 그대로입니다. 봄·가을 등산이나 러닝, 바람 부는 바닷가 산책에도 잘 어울립니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -3691,7 +3691,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": null,
     "details": {
-      "description": "선은 최소한으로, 날씨 보호는 최대한으로. 테르메 다운 파카는 단정한 인상에 아크테릭스 하드셸의 검증된 구조를 합쳤습니다. 비 오는 날의 산책과 도심 나들이를 염두에 두고, GORE-TEX ePE 소재와 조절되는 StormHood™가 찬 바람과 소나기를 막습니다. 가벼운 구스다운을 엉덩이까지 덮는 긴 기장에 넣어 온기를 가둬서, 사무실에서 저녁 자리까지 편하게 입을 수 있습니다.\n\n사이즈 팁: 이 모델은 크게 나온다는 의견이 있습니다. 사이즈 가이드를 보고 고르시고, 두 사이즈 사이라면 작은 쪽을, 몸에 붙게 입고 싶으시면 한 치수 작게 고르십시오.",
+      "description": "선은 최소한으로, 보호는 최대한으로. 테르메 다운 파카는 단정한 도심형 실루엣에 아크테릭스 하드셸의 검증된 구조를 담았습니다.\n\nGORE-TEX ePE 소재와 조절되는 StormHood™가 찬 바람과 소나기를 막고, 엉덩이까지 덮는 긴 기장에 가벼운 구스다운을 넣어 온기를 가둡니다. 비 오는 날 산책부터 출근, 저녁 약속까지 옷을 갈아입지 않아도 됩니다. 정장 위에도 어색하지 않은 아크테릭스를 찾는 분께 권합니다.\n\n사이즈 팁: 크게 나온다는 의견이 있습니다. 두 사이즈 사이라면 작은 쪽을, 몸에 붙게 입고 싶으시면 한 치수 작게 고르십시오.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -3823,7 +3823,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 470,
     "details": {
-      "description": "아크테릭스 디자인 팀이 GORE-TEX ePE로 할 수 있는 일의 경계를 넓힌 방수 하드셸입니다. 산에서 비구름이 몰려와도 트레일 위에서 몸을 젖지 않게 지켜 줍니다. 여유 있는 어깨와 크롭 기장, 등판 플리츠에 실용적인 포켓과 찬 바람을 막는 밑단 조임, 조절되는 StormHood™를 더해 특유의 실루엣과 기술적인 디테일 사이에서 균형을 잡았습니다.",
+      "description": "방수 하드셸도 이렇게 멋스러울 수 있습니다. 아크테릭스 디자인 팀이 GORE-TEX ePE로 할 수 있는 일을 한 단계 넓힌 재킷입니다.\n\n산에서 비구름이 몰려와도 몸을 젖지 않게 지켜 주는 성능은 그대로입니다. 여기에 여유 있는 어깨, 짧게 떨어지는 크롭 기장, 등판 플리츠로 특유의 실루엣을 만들었습니다. 실용적인 포켓, 찬 바람을 막는 밑단 조임, 조절되는 StormHood™까지 갖춰 트레일과 일상을 오가며 입기 좋습니다. 하이웨이스트 팬츠나 레깅스와 특히 잘 어울립니다.",
       "productTip": "새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
       "fit": {
         "label": "릴랙스드",
@@ -4002,7 +4002,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 590,
     "details": {
-      "description": "Our design team is pushing the boundaries of what waterproof protection can look like in this innovative, insulated hardshell that’ll keep you warm and dry on the trail when mountain storms roll in. Strategically placed synthetic insulation in different weights dials in the thermoregulation and heat-retention efficiency. A relaxed fit, hem cinch to lock out drafts, and removable hood give the Altira the just-right balance of distinctive fit and technical details.",
+      "description": "보온까지 더한 알티라입니다. 산에 비바람이 몰아쳐도 따뜻하고 젖지 않게 지켜 주는 보온 하드셸입니다.\n\n부위마다 두께가 다른 합성 충전재를 배치해, 따뜻해야 할 곳은 따뜻하게, 열이 차기 쉬운 곳은 가볍게 잡았습니다. 여유 있는 핏, 찬 바람을 막는 밑단 조임, 떼었다 붙일 수 있는 후드로 개성 있는 실루엣과 기능 사이의 균형을 맞췄습니다. 겨울 하이킹은 물론 한국 겨울 일상복으로도 충분히 따뜻합니다.",
       "productTip": null,
       "fit": {
         "label": "릴랙스드",
@@ -4164,7 +4164,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": null,
     "details": {
-      "description": "With lofty goose down insulation and PFAS-free GORE-TEX wind and weather protection, the Andessa keeps you warm and dry when conditions get harsh. Its shorter length delivers freedom of movement and easy layering with a clean look, and the construction eliminates cold spots. An insulated adjustable hood fits over your helmet, multiple pockets offer storage, and a down-insulated collar wraps the neck for next-level warmth.\n\nThis product is free of intentionally added PFAS.\n\nThe new ePE membrane technology is lighter and thinner, but just as strong and durable as the materials we used before. You may notice the face fabric “wetting out” slightly faster in products with ePE membranes, but rest assured this does not affect the waterproofing of the membrane itself. If you notice the fabric wetting out faster than you’d like, simply wash the jacket and dry it to remove the oil contamination and bring the DWR back to its full power.",
+      "description": "날씨가 거칠어질수록 진가가 드러나는 다운 재킷입니다. 풍성한 구스다운에 PFAS를 넣지 않은 GORE-TEX를 더해, 바람과 눈비 속에서도 따뜻하고 젖지 않습니다.\n\n기장을 짧게 잡아 움직이기 편하고 레이어링도 쉬우며, 차가운 틈이 생기지 않는 구조로 만들었습니다. 헬멧 위로 쓰는 보온 후드, 넉넉한 포켓, 목을 감싸는 다운 칼라가 한겨울 체감 온도를 확실히 끌어올립니다. 스키장과 겨울 산, 그리고 영하의 출퇴근길까지 두루 입기 좋습니다.\n\nePE 멤브레인을 쓴 제품은 겉감이 조금 빨리 젖어 보일 수 있지만, 방수 성능에는 영향이 없습니다. 그럴 때는 세탁 후 건조하면 발수력이 되살아납니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -4379,7 +4379,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 320,
     "details": {
-      "description": "Atom 후디는 '오늘은 어떤 재킷을 입지?'라는 고민의 답입니다. 바람 부는 정상이 있는 쌀쌀한 숲길 하이킹, 암장 등반, 캠핑장에서는 단독으로, 투어링이나 궂은 겨울 산행에서는 미드레이어로 입습니다. Coreloft 합성 충전재는 가벼운 비를 만나도 보온을 유지해, 활동량이 많은 날에는 계절에 상관없이 다운보다 나은 선택입니다.\n\n더 두꺼운 옵션이 필요하시면 Atom SV Hoody를 확인해 보십시오.",
+      "description": "\"오늘 뭐 입지?\" 싶은 날, 고민 없이 집게 되는 후디입니다. 쌀쌀한 숲길 하이킹, 클라이밍, 캠핑장에서는 한 벌로 입고, 스키 투어링이나 궂은 겨울 산행에서는 셸 안에 미드레이어로 받쳐 입습니다.\n\nCoreloft 합성 충전재는 가벼운 비나 땀에 젖어도 보온을 유지합니다. 그래서 많이 움직이는 날에는 계절과 상관없이 다운보다 편합니다. 가볍고 부피가 작아 여행 가방에 하나 넣어 두면 쓸 일이 꼭 생기는 옷입니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -4620,7 +4620,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 266,
     "details": {
-      "description": "아톰은 아웃도어 장비의 기본입니다. 쌀쌀한 알파인 출발과 갑작스러운 정상의 돌풍에 대비해 통기되는 보온을 꾸준히 제공합니다. 몇 해를 입어도 눌리지 않는 가벼운 Coreloft 충전재와 신축성 있는 플리스 옆판이 열을 붙잡을 곳과 내보낼 곳을 나눕니다. 하드셸 안에 겹쳐 입으면 젖어도 따뜻한 레이어링이 완성됩니다.\n\n더 두꺼운 옵션이 필요하시면 Atom SV Jacket를 확인해 보십시오.",
+      "description": "아웃도어 옷장의 기본이 되는 재킷입니다. 쌀쌀한 아침 출발부터 정상에서 만나는 갑작스러운 돌풍까지, 통기되는 보온을 꾸준히 줍니다.\n\n몇 해를 입어도 쉽게 눌리지 않는 가벼운 Coreloft 충전재와 신축성 있는 플리스 옆판이, 열을 붙잡을 곳과 내보낼 곳을 나눕니다. 하드셸 안에 겹쳐 입으면 젖어도 따뜻한 레이어링이 완성됩니다. 후드가 없어 깔끔하게 떨어지니 일상에서도 부담 없이 입을 수 있습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -4764,7 +4764,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 240,
     "details": {
-      "description": "아톰 SL 후디는 기본형보다 가벼우면서, 갖고 있으면 가장 자주 손이 가는 옷 중 하나입니다. 춥고 습한 날씨의 트레일 러닝에서는 단독으로, 산에서 보온과 움직임이 더 필요할 때는 방수 셸 안에 겹쳐 입습니다. 통기되고 날씨를 막아 주며, 몸판에만 신축 충전재를 넣고 소매와 후드에는 넣지 않아 수납성을 최대한 살리면서 몸통을 집중적으로 데웁니다.\n\n더 두꺼운 옵션이 필요하시면 Atom Hoody를 확인해 보십시오.",
+      "description": "아톰보다 가볍고, 그래서 더 자주 손이 가는 후디입니다. 춥고 습한 날의 트레일 러닝에서는 한 벌로, 보온과 움직임이 더 필요한 산행에서는 방수 셸 안에 겹쳐 입습니다.\n\n몸판에만 신축 충전재를 넣고 소매와 후드는 비워, 작게 접히면서도 몸통은 집중적으로 데워 줍니다. 통기가 잘 되고 가벼운 날씨 변화도 막아 줍니다. 봄·가을 환절기에 바람막이 대신 입기에도 딱 좋은 두께입니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -4958,7 +4958,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 415,
     "details": {
-      "description": "아크테릭스는 따뜻함이 곧 안전이라는 것을 아는 업계 엔지니어, 과학자, 하드코어 선수들과 함께 Atom 라인에서 가장 따뜻한 재킷을 설계했습니다. 여성 체형에 맞춰 부위별로 다르게 배치한 충전재(몸판은 더 따뜻한 120gsm, 겨드랑이는 신축성 있는 60gsm)가 열을 가두고 내보내, 정상을 향해 힘을 쓰는 중에도 땀에 젖지 않습니다. 모든 환경에 대응하는 레이어링 시스템의 기본으로, 단독으로도 든든하게 보호하고 하드셸과 함께 입으면 어떤 폭풍도 막아 줍니다.\n\n더 가벼운 옵션이 필요하시면 Atom Hoody를 확인해 보십시오.",
+      "description": "아톰 라인에서 가장 따뜻한 후디입니다. 따뜻함이 곧 안전이라는 걸 잘 아는 엔지니어, 과학자, 전문 선수들과 함께 설계했습니다.\n\n여성 체형에 맞춰 충전재를 부위별로 다르게 넣었습니다. 몸판은 더 따뜻한 120gsm, 겨드랑이는 신축성 있는 60gsm이라 정상을 향해 힘을 쓰는 중에도 땀에 젖지 않습니다. 한 벌로도 든든하고 하드셸과 함께 입으면 어떤 눈보라도 버틸 수 있어, 겨울 레이어링의 중심이 되어 줍니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -5160,7 +5160,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 385,
     "details": {
-      "description": "When the cold hits hard, reach for our warmest Atom jacket. Built for winter hikes and above-the-treeline adventures, it delivers breathable warmth in frigid, damp, and windy conditions. Synthetic Coreloft™ insulation seals in heat, while female-specific underarm gussets boost breathability where you need it most. The cornerstone of your winter hiking kit, the Atom SV serves as a standalone and rides comfortably under a hardshell for next-level protection.\n\nWhat's been updated: Updated with a FC0 DWR (Durable Water Repellent) finish that’s free from intentionally added PFAS. Improved, female-specific thermal patterning maximizes breathability in the pits while providing extra warmth on the side panels.",
+      "description": "추위가 매섭게 몰려오는 날을 위한, 아톰 라인에서 가장 따뜻한 재킷입니다. 한겨울 하이킹과 수목한계선 위의 산행을 위해 만들었습니다.\n\nCoreloft™ 합성 충전재가 열을 가두고, 여성 체형에 맞춘 겨드랑이 거싯이 땀이 차기 쉬운 곳의 통기를 높입니다. 옆판에는 보온을 더하고 겨드랑이는 시원하게 패턴을 다듬었고, 발수 처리는 PFAS를 의도적으로 넣지 않은 FC0 DWR로 바꿨습니다. 한 벌로도 충분하고 하드셸 안에도 편하게 들어가, 겨울 산행부터 영하의 일상까지 두루 입기 좋습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -5323,7 +5323,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 395,
     "details": {
-      "description": "베타 제품군에서 가장 튼튼하고 오래 입는 재킷입니다. 정상을 향해 오르는 길에 비가 옆으로 들이쳐도 전문가 수준의 보호를 제공하는 올마운틴 하드셸입니다. GORE-TEX PRO ePE를 하이브리드로 섞어 어깨는 더 튼튼하게, 몸판은 더 가볍게 만들어 몸통을 젖지 않게 지켜 줍니다. 헬멧 위로 쓰는 DropHood를 달아 여닫기도 쉽습니다.\n\n더 두꺼운 옵션이 필요하시면 Beta SV Jacket를 확인해 보십시오.",
+      "description": "베타 라인에서 가장 튼튼하고 오래 입는 재킷입니다. 정상을 향하는 길에 비가 옆으로 들이쳐도 흔들리지 않는 올마운틴 하드셸입니다.\n\nGORE-TEX PRO ePE를 하이브리드로 써서, 배낭에 쓸리는 어깨는 더 튼튼하게, 몸판은 더 가볍게 만들었습니다. 헬멧 위로 쓰는 DropHood는 쓰고 벗기 쉽습니다. 산을 자주 다니고, 한 벌을 오래 험하게 입을 하드셸을 찾는 분께 권합니다.",
       "productTip": "새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
       "fit": {
         "label": "레귤러",
@@ -5471,7 +5471,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 300,
     "details": {
-      "description": "Beta의 다재다능함 덕분에 어떤 모험이든 자유롭게 즐길 수 있습니다. 튼튼한 80D 겉감과, 가볍고 강하며 PFAS를 의도적으로 넣지 않은 GORE‑TEX ePE(팽창 폴리에틸렌) 멤브레인으로 만들어 탄소 발자국을 줄이면서 방수·방풍·투습 보호를 제공합니다. C-KNIT 이면 처리가 착용감을 높이고, 낮게 붙는 StormHood는 조절해서 머리를 덮으면서도 시야를 지켜 줍니다. 입체 패턴이 움직임을 막지 않고, RECCO 리플렉터가 조난 수색에 도움이 됩니다.\n\n보온 버전이 필요하시면 Beta Insulated Jacket을 확인해 보십시오.",
+      "description": "하나로 어디든 갈 수 있는 고어텍스 재킷입니다. 베타의 다재다능함 덕분에 산행이든 여행이든 비 오는 출근길이든 걱정이 줄어듭니다.\n\n튼튼한 80D 겉감에 가볍고 강한 GORE-TEX ePE 멤브레인을 써서 방수·방풍·투습을 오래 유지하고, PFAS를 의도적으로 넣지 않아 탄소 발자국도 줄였습니다. C-KNIT 이면 처리로 안쪽이 부드럽고, 낮게 붙는 StormHood는 머리를 덮으면서 시야를 가리지 않습니다. 입체 패턴이라 움직임이 편하고, RECCO 리플렉터가 조난 수색을 돕습니다. 첫 고어텍스 재킷으로 가장 먼저 권하는 모델입니다.",
       "productTip": "새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
       "fit": {
         "label": "레귤러",
@@ -5707,7 +5707,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 748,
     "details": {
-      "description": "클라키아 AR 인슐레이티드 후디와 함께 서늘한 계절을 충분히 즐기십시오. 가을 클라이밍의 기본이 될 옷입니다. 여유 있는 핏과 부드러운 니트 안감이 등반 사이사이 피부에 닿는 감촉을 편하게 하고, 40gsm 신슐레이션은 두툼한 코튼 캔버스 겉감 덕분에 무게보다 훨씬 따뜻합니다. 조절 장치를 감춘 매끈한 후드, 덮개가 달린 지퍼 핸드 포켓, 안쪽 니트 소매단 같은 디테일이 하루 종일 볼더링과 크래깅을 편하게 해 줍니다.",
+      "description": "서늘한 계절의 클라이밍을 제대로 즐기게 해 주는 후디입니다. 가을 암장에서 가장 먼저 꺼내 입게 될 옷입니다.\n\n여유 있는 핏과 부드러운 니트 안감이 등반 사이사이 피부에 편하게 닿고, 40gsm 충전재는 두툼한 코튼 캔버스 겉감과 만나 무게보다 훨씬 따뜻합니다. 조절 장치를 감춘 매끈한 후드, 덮개 달린 지퍼 핸드 포켓, 안쪽 니트 소매단까지 하루 종일 볼더링과 크래깅을 편하게 해 주는 디테일이 가득합니다. 캔버스 특유의 멋이 있어 평소에 워크 재킷처럼 입어도 잘 어울립니다.",
       "productTip": null,
       "fit": {
         "label": "오버사이즈",
@@ -5854,7 +5854,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 210,
     "details": {
-      "description": "가볍게 접히는 이 셸이 있으면 비 걱정을 덜 수 있습니다. 짧은 하이킹과 일상에 맞췄습니다. 3레이어 방수 원단이 체온은 내보내고 물은 들이지 않습니다. 이면 처리가 부드러움을 더해서, 가게에 뛰어들 때도, 예상 못 한 비 속에서 루트를 마무리할 때도, 긴 산행 뒤 친구들과 식사할 때도 편합니다.",
+      "description": "갑자기 비가 와도 걱정을 덜어 주는 가벼운 셸입니다. 짧은 하이킹과 매일의 일상에 맞췄습니다.\n\n3레이어 방수 원단이 물은 막고 몸의 열기는 내보냅니다. 안쪽이 부드럽게 처리되어 있어, 비를 피해 가게로 뛰어들 때도, 예상 못 한 소나기 속에서 산길을 마무리할 때도, 산행 뒤 친구들과 밥을 먹을 때도 편합니다. 작게 접혀 장마철 가방에 상비해 두기 좋습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -5991,7 +5991,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 235,
     "details": {
-      "description": "Elec은 하이킹용으로 만들었지만 일상 레이어로도 입기 좋은 가볍고 통기성 있는 재킷입니다. Coreloft™ 충전재는 젖어도 보온 성능을 유지하고, 배낭이나 업무용 가방에 몇 번을 구겨 넣어도 다시 부풀어 오릅니다. 바위처럼 튼튼한 겉감이 바람과 비, 그리고 산길이나 출퇴근길에서 피할 수 없는 얼룩과 쓸림을 견딥니다.",
+      "description": "하이킹용으로 만들었지만 일상에서 더 자주 입게 되는 재킷입니다. 가볍고 통기성 있는 보온 재킷을 찾는 분께 맞습니다.\n\nCoreloft™ 충전재는 젖어도 보온을 유지하고, 배낭이나 출근 가방에 몇 번을 구겨 넣어도 다시 부풀어 오릅니다. 바위처럼 튼튼한 겉감이 바람과 비, 그리고 산길과 출퇴근길에서 피할 수 없는 얼룩과 쓸림을 견딥니다. 늦가을부터 초봄까지 한 벌로 오래 입을 수 있습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -6115,7 +6115,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 425,
     "details": {
-      "description": "다재다능함이 곧 자유입니다. 브리티시컬럼비아의 다양한 지형과 환경, 날씨에서 영감을 얻은 Gamma 후디는 새로운 장소와 경험을 찾는 분께 꼭 필요한 소프트셸입니다. 가벼운 소프트셸 원단은 바람에 강하고 물을 튕겨 내며, 늘어나고 통기되고, 기모 이면이 가벼운 보온을 더합니다. 트림 핏이라 얇은 레이어를 겹쳐 입을 여유가 있고, 움직임이 자유롭도록 패턴을 설계했습니다. 헬멧 위로 쓰는 StormHood™가 머리를 완전히 덮으면서도 주변 시야를 가리지 않습니다.\n\n더 따뜻한 옵션이 필요하시면 Gamma MX Hoody를 확인해 보십시오.",
+      "description": "다재다능함이 곧 자유입니다. 브리티시컬럼비아의 다양한 지형과 날씨에서 영감을 얻은 감마 후디는, 새로운 곳을 찾아 나서는 분께 꼭 맞는 소프트셸입니다.\n\n가벼운 소프트셸 원단이 바람을 막고 물을 튕겨 내며, 잘 늘어나고 통기됩니다. 안쪽 기모가 은은한 보온을 더합니다. 트림 핏이라 얇은 레이어를 겹쳐 입을 여유가 있고, 헬멧 위로 쓰는 StormHood™가 머리를 완전히 덮으면서도 주변 시야를 가리지 않습니다. 봄·가을 산행에서 하드셸보다 훨씬 자주 입게 되는 옷입니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -6352,7 +6352,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 260,
     "details": {
-      "description": "감마 라이트웨이트 후디는 감마 중 가장 가볍습니다. 여러 지형과 환경, 조건을 감당하도록 만들어 새로운 경험을 찾는 분께 맞는 소프트셸입니다. 가볍고 물을 튕겨 내는 Fortius™ 1.0 소프트셸 원단은 늘어나고 통기되며, UPF 50+ 자외선 차단을 제공하고 리사이클 소재로 만들었습니다. 낮게 붙는 후드가 머리를 덮고, 지퍼 핸드 포켓이 소지품을 지키며, 슬림한 핏은 얇은 레이어를 겹칠 여유를 두면서도 움직임이 자유롭도록 패턴을 잡았습니다.\n\n더 두꺼운 옵션이 필요하시면 Gamma Hoody를 확인해 보십시오.",
+      "description": "감마 중 가장 가벼운 소프트셸입니다. 여러 지형과 날씨를 오가며 새로운 경험을 찾는 분께 맞습니다.\n\n가볍고 물을 튕겨 내는 Fortius™ 1.0 원단은 잘 늘어나고 통기되며, UPF 50+ 자외선 차단에 리사이클 소재로 만들었습니다. 낮게 붙는 후드가 머리를 덮고, 지퍼 핸드 포켓이 소지품을 지켜 줍니다. 슬림한 핏이지만 얇은 레이어를 겹칠 여유가 있습니다. 햇볕 강한 봄·여름 산행이나 바람 부는 날의 러닝에 바람막이 대신 입기 좋습니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -6501,7 +6501,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 510,
     "details": {
-      "description": "보온이 조금 더 필요하지만 완전한 충전재까지는 아니고, 날씨 대응이 조금 더 필요하지만 완전 방수까지는 아닌 날 — 감마 MX 후디가 그 자리를 채웁니다. 하드셸보다 통기가 좋은 소프트셸이라 가벼운 무게로 충분한 보온을 제공하고, 변덕스러운 날씨와 추운 날에 딱 그만큼의 날씨 대응을 합니다. 쌀쌀한 하이킹과 접근로에서는 단독으로, 춥고 습한 산행에서는 미드레이어로 입습니다.",
+      "description": "보온은 조금 더, 하지만 충전재까지는 필요 없는 날. 날씨 대비는 조금 더, 하지만 완전 방수까지는 필요 없는 날. 감마 MX 후디가 딱 그 자리를 채웁니다.\n\n하드셸보다 숨을 잘 쉬는 소프트셸이라 가벼우면서도 충분히 따뜻하고, 변덕스러운 날씨와 추운 날에 필요한 만큼만 막아 줍니다. 쌀쌀한 하이킹과 산 입구까지 걷는 길에서는 한 벌로, 춥고 습한 산행에서는 미드레이어로 입습니다. 한국의 늦가을·초겨울 산행에 특히 잘 맞는 두께입니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -6750,7 +6750,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 284,
     "details": {
-      "description": "Ready for anything, the highly versatile Kyanite performs as a midlayer or standalone across a range of activities. Delivering warmth, mobility, and moisture management, Polartec Power Stretch Pro allows airflow for breathable comfort and has a durable nylon face for abrasion resistance. The fabric’s brushed interior adds softness, four-way stretch combines with articulated patterning for exceptional freedom of movement, and the streamlined fit layers easily under a shell.",
+      "description": "어떤 활동에도 준비된 플리스 재킷입니다. 미드레이어로도, 한 벌로도 두루 입습니다.\n\nPolartec Power Stretch Pro 원단이 따뜻함과 움직임, 땀 관리를 함께 챙깁니다. 공기가 통해 쾌적하고, 겉면은 튼튼한 나일론이라 쓸림에 강합니다. 안쪽 기모가 부드럽고, 사방으로 늘어나는 원단과 입체 패턴 덕분에 움직임이 자유롭습니다. 군더더기 없는 핏이라 셸 안에도 쉽게 겹쳐 입을 수 있습니다. 등산, 클라이밍, 겨울 러닝에 두루 권합니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -6935,7 +6935,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 285,
     "details": {
-      "description": "비바람을 견디도록 만든 가벼운 GORE-TEX ePE 셸입니다. 피부에 닿는 이면 처리가 후텁지근한 여름 소나기에도 잘 통기됩니다. 나야의 군더더기 없는 디자인 라인과 크롭 기장이 만나, 하이킹에 바로 나설 수 있는 기술적인 셸을 새로운 핏으로 완성했습니다.",
+      "description": "비바람을 막아 주는 가벼운 GORE-TEX ePE 셸입니다. 짧게 떨어지는 크롭 기장으로 산에서도 일상에서도 멋스럽게 입을 수 있습니다.\n\n피부에 닿는 안쪽 처리 덕분에 후텁지근한 여름 소나기 속에서도 답답하지 않게 통기됩니다. 나야 특유의 군더더기 없는 디자인 라인에 크롭 핏을 더해, 바로 하이킹에 나설 수 있는 기술적인 셸을 새로운 실루엣으로 완성했습니다. 장마철 출퇴근 재킷으로도 좋습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -7059,7 +7059,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 123,
     "details": {
-      "description": "가볍고 튼튼한 이 재킷은 당일 하이킹의 거센 바람을 막도록 만들었습니다. 통기되는 원단이 트레일에서 땀이 날 때 남는 열을 빼 주고, 후드가 필요 없을 때는 칼라 안으로 지퍼로 넣어 둘 수 있습니다. 예보에 비는 없지만 바람은 막아야 하는 날, 배낭에 넣어 두기 좋은 크롭 레귤러 핏 레이어입니다.",
+      "description": "당일 하이킹의 거센 바람을 막아 주는 가볍고 튼튼한 재킷입니다. 예보에 비는 없지만 바람은 막아야 하는 날, 배낭에 하나 넣어 두기 좋습니다.\n\n통기되는 원단이 트레일에서 땀이 날 때 남는 열을 빼 주고, 후드가 필요 없을 때는 칼라 안으로 지퍼로 넣어 깔끔하게 정리할 수 있습니다. 크롭 레귤러 핏이라 레깅스나 하이웨이스트 팬츠와 잘 어울려, 산행 뒤 카페에 들러도 어색하지 않습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -7181,7 +7181,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 605,
     "details": {
-      "description": "빅마운틴 스키의 수직 구간을 위해 만든 센티넬 재킷은 튼튼하고 편안한 프리라이드의 정석입니다. 내구성 있고 통기되는 80D 3L ePE GORE-TEX가 외부 요소를 막고, 따뜻한 이면 처리로 감촉이 부드럽습니다. 앞서 나간 설계와 인체공학 패턴이 움직임을 막지 않고, WaterTight 겨드랑이 지퍼로 열을 빼며, 헬멧 위로 쓰는 StormHood는 머리를 완전히 덮으면서도 시야를 넓게 지키도록 조절됩니다. 큰 포켓은 안전하게 잠기면서도 꺼내기 쉽고, RECCO® 리플렉터가 수색·구조에 도움이 됩니다.\n\n이 제품에는 PFAS를 의도적으로 넣지 않았습니다.\n\n새 ePE 멤브레인은 더 가볍고 얇지만, 이전에 쓰던 소재만큼 튼튼하고 오래갑니다. ePE 멤브레인을 쓴 제품은 겉감이 조금 더 빨리 젖어 보일 수 있지만, 멤브레인 자체의 방수 성능에는 영향이 없습니다. 겉감이 생각보다 빨리 젖는다면 재킷을 세탁하고 건조해 주십시오. 유분이 씻겨 나가면서 DWR 발수력이 되살아납니다.",
+      "description": "빅마운틴 스키를 위한 프리라이드 재킷의 정석입니다. 튼튼하고 편안해서 시즌 내내 믿고 입을 수 있습니다.\n\n내구성 있고 통기되는 80D 3L ePE GORE-TEX가 눈과 바람을 막고, 안쪽은 부드럽고 따뜻하게 처리했습니다. 인체공학 패턴이 움직임을 막지 않고, WaterTight 겨드랑이 지퍼로 열을 빼며, 헬멧 위로 쓰는 StormHood는 머리를 완전히 덮으면서도 시야를 넓게 지킵니다. 큰 포켓은 단단히 잠기면서도 장갑 낀 손으로 꺼내기 쉽고, RECCO® 리플렉터가 수색·구조를 돕습니다. PFAS를 의도적으로 넣지 않았습니다.\n\nePE 멤브레인을 쓴 제품은 겉감이 조금 빨리 젖어 보일 수 있지만 방수 성능에는 영향이 없습니다. 그럴 때는 세탁 후 건조하면 겉감의 유분이 씻겨 나가며 발수력이 되살아납니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -7306,7 +7306,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 123,
     "details": {
-      "description": "스쿼미시 후디는 가장 가벼운 레이어가 가장 큰 차이를 만든다는 것을 보여 줍니다. 티셔츠 위에 걸치든 플리스 위에 겹치든, 이 튼튼한 윈드셸은 무게보다 훨씬 큰 일을 합니다 — 바람을 막고 한기를 끊으며, 벽에서 움직임을 방해하지 않습니다. 바람이 불면 꺼내 입고, 해가 나면 가슴 포켓 안으로 접어 넣을 수 있습니다. 하네스에 걸어 두면 바람 부는 빌레이와 몸이 떨리는 크럭스에서 늘 손 닿는 곳에 있습니다.\n\n바뀐 점: 스쿼미시 후디의 발수 처리를 FC0 DWR(내구성 발수)로 바꿨습니다. 발수력은 그대로이면서 PFAS를 의도적으로 넣지 않았습니다.",
+      "description": "가장 가벼운 옷 하나가 가장 큰 차이를 만듭니다. 스쿼미시 후디는 티셔츠 위에도, 플리스 위에도 툭 걸치는 윈드셸입니다.\n\n무게는 가볍지만 하는 일은 큽니다. 바람을 막고 한기를 끊어 주면서도 움직임을 방해하지 않습니다. 바람이 불면 꺼내 입고, 해가 나면 가슴 포켓 안에 접어 넣으면 됩니다. 하네스에 걸어 두면 바람 부는 빌레이 지점에서도 늘 손 닿는 곳에 있습니다. 발수 처리는 PFAS를 의도적으로 넣지 않은 FC0 DWR로 바꿨고, 발수력은 그대로입니다. 봄·가을 등산이나 러닝, 바람 부는 바닷가 산책에도 잘 어울립니다.",
       "productTip": null,
       "fit": {
         "label": "피티드",
@@ -7503,7 +7503,7 @@ export const CATALOG: CatalogProduct[] = [
     "manufacturer": "Arc'teryx Equipment",
     "weightG": 430,
     "details": {
-      "description": "The Thorium is made to be a favorite – your go-to when you need the warmth of down to keep you comfortable on cold days outside. Created for performance, comfort, and durability, it’s filled with warm, lofty, responsibly-sourced 750 fill-power grey goose down and has a lightweight, highly abrasion-resistant Arato™ 30 nylon shell. Down Composite Mapping™ strategically places Coreloft™ synthetic insulation in areas prone to moisture, a DWR treatment repels water, the liner is bio-derived to reduce petroleum use, and multiple pockets provide storage.",
+      "description": "추운 날 밖에 있어야 할 때, 가장 먼저 손이 가는 다운 재킷이 되도록 만들었습니다.\n\n책임 있게 조달한 750 필파워 그레이 구스 다운을 채워 따뜻하고 풍성하며, 겉감은 가볍고 마모에 아주 강한 Arato™ 30 나일론입니다. 땀이나 습기가 차기 쉬운 부위에는 Coreloft™ 합성 충전재를 배치해(Down Composite Mapping™) 다운이 젖어 꺼지는 것을 막았습니다. DWR 처리로 물을 튕겨 내고, 안감은 석유 사용을 줄인 바이오 소재이며, 포켓도 넉넉합니다. 겨울 산행은 물론 한국 겨울 출퇴근용 다운으로도 손색없습니다.",
       "productTip": null,
       "fit": {
         "label": "레귤러",
@@ -10416,9 +10416,9 @@ export const CATALOG: CatalogProduct[] = [
       "3M",
       "6M",
       "9M",
-      "12M",
       "18M",
-      "24M"
+      "24M",
+      "12M"
     ],
     "variants": [
       {
@@ -16770,7 +16770,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "허리밴드 안감: 90% 폴리에스터 (리사이클), 10% 라이크라 엘라스테인 / 겉감: 87% 폴리에스터 (리사이클), 13% 라이크라 엘라스테인 / 앞면 패널: 80% 폴리에스터 (리사이클), 20% 엘라스테인 / 포켓 안감: 91% 나일론, 9% 엘라스테인",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 22800,
     "costKrw": 218880,
@@ -18791,7 +18791,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 15000,
     "smartstoreUrl": null,
     "details": {
-      "description": "웨이브, 볼륨, 곱슬, 생머리 — 어떤 모발이든 이 엑스트라 라지 클립이 단단히 잡아 줍니다.",
+      "description": "웨이브, 볼륨, 곱슬, 생머리 — 어떤 머리든 단단히 잡아 주는 엑스트라 라지 집게핀입니다.\n\n숱이 많거나 길어서 일반 집게핀이 자꾸 미끄러졌던 분께 특히 권합니다. 운동할 때 한 번에 틀어 올리기 좋고, 출근길이나 외출할 때도 깔끔하게 마무리됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -19259,7 +19259,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "안감: 100% 폴리에스터 (리사이클) / 사이드 포켓: 89% 나일론 (리사이클), 11% 엘라스테인 / 겉감: 69% 폴리에스터 (리사이클), 29% 비스코스, 2% 엘라스테인 / 충전재: 100% 폴리에스터 (리사이클)",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 19800,
     "costKrw": 190080,
@@ -19371,7 +19371,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "포켓 안감: 86% 폴리에스터 (리사이클), 14% 엘라스테인 / 안쪽 허리밴드: 81% 나일론, 19% 라이크라 엘라스테인 / 겉감: 69% 폴리에스터 (리사이클), 29% 비스코스, 2% 엘라스테인",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 16800,
     "costKrw": 161280,
@@ -22085,7 +22085,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "겉감: 80% 폴리에스터 (리사이클), 20% 엘라스테인 / 포켓: 100% 폴리에스터 (리사이클)",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 10400,
     "costKrw": 99840,
@@ -22312,7 +22312,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "포켓: 100% 폴리에스터 (리사이클) / 겉감: 100% 폴리에스터 (리사이클)",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 14800,
     "costKrw": 142080,
@@ -24002,7 +24002,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "립: 95% 면, 5% 엘라스테인 / 겉감: 66% 폴리에스터 (리사이클), 29% 면, 5% 엘라스테인",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 지퍼를 끝까지 잠그고 뒤집어서 세탁, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 16800,
     "costKrw": 161280,
@@ -24141,7 +24141,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "립: 95% 면, 5% 엘라스테인 / 포켓: 100% 면 / 겉감: 66% 폴리에스터 (리사이클), 29% 면, 5% 엘라스테인",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 뒤집어서 세탁, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 16800,
     "costKrw": 161280,
@@ -24470,7 +24470,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "포켓 안감: 100% 폴리에스터 (리사이클) / 후드: 100% 폴리에스터 (리사이클) / 커프스: 77% 나일론, 23% 라이크라 엘라스테인 / 후드 안감: 100% 폴리에스터 (리사이클) / 트림 충전재: 100% 폴리에스터 (리사이클) / 겉감: 100% 폴리에스터 (리사이클) / 충전재: 80% 화이트 구스 다운, 20% 화이트 구스 깃털",
-    "care": null,
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 깨끗한 테니스공을 넣고 낮은 온도 건조기, 지퍼를 끝까지 잠그고 뒤집어서 세탁, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 31900,
     "costKrw": 306240,
@@ -24591,7 +24591,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "겉감: 100% 폴리에스터 (리사이클) / 후드 안감: 100% 폴리에스터 (리사이클) / 포켓 안감: 100% 폴리에스터 (리사이클) / 트림 충전재: 100% 폴리에스터 (리사이클) / 충전재: 80% 그레이 구스 다운, 20% 그레이 구스 깃털",
-    "care": "찬물 세탁, 표백 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 깨끗한 테니스공을 넣고 낮은 온도 건조기, 여밈을 모두 잠그고 세탁, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 44800,
     "costKrw": 430080,
@@ -29421,7 +29421,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "브라 안감: 89% 폴리에스터 (리사이클), 11% 엘라스테인 / 겉감: 77% 나일론 (리사이클), 23% 엘라스테인",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 3900,
     "costKrw": 37440,
@@ -29718,7 +29718,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": null,
     "originNote": null,
     "material": "브라: 77% 리사이클 나일론, 23% 엘라스테인 / 브라 안감: 겉면: 89% 리사이클 폴리에스터, 11% 엘라스테인",
-    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지",
+    "care": "찬물 세탁, 표백 금지, 낮은 온도 건조기, 다림질 금지, 드라이클리닝 금지, 같은 색끼리 세탁",
     "manufacturer": "lululemon athletica",
     "cadCents": 4900,
     "costKrw": 47040,
@@ -30340,7 +30340,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "키즈 Crofton 후디는 Recycled Feather Light Ripstop Shiny 원단으로 만들어 발수·방풍 기능을 갖췄습니다. 부피감 없이 매끈한 반사 Power Stretch® 커프스와 등판의 더블 스트라이프 반사 디테일로 어두운 곳에서도 잘 보입니다.",
+      "description": "가볍게 입히기 좋은 아이용 패딩 후디입니다. 발수·방풍 원단(Recycled Feather Light Ripstop Shiny)으로 만들어 가벼운 비와 찬 바람을 막아 줍니다.\n\n소매 끝은 부피감 없이 매끈한 반사 Power Stretch® 커프스이고, 등판에는 더블 스트라이프 반사 디테일이 있어 해 질 녘 하굣길에도 아이가 잘 보입니다. 환절기와 초겨울에 두툼한 파카 대신 입히기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -30444,7 +30444,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "놀이터에 쌓인 눈도 Snowy Owl 파카라면 걱정 없습니다. 겨울에 꼭 필요한 보온을 주는 아우터입니다. 마음껏 뛰어놀 수 있게 디자인했고, 후드와 안쪽 디테일을 간결하게 다듬고 CORDURA® 보강 커프스를 더했습니다. 소매에 여유 원단이 있어 아이가 자라는 만큼 늘려 입을 수 있고, 장갑 고리가 있어 장갑을 잃어버리지 않습니다.",
+      "description": "놀이터에 눈이 쌓여도 걱정 없는 아이용 겨울 파카입니다. 겨울에 꼭 필요한 보온을 확실하게 챙겼습니다.\n\n마음껏 뛰어놀 수 있도록 후드와 안쪽 디테일을 간결하게 다듬었고, 닳기 쉬운 소매 끝은 CORDURA®로 보강했습니다. 소매에 여유 원단이 있어 아이가 자라는 만큼 늘려 입을 수 있고, 장갑 고리가 있어 장갑을 잃어버릴 일이 줄어듭니다. 한 해만 입히고 끝내기 아까운 파카입니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -30545,7 +30545,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Vanier 베스트는 성인용 Freestyle 베스트의 디자인을 이어받았습니다. 환절기에 입기 좋은 클래식 레이어로, 캐나다구스를 대표하는 Arctic Tech® 원단의 내구성과 가벼운 다운의 보온을 함께 갖췄습니다. 뒷깃을 가로지르는 반사 테이프로 어두운 곳에서도 잘 보입니다.",
+      "description": "어른용 Freestyle 베스트의 디자인을 그대로 이어받은 아이용 다운 베스트입니다. 환절기에 가장 손이 많이 가는 클래식 레이어입니다.\n\n캐나다구스를 대표하는 Arctic Tech® 원단의 튼튼함에 가벼운 다운의 보온을 더했습니다. 뒷깃을 가로지르는 반사 테이프로 어두운 곳에서도 잘 보입니다. 팔이 자유로워 아이가 뛰어놀기 편하고, 니트나 맨투맨 위에 툭 걸치기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -30731,7 +30731,7 @@ export const CATALOG: CatalogProduct[] = [
     "originCountry": "CA",
     "originNote": null,
     "material": "84% 리사이클 폴리에스터, 16% 오가닉 면 / 충전재: 625 필파워 책임 조달 다운, 80% 다운, 20% 깃털",
-    "care": "찬물 세탁 (30°C) 약한 코스, 중성세제 사용. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
+    "care": "찬물 세탁 (30°C) 약한 코스, 중성세제 사용. 섬유유연제 사용 금지. 표백 금지. 낮은 온도 건조기. 다림질 금지. 드라이클리닝 금지.",
     "manufacturer": "Canada Goose",
     "cadCents": 99500,
     "costKrw": 955200,
@@ -30740,7 +30740,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "남극에서 일하는 과학자들을 위해 개발한 Expedition 파카의 유스 버전입니다. 후드 디테일을 간결하게 다듬고 등판에 반사 소재를 더했습니다. 다운을 채운 후드와 기모 트리코 친가드가 추위를 막고 보온을 더해 편안하게 입을 수 있습니다.",
+      "description": "남극 과학자들을 위해 만든 Expedition 파카를 아이 체형에 맞춘 유스 버전입니다.\n\n후드 디테일을 간결하게 다듬고 등판에 반사 소재를 더했습니다. 다운을 채운 후드와 턱에 닿는 부분의 부드러운 기모 트리코가 칼바람을 막아, 한겨울 등하굣길에도 편안하고 따뜻합니다. 가장 추운 날을 대비하는 아이 파카를 찾는 분께 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -30880,7 +30880,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "기장을 길게 디자인해 추위와 바람을 더 잘 막는 Juniper 파카는 가장 추운 날에도 뛰어난 보온을 줍니다. 플리스 안감 포켓이 찬 바람 속에서도 손을 따뜻하게 지켜 줍니다. 후드 안쪽에 플리스 안감 스커트를 대 얼굴 주변에 부드럽게 닿습니다.",
+      "description": "기장을 길게 내려 추위와 바람을 더 잘 막는 아이용 파카입니다. 가장 추운 날에도 든든하게 따뜻합니다.\n\n플리스 안감을 댄 포켓이 찬 바람 속에서도 손을 따뜻하게 지켜 주고, 후드 안쪽의 플리스 스커트가 얼굴 주변에 부드럽게 닿습니다. 엉덩이까지 덮어 주니 눈밭에 앉아 놀아도 덜 춥습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -30965,7 +30965,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Logan 파카는 혹독한 환경에서도 보온을 지키는 고기능 재킷입니다. 소매에 여유 원단이 있어 아이가 자라는 만큼 늘려 입을 수 있습니다.",
+      "description": "혹독한 추위 속에서도 보온을 지켜 주는 아이용 고기능 파카입니다.\n\n소매에 여유 원단이 있어 아이가 자라는 만큼 늘려 입을 수 있습니다. 한 시즌만 입고 작아지는 게 아쉬웠던 분께 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -31080,7 +31080,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Vanier 베스트는 성인용 Freestyle 베스트의 디자인을 이어받았습니다. 환절기에 입기 좋은 클래식 레이어로, 캐나다구스를 대표하는 Arctic Tech® 원단의 내구성과 가벼운 다운의 보온을 함께 갖췄습니다. 뒷깃을 가로지르는 반사 테이프로 어두운 곳에서도 잘 보입니다.",
+      "description": "어른용 Freestyle 베스트의 디자인을 그대로 이어받은 아이용 다운 베스트입니다. 환절기에 가장 손이 많이 가는 클래식 레이어입니다.\n\n캐나다구스를 대표하는 Arctic Tech® 원단의 튼튼함에 가벼운 다운의 보온을 더했습니다. 뒷깃을 가로지르는 반사 테이프로 어두운 곳에서도 잘 보입니다. 팔이 자유로워 아이가 뛰어놀기 편하고, 니트나 맨투맨 위에 툭 걸치기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -31277,7 +31277,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Alberni 리버서블 플리스 봄버는 한쪽은 Kind High Pile Fleece, 뒤집으면 Cotton Nylon Bold Ripstop이라 한 벌로 두 가지 스타일을 연출합니다. 가볍게 충전재를 넣어 더욱 포근하고 추위를 막아 줍니다.",
+      "description": "한 벌로 두 가지 스타일을 입는 리버서블 봄버입니다.\n\n한쪽은 보송한 Kind High Pile Fleece, 뒤집으면 탄탄한 Cotton Nylon Bold Ripstop입니다. 안에 가볍게 충전재를 넣어 보기보다 따뜻하고 찬 바람도 잘 막아 줍니다. 주말에는 플리스 면으로 편하게, 출근길에는 립스탑 면으로 단정하게 입어 보십시오.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -31491,7 +31491,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Chilliwack 플리스 봄버는 캐나다구스의 차세대 플리스인 Kind Fleece로 만들어 포근하고 통기성이 좋습니다. Chilliwack 파카의 조절식 스노클 후드를 그대로 가져왔고, 일부러 여유 있게 재단했습니다.",
+      "description": "포근하고 숨을 잘 쉬는 플리스 봄버입니다. 캐나다구스의 차세대 플리스인 Kind Fleece로 만들었습니다.\n\nChilliwack 파카의 조절식 스노클 후드를 그대로 가져왔고, 일부러 여유 있게 재단해 안에 니트나 후디를 겹쳐 입기 좋습니다. 가을·초겨울에는 겉옷으로, 한겨울에는 캠핑장에서 편하게 걸치는 옷으로 두루 입을 수 있습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -31629,7 +31629,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Crofton 퍼퍼는 자체 포켓에 접어 넣을 수 있어 여행에 편한 사계절 필수 아이템입니다. 이 버전은 고급스러운 촉감과 기능성을 갖춘 EnduraLuxe로 만들었습니다. 조절 가능한 후드와 밑단 드로코드로 핏을 맞추고 온기를 가둘 수 있습니다.",
+      "description": "자기 포켓에 쏙 접어 넣을 수 있는 경량 퍼퍼입니다. 사계절 여행 가방에 하나 넣어 두면 든든합니다.\n\n이 버전은 고급스러운 촉감과 기능성을 갖춘 EnduraLuxe 원단으로 만들었습니다. 조절되는 후드와 밑단 드로코드로 핏을 맞추고 온기를 가둘 수 있습니다. 환절기 겉옷으로, 한겨울에는 코트 안 이너 패딩으로 입기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -31770,7 +31770,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Crofton 베스트는 자기 포켓 안에 접어 넣을 수 있어 여행에 가져가기 좋은 경량 스타일입니다. 이 버전은 Recycled EnduraLuxe 원단으로 만들어 발수와 내마모성을 갖췄습니다. 트리코 안감을 댄 지퍼 손 포켓이 있습니다.",
+      "description": "자기 포켓 안에 접어 넣을 수 있는 경량 패딩 베스트입니다. 여행이나 출장 가방에 부담 없이 챙기기 좋습니다.\n\nRecycled EnduraLuxe 원단으로 만들어 물을 튕겨 내고 쓸림에 강합니다. 트리코 안감을 댄 지퍼 핸드 포켓이 있어 손을 넣었을 때 부드럽습니다. 셔츠나 니트 위에 걸치면 환절기 출근룩으로도 깔끔합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -31855,7 +31855,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Expedition 파카는 1980년대 남극 맥머도 기지에서 일하는 과학자들을 위해 처음 만들어졌습니다. 얼어붙은 도시를 지나든 미지의 빙원을 건너든, 미국 국립과학재단 극지연구부가 해마다 남극점에서 검증하는 성능을 그대로 갖췄습니다. 캐나다구스의 역사와 함께해 온 Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다.",
+      "description": "1980년대 남극 맥머도 기지의 과학자들을 위해 처음 만든 파카입니다. 지금도 미국 국립과학재단 극지연구부가 해마다 남극점에서 이 파카의 성능을 확인합니다.\n\n캐나다구스의 역사와 함께해 온 Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다. 얼어붙은 도시의 출근길이든 눈 덮인 겨울 여행지든, 가장 추운 날을 기준으로 고르는 분께 권하는 캐나다구스의 상징 같은 모델입니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -32005,7 +32005,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Freestyle Crew 베스트는 캐나다구스의 역사와 함께해 온 Recycled Organic Arctic Tech® 원단으로 만들었습니다. 어떤 자연환경에서도 몸을 보호하도록 설계했습니다. 만졌을 때 보송하고 발수 마감을 한 튼튼한 원단이라 날씨를 가늠하기 어려운 날 가볍게 걸치기 좋습니다.",
+      "description": "날씨를 가늠하기 어려운 날 가볍게 걸치기 좋은 다운 베스트입니다.\n\n캐나다구스의 역사와 함께해 온 Recycled Organic Arctic Tech® 원단으로 만들어 튼튼하고, 만졌을 때 보송하며 발수 마감이 되어 있습니다. 팔이 자유로워 운전하거나 짐을 들 때도 편하고, 니트나 맨투맨 위에 겹쳐 입으면 환절기 내내 손이 갑니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -32179,7 +32179,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "변덕스러운 날씨에 대비하는 클래식 퀼팅 베스트로, 가장 필요한 곳에 오래가는 보온을 줍니다. 뒤가 더 긴 밑단과 스탠드 칼라가 강한 바람을 막아 줍니다.",
+      "description": "변덕스러운 날씨에 대비하는 클래식 퀼팅 베스트입니다. 꼭 필요한 곳에 오래가는 보온을 줍니다.\n\n뒤가 조금 더 긴 밑단과 스탠드 칼라가 강한 바람을 막아 줍니다. 셔츠 위에 걸치면 단정하고, 후디 위에 걸치면 캐주얼해 출근과 주말 모두에 잘 어울립니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -32337,7 +32337,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Langford 파카는 캐나다구스의 역사와 함께해 온 Recycled Organic Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다. 겉모습은 깔끔하면서도 앞쪽 4개, 안쪽 3개의 넉넉한 포켓을 갖췄습니다. 2011년 Chateau 파카의 실루엣을 이어받아 기장이 조금 더 길고 플래킷에 히든 스냅이 있습니다.",
+      "description": "깔끔한 겉모습 안에 넉넉한 수납을 숨긴 파카입니다. 캐나다구스의 역사와 함께해 온 Recycled Organic Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다.\n\n앞쪽에 4개, 안쪽에 3개 포켓이 있어 지갑과 휴대폰, 장갑을 나눠 넣기 좋습니다. 2011년 Chateau 파카의 실루엣을 이어받아 기장이 조금 더 길고, 플래킷에는 히든 스냅을 달아 단정합니다. 정장 위에도 어울리는 캐나다구스 파카를 찾는 분께 맞습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -32577,7 +32577,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "따뜻하고 바람을 막아 주면서도 아주 작게 압축되는 Lodge 후디는 백컨트리 활동과 가벼운 짐 꾸리기에 알맞습니다. 기능을 모두 갖춘 후드, 뒤가 더 긴 밑단, 나일론 립스탑 겉감이 체온을 지켜 줍니다.",
+      "description": "따뜻하고 바람을 막아 주면서도 아주 작게 접히는 경량 다운 후디입니다. 백컨트리 활동이나 짐을 가볍게 꾸려야 하는 여행에 알맞습니다.\n\n기능을 모두 갖춘 후드, 뒤가 조금 더 긴 밑단, 나일론 립스탑 겉감이 체온을 지켜 줍니다. 환절기에는 겉옷으로, 한겨울에는 셸이나 코트 안에 받쳐 입기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -32828,7 +32828,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "따뜻하고 바람을 막아 주는 Lodge 재킷은 포근한 겨울날이나 쌀쌀한 봄·가을 저녁에 입기 좋습니다. 안쪽 포켓에 깔끔하게 접어 넣을 수 있어 백컨트리 활동에 알맞습니다.",
+      "description": "따뜻하고 바람을 막아 주는 경량 다운 재킷입니다. 포근한 겨울날이나 쌀쌀한 봄·가을 저녁에 입기 딱 좋습니다.\n\n안쪽 포켓에 깔끔하게 접어 넣을 수 있어 백컨트리 활동이나 여행에 챙기기 편합니다. 후드가 없어 코트 안에 이너 패딩으로 입어도 부피가 크지 않습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -32948,7 +32948,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "MacMillan 파카는 후드 디테일을 간결하게 다듬고 백팩 스트랩과 안쪽 포켓 2개를 더했습니다. 엉덩이를 덮는 기장에 뛰어난 보온을 갖췄고, 퀼팅 디자인과 곡선 밑단이 스타일을 더합니다. 날씨와 상관없이 든든하게 막아 줍니다.",
+      "description": "어떤 날씨에도 든든하게 막아 주는, 엉덩이까지 덮는 길이의 다운 파카입니다.\n\n후드 디테일을 간결하게 다듬고, 가방처럼 멜 수 있는 백팩 스트랩과 안쪽 포켓 2개를 더했습니다. 실내에 들어가 벗었을 때 손에 들지 않고 등에 멜 수 있어 편합니다. 퀼팅 디자인과 곡선 밑단이 스타일을 더해, 한겨울 출퇴근용 파카로 잘 어울립니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -33124,7 +33124,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Matawin 니트 크루는 이탈리아에서 방적한 섬세하고 결이 고운 실, Extrafine Merino Wool로 만들었습니다. 선명한 스포츠 스트라이프와 촘촘한 섬유 조직이 특징이며, 부드러운 착용감과 편하게 입을 수 있는 실용성을 함께 갖췄습니다.",
+      "description": "결이 곱고 부드러운 메리노 울 스트라이프 니트입니다. 이탈리아에서 방적한 Extrafine Merino Wool로 만들었습니다.\n\n선명한 스포츠 스트라이프와 촘촘한 섬유 조직이 특징이고, 피부에 닿는 감촉이 부드러워 맨살에 입어도 편안합니다. 셔츠 위에 겹쳐 입거나 파카 안에 받쳐 입으면 겨울 룩에 포인트가 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -33188,7 +33188,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Murray 파카는 캐나다구스의 뿌리와도 같은 튼튼한 시그니처 원단 Arctic Tech®로 만들었습니다. 편하게 겹쳐 입을 수 있도록 일부러 여유 있게 재단했고, 필수품을 쉽게 꺼낼 수 있는 넉넉한 포켓을 갖췄습니다.",
+      "description": "편하게 겹쳐 입도록 여유 있게 재단한 파카입니다. 캐나다구스의 뿌리 같은 시그니처 원단 Arctic Tech®로 만들었습니다.\n\n두툼한 니트나 후디를 안에 입어도 답답하지 않고, 필수품을 쉽게 꺼낼 수 있는 넉넉한 포켓을 갖췄습니다. 오버핏을 좋아하시거나 한겨울에 레이어링을 많이 하시는 분께 맞습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -33311,7 +33311,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Seymour 파카는 캐나다구스의 역사가 깊이 밴 시그니처 원단 Arctic Tech®로 만들었으며, 오래가는 발수 가공으로 궂은 날씨를 막아 줍니다. 퀼팅 디자인과 특유의 스노클 후드로 추위를 멋스럽게 막아 줍니다.",
+      "description": "궂은 날씨를 멋스럽게 막아 주는 파카입니다. 캐나다구스의 역사가 깊이 밴 시그니처 원단 Arctic Tech®로 만들었습니다.\n\n오래가는 발수 가공이 눈과 비를 막고, 퀼팅 디자인과 특유의 스노클 후드가 얼굴 주변까지 찬 바람을 막아 줍니다. 한겨울 바람이 매서운 날 가장 먼저 꺼내 입게 될 파카입니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -33388,7 +33388,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Sterling 퍼퍼 코트는 무광 마감의 튼튼한 원단 Plain Weave Poly로 만들어 바람과 물을 막아 줍니다. 넓은 배플의 클래식한 스타일로, 후드와 밑단을 조여 원하는 대로 핏을 맞출 수 있습니다.",
+      "description": "넓은 배플의 클래식한 퍼퍼 코트입니다. 무광 마감의 튼튼한 Plain Weave Poly 원단이 바람과 물을 막아 줍니다.\n\n후드와 밑단을 조여 원하는 대로 핏을 맞출 수 있습니다. 광택 없는 차분한 겉감이라 캐주얼에도 슬랙스에도 두루 어울리고, 길이감이 있어 한겨울 출퇴근에 든든합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -33464,7 +33464,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Wyndham 파카는 캐나다구스의 역사와 함께해 온 Recycled Organic Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다. 위아래로 겹친 지퍼 포켓이 수납을 넉넉하게 하면서도 겉모습은 깔끔하게 유지합니다.",
+      "description": "깔끔한 겉모습에 넉넉한 수납을 갖춘 파카입니다. 캐나다구스의 역사와 함께해 온 Recycled Organic Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다.\n\n위아래로 겹친 지퍼 포켓이 수납을 넉넉하게 해 주면서도 겉으로는 군더더기 없이 정돈되어 보입니다. 단정한 도심형 파카를 찾는 분께 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -33715,7 +33715,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Abbott 후디는 은은한 광택이 도는 내마모성 원단 Feather Light로 만들어 물과 바람을 막아 줍니다. 다운을 채운 후드의 조절용 드로코드는 안으로 넣어 깔끔하게 정리할 수 있습니다.",
+      "description": "가볍게 입는 다운 후디입니다. 은은한 광택이 도는 Feather Light 원단은 쓸림에 강하고 물과 바람을 막아 줍니다.\n\n다운을 채운 후드는 조절용 드로코드를 안으로 넣어 깔끔하게 정리할 수 있습니다. 환절기에는 겉옷으로, 한겨울에는 코트 안에 받쳐 입기 좋은 두께입니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -33851,7 +33851,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Aethera 재킷은 강풍과 가벼운 비, 눈을 견디도록 만든 튼튼한 다운프루프 원단 Ultra Light Ripstop으로 만들었습니다. 오른쪽 포켓에 접어 넣을 수 있어 여행에 알맞습니다.",
+      "description": "강풍과 가벼운 비, 눈을 견디는 경량 다운 재킷입니다. 다운이 새어 나오지 않는 튼튼한 Ultra Light Ripstop 원단으로 만들었습니다.\n\n오른쪽 포켓에 통째로 접어 넣을 수 있어 여행 가방에 챙기기 좋습니다. 일교차 큰 여행지나 환절기 출근길에 하나 있으면 든든합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -33940,7 +33940,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Chelsea 파카는 캐나다구스의 역사와 함께해 온 원단 Arctic Tech®로 만들어 혹한에서 최대한의 보호력을 제공합니다. 조절 가능한 디테일과 클래식한 퀼팅에, 플리스 안감 포켓과 얼굴에 닿는 부분의 기모 트리코로 필요한 곳을 부드럽게 감쌉니다.",
+      "description": "혹한에도 든든한 캐나다구스의 클래식 파카입니다. 캐나다구스의 역사와 함께해 온 Arctic Tech® 원단으로 만들었습니다.\n\n조절되는 디테일과 클래식한 퀼팅에, 플리스 안감 포켓과 얼굴에 닿는 부분의 부드러운 기모 트리코로 피부가 닿는 곳마다 부드럽게 감쌉니다. 한겨울 출퇴근에 한 벌로 끝내고 싶은 분께 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -34057,7 +34057,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Chilliwack 퍼퍼는 은은한 질감의 무광 발수 원단 EnduraLuxe로 만들었습니다. 시그니처 스노클 후드와 살짝 짧은 기장, 밑단 드로코드로 핏을 맞추고 온기를 가둡니다.",
+      "description": "시그니처 스노클 후드가 돋보이는 퍼퍼입니다. 은은한 질감의 무광 발수 원단 EnduraLuxe로 만들었습니다.\n\n살짝 짧은 기장이라 경쾌하게 입을 수 있고, 밑단 드로코드로 핏을 맞추고 온기를 가둡니다. 와이드 팬츠나 롱스커트와 함께 입어도 비율이 잘 맞습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -34243,7 +34243,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Clair 코트는 움직임을 따라 늘어나는 무광 투웨이 스트레치 원단 Aira로 만들었습니다. 은은한 A라인 실루엣에 가슴과 등 쪽 셰이핑 솔기로 라인을 잡았습니다.",
+      "description": "움직임을 따라 부드럽게 늘어나는 다운 코트입니다. 무광 투웨이 스트레치 원단 Aira로 만들었습니다.\n\n은은한 A라인 실루엣에 가슴과 등 쪽의 셰이핑 솔기로 라인을 잡아, 패딩이지만 코트처럼 단정하게 떨어집니다. 출근룩이나 격식 있는 자리에도 어울리는 패딩을 찾는 분께 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -34320,7 +34320,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Fallon 퍼퍼 코트는 깃털처럼 가볍고 튼튼한 원단 Plain Weave Poly로 만들어 바람과 물을 막아 줍니다. 매끈한 실루엣에 조절 가능한 디테일로 보온과 스타일을 원하는 대로 맞출 수 있습니다. 일부러 오버사이즈로 디자인했으므로, 여유 있는 핏을 원하시면 한 치수 작게 고르시길 권합니다.",
+      "description": "깃털처럼 가볍고 튼튼한 퍼퍼 코트입니다. Plain Weave Poly 원단이 바람과 물을 막아 줍니다.\n\n매끈한 실루엣에 조절 가능한 디테일로 보온과 스타일을 원하는 대로 맞출 수 있습니다. 일부러 오버사이즈로 디자인했으니, 평소 핏을 원하시면 한 치수 작게 고르시길 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -34440,7 +34440,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Freestyle 베스트는 캐나다구스 시그니처 원단인 Recycled Organic Arctic Tech®로 만들어 만졌을 때 보송하고 발수 마감이 되어 있습니다. 뒤 밑단이 조금 더 길어 더 많이 덮어 주고, 칼라 안쪽의 기모 트리코 안감이 얼굴 주변에 부드럽게 닿습니다.",
+      "description": "가볍게 걸치기 좋은 캐나다구스의 시그니처 다운 베스트입니다. Recycled Organic Arctic Tech® 원단이라 만졌을 때 보송하고 발수 마감이 되어 있습니다.\n\n뒤 밑단이 조금 더 길어 엉덩이 쪽을 더 덮어 주고, 칼라 안쪽의 기모 트리코 안감이 얼굴 주변에 부드럽게 닿습니다. 니트나 후디 위에 걸치면 환절기 내내 손이 가는 아이템입니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -34533,7 +34533,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Grandview 크롭 재킷은 캐나다구스의 역사와 함께해 온 Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다. 일부러 짧게 재단한 기장과 높은 칼라가 특징입니다.",
+      "description": "짧은 기장과 높은 칼라가 멋스러운 크롭 다운 재킷입니다. 캐나다구스의 역사와 함께해 온 Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다.\n\n일부러 짧게 재단해 하이웨이스트 팬츠나 스커트와 비율이 좋고, 높게 올라오는 칼라가 목까지 따뜻하게 감쌉니다. 긴 파카가 부담스러운 분께 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -34693,7 +34693,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Junction 파카는 발수 기능에 튼튼하고 가벼운 Enduraluxe로 만들었습니다. 탈착식 후드와 밑단 안쪽 드로코드로 핏을 조절하고 온기를 가둘 수 있습니다. 후드를 떼면 지퍼를 안으로 넣어 칼라를 깔끔하게 정리할 수 있습니다.",
+      "description": "발수 기능에 튼튼하고 가벼운 EnduraLuxe로 만든 파카입니다.\n\n후드를 떼었다 붙일 수 있고, 후드를 떼면 지퍼를 안으로 넣어 칼라를 깔끔하게 정리할 수 있습니다. 밑단 안쪽 드로코드로 핏을 조절하고 온기를 가둡니다. 날씨와 기분에 따라 두 가지 인상으로 입을 수 있는 파카입니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -34798,7 +34798,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Louise 파카는 캐나다구스의 유산에서 출발한 원단, Arctic Tech®로 만들어 튼튼하고 발수 마감이 되어 있습니다. 시그니처 스노클 후드가 바람과 눈을 한 번 더 막아 줍니다.",
+      "description": "캐나다구스의 유산에서 출발한 원단 Arctic Tech®로 만든 파카입니다. 튼튼하고 발수 마감이 되어 있습니다.\n\n시그니처 스노클 후드가 얼굴 주변을 깊게 감싸 바람과 눈을 한 번 더 막아 줍니다. 눈이 많이 오는 지역이나 칼바람이 부는 날에 특히 든든합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -34875,7 +34875,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Montgomery 코트는 은은한 광택이 도는 아주 부드럽고 초경량인 원단 Lumina로 만들었습니다. 조일 수 있는 후드, 뚜렷한 A라인 실루엣, 허리 드로코드로 모던하게 내 몸에 맞는 핏을 만듭니다.",
+      "description": "은은한 광택이 도는 아주 부드럽고 가벼운 다운 코트입니다. 초경량 원단 Lumina로 만들었습니다.\n\n조일 수 있는 후드, 뚜렷한 A라인 실루엣, 허리 드로코드로 모던하면서도 내 몸에 맞는 핏을 만들 수 있습니다. 가벼워서 오래 입어도 어깨가 편하고, 길이감이 있어 한겨울에도 든든합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -35016,7 +35016,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Montgomery 재킷은 은은한 광택이 도는 아주 부드럽고 초경량인 원단 Lumina로 만들었습니다. 조절 가능한 후드, 뚜렷한 A라인 실루엣, 허리 드로코드로 모던하게 내 몸에 맞는 핏을 만듭니다.",
+      "description": "은은한 광택이 도는 아주 부드럽고 가벼운 다운 재킷입니다. 초경량 원단 Lumina로 만들었습니다.\n\n조절되는 후드, 뚜렷한 A라인 실루엣, 허리 드로코드로 모던하면서도 내 몸에 맞는 핏을 만들 수 있습니다. 코트 버전보다 기장이 짧아 활동적인 날에 입기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -35187,7 +35187,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Mystique 파카는 캐나다구스가 처음부터 써 온 믿을 수 있는 발수 원단, Recycled Organic Arctic Tech®로 만들었습니다. 리브 니트 커프스, 플리스 안감 포켓, 기모 트리코 친가드로 닿는 곳마다 부드럽습니다.",
+      "description": "캐나다구스가 처음부터 써 온 믿을 수 있는 발수 원단, Recycled Organic Arctic Tech®로 만든 파카입니다.\n\n리브 니트 커프스가 소매로 들어오는 바람을 막고, 플리스 안감 포켓과 기모 트리코 친가드가 손과 턱에 닿는 곳마다 부드럽습니다. 한겨울 출퇴근용 롱파카로 오래 입기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -35291,7 +35291,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "영화 촬영장과 도심 거리에서 사랑받는 Mystique 퍼퍼는 이 아이코닉한 스타일의 발목까지 오는 긴 실루엣을 가벼운 퍼퍼 구조로 옮겼습니다. 탈착식 후드와 넉넉한 포켓, 온몸을 감싸는 보온력을 갖췄습니다. 은은한 광택이 도는 아주 부드럽고 초경량인 원단 Lumina로 만들었습니다.",
+      "description": "영화 촬영장과 도심 거리에서 사랑받아 온 Mystique를 가벼운 퍼퍼로 옮겼습니다. 발목까지 내려오는 긴 실루엣은 그대로입니다.\n\n은은한 광택이 도는 아주 부드럽고 가벼운 원단 Lumina로 만들었고, 떼었다 붙일 수 있는 후드와 넉넉한 포켓을 갖췄습니다. 온몸을 감싸는 길이라 가장 추운 날에도 든든합니다. 롱패딩을 찾지만 무거운 건 싫은 분께 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -35468,7 +35468,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Shelburne 파카는 캐나다구스의 역사와 함께해 온 Recycled Organic Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다. 시그니처 스노클 후드와 스냅으로 여닫는 뒤트임이 있어 활동성을 조절할 수 있습니다.",
+      "description": "시그니처 스노클 후드가 돋보이는 파카입니다. 캐나다구스의 역사와 함께해 온 Recycled Organic Arctic Tech® 원단으로 만들어 추위를 최대한 막아 줍니다.\n\n뒤트임을 스냅으로 여닫을 수 있어, 걸음이 많은 날이나 운전할 때는 열고, 바람이 셀 때는 닫아 입을 수 있습니다. 긴 기장이지만 움직임이 편한 파카를 찾는 분께 맞습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -35660,7 +35660,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Simcoe 집업 플리스 재킷은 2-Layer Kind High Pile Fleece로 만들어 몸을 감싸는 듯한 편안함을 생각하고 디자인했습니다. 오버사이즈 핏과 엉덩이를 덮는 기장에 드롭 숄더와 높은 칼라를 더해 여유롭고 포근하게 입을 수 있습니다. 허리 안쪽의 드로코드로 실루엣과 스타일을 조절할 수 있습니다.",
+      "description": "몸을 포근하게 감싸는 오버사이즈 플리스 재킷입니다. 2-Layer Kind High Pile Fleece로 만들었습니다.\n\n엉덩이를 덮는 기장에 드롭 숄더와 높은 칼라를 더해 여유롭고 포근하게 입을 수 있습니다. 허리 안쪽 드로코드로 실루엣을 잡아 줄 수도 있습니다. 가을·초겨울에는 겉옷으로, 한겨울에는 캠핑장이나 집 앞 산책에 편하게 걸치기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -35756,7 +35756,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Soren 플리스 베스트는 Wool Sherpa로 만들었습니다. 부드러운 마감에 밑단을 조절할 수 있어 원하는 핏으로 입을 수 있습니다.",
+      "description": "보송한 Wool Sherpa로 만든 플리스 베스트입니다.\n\n부드럽게 마감했고, 밑단을 조절할 수 있어 원하는 핏으로 입을 수 있습니다. 니트나 후디 위에 걸치면 따뜻하면서도 포근한 분위기가 살아납니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -35864,7 +35864,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Trillium 파카는 캐나다구스의 역사와 함께해 온 원단 Arctic Tech®로 만들어 혹한에서 최대한의 보호력을 제공합니다. 뒤 허리가 밴딩이라 안쪽 드로코드를 조이면 허리선이 더 살아납니다. 깔끔한 겉모습에 앞쪽 4개, 안쪽 3개의 넉넉한 포켓을 갖췄습니다.",
+      "description": "허리선이 살아나는 캐나다구스 파카입니다. 캐나다구스의 역사와 함께해 온 Arctic Tech® 원단으로 만들어 혹한에서도 든든합니다.\n\n뒤 허리가 밴딩이라 안쪽 드로코드를 조이면 라인이 더 또렷해집니다. 깔끔한 겉모습에 앞쪽 4개, 안쪽 3개의 넉넉한 포켓을 갖췄습니다. 파카를 입어도 부해 보이는 게 싫은 분께 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -35968,7 +35968,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Alta는 튼튼한 마이크로 데니어 원단과 스트레치 원단을 결합한 남성용 경량 셸 재킷으로, 실용적인 디테일을 갖춘 환절기 필수 아이템입니다. 통기성 있는 PrimaLoft 충전재와 심실링·방풍 구조에 마그네틱 포켓, 벤틸레이션, 반사 디테일을 더했습니다.",
+      "description": "환절기에 가장 자주 손이 가는 남성용 경량 셸 재킷입니다. 튼튼한 마이크로 데니어 원단과 스트레치 원단을 결합했습니다.\n\n통기되는 PrimaLoft 충전재에 심실링·방풍 구조를 갖췄고, 마그네틱 포켓, 벤틸레이션, 반사 디테일까지 실용적인 장치를 꼼꼼히 담았습니다. 봄·가을 출퇴근과 주말 나들이에 두루 입기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -36078,7 +36078,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "클래식 Heritage 남성 파카의 퍼 없는 버전으로, 프리미엄 캐나다산 덕 다운을 채워 추운 날씨에도 든든하게 따뜻합니다. 심실링 처리한 통기성 겉감과 조절 가능한 디테일로 깔끔한 디자인에 사계절 믿을 수 있는 보호를 더했습니다.",
+      "description": "노비스의 클래식 Heritage 파카에서 퍼를 뺀 버전입니다. 깔끔한 인상을 좋아하는 분께 맞습니다.\n\n프리미엄 캐나다산 덕 다운을 채워 추운 날에도 든든하게 따뜻하고, 심실링 처리한 통기성 겉감과 조절 가능한 디테일로 겨울 내내 믿고 입을 수 있습니다. 퍼 관리가 번거로웠던 분께도 좋은 선택입니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -36150,7 +36150,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Milo는 성능을 새롭게 정의한 남성용 다운 재킷으로, 프리미엄 캐나다산 덕 다운을 채워 부피감 없이 뛰어난 보온을 줍니다. 심실링 처리한 방수·방풍 겉감에 벤틸레이션, 다운을 채운 후드, 조절 가능한 디테일을 갖춰 춥고 변덕스러운 날씨에도 편안합니다.",
+      "description": "부피는 줄이고 보온은 챙긴 남성용 숏 다운 파카입니다. 프리미엄 캐나다산 덕 다운을 채웠습니다.\n\n심실링 처리한 방수·방풍 겉감에 벤틸레이션, 다운을 채운 후드, 조절 가능한 디테일을 갖춰 춥고 변덕스러운 날씨에도 편안합니다. 엉덩이 위로 떨어지는 길이라 운전하거나 자주 움직이는 날에 특히 편합니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -36240,7 +36240,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 99000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Ronin은 실용적인 디자인의 남성용 다운 재킷으로, 프리미엄 캐나다산 덕 다운을 채워 혹독한 환경에서도 든든하게 따뜻합니다. 심실링 처리한 통기성 겉감, 마그네틱 포켓 여밈, 조절 가능한 허리로 기능적인 보호와 모던한 유틸리티 스타일을 갖췄습니다.",
+      "description": "실용적인 유틸리티 디자인의 남성용 다운 재킷입니다. 프리미엄 캐나다산 덕 다운을 채워 혹독한 추위에도 든든합니다.\n\n심실링 처리한 통기성 겉감, 마그네틱 포켓 여밈, 조절 가능한 허리로 기능과 모던한 스타일을 함께 갖췄습니다. 장갑을 낀 손으로도 포켓을 쉽게 여닫을 수 있습니다. 캐주얼한 겨울 출퇴근룩에 잘 어울립니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -36326,7 +36326,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 79000,
     "smartstoreUrl": null,
     "details": {
-      "description": "간결한 실루엣의 컴팩트한 백팩으로, 출퇴근과 여행 짐을 깔끔하게 정리하는 수납 구성과 패딩을 댄 노트북 전용 칸을 갖췄습니다.",
+      "description": "간결한 실루엣의 컴팩트한 백팩입니다. 출퇴근과 짧은 여행에 딱 맞는 크기입니다.\n\n물건을 깔끔하게 나눠 담는 수납 구성과 패딩을 댄 노트북 전용 칸을 갖췄습니다. 부피가 크지 않아 정장에도 캐주얼에도 부담 없이 어울립니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -36377,7 +36377,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 79000,
     "smartstoreUrl": null,
     "details": {
-      "description": "모던하고 쓰임새가 넓은 넉넉한 크기의 백팩으로, 매일의 출근·통학은 물론 멀리 떠나는 여행에도 알맞습니다. 필요한 것을 모두 담고도 편안하게 멜 수 있습니다.",
+      "description": "매일 출근·통학은 물론 멀리 떠나는 여행에도 쓰기 좋은 넉넉한 크기의 백팩입니다.\n\n모던한 디자인에 쓰임새가 넓고, 필요한 것을 다 담고도 편안하게 멜 수 있습니다. 노트북과 운동복, 여행 짐을 한 번에 챙겨야 하는 분께 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -36427,7 +36427,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 79000,
     "smartstoreUrl": null,
     "details": {
-      "description": "어떤 여정에서도 더 많은 것을 원하는 분을 위해 만들었습니다. TUMI의 대표 디자인으로 사무실을 통째로 들고 다닐 수 있습니다. 넉넉하고 정리하기 쉽게 설계해 오거나이저 패널부터 숨은 휴대폰 포켓까지 모든 물건에 제자리가 있습니다.",
+      "description": "사무실을 통째로 메고 다닐 수 있는 TUMI의 대표 백팩입니다. 어떤 일정에서도 더 많이 챙겨야 하는 분을 위해 만들었습니다.\n\n넉넉하고 정리하기 쉽게 설계해, 오거나이저 패널부터 숨은 휴대폰 포켓까지 물건마다 제자리가 있습니다. 출장이 잦거나 노트북·서류·충전기를 늘 들고 다니는 분께 맞습니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -36478,7 +36478,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "괜히 대표 레깅스가 아닙니다. Airlift 7/8 레깅스는 매끈하게 몸매를 잡아 주며, 은은한 광택과 배를 잡아 주는 하이라이즈 핏이 특징입니다. 필라테스 수업부터 볼일 보러 나갈 때, 집에서 쉴 때까지 두루 어울립니다. 좋아하는 Airlift 브라(Intrigue를 특히 추천합니다)와 함께 입으면 갈아입을 필요 없는 완성된 룩이 됩니다. 7/8 기장은 키가 작은 분께도, 발목을 살짝 드러내고 싶은 키가 큰 분께도 잘 맞습니다.",
+      "description": "괜히 알로의 대표 레깅스가 아닙니다. Airlift 7/8 레깅스는 몸을 매끈하게 잡아 주고, 은은한 광택과 배를 단단히 잡아 주는 하이라이즈 핏이 특징입니다.\n\n필라테스 수업부터 동네 볼일, 집에서 쉴 때까지 갈아입지 않고 두루 입을 수 있습니다. Airlift 브라(특히 Intrigue)와 함께 입으면 따로 고민할 필요 없는 완성된 룩이 됩니다. 7/8 기장이라 키가 작은 분께도, 발목을 살짝 드러내고 싶은 키 큰 분께도 잘 맞습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -36879,7 +36879,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "ALO Softsculpt 7/8 Define 레깅스는 라인을 새롭게 정의합니다. 앞 솔기가 없고 안쪽에 보이지 않는 스크런치를 넣어 은근하지만 분명하게 라인을 잡고 올려 줍니다. 시그니처 중간 압박감 원단으로 만들어 매끈하게 정리되고 자연스럽게 통기됩니다. 은은한 광택이 깔끔한 인상을 주고, 아주 부드러운 촉감이라 하루 종일 입어도 편안합니다. 7/8 기장은 키가 작은 분께도, 발목을 살짝 드러내고 싶은 키가 큰 분께도 잘 맞습니다. 좋아하는 ALO Softsculpt 브라와 함께 입으면 움직이기 위해 만든 돋보이는 룩이 됩니다.",
+      "description": "라인을 새롭게 잡아 주는 레깅스입니다. 앞 솔기가 없고 안쪽에 보이지 않는 스크런치를 넣어, 은근하지만 분명하게 힙 라인을 올려 줍니다.\n\n알로의 시그니처 중간 압박 원단이라 매끈하게 정리되면서도 자연스럽게 통기됩니다. 은은한 광택이 깔끔하고, 촉감이 아주 부드러워 하루 종일 입어도 편안합니다. 7/8 기장이라 키가 작은 분께도, 발목을 살짝 드러내고 싶은 분께도 잘 맞습니다. ALO Softsculpt 브라와 함께 입으면 운동복 이상의 룩이 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -37071,7 +37071,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "ALO Softsculpt 하이웨이스트 레깅스는 하루 종일 입도록 만들었습니다. 시그니처 중간 압박감 원단이 라인을 잡고 매끈하게 정리하면서도 자유롭게 움직일 수 있게 합니다. 자연스럽게 통기되는 소재에 은은한 광택이 있어 깔끔한 인상을 주고, 아주 부드러운 촉감이라 운동할 때도 회복할 때도 편안합니다. 좋아하는 ALO Softsculpt 브라나 상의와 함께 편하게 입기 좋습니다.",
+      "description": "하루 종일 입어도 편한 하이웨이스트 레깅스입니다.\n\n알로의 시그니처 중간 압박 원단이 라인을 잡고 매끈하게 정리하면서도 움직임은 자유롭습니다. 자연스럽게 통기되고 은은한 광택이 있어 깔끔해 보이며, 촉감이 아주 부드러워 운동할 때도 쉴 때도 편안합니다. ALO Softsculpt 브라나 좋아하는 상의와 함께 가볍게 입기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -37267,7 +37267,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "ALO Softsculpt Precision 1/4 집 롱슬리브로 레이어드를 한층 끌어올려 보십시오. 시그니처 중간 압박감 원단으로 만들어 제2의 피부처럼 감기면서도 자연스럽게 통기되고 은은한 광택이 있습니다. 아주 부드러운 촉감이라 운동할 때도 회복할 때도 편안합니다. 살짝 짧은 실루엣이 매끈한 기능성과 세련된 스타일을 함께 살리고, 높은 넥라인이 모던한 느낌을 더합니다. 워밍업과 쿨다운은 물론 바쁘게 움직이는 어느 때나 입기 좋습니다.",
+      "description": "레이어드를 한 단계 끌어올려 주는 1/4 집 롱슬리브입니다.\n\n알로의 시그니처 중간 압박 원단이라 제2의 피부처럼 감기면서도 자연스럽게 통기되고, 은은한 광택이 있습니다. 촉감이 아주 부드러워 운동할 때도 쉴 때도 편합니다. 살짝 짧은 기장과 높은 넥라인이 매끈하면서 세련된 인상을 줍니다. 워밍업과 쿨다운은 물론 바쁜 하루 어느 때나 입기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -37462,7 +37462,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
+    "material": "65% 면, 35% 폴리에스터",
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 17800,
@@ -37472,7 +37472,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Accolade는 언제나 더 필요합니다. Accolade 1/4 집 풀오버는 가장 사랑받는 원단을 새로운 실루엣에 담았습니다. 1/4 지퍼와 스탠드 칼라 덕분에 새로운 애착 아이템이 될 것입니다. 라운지웨어 컬렉션에 꼭 더해 보십시오.",
+      "description": "Accolade는 하나로 끝나지 않습니다. 알로에서 가장 사랑받는 Accolade 원단을 1/4 집 풀오버로 새롭게 만들었습니다.\n\n겉은 매끈하고 안은 포근한 프렌치 테리라 한 번 입으면 자꾸 손이 갑니다. 지퍼를 올려 스탠드 칼라로 목을 감싸도 좋고, 살짝 내려 레이어드를 보여 줘도 멋스럽습니다. Accolade 스웨트팬츠와 함께 입으면 집에서도, 카페에서도, 공항에서도 편한 셋업이 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -37698,7 +37698,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "포근하고 편안한 알로의 베스트셀러로, 클래식한 뉴트럴 컬러와 트렌디한 컬러로 나오며 모두 크롬 ALO 로고로 마무리했습니다. 클래식한 크루넥, 리브 커프스와 밑단, 드롭 숄더의 여유 있는 핏입니다. 겉은 매끈하고 안은 포근한 기모의 중간 두께 프렌치 테리로 만들어 자연스럽게 떨어집니다. Accolade 스웨트팬츠와 함께 입으면 셋업이 됩니다.",
+      "description": "포근하고 편안한 알로의 베스트셀러 맨투맨입니다. 클래식한 뉴트럴 컬러부터 트렌디한 컬러까지 다양하고, 모두 크롬 ALO 로고로 마무리했습니다.\n\n클래식한 크루넥에 리브 커프스와 밑단, 드롭 숄더의 여유 있는 핏입니다. 겉은 매끈하고 안은 포근한 기모가 있는 중간 두께 프렌치 테리라 자연스럽게 떨어집니다. Accolade 스웨트팬츠와 맞춰 입으면 셋업이 되고, 데님이나 레깅스와도 잘 어울립니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -37988,7 +37988,7 @@ export const CATALOG: CatalogProduct[] = [
     "category": "top",
     "originCountry": null,
     "originNote": null,
-    "material": null,
+    "material": "65% 면, 35% 폴리에스터",
     "care": null,
     "manufacturer": "Alo Yoga",
     "cadCents": 17800,
@@ -37998,7 +37998,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "여러분의 요청에 응답했습니다. 새로운 풀 집 후디로 Accolade를 원하던 모든 바람이 이루어집니다. 시그니처 프렌치 테리로 만든 남녀 공용 스타일로, 기다려 온 정통 오버사이즈 실루엣입니다. 옷장에 꼭 있어야 할 아이템이라고 자신 있게 말씀드립니다.",
+      "description": "기다려 온 Accolade 풀 집 후디입니다. 많은 분들이 요청해 주신 바로 그 모델입니다.\n\n알로의 시그니처 프렌치 테리로 만든 남녀 공용 스타일로, 제대로 된 오버사이즈 실루엣입니다. 지퍼를 열어 가볍게 걸쳐도, 끝까지 올려 포근하게 입어도 좋습니다. 옷장에 하나쯤 꼭 있어야 할 후디라고 자신 있게 권합니다.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -38129,8 +38129,8 @@ export const CATALOG: CatalogProduct[] = [
     "category": "bottom",
     "originCountry": null,
     "originNote": null,
-    "material": null,
-    "care": null,
+    "material": "65% 면, 35% 폴리에스터",
+    "care": "찬물 단독 기계 세탁, 약한 코스. 낮은 온도 건조기, 약한 코스.",
     "manufacturer": "Alo Yoga",
     "cadCents": 16800,
     "costKrw": 161280,
@@ -38139,7 +38139,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Accolade 스웨트팬츠의 새로운 스트레이트 레그 버전입니다. 아주 부드러운 클래식을 한 단계 끌어올렸고, 크롬 ALO 로고 디테일과 운동과 일상 모두를 위한 기능성을 갖췄습니다. 추운 날에는 강렬한 재킷과, 따뜻한 날에는 슬라이드와 함께 입기 좋습니다.",
+      "description": "Accolade 스웨트팬츠를 스트레이트 레그로 새롭게 만들었습니다. 아주 부드러운 클래식을 한층 깔끔한 실루엣으로 다듬었습니다.\n\n크롬 ALO 로고 디테일에 운동과 일상 모두에 맞는 기능성을 갖췄습니다. 조거보다 단정하게 떨어져 외출복으로도 손색없습니다. 추운 날에는 존재감 있는 재킷과, 따뜻한 날에는 슬라이드와 함께 입어 보십시오.",
       "productTip": null,
       "fit": null,
       "groups": [],
@@ -38480,7 +38480,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "허리를 잘록하게 잡아 주는 코르셋 바디, 앞쪽의 곡선 커팅, 매끈하게 정리되는 슬림 핏을 모두 갖췄습니다. 몸매를 돋보이게 하는 데서 그치지 않고 풀 지퍼, 엄지 구멍, 힙 포켓 같은 기능성 디테일도 담았습니다. 면처럼 부드럽게 감싸 안기는 느낌의 알로 시그니처 원단 Airbrush로 만들었습니다.",
+      "description": "허리를 잘록하게 잡아 주는 코르셋 라인의 풀 집 재킷입니다.\n\n앞쪽의 곡선 커팅과 매끈한 슬림 핏으로 몸매를 돋보이게 하고, 풀 지퍼, 엄지 구멍, 힙 포켓 같은 실용적인 디테일도 담았습니다. 면처럼 부드럽게 감기는 알로의 시그니처 Airbrush 원단으로 만들었습니다. 레깅스 위에 걸치면 운동 전후는 물론 외출할 때도 정돈된 룩이 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -38645,7 +38645,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Airlift Line Up 레깅스는 어디에나 잘 어울리고 손쉽게 멋을 냅니다. 시그니처 Airlift 원단으로 만든 강한 압박감의 레깅스로, 플로킹 디테일과 뒤쪽의 스위트하트 라인이 무난하면서도 눈에 띄는 룩을 만듭니다. 같은 라인의 Airlift Line Up 브라와 함께 입으면 편안한 오프 듀티 무드가 완성됩니다. 7/8 기장은 키가 작은 분께도, 발목을 살짝 드러내고 싶은 키가 큰 분께도 잘 맞습니다.",
+      "description": "어디에나 잘 어울리고 손쉽게 멋이 나는 레깅스입니다.\n\n알로의 시그니처 Airlift 원단으로 만든 강한 압박감의 레깅스로, 플로킹 디테일과 뒤쪽의 스위트하트 라인이 무난하면서도 눈에 띄는 룩을 만듭니다. 같은 라인의 Airlift Line Up 브라와 맞춰 입으면 편안한 오프 듀티 무드가 완성됩니다. 7/8 기장이라 키가 작은 분께도, 발목을 살짝 드러내고 싶은 분께도 잘 맞습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -38805,7 +38805,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Intrigue 브라는 시그니처 Airlift 원단으로 만들어 몸을 단단히 잡아 주는 밀착 핏이라, 고강도 인터벌 운동부터 물구나무서기까지 어떤 운동에도 준비되어 있습니다. 단순하지만 체형을 돋보이게 하는 디자인으로, 스쿱넥과 뒤에서 교차해 더 받쳐 주는 조절식 스트랩, 키홀 컷아웃을 갖췄습니다. 집에서는 스웨트팬츠와, 운동할 때는 같은 Airlift 레깅스와 세트로 입기 좋아 손이 가지 않을 때가 없습니다.",
+      "description": "어떤 운동에도 준비된 브라입니다. 알로의 시그니처 Airlift 원단으로 만들어 몸을 단단히 잡아 주는 밀착 핏입니다.\n\n고강도 인터벌 운동부터 물구나무서기까지 흔들림 없이 받쳐 줍니다. 스쿱넥, 뒤에서 교차해 더 잡아 주는 조절식 스트랩, 키홀 컷아웃으로 단순하지만 체형을 돋보이게 합니다. 운동할 때는 Airlift 레깅스와 세트로, 집에서는 스웨트팬츠와 함께 입기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -39241,7 +39241,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "몸에 맞게 붙어 언제든 움직일 준비가 되어 있습니다. Alosoft 1/2 집 Rapid 풀오버는 벨벳처럼 부드럽고 통기성 좋은 Alosoft 원단으로 만들었으며, 보이지 않는 사이드 지퍼 포켓과 몸의 굴곡을 따라가는 입체 솔기로 꼭 맞는 핏을 만듭니다. 알로 퍼포먼스 레깅스와 함께 러닝에 입기 좋습니다.",
+      "description": "몸에 맞게 착 붙어 언제든 움직일 준비가 된 1/2 집 풀오버입니다.\n\n벨벳처럼 부드럽고 통기성 좋은 Alosoft 원단으로 만들었고, 보이지 않는 사이드 지퍼 포켓과 몸의 굴곡을 따라가는 입체 솔기로 꼭 맞는 핏을 만듭니다. 알로 레깅스와 함께 쌀쌀한 날의 러닝이나 산책에 입기 좋습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -39379,7 +39379,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "조금은 스포티하고 조금은 포근해 어디에나 어울립니다. Altitude 재킷은 가볍게 사각거리는 겉감에 부드러운 폴라 플리스 안감을 대어 편안합니다. 허리선에 닿는 세미 릴랙스드 핏, 숨은 소매 커프스, 소지품을 넣는 지퍼 포켓까지 갖췄습니다. 새로운 레이어드 아이템으로 손색이 없습니다.",
+      "description": "조금은 스포티하고 조금은 포근한, 어디에나 어울리는 재킷입니다.\n\n가볍게 사각거리는 겉감에 부드러운 폴라 플리스 안감을 대어 따뜻하고 편안합니다. 허리선에 닿는 세미 릴랙스드 핏에 숨은 소매 커프스, 소지품을 넣는 지퍼 포켓까지 갖췄습니다. Altitude 팬츠와 맞춰 입으면 셋업이 되고, 데님 위에 걸쳐도 잘 어울립니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -39496,7 +39496,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "편안함과 단정함 사이의 균형을 잡았습니다. Altitude 팬츠는 여유 있는 와이드 레그 실루엣에 가볍게 사각거리는 촉감과 부드러운 폴라 플리스 안감을 더했습니다. 편안한 밴딩 허리의 하이라이즈 핏에 소지품을 넣는 지퍼 포켓을 갖췄습니다. 키 170cm(5피트 7인치) 이하에 맞춘 레귤러 기장입니다. 어떻게든 핑계를 대서 입고 싶어지는 팬츠입니다.",
+      "description": "편안함과 단정함 사이의 균형을 잘 잡은 와이드 팬츠입니다.\n\n여유 있는 와이드 레그 실루엣에 가볍게 사각거리는 겉감과 부드러운 폴라 플리스 안감을 더해 쌀쌀한 날에도 따뜻합니다. 편안한 밴딩 허리의 하이라이즈 핏에 지퍼 포켓을 갖췄습니다. 키 170cm 이하에 맞춘 레귤러 기장입니다. 어떻게든 핑계를 만들어 입고 싶어지는 팬츠입니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -39592,7 +39592,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Cropped Serenity 커버업으로 운동 후 룩을 한층 끌어올려 보십시오. 골지 모크넥과 오버사이즈 박시 실루엣이 운동 후 회복하는 모든 순간에 잘 어울립니다. Serenity 스웨트팬츠와 함께 입으면 세련된 차림이 완성됩니다.",
+      "description": "운동 후의 룩을 한층 세련되게 만들어 주는 크롭 커버업입니다.\n\n골지 모크넥과 오버사이즈 박시 실루엣이 운동을 마치고 쉬는 시간에 잘 어울립니다. Serenity 스웨트팬츠와 맞춰 입으면 운동복 같지 않은 깔끔한 셋업이 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -39834,7 +39834,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Dreamlight 카디건은 자꾸 손이 가는 레이어드 아이템입니다. 실크처럼 부드러운 촉감의 신축성 있는 립 원단으로 만들었습니다. 깊은 V넥과 클래식한 앞 단추 디자인이며, 엉덩이에 닿는 기장이라 단독으로도, 좋아하는 기본 아이템 위에 겹쳐 입기에도 좋습니다.",
+      "description": "자꾸 손이 가는 레이어드 카디건입니다. 실크처럼 부드럽고 신축성 있는 립 원단으로 만들었습니다.\n\n깊은 V넥과 클래식한 앞 단추 디자인이고, 엉덩이에 닿는 기장이라 단독으로 입어도, 좋아하는 이너 위에 걸쳐도 좋습니다. 냉방이 센 여름 실내나 일교차 큰 환절기에 하나 있으면 든든합니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -39937,7 +39937,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "도톰한 셰르파로 만든 Foxy는 새로운 데일리 레이어가 될 재킷입니다. 탈착식 후드, 높은 칼라, 앞 지퍼, 소매와 밑단의 포근한 립 조직을 갖췄습니다. 엉덩이에 닿는 기장의 여유 있는 핏입니다. 주말에는 스커트와, 비행기를 탈 때는 스니커즈와, 운동하러 갈 때는 세트 위에 걸쳐 입기 좋습니다. 정말 그만큼 쓰임새가 넓습니다.",
+      "description": "도톰한 셰르파로 만든 데일리 재킷입니다. 한 번 입으면 매일 꺼내 입게 됩니다.\n\n떼었다 붙일 수 있는 후드, 높은 칼라, 앞 지퍼, 소매와 밑단의 포근한 립 조직을 갖췄고, 엉덩이에 닿는 기장의 여유 있는 핏입니다. 주말에는 스커트와, 비행기를 탈 때는 스니커즈와, 운동 갈 때는 세트 위에 걸쳐 보십시오. 그만큼 쓰임새가 넓습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -40025,7 +40025,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "운동할 때도, 외출할 때도, 쉴 때도 아주 편안합니다. Muse 후디는 부드러운 립 니트로 만들었고, 여유 있는 크롭 실루엣에 옆트임이 있습니다. 같은 라인의 스웨트팬츠와 함께 입으면 편안한 오프 듀티 룩이 완성됩니다.",
+      "description": "운동할 때도, 외출할 때도, 쉴 때도 편안한 후디입니다.\n\n부드러운 립 니트로 만들었고, 여유 있는 크롭 실루엣에 옆트임이 있어 하이웨이스트 하의와 비율이 좋습니다. 같은 라인의 스웨트팬츠와 맞춰 입으면 편안한 오프 듀티 룩이 완성됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -40154,7 +40154,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "포근한 데일리 유니폼을 한 단계 끌어올렸습니다. Polar Fleece Cropped Retreat 재킷은 도톰한 플리스 촉감, 여유 있는 밑단, 체형을 돋보이게 하는 크롭 실루엣으로 매일의 레이어드에 새로운 느낌을 줍니다. 밴딩 밑단이 은근하게 라인을 잡아 주고, 지퍼 포켓과 조절식 드로스트링 칼라가 실용성을 더합니다. 편하게 입는 옷장에 자연스럽게 더해지는 아이템입니다.",
+      "description": "포근한 데일리 플리스를 한 단계 끌어올린 크롭 재킷입니다.\n\n도톰한 플리스 촉감, 여유 있는 품, 체형을 돋보이게 하는 크롭 실루엣으로 매일의 레이어드에 새로운 느낌을 줍니다. 밴딩 밑단이 은근히 라인을 잡아 주고, 지퍼 포켓과 조절식 드로스트링 칼라가 실용적입니다. 같은 라인의 Retreat 조거와 맞춰 입으면 포근한 셋업이 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -40242,7 +40242,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "편하게 입는 옷장이 조금 더 포근해졌습니다. Polar Fleece Mid-Rise Retreat 조거는 폴라 플리스의 도톰한 편안함에 계속 입고 싶어지는 여유로운 핏을 더했습니다. 조절식 드로코드 허리와 사이드 포켓을 갖췄고, 같은 라인의 Retreat 풀 집과 함께 입으면 더 좋습니다.",
+      "description": "편한 옷장을 조금 더 포근하게 만들어 주는 플리스 조거입니다.\n\n폴라 플리스의 도톰한 편안함에 계속 입고 싶어지는 여유로운 핏을 더했습니다. 조절식 드로코드 허리와 사이드 포켓을 갖췄습니다. 같은 라인의 Retreat 풀 집 재킷과 맞춰 입으면 더 잘 어울립니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -40327,7 +40327,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Scholar 니트 재킷으로 프레피한 멋을 더해 보십시오. 큼직한 폴드오버 칼라, 허리와 소매를 잡아 주는 넓은 립 조직, 앞 풀 지퍼로 디자인했습니다. 새로운 Scholar 니트 원단은 포근하면서도 부드럽고 살짝 신축성이 있으며, 가벼운 여름용 촉감이라 해 질 녘 산책이나 바람 부는 바닷가에 입기 좋습니다.",
+      "description": "프레피한 멋을 더해 주는 니트 재킷입니다.\n\n큼직한 폴드오버 칼라, 허리와 소매를 잡아 주는 넓은 립 조직, 앞 풀 지퍼로 디자인했습니다. 새로운 Scholar 니트 원단은 포근하면서도 부드럽고 살짝 신축성이 있으며, 가벼운 촉감이라 해 질 녘 산책이나 바람 부는 바닷가에 걸치기 좋습니다. 테니스 스커트나 플리츠 스커트와 특히 잘 어울립니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -40465,7 +40465,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Serenity 와이드 레그 스웨트팬츠로 운동 후 룩을 한층 끌어올려 보십시오. 시그니처 Accolade 원단으로 만들었고, 지퍼 포켓, 안쪽 드로코드, 골지 허리밴드까지 필요한 디테일을 모두 갖췄습니다. Cropped Serenity 커버업과 함께 입으면 세련된 룩이 완성됩니다.",
+      "description": "운동 후의 룩을 한층 세련되게 만들어 주는 와이드 스웨트팬츠입니다.\n\n알로의 시그니처 Accolade 원단으로 만들었고, 지퍼 포켓, 안쪽 드로코드, 골지 허리밴드까지 필요한 디테일을 모두 갖췄습니다. Cropped Serenity 커버업과 맞춰 입으면 깔끔한 셋업이 완성됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -40639,7 +40639,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "가장 편안한 브라입니다. 섬세한 디자인이지만, 착용 테스트를 거친 Splendor 브라는 요가 수련에 딱 맞는 짝입니다. 부드럽게 받쳐 주어 단독으로도, 레이어드로도 입기 좋습니다. 오버사이즈 크롭톱과 함께 입는 것을 추천합니다.",
+      "description": "가장 편안한 브라를 찾는 분께 권합니다. 섬세한 디자인이지만 착용 테스트를 거친 Splendor 브라는 요가 수련에 꼭 맞는 짝입니다.\n\n부드럽게 받쳐 주어 단독으로 입어도, 레이어드해도 좋습니다. 오버사이즈 크롭톱 안에 받쳐 입으면 잘 어울립니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -40812,7 +40812,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "괜히 대표 팬츠가 아닙니다. Suit Up 트라우저는 옷장에 없던 시크한 실루엣을 채워 줍니다. 가볍게 사각거리는 원단으로 만들어 편안하게 늘어나고, 사이드 포켓과 높게도 낮게도 입기 쉬운 시그니처 복서 스타일 허리밴드를 갖췄습니다. 키 173cm(5피트 8인치) 이상에 맞춘 롱 기장입니다. 체형을 돋보이게 하는 여유 있는 릴랙스드 핏에 앞 주름이 단정한 느낌을 더합니다. 좋아하는 상의와 함께 어디에나 입기 좋습니다.",
+      "description": "괜히 알로의 대표 팬츠가 아닙니다. Suit Up 트라우저는 옷장에 없던 시크한 실루엣을 채워 줍니다.\n\n가볍게 사각거리는 원단이라 편안하게 늘어나고, 사이드 포켓과 높게도 낮게도 입기 쉬운 시그니처 복서 스타일 허리밴드를 갖췄습니다. 여유 있는 릴랙스드 핏에 앞 주름이 단정한 느낌을 더합니다. 키 173cm 이상에 맞춘 롱 기장입니다. 운동복처럼 편하지만 출근룩으로도 손색없습니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -41019,7 +41019,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 19000,
     "smartstoreUrl": null,
     "details": {
-      "description": "편안한 팬츠의 조건을 모두 갖춘 Sway 부츠컷 스웨트팬츠는 단정한 라인과 다리가 길어 보이는 부츠컷으로 라운지 룩을 한층 세련되게 만듭니다. 버터처럼 부드러운 코튼 모달 원단이 움직임을 따라가고, 바깥 드로코드와 하트 모양 뒤 요크가 힙 라인을 올려 보이게 합니다.",
+      "description": "편한 팬츠의 조건을 모두 갖춘 부츠컷 스웨트팬츠입니다. 단정한 라인과 다리가 길어 보이는 부츠컷으로 라운지 룩을 한층 세련되게 만듭니다.\n\n버터처럼 부드러운 코튼 모달 원단이 움직임을 자연스럽게 따라가고, 바깥 드로코드와 하트 모양 뒤 요크가 힙 라인을 올려 보이게 합니다. Sway 풀 집 후디와 맞춰 입으면 벗고 싶지 않은 셋업이 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -41177,7 +41177,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "Sway 풀 집 후디는 저절로 여유를 찾게 만드는 부드러움을 지녔습니다. 버터처럼 부드러운 코튼 모달 원단으로 만들어 신축성도 알맞습니다. 투웨이 지퍼와 엄지 구멍으로 마무리해 깔끔하고 미니멀하며, 옷장의 어떤 옷과도 잘 어울립니다. Sway 부츠컷 스웨트팬츠와 함께 입으면 벗고 싶지 않은 셋업 룩이 됩니다.",
+      "description": "입는 순간 마음까지 느긋해지는 부드러운 풀 집 후디입니다.\n\n버터처럼 부드러운 코튼 모달 원단에 신축성도 알맞습니다. 투웨이 지퍼와 엄지 구멍으로 마무리해 깔끔하고 미니멀해서 옷장의 어떤 옷과도 잘 어울립니다. Sway 부츠컷 스웨트팬츠와 함께 입으면 벗고 싶지 않은 셋업 룩이 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -41322,7 +41322,7 @@ export const CATALOG: CatalogProduct[] = [
     "brandSlug": "alo",
     "name": "Waffle Weekend Escape Mock Neck Long Sleeve",
     "gender": "women",
-    "category": "accessory",
+    "category": "top",
     "originCountry": null,
     "originNote": null,
     "material": "68% 모달, 29% 폴리에스터, 3% 엘라스테인",
@@ -41335,7 +41335,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "산에서도, 스키를 탄 뒤에도, 어디서든 포근하게 입기 좋은 Waffle Weekend Escape 모크넥 롱슬리브는 고급스러운 필수 레이어입니다. 가볍고 통기성 좋은 와플 니트라 편안하고 따뜻합니다. 비니와 퍼퍼 재킷을 더해 겨울 분위기를 살려 보십시오.",
+      "description": "어디서든 포근하게 입기 좋은 와플 니트 모크넥입니다. 산에서도, 스키를 탄 뒤에도 잘 어울리는 고급스러운 기본 레이어입니다.\n\n가볍고 통기성 좋은 와플 니트라 편안하면서도 따뜻합니다. 비니와 퍼퍼 재킷을 더하면 겨울 여행 분위기가 살아납니다. 같은 라인의 와이드 팬츠와 맞춰 입으면 포근한 셋업이 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [
@@ -41406,7 +41406,7 @@ export const CATALOG: CatalogProduct[] = [
     "brandSlug": "alo",
     "name": "Waffle Weekend Escape Wide Leg Pant",
     "gender": "women",
-    "category": "accessory",
+    "category": "bottom",
     "originCountry": null,
     "originNote": null,
     "material": "68% 모달, 29% 폴리에스터, 3% 엘라스테인",
@@ -41419,7 +41419,7 @@ export const CATALOG: CatalogProduct[] = [
     "shippingKrw": 30000,
     "smartstoreUrl": null,
     "details": {
-      "description": "포근한 질감과 편안하고 여유로운 실루엣을 모두 갖췄습니다. Waffle Weekend Escape 팬츠는 입체적인 와플 니트 질감의 부드럽고 신축성 있는 원단으로 만들었습니다. 안쪽에 숨은 드로코드로 깔끔한 허리 밴드를 그대로 두고 핏을 조절할 수 있고, 지퍼 사이드 포켓이 소지품을 안전하게 지켜 줍니다. 와이드 레그 실루엣이라 여행하는 날부터 쉬는 날까지 편하게 입을 수 있습니다. 같은 소재의 스웨터와 함께 입으면 포근한 셋업이 됩니다.",
+      "description": "포근한 질감과 여유로운 실루엣을 모두 갖춘 와플 니트 와이드 팬츠입니다.\n\n입체적인 와플 니트 질감의 부드럽고 신축성 있는 원단으로 만들었습니다. 안쪽에 숨은 드로코드로 허리 밴드를 깔끔하게 둔 채 핏을 조절할 수 있고, 지퍼 사이드 포켓이 소지품을 지켜 줍니다. 여행하는 날부터 쉬는 날까지 편하게 입을 수 있고, 같은 라인의 모크넥과 맞춰 입으면 포근한 셋업이 됩니다.",
       "productTip": null,
       "fit": null,
       "groups": [

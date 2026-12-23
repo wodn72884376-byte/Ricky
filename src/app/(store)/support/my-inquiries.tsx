@@ -49,7 +49,7 @@ export async function MyInquiries() {
 
   return (
     <section className="mt-10">
-      <h3 className="text-product font-bold text-ink">지난 문의</h3>
+      <h3 className="text-product font-semibold text-ink">지난 문의</h3>
       <ul className="mt-3 border-t border-outline">
         {rows.map((row) => (
           <li key={row.ticket_no}>

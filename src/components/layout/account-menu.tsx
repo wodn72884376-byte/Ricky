@@ -99,7 +99,7 @@ export function AccountMenu({ iconsOnly = false }: { iconsOnly?: boolean } = {})
   }
 
   // 세션 확인 전에는 자리만 잡아둔다. 로그인/로그아웃 상태가 깜빡이지 않게.
-  if (!ready) return <div aria-hidden="true" className="h-11 w-24" />;
+  if (!ready) return <div aria-hidden="true" className={iconsOnly ? 'size-11' : 'h-11 w-24'} />;
   if (!signedIn) return <SignedOutActions iconsOnly={iconsOnly} />;
 
   return (

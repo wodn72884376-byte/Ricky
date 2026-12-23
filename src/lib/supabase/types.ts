@@ -231,10 +231,28 @@ export type OrderRow = {
   refunded_cad_cents: number;
   dispute_status: string | null;
   dispute_opened_at: string | null;
+  /** 실결제 true · 테스트 false · 카드 결제가 아니거나 옛 주문 null */
+  stripe_livemode: boolean | null;
+  dispute_loss_cad_cents: number;
+  dispute_fee_cad_cents: number;
   paid_at: string | null;
   placed_at: string;
   updated_at: string;
 }
+
+/** Stripe 에서 돈은 움직였는데 주문에 반영하지 못한 건 (20261223000035). 관리자 전용 */
+export type PaymentIssueRow = {
+  id: string;
+  kind: string;
+  stripe_ref: string;
+  order_id: string | null;
+  amount: number | null;
+  currency: string | null;
+  livemode: boolean;
+  detail: string;
+  created_at: string;
+  resolved_at: string | null;
+};
 
 export type OrderItemRow = {
   id: string;
@@ -563,6 +581,7 @@ export type Database = {
       listing_events: TableDef<ListingEventRow>;
       order_items: TableDef<OrderItemRow>;
       orders: TableDef<OrderRow>;
+      payment_issues: TableDef<PaymentIssueRow>;
       product_variants: TableDef<ProductVariantRow>;
       products: TableDef<ProductRow>;
       purchases: TableDef<PurchaseRow>;

@@ -27,8 +27,8 @@ export function DocShell({
   return (
     <Container as="section" className="py-20 lg:py-28">
       <NarrowShell>
-        <p className="text-meta font-bold tracking-wide text-muted-text">{eyebrow}</p>
-        <h1 className="mt-3 text-headline font-bold text-ink">{title}</h1>
+        <p className="text-meta font-semibold tracking-wide text-muted-text">{eyebrow}</p>
+        <h1 className="mt-3 text-headline font-medium text-ink">{title}</h1>
         {lede && <p className="mt-5 text-body text-ink">{lede}</p>}
         {children}
       </NarrowShell>
@@ -48,7 +48,7 @@ export function DocSection({
 }) {
   return (
     <section id={id} className="mt-16 scroll-mt-32">
-      <h2 className="text-editorial font-bold text-ink">{title}</h2>
+      <h2 className="text-editorial font-medium text-ink">{title}</h2>
       <div className="mt-4 flex flex-col gap-4">{children}</div>
     </section>
   );
@@ -100,7 +100,7 @@ export function DocTable({
                 key={cell}
                 scope="col"
                 className={cn(
-                  'py-3 text-meta font-bold text-ink',
+                  'py-3 text-meta font-semibold text-ink',
                   i >= numericFrom && 'text-right tabular-nums',
                 )}
               >
@@ -140,7 +140,7 @@ export function DocDefs({ items }: { items: { term: string; desc: ReactNode }[] 
     <dl className="flex flex-col">
       {items.map((item) => (
         <div key={item.term} className="flex flex-col gap-1 border-b border-outline py-4 md:flex-row md:gap-6">
-          <dt className="text-product font-bold text-ink md:w-40 md:shrink-0">{item.term}</dt>
+          <dt className="text-product font-semibold text-ink md:w-40 md:shrink-0">{item.term}</dt>
           <dd className="flex-1 text-product text-ink">{item.desc}</dd>
         </div>
       ))}
@@ -157,7 +157,7 @@ export function DocNote({ children }: { children: ReactNode }) {
 export function Clause({ no, title, children }: { no: string; title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h3 className="text-product font-bold text-ink">
+      <h3 className="text-product font-semibold text-ink">
         {no} ({title})
       </h3>
       <div className="mt-3 flex flex-col gap-2 text-product leading-relaxed text-ink">{children}</div>
@@ -169,7 +169,7 @@ export function Clause({ no, title, children }: { no: string; title: string; chi
 export function RelatedDocs({ links }: { links: { label: string; href: string }[] }) {
   return (
     <nav aria-label="관련 안내" className="mt-20 border-t border-outline pt-8">
-      <h2 className="text-label font-bold text-ink">MORE</h2>
+      <h2 className="text-label font-semibold text-ink">MORE</h2>
       <ul className="mt-2 flex flex-col">
         {links.map((link) => (
           <li key={link.href}>

@@ -1,6 +1,7 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
+import { CUSTOMS_RATE_TAG } from '@/lib/customs-rate.server';
 import { applySettingInput } from '@/lib/admin/ops';
 import { requireAdmin } from '@/lib/admin/guard';
 import { createClient } from '@/lib/supabase/server';
@@ -57,6 +58,9 @@ export async function addFxRate(_prev: FormState, formData: FormData): Promise<F
   if (!/^\d+(\.\d{1,6})?$/.test(rateRaw) || Number(rateRaw) <= 0) {
     return { status: 'error', message: '환율은 0보다 큰 숫자로, 소수 여섯째 자리까지 적어 주십시오.' };
   }
+  if (pair === 'USD/KRW' && (Number(rateRaw) < 800 || Number(rateRaw) > 2500)) {
+    return { status: 'error', message: 'USD/KRW 환율이 맞는지 확인해 주십시오. 예: 1319.44' };
+  }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { status: 'error', message: '적용일을 골라 주십시오.' };
 
   const supabase = await createClient();
@@ -69,6 +73,7 @@ export async function addFxRate(_prev: FormState, formData: FormData): Promise<F
     return { status: 'error', message: '저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
   }
 
+  updateTag(CUSTOMS_RATE_TAG); // 고객 화면의 예상 세액이 바로 새 값을 쓰게
   revalidatePath('/admin/settings');
   return { status: 'ok', message: `${pair} ${rateRaw} 기록했습니다.` };
 }
