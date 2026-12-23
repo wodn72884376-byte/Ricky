@@ -31,6 +31,11 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
   // 통신판매업 미신고 상태이므로 사업자 정보 구조화 데이터는 넣지 않는다 (docs/IA.md §5-7)
   robots: { index: true, follow: true },
+  // 검색 노출 소유 확인 (2026-12-23). 비밀 값이 아니다 — 페이지 소스에 공개되는 표지다.
+  // 구글 Search Console 은 DNS TXT 로 인증했으므로 여기 없다.
+  verification: {
+    other: { 'naver-site-verification': 'e39397249f6b02de7df2e1de89e330c465c21559' },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
