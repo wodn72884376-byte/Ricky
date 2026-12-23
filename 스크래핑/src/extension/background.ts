@@ -84,7 +84,23 @@ const DEAD_RUN = '회차가 중단됐다 (탭이 닫혔거나 확장이 재시�
 /** 확장이 자동 회차·robots 확인용으로 직접 연 탭 ID. 패시브 수집이 이 탭을 건드리지 않게 가른다. */
 const ownTabIds = new Set();
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/*
+ * 기다리는 동안 서비스워커가 죽지 않게 한다 (실측 2026-12-22).
+ * MV3 워커는 확장 API 호출이 30초 없으면 크롬이 끈다 — setTimeout 은 활동으로 치지 않는다.
+ * 룰루레몬은 페이지 사이를 45초 쉰다(HOST_LIMITS.minGapMs). 브랜드를 섞어 돌 때는 다른 사이트를
+ * 읽느라 깨어 있었는데, PC 가 룰루레몬만 맡자 첫 대기에서 워커가 꺼져 매 회차 '회차가 중단됐다'.
+ * 20초마다 가벼운 API 를 한 번 불러 깨워 둔다. 공식몰 요청은 늘지 않는다.
+ */
+const KEEPALIVE_SLICE_MS = 20000;
+const sleep = async (ms) => {
+  let left = ms;
+  while (left > 0) {
+    const step = Math.min(left, KEEPALIVE_SLICE_MS);
+    await new Promise((r) => setTimeout(r, step));
+    left -= step;
+    try { await chrome.runtime.getPlatformInfo(); } catch (e) {}
+  }
+};
 const log = (...a) => console.log('[RICKY]', ...a);
 
 /**
