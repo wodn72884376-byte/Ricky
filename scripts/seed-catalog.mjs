@@ -181,9 +181,10 @@ if (NEW_ONLY) {
    * 이제 혼용률 줄과 세탁 줄만 골라 부위·항목 전부를 싣는다. 확보된 캡처 166개를 새 파서로 다시 읽어
    * 소재·취급 127칸이 나아지고 사라진 값 0, 바뀐 원산지 0, 홍보 문장 0 을 확인했다.
    * 노비스(문단 파서) · 투미(캡처 없음) · 코치(페이지에 고시 없음)는 여전히 검토표로 간다.
-   * 알로는 details.txt 가 사람이 옮긴 값이라 이미 채워져 있고, 빈 칸은 공식몰 페이지에도 없는 값이다.
+   * 알로(2026-12-23 추가): details.txt 가 빈 상품은 확장이 공식몰 FABRICATION 목록을 읽어 채운다
+   * (혼용률·세탁 줄만 남기고 원단 설명은 뗀다 — 스크래핑/src/details/disclose.ts).
    */
-  const DISCLOSURE_AUTOFILL = new Set(['arcteryx', 'polo', 'canada-goose', 'lululemon']);
+  const DISCLOSURE_AUTOFILL = new Set(['arcteryx', 'polo', 'canada-goose', 'lululemon', 'alo']);
   /*
    * 한국 공식몰 고시를 사람이 옮겨 적은 상품은 브랜드와 상관없이 채운다
    * (scripts/korean-disclosure.json — 원문 확인을 거친 값이라 검토표를 다시 거칠 이유가 없다).
