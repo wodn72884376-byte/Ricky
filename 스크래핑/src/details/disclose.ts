@@ -92,7 +92,7 @@ const COMPOSITION = new RegExp(
 
 /** 관리 동사. 이게 없으면 취급주의가 아니다. */
 const CARE_WORDS =
-  /(machine wash|hand wash|wash (?:cold|warm|separately|inside out|with like)|do not (?:bleach|iron|tumble|dry ?clean|wash|wring)|dry ?clean|tumble dry|lay flat|line dry|hang (?:to )?dry|drip dry|wipe clean|spot clean|cool iron|iron (?:low|on)|wipe with|turn (?:the )?(?:garment|item|jacket|product) inside out|remove [a-z ]{1,30} before (?:washing|cleaning)|세탁|손세탁|드라이클리닝|표백|다림질|건조|그늘)/i;
+  /(machine wash|hand wash|wash (?:cold|warm|separately|inside out|with like)|do not (?:bleach|iron|tumble|dry ?clean|wash|wring|use (?:a )?(?:fabric )?softener)|dry ?clean|tumble dry|lay flat|line dry|hang (?:to )?dry|drip dry|wipe clean|spot clean|cool iron|iron (?:low|on)|wipe with|turn (?:the )?(?:garment|item|jacket|product) inside out|remove [a-z ]{1,30} before (?:washing|cleaning)|세탁|손세탁|드라이클리닝|표백|다림질|건조|그늘)/i;
 
 /** 상품 상세를 담는 구획 제목. 원산지는 이런 곳에서만 믿는다 — 메뉴·추천 목록이 아니다. */
 const DETAIL_HEADS =

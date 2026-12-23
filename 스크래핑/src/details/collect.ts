@@ -22,6 +22,7 @@ import { log } from '../core/logger.ts';
 import { detectBlockPage } from '../extract/blockpage.ts';
 import { CAPTURE_FILE_PREFIX, type DocSection, type StockCapture } from '../stock/bookmarklet.ts';
 import { readDisclosure, SNIFFED, type Disclosure } from './disclose.ts';
+import { auditProduct, type AuditFinding } from './audit.ts';
 import { catalogProducts } from '../stock/products.ts';
 import { mergeProductText, readProductText, type ProductText } from './product-text.ts';
 
@@ -123,7 +124,7 @@ export async function collectDisclosure(
 }
 
 /** 상품마다 회차별 구획. 고시와 상세 문구가 같은 회차를 읽는다 — 파일을 두 번 열지 않는다. */
-async function readRounds(
+export async function readRounds(
   dir: string,
   slugOfUrl?: (url: string) => string | null,
   serverPages: Array<{ slug: string; url: string }> = [],
@@ -159,7 +160,7 @@ async function readRounds(
   return bySlug;
 }
 
-function disclosureOf(bySlug: Map<string, DocSection[][]>): DisclosureFile {
+export function disclosureOf(bySlug: Map<string, DocSection[][]>): DisclosureFile {
   const out: DisclosureFile = {};
   for (const [slug, rounds] of bySlug) {
     const merged = mergeRounds(rounds.map(readDisclosure));
@@ -244,6 +245,8 @@ export async function writeDisclosure(
     if (!data[pg.slug] && previous[pg.slug]) data[pg.slug] = previous[pg.slug]!;
   }
 
+  await writeAudit(auditRounds(rounds, data));
+
   const withNote = {
     _주석: [
       '확장·북마클릿이 상품 페이지에서 걷어 온 고시 항목. npm run disclose 로 다시 만든다.',
@@ -258,6 +261,51 @@ export async function writeDisclosure(
   const count = Object.keys(data).length;
   log.ok(`고시 항목 ${count}건 → ${path}`);
   return { path, count };
+}
+
+/**
+ * 이번에 읽은 원문과 판독 결과를 견줘 빠진 것을 찾는다 (audit.ts).
+ * 한 번도 못 읽은 상품은 원문이 없어 견줄 수 없다 — 카탈로그에서 고시가 빈 것만 '미수집' 으로 센다.
+ */
+export function auditRounds(rounds: Map<string, DocSection[][]>, data: DisclosureFile): AuditFinding[] {
+  const out: AuditFinding[] = [];
+  for (const [slug, r] of rounds) {
+    const d = data[slug];
+    out.push(
+      ...auditProduct(slug, r, {
+        material: d?.material ?? null,
+        care: d?.care ?? null,
+        origin: d?.origin ?? null,
+        originText: d?.originText ?? null,
+      }),
+    );
+  }
+  for (const p of catalogProducts()) {
+    if (rounds.has(p.slug) || data[p.slug]) continue;
+    // 코치는 상품 페이지에 취급주의가 없고 소재는 색상별 사양으로 따로 받는다 — 여기서 열 페이지가 없다
+    if (p.brandSlug === 'coach') continue;
+    out.push(...auditProduct(p.slug, [], { material: p.material, care: p.care, origin: null, originText: null }));
+  }
+  return out;
+}
+
+/** `npm run stock:health` 가 읽어 새 누락을 알린다. */
+export const AUDIT_FILE = '고시누락.json';
+
+async function writeAudit(findings: AuditFinding[]): Promise<void> {
+  const of = (kind: AuditFinding['kind']) => findings.filter((f) => f.kind === kind);
+  const products = (kind: AuditFinding['kind']) => new Set(of(kind).map((f) => f.slug)).size;
+  for (const f of of('missed')) {
+    log.warn(`고시 누락 ${f.slug} · ${f.field === 'care' ? '취급주의' : '소재'}: 원문에 있는데 결과에 없다 — ${f.items.join(', ')}`);
+  }
+  log.info(
+    `고시 점검: 누락 ${products('missed')}개 · 읽은 적 없음 ${products('unread')}개 · 공식몰에 표기 없음 ${products('absent')}개`,
+  );
+  await writeFile(
+    join(fileURLToPath(runtime.paths.data), AUDIT_FILE),
+    `${JSON.stringify({ checkedAt: new Date().toISOString(), findings }, null, 2)}\n`,
+    'utf8',
+  );
 }
 
 /**

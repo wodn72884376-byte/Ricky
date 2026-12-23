@@ -22,6 +22,8 @@
     "autostart": "tsx src/cli.ts autostart",
     "manage": "tsx src/cli.ts manage",
     "disclose": "tsx src/cli.ts disclose",
+    "disclose:audit": "tsx src/details/check-cli.ts audit",
+    "disclose:check": "tsx src/details/check-cli.ts check",
     "intake": "tsx src/cli.ts intake",
     "kr-prices": "tsx src/cli.ts kr-prices",
     "catalog:import": "npm --prefix .. run catalog:import --",

@@ -10,8 +10,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { isAbsolute, join } from 'node:path';
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { homedir, userInfo } from 'node:os';
+import { userInfo } from 'node:os';
 
 import { getAdapter } from './adapters/index.ts';
 import { ALL_BRAND_KEYS, BRANDS, resolveBrands } from './config/brands.ts';
@@ -72,8 +71,8 @@ import {
   bookmarkletSource,
   catalogFingerprint,
   nameSlug,
-  CAPTURE_SUBDIR,
 } from './stock/bookmarklet.ts';
+import { defaultCaptureDir, defaultDownloadsDir } from './stock/capture-dir.ts';
 import { canonicalUrl, importCaptures } from './stock/import.ts';
 import { naverMode, naverSearch, NaverNotConfiguredError } from './signals/naverClient.ts';
 
@@ -1223,55 +1222,12 @@ async function scan(args: Args): Promise<void> {
 }
 
 /**
- * 북마클릿 수집 파일이 떨어지는 기본 위치.
- * WSL 에서는 브라우저가 Windows 쪽에서 돌기 때문에 리눅스 홈이 아니라
- * /mnt/c/Users/<사용자>/Downloads 에 저장된다.
- */
-/**
  * 공식몰 검색 주소. 상품 페이지 주소를 모르는 '못 받은 상품'에 붙인다.
  * 카탈로그 이름의 한글 꼬리표(`(아울렛)` 등)는 공식몰 검색어가 아니므로 뗀다.
  */
 function officialSearchUrl(brand: BrandKey, name: string): string | null {
   const query = name.replace(/\([^)]*\)/g, '').replace(/[가-힣]+/g, '').replace(/\s+/g, ' ').trim();
   return query ? (BRANDS[brand]?.ca.searchUrl?.(query) ?? null) : null;
-}
-
-function defaultCaptureDir(): string {
-  return join(defaultDownloadsDir(), CAPTURE_SUBDIR);
-}
-
-/** 다운로드 폴더. 수집 파일은 그 아래 `재고수집` 에 모인다 (defaultCaptureDir). */
-function defaultDownloadsDir(): string {
-  /*
-   * 윈도우 사용자명은 리눅스 사용자명과 다를 수 있다(실제로 달랐다).
-   * 그래서 환경변수로 추측하지 않고 /mnt/c/Users 를 직접 훑는다.
-   */
-  const SYSTEM_PROFILES = new Set([
-    'All Users',
-    'Default',
-    'Default User',
-    'Public',
-    'WsiAccount',
-    'desktop.ini',
-  ]);
-
-  try {
-    const candidates = readdirSync('/mnt/c/Users')
-      .filter((name) => !SYSTEM_PROFILES.has(name))
-      .map((name) => join('/mnt/c/Users', name, 'Downloads'))
-      .filter((dir) => existsSync(dir));
-
-    // 여러 계정이 있으면 최근에 쓴 쪽이 실사용 계정일 가능성이 높다
-    const best = candidates
-      .map((dir) => ({ dir, mtime: statSync(dir).mtimeMs }))
-      .sort((a, b) => b.mtime - a.mtime)[0];
-
-    if (best) return best.dir;
-  } catch {
-    // WSL 이 아니거나 /mnt/c 가 없다 — 리눅스 홈으로 간다
-  }
-
-  return join(homedir(), 'Downloads');
 }
 
 /**
@@ -1518,6 +1474,8 @@ RICKY 소싱 리서치 파이프라인
                                      --into="Beta AR Jacket Men's" 면 기존 상품에 색상만 더한다
                                      --dry 면 무엇을 받을지만 보여 준다
   npm run disclose                   고시 항목만 다시 추출 (stock:all 이 이미 한다)
+  npm run disclose:audit             원문에 있는데 결과에 없는 고시 항목 · 읽은 적 없는 상품
+  npm run disclose:check             판독 규칙을 고친 뒤 채점 (-- --accept 로 정답 갱신)
   npm run signals -- --brand=coach   한국 인기도 신호만 수집
   npm run catalog -- --brand=arcteryx --new
                                      캐나다 카탈로그만 수집

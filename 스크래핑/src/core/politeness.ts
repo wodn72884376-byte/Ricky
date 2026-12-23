@@ -77,6 +77,39 @@ export class HttpStatusError extends Error {
   }
 }
 
+/**
+ * 재시도를 다 쓰고도 429 인 호스트는 잠시 **요청하지 않는다** (2026-12-23).
+ *
+ * 실측(노비스): 4개 상품이 저마다 60초씩 세 번 기다리고 전부 429 로 끝나 회차마다 12~15분을 썼다.
+ * 호스트가 막은 것이라 다음 주소도 같은 답이 온다. 기다리는 것도 두드리는 것도 뜻이 없다.
+ *
+ * 감시 서비스는 며칠씩 떠 있는 프로세스라 '이번 회차' 를 모른다 — 시간으로 푼다.
+ * 확장 회차가 2시간 간격이므로 다음 회차에는 다시 시도한다.
+ */
+const HOST_COOLDOWN_MS = 45 * 60_000;
+const coolingUntil = new Map<string, number>();
+
+/** 막힌 호스트라 요청을 보내지 않았다. '품절'도 '페이지 없음'도 아니다 — 읽지 않은 것이다. */
+export class HostCoolingError extends Error {
+  constructor(readonly host: string) {
+    super(`${host} 가 요청을 막고 있어(429) 이번에는 건너뛴다`);
+    this.name = 'HostCoolingError';
+  }
+}
+
+export function isHostCooling(url: string, now = Date.now()): boolean {
+  return (coolingUntil.get(new URL(url).host) ?? 0) > now;
+}
+
+/** 재시도까지 429 로 끝났을 때만 부른다. 한 번의 429 는 Retry-After 를 지키면 풀리기도 한다. */
+export function noteHostBlocked(url: string, now = Date.now()): void {
+  const host = new URL(url).host;
+  if (!isHostCooling(url, now)) {
+    log.warn(`${host} 429 지속 — ${HOST_COOLDOWN_MS / 60_000}분 동안 이 사이트는 건너뛴다`);
+  }
+  coolingUntil.set(host, now + HOST_COOLDOWN_MS);
+}
+
 const RETRYABLE = new Set([408, 425, 429, 500, 502, 503, 504]);
 
 /**
@@ -98,7 +131,7 @@ export async function withBackoff<T>(
        * 로그인 벽은 다시 눌러도 같은 화면이다. 재시도하면 로그인 영역을
        * 반복해서 두드리는 꼴이 된다 (CLAUDE.md 8번).
        */
-      const retryable = !(err instanceof AuthWallError) && (status === 0 || RETRYABLE.has(status));
+      const retryable = !(err instanceof AuthWallError) && !(err instanceof HostCoolingError) && (status === 0 || RETRYABLE.has(status));
       if (!retryable || attempt === maxRetry) break;
 
       const serverHint = err instanceof HttpStatusError ? err.retryAfterMs : null;
@@ -201,4 +234,4 @@ export async function effectiveDelayMs(url: string): Promise<number> {
   return Math.max(runtime.delayMs, robots.crawlDelayMs ?? 0);
 }
 
-export const __test__ = { parseRobots, pathMatches };
+export const __test__ = { parseRobots, pathMatches, HOST_COOLDOWN_MS, resetCooling: () => coolingUntil.clear() };

@@ -73,6 +73,29 @@ describe('evaluateHealth', () => {
   });
 });
 
+describe('회차가 작아진 뒤의 룰루레몬 감시 (2026-12-23)', () => {
+  const keys = (visited: number, read: number) =>
+    evaluateHealth(base({ lululemon: { capturedAt: 't', visited, read } })).map((a) => a.key);
+
+  it('10페이지 중 8페이지를 읽었으면 정상이다', () => {
+    expect(keys(10, 8)).toEqual([]);
+    expect(keys(16, 10)).toEqual([]);
+  });
+  it('절반도 못 읽으면 알린다', () => {
+    expect(keys(10, 3)).toEqual(['lululemon-low:t']);
+  });
+});
+
+it('고시 누락은 상품·항목마다 한 번 알리고, 다른 항목이 새로 빠지면 다시 알린다', () => {
+  const at = (items: string[]) =>
+    evaluateHealth(base({ disclosureMissed: [{ slug: 'lululemon-x', field: 'care', items }] }));
+  const first = at(['표백 금지']);
+  expect(first).toHaveLength(1);
+  expect(first[0]!.body).toContain('취급주의');
+  expect(newAlerts(at(['표백 금지']), [first[0]!.key]).fresh).toEqual([]);
+  expect(newAlerts(at(['다림질']), [first[0]!.key]).fresh).toHaveLength(1);
+});
+
 describe('newAlerts', () => {
   it('이미 알린 사건은 거르고, 끝난 사건은 잊어 다시 생기면 알린다', () => {
     const a = { key: 'service-down', title: '', body: '' };

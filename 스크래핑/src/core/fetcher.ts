@@ -7,7 +7,15 @@
 import { AuthWallError, isAuthUrl } from '../extract/authwall.ts';
 import { runtime } from '../config/runtime.ts';
 import { readCache, writeCache } from './cache.ts';
-import { HttpStatusError, isAllowed, withBackoff, withPoliteness } from './politeness.ts';
+import {
+  HostCoolingError,
+  HttpStatusError,
+  isAllowed,
+  isHostCooling,
+  noteHostBlocked,
+  withBackoff,
+  withPoliteness,
+} from './politeness.ts';
 import { log } from './logger.ts';
 
 export type FetchOptions = {
@@ -58,6 +66,9 @@ export async function fetchText(url: string, opts: FetchOptions = {}): Promise<T
     if (hit !== null) return { body: hit, fromCache: true, status: 200 };
   }
 
+  // 막힌 호스트는 robots.txt 도 받지 않는다. 캐시는 위에서 이미 썼다.
+  if (isHostCooling(url)) throw new HostCoolingError(new URL(url).host);
+
   if (!opts.skipRobots && !(await isAllowed(url))) {
     throw new Error(`robots.txt 가 차단한 경로다: ${url}`);
   }
@@ -66,6 +77,8 @@ export async function fetchText(url: string, opts: FetchOptions = {}): Promise<T
     withBackoff(
       url,
       async () => {
+        // 줄 서 있는 사이 다른 주소가 이 호스트를 막힌 것으로 판정했을 수 있다
+        if (isHostCooling(url)) throw new HostCoolingError(new URL(url).host);
         const res = await fetch(url, {
           headers: { ...regionHeaders('CA'), ...opts.headers },
           redirect: 'follow',
@@ -88,7 +101,11 @@ export async function fetchText(url: string, opts: FetchOptions = {}): Promise<T
       },
       opts.maxRetry,
     ),
-  );
+  ).catch((err: unknown) => {
+    // maxRetry 0(doctor 의 생존 확인)은 한 번 본 것뿐이라 막혔다고 단정하지 않는다
+    if (err instanceof HttpStatusError && err.status === 429 && opts.maxRetry !== 0) noteHostBlocked(url);
+    throw err;
+  });
 
   await writeCache(url, body, salt);
   return { body, fromCache: false, status: 200 };

@@ -9,6 +9,7 @@ import { getAdapter } from '../adapters/index.ts';
 import { BRANDS, belongsToSite } from '../config/brands.ts';
 import { withCacheScope } from '../core/cache.ts';
 import { log } from '../core/logger.ts';
+import { isHostCooling } from '../core/politeness.ts';
 import { runtime } from '../config/runtime.ts';
 import type { BrandKey } from '../core/types.ts';
 import { byNewest } from '../extract/sitemap.ts';
@@ -163,6 +164,18 @@ async function resolveUrls(
   return [...found].sort(byNewest).slice(0, opts.limit);
 }
 
+/** 지난번에 호스트가 막힌 자리. 감시 서비스가 떠 있는 동안만 기억한다. */
+const blockedAt = new Map<BrandKey, string>();
+
+/**
+ * 막힌 주소 **다음**부터 시작하도록 순서를 돌린다. 늘 같은 순서로 열면 첫 상품만
+ * 시도하고 뒤 상품은 영영 차례가 오지 않는다.
+ */
+export function startAfter<T extends { url: string }>(targets: readonly T[], url: string | undefined): T[] {
+  const i = targets.findIndex((t) => t.url === url);
+  return i < 0 ? [...targets] : [...targets.slice(i + 1), ...targets.slice(0, i + 1)];
+}
+
 export async function runStockCheck(opts: CheckOptions): Promise<ProductStock[]> {
   const out: ProductStock[] = [];
 
@@ -191,7 +204,7 @@ export async function runStockCheck(opts: CheckOptions): Promise<ProductStock[]>
 
     // 감시 목록 모드에서는 해당 브랜드 URL 이 없으면 조용히 건너뛴다.
     // 목록에 없는 브랜드까지 "조회 대상 없음"을 찍으면 실제 실패가 묻힌다.
-    const targets = await resolveUrls(brand, opts);
+    const targets = startAfter(await resolveUrls(brand, opts), blockedAt.get(brand));
     if (targets.length === 0) {
       if (!opts.watchUrls?.length) log.warn(`${cfg.labelKo}: 조회 대상 없음`);
       continue;
@@ -200,8 +213,11 @@ export async function runStockCheck(opts: CheckOptions): Promise<ProductStock[]>
     log.step(`${cfg.labelKo} 재고 조회 — 대상 ${targets.length}건`);
 
     for (const t of targets) {
+      const wasCooling = isHostCooling(t.url);
       const result = await checkProduct(brand, t.url, { fresh: opts.fresh });
       out.push(result);
+      // 이 주소에서 막히기 시작했다 — 다음 회차는 그다음 상품부터
+      if (!wasCooling && isHostCooling(t.url)) blockedAt.set(brand, t.url);
 
       if (result.error) {
         log.warn(`  ✗ ${t.url.split('/').pop()} — ${result.error}`);

@@ -15,6 +15,7 @@ export const ALERT_KINDS = [
   'gone',
   'lululemon-low',
   'price-drop',
+  'disclosure-missed',
   'db-unreachable',
   'other',
 ] as const;
@@ -30,6 +31,7 @@ export const ALERT_KIND_KO: Record<AlertKind, string> = {
   gone: '페이지 없음',
   'lululemon-low': '룰루레몬 차단',
   'price-drop': '판매가 하락',
+  'disclosure-missed': '고시 누락',
   'db-unreachable': 'DB 연결',
   other: '기타',
 };
@@ -53,6 +55,7 @@ export function kindOfTitle(title: string): AlertKind {
   if (title.startsWith('공식몰 페이지가 없어짐')) return 'gone';
   if (/^룰루레몬 \d+페이지 중/.test(title)) return 'lululemon-low';
   if (title.startsWith('판매 중 상품 판매가 하락')) return 'price-drop';
+  if (title.startsWith('고시 누락')) return 'disclosure-missed';
   if (title.startsWith('감시가 DB 를 못 읽음')) return 'db-unreachable';
   return 'other';
 }

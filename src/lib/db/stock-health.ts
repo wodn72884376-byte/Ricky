@@ -61,12 +61,14 @@ export type HealthInput = {
   /** 가장 최근 연동-*.json 을 만든 시각 */
   lastPayloadAt: Date | null;
   runs: RunSummary[];
-  /** 가장 최근 정기 회차 확장 수집(100페이지 이상)의 룰루레몬 읽힘 */
+  /** 가장 최근 정기 회차 확장 수집의 룰루레몬 읽힘 */
   lululemon: { capturedAt: string; visited: number; read: number } | null;
   /** 판매 중(active) 상품의 판매가 하락 기록 */
   activePriceDrops: { id: string; slug: string; color: string; beforeKrw: number | null; afterKrw: number }[];
   /** 최근 회차에서 공식몰 404 로 확인된 주소 */
   goneUrls: string[];
+  /** 원문에 있는데 판독 결과에 없는 고시 항목 (스크래핑/data/고시누락.json) */
+  disclosureMissed?: { slug: string; field: 'material' | 'care'; items: string[] }[];
 };
 
 export const HEALTH_LIMITS = {
@@ -74,8 +76,11 @@ export const HEALTH_LIMITS = {
   staleHours: 3,
   /** 못 붙음이 직전 회차보다 이만큼 늘면 알린다 */
   unmatchedJump: 10,
-  /** 정기 회차에서 룰루레몬을 이보다 적게 읽으면 알린다 (평소 15~23페이지) */
-  lululemonMinRead: 10,
+  /**
+   * 정기 회차에서 연 페이지 중 읽은 비율이 이보다 낮으면 알린다. 회차당 상한이 30 → 16 → 10 으로
+   * 바뀌어 장수로는 못 정한다. 실측(2026-12-17~23) 정상 회차는 53~94% 였다.
+   */
+  lululemonMinReadRatio: 0.4,
 } as const;
 
 const krw = (n: number | null) => (n == null ? '—' : `₩${n.toLocaleString('ko-KR')}`);
@@ -142,12 +147,21 @@ export function evaluateHealth(input: HealthInput): HealthAlert[] {
     });
   }
 
-  if (input.lululemon && input.lululemon.read < HEALTH_LIMITS.lululemonMinRead) {
+  if (input.lululemon && input.lululemon.read < input.lululemon.visited * HEALTH_LIMITS.lululemonMinReadRatio) {
     const l = input.lululemon;
     out.push({
       key: `lululemon-low:${l.capturedAt}`,
       title: `룰루레몬 ${l.visited}페이지 중 ${l.read}페이지만 읽음`,
       body: '접속 차단이 일찍 왔습니다. 급한 상품은 확장 팝업의 직접 열기 목록에서 열어 주십시오.',
+    });
+  }
+
+  for (const m of input.disclosureMissed ?? []) {
+    out.push({
+      // 항목까지 키에 넣는다 — 같은 상품에서 다른 문구가 새로 빠지면 다시 알린다
+      key: `disclosure-missed:${m.slug}:${m.field}:${m.items.join(',')}`,
+      title: `고시 누락: ${m.slug}`,
+      body: `공식몰 원문에 있는 ${m.field === 'care' ? '취급주의' : '소재'}가 결과에 없습니다 — ${m.items.join(', ').slice(0, 120)}. npm run disclose:audit 로 확인해 주십시오.`,
     });
   }
 

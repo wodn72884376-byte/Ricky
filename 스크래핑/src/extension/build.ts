@@ -34,6 +34,7 @@ import { extensionCodeFp } from './fingerprint.ts';
 import { POPUP_HTML, POPUP_JS } from './popup.ts';
 import { manifest } from './manifest.ts';
 import { catalogProducts } from '../stock/products.ts';
+import { ORIGIN_NOTE_BY_BRAND } from '@app/lib/disclosure.ts';
 
 export type ExtensionTarget = {
   slug: string;
@@ -180,6 +181,26 @@ export function missingDetailText(p: {
   return (p.brandSlug === 'polo' || p.brandSlug === 'canada-goose') && p.details.groups.length === 0;
 }
 
+/**
+ * 고시 칸이 아직 비어 구획을 다시 걷어야 하는 상품인가.
+ *
+ * **원산지가 빈 것은 브랜드마다 다르다** (2026-12-23). 폴로·룰루레몬·알로는 상품 페이지에 제조국이
+ * 없어 브랜드 단위 나열(`origin_note`)로 적고 `origin_country` 는 비워 두기로 했다(규칙 5).
+ * 그걸 '미완성' 으로 세면 소재·취급이 다 찬 상품의 구획을 회차마다 영영 다시 걷는다 —
+ * 실측: 대상 215페이지 중 160페이지. 캐나다구스는 페이지에 제조국이 있으므로 계속 본다.
+ */
+export function needsDisclosure(p: {
+  brandSlug: string;
+  material: string | null;
+  care: string | null;
+  originCountry: string | null;
+  details?: { description: string | null; groups: unknown[] } | null;
+}): boolean {
+  if (!p.material || !p.care) return true;
+  if (!p.originCountry && !ORIGIN_NOTE_BY_BRAND[p.brandSlug]) return true;
+  return missingDetailText(p);
+}
+
 /** 확장이 열 페이지 목록을 계산한다. 빌드와 targets.json 갱신이 같이 쓴다. */
 async function computeTargets(
   opts: { fresh?: boolean; all?: boolean } = {},
@@ -198,7 +219,7 @@ async function computeTargets(
    */
   const incomplete = new Set(
     catalogProducts()
-      .filter((p) => !p.material || !p.care || !p.originCountry || missingDetailText(p))
+      .filter(needsDisclosure)
       .map((p) => p.slug),
   );
 

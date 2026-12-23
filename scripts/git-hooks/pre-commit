@@ -1,0 +1,17 @@
+#!/bin/sh
+# 고시 판독 규칙이 커밋에 들어갈 때만 채점한다 (2026-12-23). 다른 커밋은 건드리지 않는다.
+# 설치: ln -s ../../scripts/git-hooks/pre-commit .git/hooks/pre-commit
+#
+# 막히면: cd 스크래핑 && npm run disclose:check  로 무엇이 달라졌는지 본다.
+#   좋아진 것이면   npm run disclose:check -- --accept  뒤에 정답지도 함께 커밋한다.
+root=$(git rev-parse --show-toplevel) || exit 0
+git -c core.quotePath=false diff --cached --name-only |
+  grep -qE '^스크래핑/src/(details/(disclose|collect|golden|score)\.ts|__tests__/fixtures/disclosure-golden\.json)$' || exit 0
+
+cd "$root/스크래핑" || exit 0
+if ! out=$(npx --no-install vitest run src/__tests__/disclose-golden.test.ts src/__tests__/disclose.test.ts 2>&1); then
+  echo "$out" | tail -40
+  echo ""
+  echo "커밋을 막았습니다: 고시 판독 결과가 정답지와 다릅니다. cd 스크래핑 && npm run disclose:check"
+  exit 1
+fi

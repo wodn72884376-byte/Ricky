@@ -112,14 +112,18 @@ function recentLog() {
   return text.slice(-400_000);
 }
 
-/** 가장 최근 **정기 회차** 확장 수집(100페이지 이상)의 룰루레몬 읽힘. 수동으로 몇 장 연 것은 빼고 본다 */
+/**
+ * 가장 최근 **정기 회차** 확장 수집의 룰루레몬 읽힘. 사람이 연 페이지를 저장한 것은 빼고 본다.
+ * 확장은 정기 회차 파일에만 `brandsOff` 를 적는다. 예전 기준(100페이지 이상)은 룰루레몬만 도는
+ * 이 컴퓨터(회차당 10~16페이지)에서 한 번도 맞지 않아 감시가 멈춰 있었다 (2026-12-23).
+ */
 function lululemonReads() {
   if (!existsSync(CAPTURES)) return null;
   const files = readdirSync(CAPTURES)
     .filter((f) => /^ricky-stock-\d+\.json$/.test(f))
     .map((f) => ({ f, t: statSync(join(CAPTURES, f)).mtimeMs }))
     .sort((a, b) => b.t - a.t)
-    .slice(0, 6);
+    .slice(0, 12);
   for (const { f } of files) {
     let d;
     try {
@@ -128,9 +132,10 @@ function lululemonReads() {
       continue;
     }
     const batch = Array.isArray(d.batch) ? d.batch : [];
-    if (batch.length < 100) continue;
+    if (!Array.isArray(d.brandsOff)) continue;
     const lulu = batch.filter((p) => String(p.url).includes('lululemon.com'));
-    if (lulu.length === 0) return null;
+    // 서너 장으로는 비율이 뜻이 없다
+    if (lulu.length < 5) return null;
     return {
       capturedAt: String(d.capturedAt).slice(0, 16),
       visited: lulu.length,
@@ -138,6 +143,16 @@ function lululemonReads() {
     };
   }
   return null;
+}
+
+/** 수집 파이프라인이 남긴 고시 점검 결과 (스크래핑/src/details/collect.ts writeAudit) */
+function disclosureMissed() {
+  try {
+    const d = JSON.parse(readFileSync(join(DATA, '고시누락.json'), 'utf8'));
+    return (d.findings ?? []).filter((f) => f.kind === 'missed');
+  } catch {
+    return []; // 아직 한 번도 안 돌았다
+  }
 }
 
 async function activePriceDrops(since) {
@@ -218,6 +233,7 @@ const alerts = evaluateHealth({
   lululemon: lululemonReads(),
   activePriceDrops: drops,
   goneUrls: goneUrls(payload?.path),
+  disclosureMissed: disclosureMissed(),
 });
 if (dbError) alerts.push({ key: 'db-unreachable', title: '감시가 DB 를 못 읽음', body: dbError.slice(0, 120) });
 
