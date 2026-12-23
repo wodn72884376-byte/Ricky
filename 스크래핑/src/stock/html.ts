@@ -212,6 +212,8 @@ export function renderStockHtml(
     missing?: MissingProduct[];
     /** 맨 위에 빨갛게 띄울 경고. 숫자가 멀쩡해 보여도 수집이 막힌 경우를 알린다. */
     alerts?: string[];
+    /** 이 회차를 수집한 컴퓨터 (COLLECTOR_NAME) */
+    collector?: string;
   },
 ): string {
   const ok = results.filter((r) => !r.error);
@@ -428,7 +430,7 @@ footer{margin:48px 0 0;padding-top:20px;border-top:1px solid var(--line);
 
 <h1>캐나다 공식몰 재고 조회</h1>
 ${(meta.alerts ?? []).length ? `<div class="alerts">${(meta.alerts ?? []).map((a) => `<p>⚠️ ${esc(a)}</p>`).join('')}</div>` : ''}
-<p class="sub">${esc(date)} · 소요 ${(meta.durationMs / 1000).toFixed(0)}초</p>
+<p class="sub">${meta.collector ? `수집 컴퓨터 <b>${esc(meta.collector)}</b> · ` : ''}${esc(date)} · 소요 ${(meta.durationMs / 1000).toFixed(0)}초</p>
 
 <div class="stats">
   <div class="stat"><b>${ok.length}</b><span>상품</span></div>

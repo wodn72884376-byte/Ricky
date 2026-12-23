@@ -141,7 +141,7 @@ function renderProduct(rows: StockRow[]): string[] {
 export function renderStockReport(
   results: ProductStock[],
   events: StockEvent[],
-  meta: { startedAt: string; durationMs: number; comparedWith: string | null },
+  meta: { startedAt: string; durationMs: number; comparedWith: string | null; collector?: string },
 ): string {
   const out: string[] = [];
   const ok = results.filter((r) => !r.error);
@@ -153,7 +153,7 @@ export function renderStockReport(
 
   out.push('# 캐나다 공식몰 재고 조회');
   out.push('');
-  out.push(`> ${date} · 소요 ${(meta.durationMs / 1000).toFixed(0)}초`);
+  out.push(`> ${meta.collector ? `수집 컴퓨터 ${meta.collector} · ` : ''}${date} · 소요 ${(meta.durationMs / 1000).toFixed(0)}초`);
   out.push(
     `> 상품 ${ok.length}건 · variant ${total.totalVariants}개 · 재고 ${total.inStock} / 품절 ${total.outOfStock}` +
       (failed.length ? ` · **수집 실패 ${failed.length}건**` : ''),

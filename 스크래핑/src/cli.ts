@@ -15,7 +15,7 @@ import { homedir, userInfo } from 'node:os';
 
 import { getAdapter } from './adapters/index.ts';
 import { ALL_BRAND_KEYS, BRANDS, resolveBrands } from './config/brands.ts';
-import { runtime } from './config/runtime.ts';
+import { collectorName, runtime } from './config/runtime.ts';
 import { browserStatus, closeBrowser } from './core/browser.ts';
 import { tryFetchText } from './core/fetcher.ts';
 import { log } from './core/logger.ts';
@@ -550,10 +550,12 @@ async function stock(args: Args): Promise<void> {
     urls: [...new Set([...m.officialUrls, ...m.urls])],
     searchUrl: officialSearchUrl(m.brand, m.name),
   }));
+  const collector = collectorName();
   const md = renderStockReport(results, events, {
     startedAt,
     durationMs: Date.now() - t0,
     comparedWith: previous?.label ?? null,
+    collector,
   });
 
   const htmlPath = join(DATA_DIR, `재고-${tag}.html`);
@@ -569,6 +571,7 @@ async function stock(args: Args): Promise<void> {
       comparedWith: previous?.label ?? null,
       missing: missingOut,
       alerts,
+      collector,
     }),
     'utf8',
   );
@@ -578,7 +581,7 @@ async function stock(args: Args): Promise<void> {
     jsonPath,
     // 못 받은 상품·경고도 스냅샷에 남긴다 — HTML 에만 있으면 재처리·추적을 못 하고,
     // 관리자 화면(stock_reports.summary)이 경고를 다시 띄우지 못한다.
-    JSON.stringify({ meta: { startedAt, tag, missing: missingOut, alerts }, results, events, rows }, null, 2),
+    JSON.stringify({ meta: { startedAt, tag, collector, missing: missingOut, alerts }, results, events, rows }, null, 2),
     'utf8',
   );
 

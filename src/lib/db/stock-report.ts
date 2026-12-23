@@ -11,7 +11,7 @@
 
 /** 스크래핑 `재고-*.json` 중 우리가 읽는 부분. */
 export type StockSnapshot = {
-  meta: { startedAt: string; tag: string; missing?: unknown[]; alerts?: string[] };
+  meta: { startedAt: string; tag: string; collector?: string; missing?: unknown[]; alerts?: string[] };
   results: { brand: string; error?: string | null; rows: { availability: string }[] }[];
   events: unknown[];
 };
@@ -35,6 +35,8 @@ export type StockReportSummary = {
   alerts: string[];
   /** 브랜드별 받은 상품 수 */
   brands: Record<string, number>;
+  /** 이 회차를 수집한 컴퓨터 (스크래핑 COLLECTOR_NAME). 이름을 찍기 전 회차는 null */
+  collector: string | null;
 };
 
 /** 관리자 화면이 남기는 회차 수. 회차당 ~200KB. */
@@ -77,6 +79,7 @@ export function summarizeReport(snap: StockSnapshot): StockReportSummary {
     events: snap.events.length,
     alerts: snap.meta.alerts ?? [],
     brands,
+    collector: snap.meta.collector?.trim() || null,
   };
 }
 

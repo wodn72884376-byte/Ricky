@@ -25,7 +25,7 @@ describe('latestReportTag', () => {
 
 describe('summarizeReport', () => {
   const snap: StockSnapshot = {
-    meta: { startedAt: '2026-10-06T04:14:57.720Z', tag: '20261006041835', missing: [{}, {}], alerts: ['캐나다구스: 상품 20건 → 1건'] },
+    meta: { startedAt: '2026-10-06T04:14:57.720Z', tag: '20261006041835', collector: '노트북', missing: [{}, {}], alerts: ['캐나다구스: 상품 20건 → 1건'] },
     results: [
       { brand: 'arcteryx', rows: [{ availability: 'in_stock' }, { availability: 'low_stock' }] },
       { brand: 'arcteryx', rows: [{ availability: 'out_of_stock' }, { availability: 'discontinued' }] },
@@ -49,6 +49,7 @@ describe('summarizeReport', () => {
       events: 3,
       alerts: ['캐나다구스: 상품 20건 → 1건'],
       brands: { arcteryx: 2, polo: 1 },
+      collector: '노트북',
     });
   });
 
@@ -56,6 +57,8 @@ describe('summarizeReport', () => {
     const old = { ...snap, meta: { startedAt: snap.meta.startedAt, tag: snap.meta.tag } };
     expect(summarizeReport(old).alerts).toEqual([]);
     expect(summarizeReport(old).missing).toBe(0);
+    // 컴퓨터 이름을 찍기 전 회차 — 지어내지 않는다
+    expect(summarizeReport(old).collector).toBeNull();
   });
 });
 

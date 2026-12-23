@@ -93,7 +93,7 @@ export default async function AdminStockReportPage({ searchParams }: PageProps<'
         <StatCard
           label={isLatest ? '최근 수집' : '이 회차 수집'}
           value={formatElapsed(current.generated_at)}
-          note={formatAbDateTime(current.generated_at)}
+          note={`${formatAbDateTime(current.generated_at)}${current.summary.collector ? ` · ${current.summary.collector}` : ''}`}
           alert={isLatest && stalled}
         />
         <StatCard
@@ -125,6 +125,8 @@ export default async function AdminStockReportPage({ searchParams }: PageProps<'
               )}
             >
               {formatAbDateTime(r.generated_at)}
+              {/* 두 컴퓨터가 번갈아 올린다 — 어느 쪽 회차인지 (2026-12-21) */}
+              {r.summary.collector && <span className="ml-1.5 font-bold">{r.summary.collector}</span>}
             </Link>
           ))}
         </nav>

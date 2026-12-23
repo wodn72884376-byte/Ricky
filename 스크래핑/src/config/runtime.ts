@@ -1,5 +1,6 @@
 /** 실행 설정. 환경변수 > 기본값. */
 import 'dotenv/config';
+import { hostname } from 'node:os';
 
 const int = (v: string | undefined, fallback: number) => {
   const n = Number(v);
@@ -69,3 +70,13 @@ export const runtime = {
   userAgent:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 } as const;
+
+/**
+ * 이 수집을 돌린 컴퓨터 이름 — 재고 리포트에 찍는다 (2026-12-21, 운영자 요청).
+ * 두 컴퓨터(메인PC·노트북)가 브랜드를 나눠 수집하고 회차마다 각자 리포트를 올리므로,
+ * 리포트만 보고 어느 쪽 회차인지 알아야 한다. `.env` 의 COLLECTOR_NAME 이 우선이고,
+ * 없으면 시스템 호스트 이름(Docker 안에서는 컨테이너 id 라 알아보기 어렵다 — .env 에 꼭 적을 것).
+ */
+export function collectorName(): string {
+  return process.env.COLLECTOR_NAME?.trim() || hostname();
+}
