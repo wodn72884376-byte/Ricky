@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { BUSINESS } from '@/lib/business';
 import { BRAND_COLUMNS, brandShort } from '@/lib/nav';
 import { Container } from './container';
+import { RickyWordmark } from '@/components/ui/ricky-logo';
 
 /**
  * 글로벌 푸터 (docs/IA.md §2).
@@ -64,7 +65,9 @@ export function SiteFooter() {
         */}
         <div className="flex flex-col gap-12 lg:flex-row lg:gap-16">
           <div className="flex flex-col gap-3 lg:w-[38%] lg:shrink-0">
-            <p className="text-nav font-extrabold tracking-tight text-paper">RICKY</p>
+            <div className="text-paper">
+              <RickyWordmark className="h-[18px] w-auto" />
+            </div>
             {/* 사업자 정보는 src/lib/business.ts 한 곳에서 고친다 */}
             <p className="text-meta leading-relaxed text-paper/70">
               상호 {BUSINESS.name}({BUSINESS.nameKo}) · 대표 {BUSINESS.owner}

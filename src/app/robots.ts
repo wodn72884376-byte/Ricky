@@ -17,7 +17,9 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: [
         '/admin',        // 운영 대시보드
+        '/api',          // 내부 API 엔드포인트
         '/dev',          // 컴포넌트 프리뷰 — 더미 데이터가 있다
+        '/account',      // 회원 전용 마이페이지·주문·위시리스트
         '/cart',         // 개인 상태
         '/checkout',
         '/orders',       // 주문번호가 URL에 있다

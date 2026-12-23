@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     entry('/', 1, 'daily'),
+    entry('/ja', 0.8, 'weekly'),
     entry('/shop', 0.9, 'daily'),
     entry('/best', 0.8, 'daily'),
 

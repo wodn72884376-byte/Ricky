@@ -7,6 +7,7 @@ import { useCondensedHeader } from '@/lib/use-condensed-header';
 import { createPortal } from 'react-dom';
 import { Container } from './container';
 import { Bag, ChevronDown, Search } from '@/components/ui/icons';
+import { RickyWordmark } from '@/components/ui/ricky-logo';
 import { AccountMenu } from './account-menu';
 import { MegaMenu, type GenderMenus } from './mega-menu';
 import { SearchBar } from './search-bar';
@@ -161,8 +162,8 @@ export function SiteHeader({ menus }: {
       {/* 축약 — 로고가 좌측으로 이동하고 두 행이 그 옆에 붙는다. 유틸리티는 아이콘만 남는다. */}
       {condensed ? (
         <Container className="hidden h-[106px] items-center gap-10 lg:flex">
-          <Link href="/" className="flex min-h-11 shrink-0 items-center text-nav font-extrabold tracking-tight text-ink">
-            RICKY
+          <Link href="/" className="flex min-h-11 shrink-0 items-center text-ink">
+            <RickyWordmark className="h-[18px] w-auto" />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
             <MegaMenu activeKey={activeKey(pathname)} menus={menus} condensed />
@@ -174,8 +175,8 @@ export function SiteHeader({ menus }: {
         <>
           {/* 1행 — 워드마크(좌) + 유틸리티(우) */}
           <Container className="hidden h-20 items-center justify-between gap-4 pt-6 lg:flex">
-            <Link href="/" className="flex min-h-11 items-center text-subhead font-extrabold tracking-tight text-ink">
-              RICKY
+            <Link href="/" className="flex min-h-11 items-center text-ink">
+              <RickyWordmark className="h-[21px] w-auto" />
             </Link>
             <Utilities />
           </Container>
@@ -209,8 +210,8 @@ export function SiteHeader({ menus }: {
             <span className="h-px bg-ink" />
           </span>
         </button>
-        <Link href="/" className="flex min-h-11 items-center text-nav font-extrabold tracking-tight text-ink">
-          RICKY
+        <Link href="/" className="flex min-h-11 items-center text-ink">
+          <RickyWordmark className="h-[18px] w-auto" />
         </Link>
         <Utilities compact />
       </Container>

@@ -7,6 +7,7 @@ import {
   Box, Chart, Chat, ChevronRight, Gear, Grid, Layers,
   PanelLeft, Radar, Receipt, Tag,
 } from '@/components/ui/icons';
+import { RickyMark, RickyWordmark } from '@/components/ui/ricky-logo';
 import { isOpen, isOpenOnServer, subscribe, toggle } from '@/lib/sidebar-store';
 import { cn } from '@/lib/utils/cn';
 
@@ -80,9 +81,15 @@ export function AdminSidebar() {
       )}
     >
       <div className={cn('flex h-14 shrink-0 items-center border-b border-outline', open ? 'px-4' : 'justify-center')}>
-        <Link href="/admin" className="flex min-h-11 items-center gap-2 text-nav font-extrabold tracking-tight text-ink">
-          RICKY
-          {open && <span className="text-meta font-normal text-muted-text">운영</span>}
+        <Link href="/admin" className="flex min-h-11 items-center gap-2 text-ink">
+          {open ? (
+            <>
+              <RickyWordmark className="h-[17px] w-auto" />
+              <span className="text-meta font-normal text-muted-text">운영</span>
+            </>
+          ) : (
+            <RickyMark className="size-7" />
+          )}
         </Link>
       </div>
 

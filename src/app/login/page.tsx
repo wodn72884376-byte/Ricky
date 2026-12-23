@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { LoginForm } from './login-form';
 import { ChevronRight } from '@/components/ui/icons';
+import { RickyWordmark } from '@/components/ui/ricky-logo';
 
 /**
  * 로그인 · 회원가입.
@@ -54,10 +55,10 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
         <div className="w-full max-w-[400px]">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-1.5 text-cta font-bold text-ink"
+            className="inline-flex min-h-11 items-center gap-2 text-ink"
           >
             <ChevronRight className="rotate-180" />
-            RICKY
+            <RickyWordmark className="h-[15px] w-auto" />
           </Link>
 
           <h1 className="mt-8 text-headline font-bold">{signup ? '회원가입' : '로그인'}</h1>

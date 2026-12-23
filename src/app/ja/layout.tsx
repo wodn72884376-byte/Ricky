@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BUSINESS } from '@/lib/business';
 import { Container } from '@/components/layout/container';
 import { LanguageSwitch } from '@/components/layout/language-switch';
+import { RickyWordmark } from '@/components/ui/ricky-logo';
 import '../fonts-jp.css';
 
 /**
@@ -31,8 +32,8 @@ export default function JapaneseLayout({ children }: { children: ReactNode }) {
     >
       <header className="border-b border-outline">
         <Container className="flex h-16 items-center justify-between gap-4 lg:h-20">
-          <Link href="/ja" className="flex min-h-11 items-center text-nav font-extrabold tracking-tight text-ink">
-            RICKY
+          <Link href="/ja" className="flex min-h-11 items-center text-ink">
+            <RickyWordmark className="h-[18px] w-auto" />
           </Link>
           <LanguageSwitch current="ja" />
         </Container>
