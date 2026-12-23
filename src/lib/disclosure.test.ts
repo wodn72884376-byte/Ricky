@@ -10,6 +10,7 @@ describe('제조국 나열 표기 (운영자 결정 2026-11-16)', () => {
     expect(originNoteFor('polo', null)).toContain('방글라데시');
     expect(originNoteFor('arcteryx', null)).toContain('베트남');
     expect(originNoteFor('coach', null)).toContain('캄보디아');
+    expect(originNoteFor('alo', null)).toBe('베트남·중국·캄보디아·태국·인도네시아·포르투갈·터키 (생산 시기별 상이, 실물 라벨 기준)');
     expect(originNoteFor('canada-goose', null)).toBeNull();
   });
 

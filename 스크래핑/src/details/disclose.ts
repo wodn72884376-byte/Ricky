@@ -92,7 +92,7 @@ const COMPOSITION = new RegExp(
 
 /** 관리 동사. 이게 없으면 취급주의가 아니다. */
 const CARE_WORDS =
-  /(machine wash|hand wash|wash (?:cold|warm|separately|inside out|with like)|do not (?:bleach|iron|tumble|dry ?clean|wash|wring)|dry ?clean|tumble dry|lay flat|line dry|hang (?:to )?dry|drip dry|wipe clean|spot clean|cool iron|iron (?:low|on)|wipe with|세탁|손세탁|드라이클리닝|표백|다림질|건조|그늘)/i;
+  /(machine wash|hand wash|wash (?:cold|warm|separately|inside out|with like)|do not (?:bleach|iron|tumble|dry ?clean|wash|wring)|dry ?clean|tumble dry|lay flat|line dry|hang (?:to )?dry|drip dry|wipe clean|spot clean|cool iron|iron (?:low|on)|wipe with|turn (?:the )?(?:garment|item|jacket|product) inside out|remove [a-z ]{1,30} before (?:washing|cleaning)|세탁|손세탁|드라이클리닝|표백|다림질|건조|그늘)/i;
 
 /** 상품 상세를 담는 구획 제목. 원산지는 이런 곳에서만 믿는다 — 메뉴·추천 목록이 아니다. */
 const DETAIL_HEADS =
@@ -109,7 +109,9 @@ const unglue = (s: string) =>
      * 마침표 뒤 공백도 지워진다 — 실측(폴로 여성 크루넥): `Machine washable or dry clean.Imported.Model is …`
      * 가 한 문장으로 읽혀 모델 키까지 취급주의가 됐다. `U.S.A.` 처럼 대문자 뒤 마침표는 건드리지 않는다.
      */
-    .replace(/([a-z0-9)%"”])\.([A-Z])/g, '$1. $2');
+    .replace(/([a-z0-9)%"”])\.([A-Z])/g, '$1. $2')
+    // 숫자 앞도 같다 — 실측(폴로 아동 다운): `Machine washable.650 fill power.` 가 취급주의가 됐다
+    .replace(/([a-z)])\.(\d)/g, '$1. $2');
 
 /**
  * 부위 표기(`Hem Band:` `Body:` `Lining:`) 앞에 구분자를 넣는다. 한 덩어리면 읽을 수 없다.
@@ -149,11 +151,12 @@ const splitCare = (s: string) =>
   s
     .replace(
       // `Do Not Dry Clean` 은 한 문구다 — `Not` 뒤에서는 끊지 않는다
-      /(?<![.,;]|\bNot)\s(?=(?:Do Not|Machine Wash|Hand Wash|Lay Flat|Line Dry|Hang Dry|Tumble Dry|Wash Separately|Wash With|Wipe Clean|Spot Clean|Dry Clean|Cool Iron)\b)/g,
+      /(?<![.,;]|\bNot)\s(?=(?:Do Not|Machine Wash|Hand Wash|Lay Flat|Line Dry|Hang Dry|Tumble Dry|Wash Separately|Wash With|Wash Inside Out|Turn Garment Inside Out|Wipe Clean|Spot Clean|Dry Clean|Cool Iron|Low Iron)\b)/g,
       ', ',
     )
     // 관리 문구 뒤에 붙어 온 홍보 문장은 자른다 — `… Damp Cloth This product contains recycled …`
-    .replace(/\s(?:This|These|Our|Learn|Made with|Contains)\b.*$/, '')
+    // 실측(룰루레몬 2026-12-23): `… Wash With Like Colors Fabric is derived from wood-based materials …`
+    .replace(/\s(?:This|These|Our|Learn|Made with|Contains|Fabric is|Fabric contains|\d{1,3}% of)\b.*$/, '')
     .trim();
 
 /**
@@ -266,10 +269,15 @@ export function readDisclosure(all: DocSection[]): Disclosure {
     // 수집기가 제목 없이 문장만 찾아 담은 구획 — 소재와 관리를 둘 다 품을 수 있다
     const sniffed = head === SNIFFED;
     const looksMaterial = HEADS.material.test(head) || COMPOSITION.test(body);
-    if (!material && looksMaterial) {
+    if (looksMaterial && (!material || !care)) {
       const parts = splitMaterialCare(body);
       if (isMaterial(parts.material)) {
-        material = COMPOSITION.test(parts.material) ? splitParts(parts.material) : parts.material;
+        if (!material) material = COMPOSITION.test(parts.material) ? splitParts(parts.material) : parts.material;
+        /*
+         * 소재를 다른 구획에서 이미 찾았어도 관리 문구는 여기서 꺼낸다 (2026-12-23).
+         * 실측(룰루레몬 Wunder Puff): 혼용률 줄은 따로 왔고 관리 문구는 `Materials & Care` 한 덩어리
+         * 안에만 있어서, 소재를 찾은 뒤 이 구획을 건너뛰자 취급주의가 비었다.
+         */
         if (!care && parts.care && CARE_WORDS.test(parts.care)) care = careOnly(parts.care);
       }
     }
@@ -301,20 +309,92 @@ export function readDisclosure(all: DocSection[]): Disclosure {
    * 상세 구획(`(상세) …`)도 여기서는 본다 — 줄바꿈이 살아 있는 쪽이 그것이다.
    * 혼용률로 시작해야 하므로 홍보 문장 속 숫자("crafted from a blend of 84% polyester …")는 안 잡힌다.
    */
-  const pieces = all.flatMap((s) =>
+  type Line = { t: string; src: number; sniffed: boolean };
+  const pieces: Line[] = all.flatMap((s, src) =>
     (s.t ?? '')
       .split(/\n+/)
       .flatMap((l) => clean(unglue(l)).split(/(?<=\.)\s+(?=[A-Z0-9])/))
-      .map((x) => x.replace(/\.$/, ''))
-      .filter((x) => LEADING_PCT.test(x)),
+      // 목록 제목이 앞에 붙어 온다 — 실측(폴로): `Details Shell: 100% cotton`
+      .map((x) => x.replace(/\.$/, '').replace(/^(?:Product Details|Details|Materials?|Fabrication|Fabric)\s+(?=[A-Z][A-Za-z ]{0,24}:)/, ''))
+      .filter((x) => LEADING_PCT.test(x))
+      .map((t) => ({ t, src, sniffed: clean(s.h) === SNIFFED })),
   );
-  const lines = [...sections.map((s) => clean(unglue(s.t ?? ''))), ...pieces].filter(
-    (t) => t.length <= SHORT_LINE && COMPOSITION.test(t) && !CARE_WORDS.test(t),
+  const whole: Line[] = all.flatMap((s, src) =>
+    (s.h ?? '').startsWith(DETAIL_HEAD) ? [] : [{ t: clean(unglue(s.t ?? '')), src, sniffed: clean(s.h) === SNIFFED }],
   );
-  const distinct = [...new Set(lines)].slice(0, 3);
-  if (distinct.length > 0 && (!material || material.length > SHORT_LINE)) {
-    const fill = (t: string) => /\bfill power\b|\b(down|feathers?)\b/i.test(t) && !/\b(nylon|polyester|polyamide|cotton|wool)\b/i.test(t);
+  const fill = (t: string) => /\bfill power\b|\b(down|feathers?)\b/i.test(t) && !/\b(nylon|polyester|polyamide|cotton|wool)\b/i.test(t);
+  // 부위 이름이 붙은 줄 — `Body: 100% Nylon` · `Shell and fill: 100% polyester`
+  const labeled = (t: string) => /^[A-Za-z][A-Za-z &/-]{0,30}:\s*\d/.test(t);
+  const candidates = [...whole, ...pieces].filter(
+    // `100% of the polyester in this product is recycled` 는 혼용률이 아니라 안내 문장이다 (룰루레몬)
+    (l) => l.t.length <= SHORT_LINE && COMPOSITION.test(l.t) && !CARE_WORDS.test(l.t) && !/^\d{1,3}% of\b/i.test(l.t),
+  );
+  /*
+   * 부위 이름도 없고 수집기가 고른 구획(SNIFFED)도 아닌 맨 혼용률 줄은 **처음 나온 구획 것만** 쓴다.
+   * 페이지 아래 추천 상품의 `Material: 100% polyester` 가 우리 상품 소재에 붙지 않게 하는 것이다.
+   * 부위가 여럿인 진짜 소재는 부위 이름이 붙어 오거나(룰루레몬·폴로) 수집기가 골라 담는다(캐나다구스).
+   */
+  const firstPlain = candidates.find((l) => !l.sniffed && !labeled(l.t) && !fill(l.t))?.src;
+  const lines = candidates
+    .filter((l) => l.sniffed || labeled(l.t) || fill(l.t) || l.src === firstPlain)
+    .map((l) => l.t);
+  /*
+   * 혼용률 줄은 **전부** 싣는다 (2026-12-23). 예전엔 처음 찾은 한 줄에서 멈추거나 세 줄까지만 썼다 —
+   * 실측: 캐나다구스 Junction 은 충전재 줄만(겉감 `100% Recycled polyamide` 누락), 룰루레몬
+   * Wunder Puff 는 부위 8개 중 `Pocket Lining` 한 줄만 남았다. 고시의 소재는 부위별 전부다.
+   * 같은 부위가 글자만 달리 두 번 오면(공백·대소문자) 하나로 친다.
+   */
+  const keyOf = (t: string) => t.toLowerCase().replace(/[^a-z0-9%]/g, '');
+  const seenLine = new Set<string>();
+  const unique = lines.filter((t) => {
+    const k = keyOf(t);
+    if (seenLine.has(k)) return false;
+    seenLine.add(k);
+    return true;
+  });
+  // 한 줄과 그 줄을 쪼갠 조각이 함께 오면(폴로: 문장 전체 + 부위별 조각) 긴 줄만 남긴다
+  const distinct = unique
+    .filter((t) => !unique.some((o) => o !== t && keyOf(o).length > keyOf(t).length && keyOf(o).includes(keyOf(t))))
+    .slice(0, 12);
+  if (distinct.length > 0 && (!material || material.length > SHORT_LINE || distinct.length > 1)) {
     material = [...distinct.filter((t) => !fill(t)), ...distinct.filter(fill).map((t) => `충전재: ${t}`)].join(' / ');
+  }
+
+  /*
+   * 관리 문구가 한 줄에 하나씩 오는 사이트(룰루레몬·캐나다구스)는 줄을 **모두** 모은다 (2026-12-23).
+   * 실측: 룰루레몬 Track Jacket 은 세탁 표시 5개 중 `Machine Wash Cold` 하나만 남았다.
+   * 수집기가 문장만 찾아 담은 구획(SNIFFED) 중 혼용률이 없고 짧은 것만 본다 — 홍보 문단은 길다.
+   */
+  const careLines = sections
+    .filter((s) => clean(s.h) === SNIFFED)
+    .map((s) => clean(unglue(s.t ?? '')))
+    .filter((t) => t.length <= SHORT_LINE && CARE_WORDS.test(t) && !COMPOSITION.test(t))
+    .map((t) => careOnly(t))
+    .filter((t): t is string => !!t);
+  if (careLines.length > 1) {
+    const joined = [...new Set(careLines)].join(', ');
+    if (joined.length <= 300 && (!care || joined.length > care.length)) care = joined;
+  }
+
+  /*
+   * 상세 목록 속 관리 문장 (2026-12-23). 폴로는 `Machine washable. Imported.` 가 상품 상세 목록
+   * 안에만 있다 — 상세 구획은 위에서 통째로 뺐기 때문에 취급주의가 비었다(36개).
+   * 목록을 문장으로 쪼개 **관리 동사로 시작하는 짧은 문장**만 쓴다. 소개 문장 속 낱말은 안 잡힌다.
+   */
+  if (!care) {
+    const CARE_START = new RegExp(`^(?:${CARE_WORDS.source})`, 'i');
+    const found: string[] = [];
+    for (const s of all.filter((x) => (x.h ?? '').startsWith(DETAIL_HEAD))) {
+      for (const line of (s.t ?? '').split(/\n+/)) {
+        // `Machine washable.650 fill power.` — 마침표 뒤 숫자에서도 끊는다 (폴로 아동 다운)
+        for (const sentence of clean(unglue(line)).split(/(?<=\.)\s*(?=[A-Z0-9])/)) {
+          const t = sentence.trim();
+          if (t.length <= 80 && CARE_START.test(t)) found.push(t.replace(/\.$/, ''));
+        }
+      }
+      if (found.length) break;
+    }
+    if (found.length) care = [...new Set(found)].join(', ');
   }
 
   /*
@@ -339,6 +419,23 @@ export function readDisclosure(all: DocSection[]): Disclosure {
   }
 
   const country = originText ? clean(ORIGIN_RE.exec(originText)?.[1] ?? '').replace(TIDY, '') : null;
+
+  /*
+   * 같은 문장이 두 번 오면 하나만 둔다 (2026-12-23). 실측(폴로 Hooded Barn Jacket): 상세 목록에
+   * `Machine washable.` 줄이 두 번 있어 `Machine washable. Machine washable.` 이 됐다.
+   */
+  if (care) {
+    const seen = new Set<string>();
+    care = care
+      .split(/(?<=\.)\s+/)
+      .filter((x) => {
+        const k = x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+        if (!k || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      })
+      .join(' ');
+  }
 
   return {
     material,

@@ -80,6 +80,9 @@ const PASSIVE_FLUSH_THRESHOLD = 50;
 /** 사이트가 봇 차단 페이지(Access Denied)를 돌려줬다. 리포트 '수집 실패' 표에 실린다. */
 const DENIED_REASON = '사이트가 접속을 막았다 (Access Denied)';
 const DEAD_RUN = '회차가 중단됐다 (탭이 닫혔거나 확장이 재시작됨)';
+/** 페이지는 열렸는데 상품 JSON-LD 가 없다. 가져오기는 이걸 못 읽으므로 '성공' 으로 치면 안 된다. */
+// '차단' 이라는 말을 넣지 않는다 — 가져오기(import.ts failedItem)가 그 말로 사이트 차단을 가른다.
+const NO_PRODUCT_REASON = '상품 데이터 없이 열렸다 (페이지가 덜 떴거나 오류 화면)';
 
 /** 확장이 자동 회차·robots 확인용으로 직접 연 탭 ID. 패시브 수집이 이 탭을 건드리지 않게 가른다. */
 const ownTabIds = new Set();
@@ -678,6 +681,15 @@ async function runOnce(reason) {
         deniedHosts.add(host);
         log('접속 차단 — 이번 회차는 더 열지 않는다', host);
       }
+      /*
+       * 열리긴 했는데 상품 JSON-LD 가 없다 (실측 2026-12-22 룰루레몬 Wunder Train: 제목도 비어 있었다).
+       * 가져오기는 JSON-LD 로만 재고를 읽으니 이건 못 읽은 것이다. 성공으로 치면 직접 열기 목록에서
+       * 빠지고 아무도 모른 채 재고 확인이 멈춘다 — 실패로 올린다. 사이트 차단으로 보지는 않는다
+       * (그 회차에서 그 사이트를 계속 연다).
+       */
+      // 404 화면은 빼 둔다 — 가져오기가 제목을 보고 '페이지 없음' 으로 단종 처리한다 (직접 열 일이 아니다).
+      const notFound = /\b404\b[^|]*not found|not found[^|]*\b404\b|page not found/i.test(got.title || '');
+      if (!got.error && !notFound && !hasProductJsonld(got.jsonld)) got.error = NO_PRODUCT_REASON;
       if (got.error === AUTH_WALL_REASON) walls[t.url] = Date.now() + AUTH_COOLDOWN_MS;
       else if (!got.error) delete walls[t.url];
       await saveWalls(walls);

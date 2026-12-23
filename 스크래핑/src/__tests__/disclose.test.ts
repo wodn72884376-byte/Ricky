@@ -403,3 +403,76 @@ describe('지역만 적힌 원산지 (캐나다구스 MADE IN EUROPE, 2026-11-16
     expect(d.region).toBeNull();
   });
 });
+
+/*
+ * 실제 캡처에서 옮긴 세 사례 (2026-12-23). 부위가 여럿인 소재와 항목이 여럿인 취급을
+ * 첫 줄 하나만 남기고 버리던 것을 고쳤다 — 고시 표는 전부를 적어야 한다.
+ */
+describe('부위·항목이 여럿인 소재와 취급 (2026-12-23)', () => {
+  it('캐나다구스: 겉감과 충전재를 둘 다, 취급은 첫 문장(뒤집어서)부터', () => {
+    const d = readDisclosure([
+      S('(혼용률·관리)', '750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers'),
+      S('(혼용률·관리)', '100% Recycled polyamide'),
+      S(
+        '(혼용률·관리)',
+        'Turn garment inside out. Machine wash cold (30°C) gentle cycle. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.',
+      ),
+      // 포장 안내의 "100% recycled paper" 는 소재가 아니다
+      S(
+        '(혼용률·관리)',
+        'Your Canada Goose order is packed in our signature black gift box, perfect for gift-giving. To ensure safe transit, your order is protected by an outer reusable corrugate delivery box made from 100% recycled paper.',
+      ),
+    ]);
+    expect(d.material).toBe('100% Recycled polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers');
+    expect(d.care).toBe(
+      'Turn garment inside out. Machine wash cold (30°C) gentle cycle. Do not bleach. Tumble dry low. Do not iron. Do not dry clean.',
+    );
+  });
+
+  it('룰루레몬: 붙어 버린 Materials & Care 에서 부위 전부와 세탁 항목 전부', () => {
+    const d = readDisclosure([
+      S('(혼용률·관리)', 'Body: 100% Nylon'),
+      S('(혼용률·관리)', 'Lining: 52% Polyester (recycled), 48% Elastomultiester'),
+      S('(혼용률·관리)', 'Hem Band: 78% Polyamide, 22% Elastane'),
+      S('(혼용률·관리)', 'Machine Wash Cold Gentle'),
+      S(
+        'Materials & Care',
+        'Body: 100% NylonLining: 52% Polyester (recycled), 48% ElastomultiesterHem Band: 78% Polyamide, 22% Elastane Machine Wash Cold GentleDo Not BleachLay Flat To DryDo Not IronDo Not Dry CleanWash Separately',
+      ),
+    ]);
+    expect(d.material).toBe(
+      'Body: 100% Nylon / Lining: 52% Polyester (recycled), 48% Elastomultiester / Hem Band: 78% Polyamide, 22% Elastane',
+    );
+    expect(d.care).toBe(
+      'Machine Wash Cold Gentle, Do Not Bleach, Lay Flat To Dry, Do Not Iron, Do Not Dry Clean, Wash Separately',
+    );
+  });
+
+  it('폴로: 취급이 상세 목록 한 줄에만 있어도 읽는다', () => {
+    const d = readDisclosure([
+      S('(혼용률·관리)', 'Shell and fill: 100% polyester. Lining: 100% nylon. Collar and cuffs: 100% cotton.'),
+      S(
+        '(상세) Details',
+        'Double vent with snapped closures. Fully lined and filled.\nShell and fill: 100% polyester. Lining: 100% nylon. Collar and cuffs: 100% cotton.\nMachine washable. Imported.\nStyle Number: 625555',
+      ),
+    ]);
+    expect(d.material).toBe('Shell and fill: 100% polyester. Lining: 100% nylon. Collar and cuffs: 100% cotton.');
+    expect(d.care).toBe('Machine washable');
+    expect(d.origin).toBeNull(); // "Imported." 는 원산지가 아니다
+  });
+
+  it('"100% of the …" 홍보 문장은 소재가 아니다', () => {
+    const d = readDisclosure([
+      S('(혼용률·관리)', '100% Polyester'),
+      S('(혼용률·관리)', '100% of the polyester in this product is recycled.'),
+    ]);
+    expect(d.material).toBe('100% Polyester');
+  });
+});
+
+describe('취급 문장 중복 (2026-12-23)', () => {
+  it('같은 문장이 두 번 와도 한 번만 적는다', () => {
+    const d = readDisclosure([S('(혼용률·관리)', '100% cotton.'), S('(혼용률·관리)', 'Machine washable. Machine washable.')]);
+    expect(d.care).toBe('Machine washable.');
+  });
+});

@@ -917,6 +917,14 @@ describe('사이트별 한도 — 룰루레몬을 연달아 열지 않는다 (20
     expect(out.map((t) => t.url)).toEqual([lulu(1), cg(1), lulu(2), cg(2), lulu(3)].map((t) => t.url));
   });
 
+  it('상품 JSON-LD 없이 열린 페이지는 실패로 올리되 404 화면은 빼 둔다 (2026-12-22)', () => {
+    expect(BACKGROUND_SOURCE).toContain('if (!got.error && !notFound && !hasProductJsonld(got.jsonld)) got.error = NO_PRODUCT_REASON;');
+    // 가져오기가 '차단' 이라는 말로 사이트 차단을 가른다 — 이 사유에 들어가면 안 된다
+    const reason = /const NO_PRODUCT_REASON = '([^']+)'/.exec(BACKGROUND_SOURCE)?.[1] ?? '';
+    expect(reason).not.toBe('');
+    expect(/막았다|access denied|차단/i.test(reason)).toBe(false);
+  });
+
   it('룰루레몬 한도가 배경 스크립트에 실제로 걸려 있다', () => {
     expect(BACKGROUND_SOURCE).toMatch(/'shop\.lululemon\.com': \{ maxPerRun: 10, minGapMs: 45000 \}/);
     expect(BACKGROUND_SOURCE).toContain('interleaveByHost(capped, hostOf)');
