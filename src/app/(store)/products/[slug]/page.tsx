@@ -17,6 +17,7 @@ import { aloFabricOf, aloShowsFit } from '@/lib/alo-guide';
 import { Disclosure } from '@/components/store/disclosure';
 import { ProductOptions } from './product-options';
 import { loadWishedKeys } from './wished';
+import { productMetadata } from '@/lib/seo';
 import { allProducts, byBrand, findProduct, hasVariantPricing, priceOf, shippingKrwOf, toCardProps } from '@/lib/catalog';
 import { brandHref, type Gender } from '@/lib/nav';
 import { formatKrw } from '@/lib/money';
@@ -52,7 +53,8 @@ export async function generateMetadata({ params }: PageProps<'/products/[slug]'>
   const { slug } = await params;
   const p = findProduct(slug);
   // 없는 상품이면 페이지가 notFound() 를 부르지만 메타데이터는 그 전에 만들어진다
-  return { title: p ? p.name : '상품을 찾을 수 없습니다' };
+  // 검색·공유용 제목·설명·대표 주소·공유 사진 (src/lib/seo.ts)
+  return p ? productMetadata(p, undefined) : { title: '상품을 찾을 수 없습니다' };
 }
 
 export default async function ProductPage({ params, searchParams }: PageProps<'/products/[slug]'>) {

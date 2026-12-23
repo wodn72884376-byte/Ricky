@@ -7,6 +7,7 @@ import { LinkedFilterBar } from '@/components/store/linked-filter-bar';
 import { EmptyResult, EmptyState } from '@/components/ui/states';
 import { ButtonLink } from '@/components/ui/button';
 import { brandLogo } from '@/lib/brand-logos';
+import { brandMetadata } from '@/lib/seo';
 import { BRAND_COLUMNS, GENDER_LABEL, parseGender } from '@/lib/nav';
 import { stockIndex } from '@/lib/stock-visibility.server';
 import { withStock } from '@/lib/stock-visibility';
@@ -30,7 +31,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/brands/[slug]'>) {
   const { slug } = await params;
   const brand = BRAND_COLUMNS.find((b) => b.slug === slug);
-  return { title: brand ? brand.label : '브랜드를 찾을 수 없습니다' };
+  return brand ? brandMetadata(brand.slug, brand.label) : { title: '브랜드를 찾을 수 없습니다' };
 }
 
 function sortProducts<T extends { priceKrw: number; compareAtKrw?: number; arrivedAt: string }>(
