@@ -31,6 +31,16 @@ type Candidate = {
 };
 type Product = { id: string; slug: string; name: string; gender: string; brands: { slug: string } | null };
 
+type EnrichedCandidate = {
+  c: Candidate;
+  brand: string;
+  product: Product | undefined;
+  same: boolean;
+  ours: number[];
+  url: string | null;
+  canAdd: boolean;
+};
+
 /**
  * 재고 수집이 공식몰에서 본, 카탈로그에 없는 색상 (20261222000034).
  *
@@ -38,7 +48,12 @@ type Product = { id: string; slug: string; name: string; gender: string; brands:
  * 등록 대기열에 들어가고, 그 뒤는 공식몰 URL 등록과 같다(사진 → 카탈로그 → DB 임시저장 옵션).
  * 정가가 기존 색상과 다르면 같은 상품에 넣지 않는다 — 별도 카탈로그로 등록한다.
  */
-export default async function ColourCandidatesPage() {
+export default async function ColourCandidatesPage({
+  searchParams,
+}: PageProps<'/admin/products/colours'>) {
+  const sp = await searchParams;
+  const view = sp.view === 'all' ? 'all' : 'addable';
+
   const header = (
     <AdminHeader
       title="새 색상 후보"
@@ -82,14 +97,33 @@ export default async function ColourCandidatesPage() {
   const open = all.filter((c) => c.status === 'new');
   const done = all.filter((c) => c.status !== 'new').sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 40);
 
-  // 브랜드 → 상품 → 후보
-  const byBrand = new Map<string, Map<string, Candidate[]>>();
-  for (const c of open) {
-    const brand = products.get(c.product_id)?.brands?.slug ?? '?';
-    const m = byBrand.get(brand) ?? byBrand.set(brand, new Map()).get(brand)!;
-    m.set(c.product_id, [...(m.get(c.product_id) ?? []), c]);
+  const enriched: EnrichedCandidate[] = open.map((c) => {
+    const product = products.get(c.product_id);
+    const brand = product?.brands?.slug ?? '?';
+    const { same, basis: ours } = listPriceMatches(variantsOf.get(c.product_id) ?? [], c.list_cad_cents);
+    const url = product?.brands ? colourIntakeUrl(product.brands.slug, c.url, c.colour) : null;
+    return { c, brand, product, same, ours, url, canAdd: Boolean(url && same) };
+  });
+
+  const addableCount = enriched.filter((e) => e.canAdd).length;
+  const visible = view === 'addable' ? enriched.filter((e) => e.canAdd) : enriched;
+
+  // 브랜드 → 상품 → 후보 (추가 가능한 브랜드·상품·색상을 위로 올린다)
+  const byBrand = new Map<string, Map<string, EnrichedCandidate[]>>();
+  for (const item of visible) {
+    const m = byBrand.get(item.brand) ?? byBrand.set(item.brand, new Map()).get(item.brand)!;
+    m.set(item.c.product_id, [...(m.get(item.c.product_id) ?? []), item]);
   }
-  const brands = [...byBrand.entries()].sort((a, b) => countOf(b[1]) - countOf(a[1]));
+  const brands = [...byBrand.entries()]
+    .map(([brand, byProduct]) => {
+      const sortedProducts = [...byProduct.entries()]
+        .map(([pid, list]) => [pid, [...list].sort((a, b) => Number(b.canAdd) - Number(a.canAdd))] as const)
+        .sort((a, b) => addableOf(b[1]) - addableOf(a[1]));
+      const total = sortedProducts.reduce((n, [, l]) => n + l.length, 0);
+      const addable = sortedProducts.reduce((n, [, l]) => n + addableOf(l), 0);
+      return { brand, products: sortedProducts, total, addable };
+    })
+    .sort((a, b) => b.addable - a.addable || b.total - a.total);
 
   return (
     <>
@@ -99,54 +133,90 @@ export default async function ColourCandidatesPage() {
         공식몰 페이지를 열어 색상 폴더로 더해 주십시오. 무시한 색상은 다시 보여도 후보로 올라오지 않습니다.
       </p>
 
-      {open.length === 0 && <p className="mt-8 text-body text-ink">새 색상 후보가 없습니다.</p>}
+      {/* 기본으로 바로 추가 가능한 색상만 보여 준다 — 전체 후보를 보고 싶을 때만 전환 */}
+      <nav aria-label="후보 보기 필터" className="mt-6 flex flex-wrap items-center gap-2">
+        <Link
+          href="/admin/products/colours"
+          aria-current={view === 'addable' ? 'page' : undefined}
+          className={
+            view === 'addable'
+              ? 'inline-flex h-11 items-center rounded-ghost bg-ink px-4 text-meta font-bold text-paper'
+              : 'inline-flex h-11 items-center rounded-ghost border border-outline bg-paper px-4 text-meta font-bold text-ink hover:border-ink'
+          }
+        >
+          추가 가능 ({addableCount})
+        </Link>
+        <Link
+          href="/admin/products/colours?view=all"
+          aria-current={view === 'all' ? 'page' : undefined}
+          className={
+            view === 'all'
+              ? 'inline-flex h-11 items-center rounded-ghost bg-ink px-4 text-meta font-bold text-paper'
+              : 'inline-flex h-11 items-center rounded-ghost border border-outline bg-paper px-4 text-meta font-bold text-ink hover:border-ink'
+          }
+        >
+          전체 ({enriched.length})
+        </Link>
+      </nav>
 
-      {brands.map(([brand, byProduct]) => (
-        <details key={brand} className="mt-8 border-t border-outline pt-4" open={brand === 'polo'}>
+      {enriched.length === 0 ? (
+        <p className="mt-8 text-body text-ink">새 색상 후보가 없습니다.</p>
+      ) : visible.length === 0 ? (
+        <p className="mt-8 text-body text-muted-text">
+          지금 바로 추가할 수 있는 색상이 없습니다.{' '}
+          <Link href="/admin/products/colours?view=all" className="font-bold text-ink underline underline-offset-4">
+            전체 후보 {enriched.length}개 보기
+          </Link>
+        </p>
+      ) : null}
+
+      {brands.map(({ brand, products: brandProducts, total, addable }) => (
+        <details key={brand} className="mt-8 border-t border-outline pt-4" open={view === 'addable' || addable > 0}>
           <summary className="cursor-pointer text-editorial font-bold text-ink">
-            {BRAND_LABEL[brand as IntakeBrand] ?? brand} <span className="text-body font-normal text-muted-text">· 상품 {byProduct.size}개 · 색상 {countOf(byProduct)}개</span>
+            {BRAND_LABEL[brand as IntakeBrand] ?? brand}{' '}
+            <span className="text-body font-normal text-muted-text">
+              · 상품 {brandProducts.length}개 ·{' '}
+              {view === 'addable'
+                ? `추가 가능 ${addable}개`
+                : `색상 ${total}개${addable > 0 ? ` · 추가 가능 ${addable}개` : ''}`}
+            </span>
           </summary>
           <AdminTable head={<><Th>상품</Th><Th>색상</Th><Th>사이즈 · 재고</Th><Th numeric>공식몰 정가</Th><Th numeric>우리 원가 기준</Th><Th>마지막으로 봄</Th><Th /></>}>
-            {[...byProduct.entries()].flatMap(([pid, list]) => {
-              const p = products.get(pid);
-              return list.map((c, i) => {
-                const { same, basis: ours } = listPriceMatches(variantsOf.get(pid) ?? [], c.list_cad_cents);
-                const url = p?.brands ? colourIntakeUrl(p.brands.slug, c.url, c.colour) : null;
-                return (
-                  <tr key={c.id} className="border-b border-outline align-top">
-                    <Td className="max-w-[280px]">
-                      {i === 0 && p ? <Link href={`/admin/products/${p.id}/edit`} className="font-bold text-ink underline underline-offset-4">{p.name}</Link> : null}
-                    </Td>
-                    <Td className="font-bold">
-                      <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">{c.colour}</a>
-                    </Td>
-                    <Td className="text-meta">{c.sizes.join(' · ')}<div className="text-muted-text">재고 있음 {c.in_stock}개</div></Td>
-                    <Td numeric>
-                      {c.list_cad_cents != null ? formatCad(c.list_cad_cents) : '—'}
-                      {c.on_sale && c.cad_cents != null && <div className="text-meta font-normal text-muted-text">세일 {formatCad(c.cad_cents)}</div>}
-                    </Td>
-                    <Td numeric className={same ? '' : 'text-sale'}>{ours.length ? ours.map((x) => formatCad(x)).join(' / ') : '—'}</Td>
-                    <Td className="whitespace-nowrap text-muted-text">{formatElapsed(c.last_seen_at)}</Td>
-                    <Td className="whitespace-nowrap">
-                      <div className="flex gap-2">
-                        {url && same ? (
-                          <form action={requestColour}>
-                            <input type="hidden" name="id" value={c.id} />
-                            <button type="submit" className="h-9 rounded-ghost border border-outline px-3 text-meta font-bold text-ink hover:border-ink">추가</button>
-                          </form>
-                        ) : (
-                          <span className="self-center text-meta text-muted-text">{!same ? (ours.length ? '정가가 달라 별도 상품' : '비교할 정가 없음') : '폴더로 추가'}</span>
-                        )}
-                        <form action={ignoreColour}>
+            {brandProducts.flatMap(([, list]) =>
+              list.map(({ c, product: p, same, ours, canAdd }, i) => (
+                <tr key={c.id} className="border-b border-outline align-top">
+                  <Td className="max-w-[280px]">
+                    {i === 0 && p ? <Link href={`/admin/products/${p.id}/edit`} className="font-bold text-ink underline underline-offset-4">{p.name}</Link> : null}
+                  </Td>
+                  <Td className="font-bold">
+                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4">{c.colour}</a>
+                  </Td>
+                  <Td className="text-meta">{c.sizes.join(' · ')}<div className="text-muted-text">재고 있음 {c.in_stock}개</div></Td>
+                  <Td numeric>
+                    {c.list_cad_cents != null ? formatCad(c.list_cad_cents) : '—'}
+                    {c.on_sale && c.cad_cents != null && <div className="text-meta font-normal text-muted-text">세일 {formatCad(c.cad_cents)}</div>}
+                  </Td>
+                  <Td numeric className={same ? '' : 'text-sale'}>{ours.length ? ours.map((x) => formatCad(x)).join(' / ') : '—'}</Td>
+                  <Td className="whitespace-nowrap text-muted-text">{formatElapsed(c.last_seen_at)}</Td>
+                  <Td className="whitespace-nowrap">
+                    <div className="flex gap-2">
+                      {canAdd ? (
+                        <form action={requestColour}>
                           <input type="hidden" name="id" value={c.id} />
-                          <button type="submit" className="h-9 rounded-ghost border border-outline px-3 text-meta text-ink hover:border-ink">무시</button>
+                          <button type="submit" className="h-9 rounded-ghost border border-ink px-3 text-meta font-bold text-ink hover:bg-ink hover:text-paper">추가</button>
                         </form>
-                      </div>
-                    </Td>
-                  </tr>
-                );
-              });
-            })}
+                      ) : (
+                        <span className="self-center text-meta text-muted-text">{!same ? (ours.length ? '정가가 달라 별도 상품' : '비교할 정가 없음') : '폴더로 추가'}</span>
+                      )}
+                      <form action={ignoreColour}>
+                        <input type="hidden" name="id" value={c.id} />
+                        <button type="submit" className="h-9 rounded-ghost border border-outline px-3 text-meta text-muted-text hover:border-ink hover:text-ink">무시</button>
+                      </form>
+                    </div>
+                  </Td>
+                </tr>
+              )),
+            )}
           </AdminTable>
         </details>
       ))}
@@ -185,8 +255,8 @@ function seenSince(): string {
 
 const STATUS_KO: Record<string, string> = { requested: '대기열에 넣음', ignored: '무시함', added: '카탈로그에 생김' };
 
-function countOf(m: Map<string, Candidate[]>): number {
+function addableOf(list: readonly EnrichedCandidate[]): number {
   let n = 0;
-  for (const l of m.values()) n += l.length;
+  for (const item of list) if (item.canAdd) n++;
   return n;
 }
