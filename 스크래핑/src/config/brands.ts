@@ -56,6 +56,12 @@ export type SiteConfig = {
   automation?: 'auto' | 'bookmarklet' | 'manual';
 
   /**
+   * 재고는 서버가 읽지만 **소재·취급 칸은 브라우저에서 그려진 뒤에야 생기는** 브랜드 (2026-12-23 알로).
+   * 고시가 빈 상품만 확장 대상에 넣어 한 번 연다. 재고 경로는 바뀌지 않는다.
+   */
+  detailsViaBrowser?: boolean;
+
+  /**
    * 스토어 플랫폼. 어댑터를 고르는 데 쓴다.
    *
    * `'shopify'` 면 상품마다 `<URL>.js` 가 열려 있어 색상·사이즈·재고를 원본 그대로
@@ -629,6 +635,11 @@ export const BRANDS: Record<BrandKey, BrandConfig> = {
        */
       transport: 'http',
       platform: 'shopify',
+      /*
+       * FABRICATION(혼용률·세탁)은 페이지가 그려진 뒤 채워진다 — 서버 HTML 에도 `.js` 에도 없다
+       * (2026-12-23 실측, Accolade 3종). 고시가 빈 상품만 확장이 한 번 열어 읽는다.
+       */
+      detailsViaBrowser: true,
       sitemapUrls: ['https://www.aloyoga.com/sitemap.xml'],
       isProductUrl: (u) => /\/en-ca\/products\//.test(u),
       followSitemap: (u) => /products/i.test(u) && !/\/(?:en-(?!ca)|fr|de|es|ja|ko|zh)[a-z-]*\//i.test(u),

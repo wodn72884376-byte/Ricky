@@ -707,6 +707,7 @@ export async function importCaptures(
   // URL 을 정규화해 묶는다 — 색상 선택이 해시·쿼리로 붙어 같은 상품이 갈라지지 않게.
   const byProduct = new Map<string, ProductStock[]>();
   let skipped = 0;
+  let detailsOnly = 0;
   let batchFiles = 0;
   /** 캡처에 실린 카탈로그 지문들. 지금 카탈로그와 다르면 북마클릿이 낡았다. */
   const seenFps = new Set<string>();
@@ -745,6 +746,15 @@ export async function importCaptures(
       }
 
       for (const stock of captureToStocks(capture)) {
+        /*
+         * 고시만 읽으러 확장이 연 페이지(알로, 2026-12-23). 재고는 서버가 Shopify `.js` 로 읽는다 —
+         * 이 브랜드의 JSON-LD 는 색상·사이즈 축이 없어 재고로 옮기면 틀린 줄이 생긴다.
+         * 고시는 collect.ts 가 같은 파일을 따로 읽으므로 여기서 버려도 잃지 않는다.
+         */
+        if (BRANDS[stock.brand]?.ca.detailsViaBrowser) {
+          detailsOnly += 1;
+          continue;
+        }
         const key = canonicalUrl(stock.productUrl);
         const list = byProduct.get(key) ?? [];
         list.push(stock);
@@ -792,7 +802,8 @@ export async function importCaptures(
   log.info(
     `수집 파일 ${files.length}건${batchFiles ? ` (목록수집 ${batchFiles}건)` : ''} → 상품 ${byProduct.size}건` +
       (multi ? ` · ${multi}건은 여러 캡처를 병합` : '') +
-      (skipped ? ` · 형식 불일치 ${skipped}건 무시` : ''),
+      (skipped ? ` · 형식 불일치 ${skipped}건 무시` : '') +
+      (detailsOnly ? ` · 고시만 읽은 페이지 ${detailsOnly}건(재고는 서버 수집)` : ''),
   );
 
   return [...byProduct.values()].map((parts) =>

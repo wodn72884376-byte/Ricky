@@ -348,6 +348,8 @@ function oldestFirst(list, lastRead) {
  */
 const HOST_LIMITS = {
   'shop.lululemon.com': { maxPerRun: 10, minGapMs: 45000 },
+  // 알로는 고시를 채울 상품만 한 번씩 연다 (2026-12-23). 재고는 서버가 읽으므로 서두를 이유가 없다.
+  'www.aloyoga.com': { maxPerRun: 5, minGapMs: 20000 },
 };
 
 function hostOf(url) {

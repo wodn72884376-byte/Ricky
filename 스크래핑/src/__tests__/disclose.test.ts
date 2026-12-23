@@ -476,3 +476,49 @@ describe('취급 문장 중복 (2026-12-23)', () => {
     expect(d.care).toBe('Machine washable.');
   });
 });
+
+describe('룰루레몬 다운·UV 표기 섞인 관리 목록 (2026-12-23)', () => {
+  it('세탁 항목 9개 목록과 "100% of our down" 안내 문장이 붙어 와도 전부 읽는다', () => {
+    const d = readDisclosure([
+      S('(혼용률·관리)', 'Body: 100% Polyester (recycled)'),
+      S(
+        'Materials & Care',
+        'Body: 100% Polyester (recycled)Filling: 80% White Goose Down, 20% White Goose FeatherLining: 100% Polyester Machine Wash ColdDo Not BleachTumble Dry LowDo Not IronDo Not Dry CleanContains Non-Textile Parts of Animal OriginTumble Dry Low With Clean Tennis BallsWash Inside Out With Zipper Fully ClosedWash With Like Colors 100% of our down is certified to the Responsible Down Standard (RDS) by IDFL (TE-00036202)',
+      ),
+    ]);
+    expect(d.care).toBe(
+      'Machine Wash Cold, Do Not Bleach, Tumble Dry Low, Do Not Iron, Do Not Dry Clean, Tumble Dry Low With Clean Tennis Balls, Wash Inside Out With Zipper Fully Closed, Wash With Like Colors',
+    );
+  });
+
+  it('UV 인증 표기는 관리 항목이 아니다', () => {
+    const d = readDisclosure([
+      S(
+        'Materials & Care',
+        'Body: 80% Polyester (recycled), 20% ElastanePockets: 100% Polyester (recycled) Machine Wash ColdDo Not BleachTumble Dry LowDo Not IronDo Not Dry CleanEurope - UV ProtectionWash With Like Colors 100% of the polyester in this product is recycled (excluding trims)',
+      ),
+    ]);
+    expect(d.care).toBe('Machine Wash Cold, Do Not Bleach, Tumble Dry Low, Do Not Iron, Do Not Dry Clean, Wash With Like Colors');
+  });
+});
+
+describe('알로 FABRICATION 목록이 한 덩어리로 올 때 (2026-12-23)', () => {
+  it('앞의 원단 설명은 떼고 혼용률과 세탁만 남긴다', () => {
+    const d = readDisclosure([
+      S(
+        '(혼용률·관리)',
+        'French terry that’s smooth on outside and fleecy on the inside 65% Cotton, 35% Polyester Machine wash separately on cold, gentle cycle. Tumble dry low, gentle cycle.',
+      ),
+    ]);
+    expect(d.material).toBe('65% Cotton, 35% Polyester');
+    expect(d.care).toBe('Machine wash separately on cold, gentle cycle. Tumble dry low, gentle cycle.');
+  });
+
+  it('숫자로 시작하는 충전재 줄은 설명으로 보지 않는다', () => {
+    const d = readDisclosure([
+      S('(혼용률·관리)', '750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers'),
+      S('(혼용률·관리)', '100% Recycled polyamide'),
+    ]);
+    expect(d.material).toBe('100% Recycled polyamide / 충전재: 750 Fill Power Responsibly Sourced Down, 90% Down, 10% Feathers');
+  });
+});

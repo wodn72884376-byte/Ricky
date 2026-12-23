@@ -223,6 +223,27 @@ async function computeTargets(
   }
 
   /*
+   * 재고는 서버가 읽지만 고시 칸은 브라우저에서만 보이는 브랜드(알로). 고시가 빈 상품의
+   * 대표 페이지 하나만 넣는다 (2026-12-23). 확장이 이미 한 번 읽어 소재를 얻은 상품은 빼서,
+   * 공식몰에 세탁 문구가 정말 없는 상품을 회차마다 다시 열지 않는다.
+   */
+  const alreadyRead = await readFile(
+    join(fileURLToPath(runtime.paths.app), 'scripts', 'product-disclosure.json'),
+    'utf8',
+  )
+    .then((t) => JSON.parse(t) as Record<string, { material?: string | null }>)
+    .catch(() => ({}) as Record<string, { material?: string | null }>);
+  // 원산지는 보지 않는다 — 알로는 제조국을 브랜드 단위 나열로 적어 origin_country 가 늘 비어 있다 (규칙 5)
+  const noFabric = new Set(catalogProducts().filter((p) => !p.material || !p.care).map((p) => p.slug));
+  const listed = new Set(targets.map((t) => t.slug));
+  for (const t of all) {
+    if (!BRANDS[t.brand].ca.detailsViaBrowser || listed.has(t.slug) || !t.urls[0]) continue;
+    if (!noFabric.has(t.slug) || alreadyRead[t.slug]?.material) continue;
+    targets.push({ slug: t.slug, url: t.urls[0], brand: t.brand, name: t.name, needsDetails: true as const });
+    listed.add(t.slug);
+  }
+
+  /*
    * 아직 등록하지 않은 상품. 재고와 함께 **이미지 주소도 한 번** 걷는다.
    * 카탈로그에 없으므로 slug 가 없고, 받아 온 뒤 사람이 폴더를 확인해 등록한다.
    */

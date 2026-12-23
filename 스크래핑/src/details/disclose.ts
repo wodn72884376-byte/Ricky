@@ -149,6 +149,14 @@ function splitParts(s: string): string {
 /** 관리 문구를 하나씩 끊는다. `Machine Wash Cold Gentle Do Not Bleach` → `…, Do Not Bleach` */
 const splitCare = (s: string) =>
   s
+    /*
+     * `Contains Non-Textile Parts of Animal Origin` 은 라벨 표기 문구이지 세탁 지시가 아니고,
+     * 아래 홍보 문장 자르기(`Contains …`)가 여기서 끊어 뒤의 세탁 항목 넷을 버렸다
+     * (2026-12-23 룰루레몬 Wunder Puff). 먼저 걷어 낸다.
+     */
+    .replace(/\s*Contains Non-Textile Parts of Animal Origin\b\.?/gi, ' ')
+    // 같은 목록에 섞인 인증 표기 (룰루레몬 Mist Over: `Do Not Dry CleanEurope - UV Protection`)
+    .replace(/\s*Europe\s*-\s*UV Protection\b/gi, ' ')
     .replace(
       // `Do Not Dry Clean` 은 한 문구다 — `Not` 뒤에서는 끊지 않는다
       /(?<![.,;]|\bNot)\s(?=(?:Do Not|Machine Wash|Hand Wash|Lay Flat|Line Dry|Hang Dry|Tumble Dry|Wash Separately|Wash With|Wash Inside Out|Turn Garment Inside Out|Wipe Clean|Spot Clean|Dry Clean|Cool Iron|Low Iron)\b)/g,
@@ -157,6 +165,8 @@ const splitCare = (s: string) =>
     // 관리 문구 뒤에 붙어 온 홍보 문장은 자른다 — `… Damp Cloth This product contains recycled …`
     // 실측(룰루레몬 2026-12-23): `… Wash With Like Colors Fabric is derived from wood-based materials …`
     .replace(/\s(?:This|These|Our|Learn|Made with|Contains|Fabric is|Fabric contains|\d{1,3}% of)\b.*$/, '')
+    .replace(/\s+,/g, ',')
+    .replace(/,\s*,/g, ',')
     .trim();
 
 /**
@@ -166,7 +176,11 @@ const splitCare = (s: string) =>
  */
 function splitMaterialCare(body: string): { material: string; care: string | null } {
   let lastPct = -1;
-  for (const m of body.matchAll(/\d{1,3}(?:\.\d)?\s?%/g)) lastPct = m.index ?? lastPct;
+  /*
+   * `100% of our down is certified …` 는 혼용률이 아니라 안내 문장이다 (2026-12-23 룰루레몬 Wunder Puff).
+   * 이걸 마지막 혼용률로 치면 관리 문구를 그 **뒤**에서 찾다가 놓친다.
+   */
+  for (const m of body.matchAll(/\d{1,3}(?:\.\d)?\s?%(?!\s+of\b)/g)) lastPct = m.index ?? lastPct;
   const from = lastPct >= 0 ? lastPct : 0;
   const rest = body.slice(from);
   const c = CARE_WORDS.exec(rest);
@@ -201,7 +215,14 @@ function careOnly(body: string): string | null {
     return [...x.matchAll(CARE_PHRASE)].map((m) => m[0]).join(', ');
   });
   const out = splitCare(parts.filter(Boolean).join(' ').trim());
-  return out && out.length <= 200 ? out : null;
+  if (!out) return null;
+  /*
+   * 짧은 항목을 쉼표로 이은 목록은 길어도 지시문이다 (2026-12-23). 룰루레몬 다운은 세탁 항목이
+   * 9개라 200자를 넘어 통째로 버려졌다. 항목 하나하나가 짧을 때만 300자까지 받는다.
+   */
+  const list = out.split(/,\s*/);
+  const shortItems = list.length > 1 && list.every((x) => x.length <= 60);
+  return out.length <= (shortItems ? 300 : 200) ? out : null;
 }
 
 /** 소개 문장 속에서 꺼낼 관리 문구. `… this parka is machine washable for easy care.` → `machine washable` */
@@ -419,6 +440,24 @@ export function readDisclosure(all: DocSection[]): Disclosure {
   }
 
   const country = originText ? clean(ORIGIN_RE.exec(originText)?.[1] ?? '').replace(TIDY, '') : null;
+
+  /*
+   * 소재 앞에 붙은 설명 문장은 뗀다 (2026-12-23 알로 FABRICATION 목록이 한 덩어리로 왔다):
+   * `French terry that's smooth on outside and fleecy on the inside 65% Cotton, 35% Polyester`
+   * → `65% Cotton, 35% Polyester`. 숫자로 시작하는 줄(`750 Fill Power …`)과 부위 이름이 붙은 줄
+   * (`Shell: …`)은 설명이 아니므로 그대로 둔다.
+   */
+  if (material) {
+    material = material
+      .split(' / ')
+      .map((part) => {
+        const m = /^([A-Za-z][^:%\d]*?)\s+(\d{1,3}\s?%.*)$/.exec(part);
+        // 원단 이름(`Recycled Organic Arctic Tech®`)은 남긴다 — 문장처럼 길고 이음말이 든 것만 설명이다
+        const prose = m && m[1]!.trim().split(/\s+/).length >= 6 && /\b(?:that|which|and|the|with|for|on)\b/i.test(m[1]!);
+        return prose ? m![2]! : part;
+      })
+      .join(' / ');
+  }
 
   /*
    * 같은 문장이 두 번 오면 하나만 둔다 (2026-12-23). 실측(폴로 Hooded Barn Jacket): 상세 목록에
