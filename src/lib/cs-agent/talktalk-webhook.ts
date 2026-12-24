@@ -14,6 +14,8 @@ import { loadLiveProductContext, type LiveContextLoader } from './web-chat';
  *
  * - 별도 홈서버 데몬 없이 Next.js 웹사이트 배포 하나만으로 24시간 동작합니다.
  * - `open`(스마트스토어 상품 유입) · `send`(고객 메시지 응답) · `echo`(대표님 직접 답장 시 6시간 봇 정지) 지원.
+ * - 규격: https://github.com/navertalk/chatbot-api (README · handover_v1). `echo` 는 봇이 보낸
+ *   메시지에도 오므로 사람 답장과 구분한다(`isHumanEcho`). 네이버 읽기 제한은 5초다.
  * - `SUPABASE_SERVICE_ROLE_KEY`가 있으면 `cs_sessions`와 `cs_naver_product_map`을 DB에 영속화하고,
  *   없으면 인메모리 맵으로 폴백합니다.
  * - `NAVER_TALKTALK_SEND_TOKEN`이 없으면 실제 외부 발송 대신 드라이런 모드로 응답을 반환합니다.
@@ -22,10 +24,19 @@ import { loadLiveProductContext, type LiveContextLoader } from './web-chat';
 export type TalkTalkWebhookPayload = {
   event?: string;
   user?: string;
-  textContent?: { text?: string };
+  /** `echo` 일 때 원래 이벤트 이름 (send · action …) */
+  echoedEvent?: string;
+  /** 핸드오버로 상담원이 대화를 맡고 있으면 true — 봇은 답하지 않는다 */
+  standby?: boolean;
+  textContent?: { text?: string; inputType?: string };
   options?: {
     inflow?: string;
-    product?: { no?: string | number };
+    referer?: string;
+    from?: string;
+    product?: { no?: string | number; url?: string; mobileUrl?: string };
+    /** 핸드오버를 켰을 때만 온다. 1 = 상담원, 그 밖의 값 = 챗봇 */
+    sourceId?: number;
+    managerNickname?: string;
   };
 };
 
@@ -40,7 +51,39 @@ export type TalkTalkWebhookOutcome = {
 
 type StoredTalkTalkSession = SessionState & {
   recentHistory?: ChatHistoryTurn[];
+  /** 봇이 최근 보낸 말풍선. 되돌아온 echo 가 봇 것인지 가리는 데 쓴다 */
+  recentBotTexts?: string[];
 };
+
+const KEEP_BOT_TEXTS = 12;
+const echoKey = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * echo 가 상담원의 답장인가. 네이버는 봇이 보낸 메시지에도 echo 를 보낸다 —
+ * 구분하지 않으면 봇이 한 번 답하고 스스로 6시간 멈춘다.
+ */
+export function isHumanEcho(payload: TalkTalkWebhookPayload, recentBotTexts: readonly string[]): boolean {
+  // 입력 중 표시(action) 같은 것은 답장이 아니다
+  if (payload.echoedEvent && payload.echoedEvent !== 'send') return false;
+  const sourceId = payload.options?.sourceId;
+  if (sourceId !== undefined) return sourceId === 1;
+  if (payload.options?.managerNickname) return true;
+  const text = payload.textContent?.text;
+  return !(text && recentBotTexts.includes(echoKey(text)));
+}
+
+/**
+ * 유입 상품번호. `open` 은 `referer`(상품 페이지)나 `from` 에, 상품 문의 메시지(`inputType: product`)는
+ * `options.product.url` 의 `p=` 에 담겨 온다.
+ */
+export function inflowProductNo(options: TalkTalkWebhookPayload['options']): string | undefined {
+  if (options?.product?.no) return String(options.product.no);
+  for (const url of [options?.product?.url, options?.product?.mobileUrl, options?.referer]) {
+    const m = url?.match(/\/products\/(\d+)/) ?? url?.match(/[?&]p=(\d+)/);
+    if (m?.[1]) return m[1];
+  }
+  return options?.from && /^\d+$/.test(options.from) ? options.from : undefined;
+}
 
 const BOT_PAUSE_DURATION_MS = 6 * 60 * 60 * 1000;
 const memorySessions = new Map<string, StoredTalkTalkSession>();
@@ -122,6 +165,7 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
       turnCount?: number;
       rememberedMetrics?: ParsedBodyMetrics;
       recentHistory?: ChatHistoryTurn[];
+      recentBotTexts?: string[];
     };
 
     return {
@@ -139,6 +183,7 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
       botPausedUntilMs: data.bot_paused_until ? Date.parse(data.bot_paused_until) : undefined,
       pauseReason: data.pause_reason ?? undefined,
       recentHistory: Array.isArray(ctx.recentHistory) ? ctx.recentHistory.slice(-6) : [],
+      recentBotTexts: Array.isArray(ctx.recentBotTexts) ? ctx.recentBotTexts : [],
     };
   } catch {
     return memorySessions.get(userId);
@@ -156,6 +201,7 @@ async function saveTalkTalkSession(state: StoredTalkTalkSession): Promise<void> 
       turnCount: state.turnCount,
       rememberedMetrics: state.rememberedMetrics as unknown as Json,
       recentHistory: (state.recentHistory ?? []).slice(-6) as unknown as Json,
+      recentBotTexts: (state.recentBotTexts ?? []).slice(-KEEP_BOT_TEXTS),
     };
 
     await db.from('cs_sessions').upsert(
@@ -191,6 +237,11 @@ async function sendTalkTalkApi(userId: string, text: string, sendToken: string):
   });
   if (!res.ok) {
     throw new Error(`Naver TalkTalk Send API error: HTTP ${res.status}`);
+  }
+  // 실패도 HTTP 200 으로 온다 (01 = 인증 키 오류). 본문을 봐야 안다
+  const body = (await res.json().catch(() => null)) as { success?: boolean; resultCode?: string } | null;
+  if (body?.success === false) {
+    throw new Error(`Naver TalkTalk Send API error: resultCode ${body.resultCode ?? 'unknown'}`);
   }
 }
 
@@ -242,23 +293,24 @@ export async function handleTalkTalkWebhook(
     rememberedMetrics: { askedSizes: [], bodyNotes: [] },
   };
 
-  // 1. open: 스마트스토어 상품 상세에서 톡톡 유입 → 상품 자동 바인딩
-  if (event === 'open') {
-    const productNo = payload.options?.product?.no ? String(payload.options.product.no) : undefined;
-    if (payload.options?.inflow === 'product' && productNo) {
-      const mapped = await resolveNaverProductMapping(productNo);
-      if (mapped) {
-        existing.currentProductSlug = mapped.slug;
-        existing.currentColorKo = mapped.colorKo;
-        await saveTalkTalkSession(existing);
-        return { ok: true, event, mode, sent: [], boundProductSlug: mapped.slug };
-      }
+  // 1. 상품 유입 → 상품 자동 바인딩. 상품 문의 메시지(product)는 고객이 쓴 글과 함께 오므로 답하지 않는다
+  if (event === 'open' || (event === 'send' && payload.textContent?.inputType === 'product')) {
+    const productNo = inflowProductNo(payload.options);
+    const mapped = productNo ? await resolveNaverProductMapping(productNo) : undefined;
+    if (mapped) {
+      existing.currentProductSlug = mapped.slug;
+      existing.currentColorKo = mapped.colorKo;
+      await saveTalkTalkSession(existing);
+      return { ok: true, event, mode, sent: [], boundProductSlug: mapped.slug };
     }
     return { ok: true, event, mode, sent: [] };
   }
 
   // 2. echo: 대표님이 톡톡 파트너센터에서 직접 답장 → 즉시 6시간 봇 자동 정지
   if (event === 'echo') {
+    if (!isHumanEcho(payload, existing.recentBotTexts ?? [])) {
+      return { ok: true, event, mode, skipped: 'own_echo', sent: [] };
+    }
     existing.botPausedUntilMs = Date.now() + BOT_PAUSE_DURATION_MS;
     existing.pauseReason = '톡톡 파트너센터 상담원 직접 개입(echo)';
     await saveTalkTalkSession(existing);
@@ -270,6 +322,10 @@ export async function handleTalkTalkWebhook(
     return { ok: true, event, mode, skipped: 'unsupported_event', sent: [] };
   }
 
+  if (payload.standby) {
+    return { ok: true, event, mode, skipped: 'standby', sent: [] };
+  }
+
   if (existing.botPausedUntilMs && Date.now() < existing.botPausedUntilMs) {
     return { ok: true, event, mode, skipped: 'bot_paused', sent: [] };
   }
@@ -277,6 +333,17 @@ export async function handleTalkTalkWebhook(
   const text = payload.textContent?.text?.trim() ?? '';
   if (!text) {
     return { ok: true, event, mode, skipped: 'empty_text', sent: [] };
+  }
+
+  // 스티커에는 답할 말이 없고, 안심번호 요청은 본문이 고객 전화번호라 봇에 넘기지 않는다
+  const inputType = payload.textContent?.inputType;
+  if (inputType === 'sticker') {
+    return { ok: true, event, mode, skipped: 'sticker', sent: [] };
+  }
+  if (inputType === 'vphone') {
+    const msg = `[스마일리키 상담원 확인] 안심번호 상담 요청\n채널: 네이버 톡톡 / 고객: ${userId}\n번호는 톡톡 파트너센터에서 확인해 주십시오.`;
+    await (options.onAlert ?? notifyOperatorTelegram)(msg);
+    return { ok: true, event, mode, skipped: 'vphone', sent: [] };
   }
 
   const stockBySlug = new Map<string, StockStatus[]>();
@@ -345,7 +412,7 @@ export async function handleTalkTalkWebhook(
       usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
     },
     {
-      timeoutMs: 5000,
+      timeoutMs: 3000, // 네이버가 5초까지만 기다린다. 넘으면 규칙 기반 답으로 보낸다
       ...options.gemini,
     },
   );
@@ -359,7 +426,12 @@ export async function handleTalkTalkWebhook(
       { role: 'user' as const, text: sanitizedUserMsg },
       { role: 'assistant' as const, text: result.fullText.slice(0, 350) },
     ].slice(-6);
-    await saveTalkTalkSession({ ...updated, recentHistory: nextHistory });
+    // 보내기 전에 저장한다 — echo 가 이 요청이 끝나기 전에 돌아온다
+    const recentBotTexts = [
+      ...(existing.recentBotTexts ?? []),
+      ...result.bubbles.map((b) => echoKey(b.text)),
+    ].slice(-KEEP_BOT_TEXTS);
+    await saveTalkTalkSession({ ...updated, recentHistory: nextHistory, recentBotTexts });
   }
 
   if (result.action === 'paused_skip') {

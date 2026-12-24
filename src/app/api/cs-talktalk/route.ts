@@ -40,14 +40,12 @@ export async function POST(req: Request) {
   }
 
   try {
-    const outcome = await handleTalkTalkWebhook(body, { usdKrwRate: (await loadCustomsRate()).rate });
-    return NextResponse.json(outcome, {
-      status: 200,
-      headers: { 'cache-control': 'no-store' },
-    });
+    await handleTalkTalkWebhook(body, { usdKrwRate: (await loadCustomsRate()).rate });
+    // 본문을 비운다. 네이버는 응답 JSON 을 고객에게 보낼 답장으로 읽는다 — 답은 보내기 API 로 이미 보냈다
+    return new Response(null, { status: 200, headers: { 'cache-control': 'no-store' } });
   } catch (err) {
     console.error('[api/cs-talktalk] webhook error:', err instanceof Error ? err.message : 'unknown');
-    // 네이버 톡톡은 5xx 시 반복 재시도를 보내므로 장애 로그만 남기고 200으로 흡수할지 여부는 이벤트 성격에 따름
+    // 200 이 아니면 네이버 쪽 기록에 실패로 남는다
     return NextResponse.json(
       { ok: false, error: 'Internal error' },
       { status: 500, headers: { 'cache-control': 'no-store' } },

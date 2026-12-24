@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { allProducts } from '@/lib/catalog';
 import { DEFAULT_KAKAO_BOT_ID, handleKakaoSkill, isAllowedKakaoBot, type KakaoOutput } from './kakao-webhook';
 import { validateOutbound } from './policy-guard';
-import { handleTalkTalkWebhook } from './talktalk-webhook';
+import { handleTalkTalkWebhook, inflowProductNo } from './talktalk-webhook';
 import {
   handleWebChatRequest,
   mapStoreVariantsToStock,
@@ -224,8 +224,21 @@ describe('talktalk-webhook — Next.js 서버리스 /api/cs-talktalk 웹훅', ()
     expect(sentMessages.join(' ')).toContain(primaryColorKo);
     expect(validateOutbound(sentMessages.join(' ')).ok).toBe(true);
 
+    // 봇이 보낸 말풍선이 echo 로 되돌아와도 멈추지 않는다
+    for (const text of sentMessages) {
+      const own = await handleTalkTalkWebhook({ event: 'echo', echoedEvent: 'send', user: userId, textContent: { text } });
+      expect(own.skipped).toBe('own_echo');
+    }
+    const typing = await handleTalkTalkWebhook({ event: 'echo', echoedEvent: 'action', user: userId });
+    expect(typing.skipped).toBe('own_echo');
+
     // 파트너센터에서 대표님이 직접 답장(echo) → 6시간 봇 자동 정지
-    const echo = await handleTalkTalkWebhook({ event: 'echo', user: userId });
+    const echo = await handleTalkTalkWebhook({
+      event: 'echo',
+      echoedEvent: 'send',
+      user: userId,
+      textContent: { text: '안녕하세요, 직접 확인해 드리겠습니다.' },
+    });
     expect(echo.skipped).toBe('human_takeover');
 
     // 이후 고객 메시지는 봇이 끼어들지 않고 침묵
@@ -241,6 +254,43 @@ describe('talktalk-webhook — Next.js 서버리스 /api/cs-talktalk 웹훅', ()
     );
     expect(afterEcho.skipped).toBe('bot_paused');
     expect(afterEcho.sent).toHaveLength(0);
+  });
+
+  it('유입 상품번호를 네이버가 실제로 보내는 자리에서 읽는다', () => {
+    expect(inflowProductNo({ inflow: 'button', referer: 'https://smartstore.naver.com/ricky/products/309672359?x=1' })).toBe('309672359');
+    expect(inflowProductNo({ product: { url: 'http://smartstore.naver.com/inflow/outlink/product?p=309672359&tr=tsf' } })).toBe('309672359');
+    expect(inflowProductNo({ inflow: 'button', referer: 'https://rickyca.com/', from: '100001' })).toBe('100001');
+    expect(inflowProductNo({ inflow: 'list', referer: 'https://talk.naver.com/' })).toBeUndefined();
+  });
+
+  it('상담원이 맡은 대화·스티커·안심번호·상품 문의 알림에는 답하지 않는다', async () => {
+    const user = `tt-skip-${Date.now()}`;
+    const alerts: string[] = [];
+    const opts = { sendToken: '', bubbleGapMs: 0, onAlert: (t: string) => void alerts.push(t) };
+    const send = (extra: object, textContent: object) =>
+      handleTalkTalkWebhook({ event: 'send', user, textContent, ...extra }, opts);
+
+    expect((await send({ standby: true }, { text: '배송 언제 오나요?' })).skipped).toBe('standby');
+    expect((await send({}, { text: '(하트)', inputType: 'sticker' })).skipped).toBe('sticker');
+    expect((await send({}, { text: '050712345678,2026-12-31', inputType: 'vphone' })).skipped).toBe('vphone');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).not.toContain('0507');
+    expect((await send({ options: { product: { url: 'http://x/?p=1' } } }, { text: '이 상품을 문의합니다.', inputType: 'product' })).sent).toEqual([]);
+  });
+
+  it('발송 실패가 HTTP 200 으로 와도 실패로 본다', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = async () => Response.json({ success: false, resultCode: '01' });
+    try {
+      await expect(
+        handleTalkTalkWebhook(
+          { event: 'send', user: `tt-fail-${Date.now()}`, textContent: { text: '배송은 얼마나 걸리나요?' } },
+          { sendToken: 'x', bubbleGapMs: 0, loadProductContext: async () => liveStockContext },
+        ),
+      ).rejects.toThrow('resultCode 01');
+    } finally {
+      globalThis.fetch = original;
+    }
   });
 
   it('NAVER_TALKTALK_SEND_TOKEN 미설정 시 dry_run 모드로 안전하게 동작한다', async () => {
