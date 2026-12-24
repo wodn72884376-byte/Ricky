@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <AdminSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminTopBar email={user.email} />
-        <main className="flex-1 px-6 py-8">{children}</main>
+        <main className="flex-1 px-4 py-8 md:px-6">{children}</main>
       </div>
     </div>
   );

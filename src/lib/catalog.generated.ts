@@ -2,7 +2,7 @@
  * ⚠️ 생성 파일 — 직접 수정하지 말 것. `npm run catalog:import`로 재생성한다.
  *
  * 원본: 아크테릭스/(+가격표 비교.xlsx) · 코치/ · 폴로/ · 룰루레몬/
- * 생성: 2026-12-23
+ * 생성: 2026-12-24
  *
  * 아직 채워야 하는 값:
  *   - originCountry: 실물 라벨 또는 그 상품의 공식몰 표기(규칙 5). 없으면 null. 브랜드 국적으로 추정 금지.
@@ -6905,7 +6905,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Lt Renegade Renegade",
-        "colorKo": "Lt / 레니게이드",
+        "colorKo": "라이트 레니게이드",
         "sku": "X000008516-LT-RENEGADE-RENEGADE",
         "cardImage": "/images/products/arcteryx-kyanite-jacket-women-lt-renegade-renegade-card.webp",
         "detailImages": [
@@ -10003,7 +10003,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Antique Cream",
-        "colorKo": "Antique 크림",
+        "colorKo": "앤티크 크림",
         "sku": "100108719-ANTIQUE-CREAM",
         "cardImage": "/images/products/polo-cable-knit-cotton-cardigan-kids-baby-antique-cream-card.webp",
         "detailImages": [
@@ -10182,7 +10182,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Cruise Olive",
-        "colorKo": "Cruise 올리브",
+        "colorKo": "크루즈 올리브",
         "sku": "652498-CRUISE-OLIVE",
         "cardImage": "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-baby-cruise-olive-card.webp",
         "detailImages": [
@@ -10416,14 +10416,14 @@ export const CATALOG: CatalogProduct[] = [
       "3M",
       "6M",
       "9M",
+      "12M",
       "18M",
-      "24M",
-      "12M"
+      "24M"
     ],
     "variants": [
       {
         "color": "Nevis",
-        "colorKo": "Nevis",
+        "colorKo": "네비스",
         "sku": "399277-NEVIS",
         "cardImage": "/images/products/polo-polo-bear-cotton-sweater-kids-baby-nevis-card.webp",
         "detailImages": [
@@ -10481,7 +10481,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Antique Cream",
-        "colorKo": "Antique 크림",
+        "colorKo": "앤티크 크림",
         "sku": "100108713-ANTIQUE-CREAM",
         "cardImage": "/images/products/polo-polo-bear-cotton-sweater-100108713-kids-baby-antique-cream-card.webp",
         "detailImages": [
@@ -10541,7 +10541,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Old Royal",
-        "colorKo": "Old Royal",
+        "colorKo": "올드 로열",
         "sku": "100093643-OLD-ROYAL",
         "cardImage": "/images/products/polo-polo-bear-sweater-kids-baby-old-royal-card.webp",
         "detailImages": [
@@ -10874,7 +10874,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Dusty Azure",
-        "colorKo": "더스티 Azure",
+        "colorKo": "더스티 애저",
         "sku": "616515-DUSTY-AZURE",
         "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-dusty-azure-card.webp",
         "detailImages": [
@@ -10892,7 +10892,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Old Royal",
-        "colorKo": "Old Royal",
+        "colorKo": "올드 로열",
         "sku": "616515-OLD-ROYAL",
         "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-old-royal-card.webp",
         "detailImages": [
@@ -10907,7 +10907,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Outback Green Pink",
-        "colorKo": "Outback 그린 핑크",
+        "colorKo": "아웃백 그린 핑크",
         "sku": "616515-OUTBACK-GREEN-PINK",
         "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-outback-green-pink-card.webp",
         "detailImages": [
@@ -10959,7 +10959,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Stucco Pink",
-        "colorKo": "Stucco 핑크",
+        "colorKo": "스투코 핑크",
         "sku": "616515-STUCCO-PINK",
         "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-stucco-pink-card.webp",
         "detailImages": [
@@ -10993,7 +10993,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Varsity Orange",
-        "colorKo": "Varsity 오렌지",
+        "colorKo": "바시티 오렌지",
         "sku": "616515-VARSITY-ORANGE",
         "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-varsity-orange-card.webp",
         "detailImages": [
@@ -11011,7 +11011,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Verano Green",
-        "colorKo": "Verano 그린",
+        "colorKo": "베라노 그린",
         "sku": "616515-VERANO-GREEN",
         "cardImage": "/images/products/polo-cable-knit-cotton-sweater-kids-boys-verano-green-card.webp",
         "detailImages": [
@@ -11068,7 +11068,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Antique Cream Newport Navy",
-        "colorKo": "Antique 크림 뉴포트 네이비",
+        "colorKo": "앤티크 크림 뉴포트 네이비",
         "sku": "571232-ANTIQUE-CREAM-NEWPORT-NAVY",
         "cardImage": "/images/products/polo-cable-knit-cotton-sweater-vest-kids-boys-antique-cream-newport-navy-card.webp",
         "detailImages": [
@@ -11125,7 +11125,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Cruise Olive",
-        "colorKo": "Cruise 올리브",
+        "colorKo": "크루즈 올리브",
         "sku": "652399-CRUISE-OLIVE",
         "cardImage": "/images/products/polo-cable-knit-cotton-v-neck-cardigan-kids-boys-cruise-olive-card.webp",
         "detailImages": [
@@ -11428,7 +11428,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Antique Cream Multi",
-        "colorKo": "Antique 크림 멀티",
+        "colorKo": "앤티크 크림 멀티",
         "sku": "100108636-ANTIQUE-CREAM-MULTI",
         "cardImage": "/images/products/polo-striped-cable-knit-cotton-sweater-kids-boys-antique-cream-multi-card.webp",
         "detailImages": [
@@ -11683,7 +11683,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Antique Cream",
-        "colorKo": "Antique 크림",
+        "colorKo": "앤티크 크림",
         "sku": "100108547-ANTIQUE-CREAM",
         "cardImage": "/images/products/polo-cable-cotton-sweater-skirt-kids-girls-antique-cream-card.webp",
         "detailImages": [
@@ -11801,7 +11801,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Carson Blue",
-        "colorKo": "Carson 블루",
+        "colorKo": "카슨 블루",
         "sku": "100080074-CARSON-BLUE",
         "cardImage": "/images/products/polo-cable-knit-cotton-v-neck-sweater-kids-girls-carson-blue-card.webp",
         "detailImages": [
@@ -11859,7 +11859,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Vintage Khaki",
-        "colorKo": "Vintage 카키",
+        "colorKo": "빈티지 카키",
         "sku": "100058800-VINTAGE-KHAKI",
         "cardImage": "/images/products/polo-cotton-corduroy-down-jacket-kids-girls-vintage-khaki-card.webp",
         "detailImages": [
@@ -12096,7 +12096,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Outback Green",
-        "colorKo": "Outback 그린",
+        "colorKo": "아웃백 그린",
         "sku": "658170-OUTBACK-GREEN",
         "cardImage": "/images/products/polo-mini-cable-cotton-cardigan-658170-kids-girls-outback-green-card.webp",
         "detailImages": [
@@ -12154,7 +12154,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Carson Blue",
-        "colorKo": "Carson 블루",
+        "colorKo": "카슨 블루",
         "sku": "662094-CARSON-BLUE",
         "cardImage": "/images/products/polo-mini-cable-cotton-polo-sweater-kids-girls-carson-blue-card.webp",
         "detailImages": [
@@ -12278,7 +12278,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Berkshire Tan",
-        "colorKo": "Berkshire 탄",
+        "colorKo": "버크셔 탄",
         "sku": "100099513-BERKSHIRE-TAN",
         "cardImage": "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-berkshire-tan-card.webp",
         "detailImages": [
@@ -12296,7 +12296,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Moss Agate",
-        "colorKo": "모스 Agate",
+        "colorKo": "모스 아게이트",
         "sku": "100099513-MOSS-AGATE",
         "cardImage": "/images/products/polo-polo-bear-mini-cable-cotton-cardigan-kids-girls-moss-agate-card.webp",
         "detailImages": [
@@ -23394,7 +23394,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Bone",
-        "colorKo": "Bone",
+        "colorKo": "본",
         "sku": "LULULEMON-BONE",
         "cardImage": "/images/products/lululemon-softstreme-high-rise-pant-regular-bone-card.webp",
         "detailImages": [
@@ -23453,7 +23453,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Riverstone",
-        "colorKo": "Riverstone",
+        "colorKo": "리버스톤",
         "sku": "LULULEMON-RIVERSTONE",
         "cardImage": "/images/products/lululemon-softstreme-high-rise-pant-regular-riverstone-card.webp",
         "detailImages": [
@@ -29211,7 +29211,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Lavender Frost",
-        "colorKo": "라벤더 Frost",
+        "colorKo": "라벤더 프로스트",
         "sku": "LULULEMON-LAVENDER-FROST",
         "cardImage": "/images/products/lululemon-lululemon-align-tank-top-light-support-a-b-cup-lavender-frost-card.webp",
         "detailImages": [
@@ -29283,7 +29283,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Pink Organza",
-        "colorKo": "핑크 Organza",
+        "colorKo": "핑크 오간자",
         "sku": "LULULEMON-PINK-ORGANZA",
         "cardImage": "/images/products/lululemon-lululemon-align-tank-top-light-support-a-b-cup-pink-organza-card.webp",
         "detailImages": [
@@ -30669,27 +30669,6 @@ export const CATALOG: CatalogProduct[] = [
         "priceKrw": 421800
       },
       {
-        "color": "Northstar White",
-        "colorKo": "노스스타 화이트",
-        "sku": "4554K-NORTHSTAR-WHITE",
-        "cardImage": "/images/products/canada-goose-kids-vanier-vest-northstar-white-card.webp",
-        "detailImages": [
-          "/images/products/canada-goose-kids-vanier-vest-northstar-white.webp",
-          "/images/products/canada-goose-kids-vanier-vest-northstar-white-2.webp",
-          "/images/products/canada-goose-kids-vanier-vest-northstar-white-3.webp",
-          "/images/products/canada-goose-kids-vanier-vest-northstar-white-4.webp",
-          "/images/products/canada-goose-kids-vanier-vest-northstar-white-5.webp",
-          "/images/products/canada-goose-kids-vanier-vest-northstar-white-6.webp",
-          "/images/products/canada-goose-kids-vanier-vest-northstar-white-7.webp",
-          "/images/products/canada-goose-kids-vanier-vest-northstar-white-8.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 45000,
-        "costKrw": 432000,
-        "priceKrw": 421800
-      },
-      {
         "color": "Oxford Navy",
         "colorKo": "옥스퍼드 네이비",
         "sku": "4554K-OXFORD-NAVY",
@@ -30821,22 +30800,6 @@ export const CATALOG: CatalogProduct[] = [
           "/images/products/canada-goose-youth-expedition-parka-north-star-white-6.webp",
           "/images/products/canada-goose-youth-expedition-parka-north-star-white-7.webp",
           "/images/products/canada-goose-youth-expedition-parka-north-star-white-8.webp"
-        ],
-        "officialUrl": null,
-        "smartstoreUrl": null,
-        "cadCents": 99500,
-        "costKrw": 955200,
-        "priceKrw": 1020700
-      },
-      {
-        "color": "Nrth Star Wh",
-        "colorKo": "노스 스타 화이트",
-        "sku": "4552Y-NRTH-STAR-WH",
-        "cardImage": "/images/products/canada-goose-youth-expedition-parka-nrth-star-wh-card.webp",
-        "detailImages": [
-          "/images/products/canada-goose-youth-expedition-parka-nrth-star-wh.webp",
-          "/images/products/canada-goose-youth-expedition-parka-nrth-star-wh-2.webp",
-          "/images/products/canada-goose-youth-expedition-parka-nrth-star-wh-3.webp"
         ],
         "officialUrl": null,
         "smartstoreUrl": null,
@@ -31037,27 +31000,6 @@ export const CATALOG: CatalogProduct[] = [
         "cadCents": 89500,
         "costKrw": 859200,
         "priceKrw": 910800
-      },
-      {
-        "color": "Nrth Star Wh",
-        "colorKo": "노스 스타 화이트",
-        "sku": "4557Y-NRTH-STAR-WH",
-        "cardImage": "/images/products/canada-goose-youth-logan-parka-nrth-star-wh-card.webp",
-        "detailImages": [
-          "/images/products/canada-goose-youth-logan-parka-nrth-star-wh.webp",
-          "/images/products/canada-goose-youth-logan-parka-nrth-star-wh-2.webp",
-          "/images/products/canada-goose-youth-logan-parka-nrth-star-wh-3.webp",
-          "/images/products/canada-goose-youth-logan-parka-nrth-star-wh-4.webp",
-          "/images/products/canada-goose-youth-logan-parka-nrth-star-wh-5.webp",
-          "/images/products/canada-goose-youth-logan-parka-nrth-star-wh-6.webp",
-          "/images/products/canada-goose-youth-logan-parka-nrth-star-wh-7.webp",
-          "/images/products/canada-goose-youth-logan-parka-nrth-star-wh-8.webp"
-        ],
-        "officialUrl": "https://www.canadagoose.com/en-ca/products/youth-logan-parka-4557y?variant=53275589247200",
-        "smartstoreUrl": null,
-        "cadCents": 89500,
-        "costKrw": 859200,
-        "priceKrw": 910800
       }
     ]
   },
@@ -31222,27 +31164,6 @@ export const CATALOG: CatalogProduct[] = [
         "priceKrw": 471300
       },
       {
-        "color": "Northstar White",
-        "colorKo": "노스스타 화이트",
-        "sku": "4554Y-NORTHSTAR-WHITE",
-        "cardImage": "/images/products/canada-goose-youth-vanier-vest-northstar-white-card.webp",
-        "detailImages": [
-          "/images/products/canada-goose-youth-vanier-vest-northstar-white.webp",
-          "/images/products/canada-goose-youth-vanier-vest-northstar-white-2.webp",
-          "/images/products/canada-goose-youth-vanier-vest-northstar-white-3.webp",
-          "/images/products/canada-goose-youth-vanier-vest-northstar-white-4.webp",
-          "/images/products/canada-goose-youth-vanier-vest-northstar-white-5.webp",
-          "/images/products/canada-goose-youth-vanier-vest-northstar-white-6.webp",
-          "/images/products/canada-goose-youth-vanier-vest-northstar-white-7.webp",
-          "/images/products/canada-goose-youth-vanier-vest-northstar-white-8.webp"
-        ],
-        "officialUrl": "https://www.canadagoose.com/en-ca/products/youth-vanier-vest-4554y?variant=53270394077408",
-        "smartstoreUrl": null,
-        "cadCents": 49500,
-        "costKrw": 475200,
-        "priceKrw": 471300
-      },
-      {
         "color": "Oxford Navy",
         "colorKo": "옥스퍼드 네이비",
         "sku": "4554Y-OXFORD-NAVY",
@@ -31364,7 +31285,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Light Tan Smokey Sage",
-        "colorKo": "라이트 탄 Smokey 세이지",
+        "colorKo": "라이트 탄 스모키 세이지",
         "sku": "7067M-LIGHT-TAN-SMOKEY-SAGE",
         "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-light-tan-smokey-sage-card.webp",
         "detailImages": [
@@ -31385,7 +31306,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Nori Green Moss Khaki",
-        "colorKo": "Nori 그린 모스 카키",
+        "colorKo": "노리 그린 모스 카키",
         "sku": "7067M-NORI-GREEN-MOSS-KHAKI",
         "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-nori-green-moss-khaki-card.webp",
         "detailImages": [
@@ -31400,7 +31321,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Oxford Navy Glade Green",
-        "colorKo": "옥스퍼드 네이비 Glade 그린",
+        "colorKo": "옥스퍼드 네이비 글레이드 그린",
         "sku": "7067M-OXFORD-NAVY-GLADE-GREEN",
         "cardImage": "/images/products/canada-goose-alberni-reversible-fleece-bomber-men-oxford-navy-glade-green-card.webp",
         "detailImages": [
@@ -31668,7 +31589,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Atlantic Nvy",
-        "colorKo": "Atlantic Nvy",
+        "colorKo": "애틀랜틱 네이비",
         "sku": "2282MB-ATLANTIC-NVY",
         "cardImage": "/images/products/canada-goose-crofton-enduraluxe-puffer-men-atlantic-nvy-card.webp",
         "detailImages": [
@@ -31899,7 +31820,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Atlantic Nvy",
-        "colorKo": "Atlantic Nvy",
+        "colorKo": "애틀랜틱 네이비",
         "sku": "2051M-ATLANTIC-NVY",
         "cardImage": "/images/products/canada-goose-expedition-parka-men-atlantic-nvy-card.webp",
         "detailImages": [
@@ -31942,7 +31863,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Fortune Red",
-        "colorKo": "Fortune 레드",
+        "colorKo": "포춘 레드",
         "sku": "2051M-FORTUNE-RED",
         "cardImage": "/images/products/canada-goose-expedition-parka-men-fortune-red-card.webp",
         "detailImages": [
@@ -32708,7 +32629,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Classic Disc / Atlantic Nvy",
-        "colorKo": "클래식 디스크 / Atlantic Nvy",
+        "colorKo": "클래식 디스크 / 애틀랜틱 네이비",
         "sku": "5078M-CLASSIC-DISC-ATLANTIC-NVY",
         "cardImage": "/images/products/canada-goose-lodge-hoodie-men-classic-disc-atlantic-nvy-card.webp",
         "detailImages": [
@@ -33522,27 +33443,6 @@ export const CATALOG: CatalogProduct[] = [
         "priceKrw": 1679900
       },
       {
-        "color": "Classic Disc / Atlantic Nvy",
-        "colorKo": "클래식 디스크 / Atlantic Nvy",
-        "sku": "2048M-CLASSIC-DISC-ATLANTIC-NVY",
-        "cardImage": "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-card.webp",
-        "detailImages": [
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-2.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-3.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-4.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-5.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-6.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-7.webp",
-          "/images/products/canada-goose-wyndham-parka-men-classic-disc-atlantic-nvy-8.webp"
-        ],
-        "officialUrl": "https://www.canadagoose.com/en-ca/products/wyndham-parka-2048m?variant=53270522233056",
-        "smartstoreUrl": null,
-        "cadCents": 159500,
-        "costKrw": 1531200,
-        "priceKrw": 1679900
-      },
-      {
         "color": "Classic Disc / Black",
         "colorKo": "클래식 디스크 / 블랙",
         "sku": "2048M-CLASSIC-DISC-BLACK",
@@ -33785,7 +33685,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Lucent Rose",
-        "colorKo": "Lucent 로즈",
+        "colorKo": "루센트 로즈",
         "sku": "2220LB-LUCENT-ROSE",
         "cardImage": "/images/products/canada-goose-abbott-hoodie-women-lucent-rose-card.webp",
         "detailImages": [
@@ -33801,7 +33701,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Lunar Frost",
-        "colorKo": "Lunar Frost",
+        "colorKo": "루나 프로스트",
         "sku": "2220LB-LUNAR-FROST",
         "cardImage": "/images/products/canada-goose-abbott-hoodie-women-lunar-frost-card.webp",
         "detailImages": [
@@ -34137,7 +34037,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Lunar Frost",
-        "colorKo": "Lunar Frost",
+        "colorKo": "루나 프로스트",
         "sku": "2088WT-LUNAR-FROST",
         "cardImage": "/images/products/canada-goose-chilliwack-puffer-women-lunar-frost-card.webp",
         "detailImages": [
@@ -34378,7 +34278,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Lunar Frost",
-        "colorKo": "Lunar Frost",
+        "colorKo": "루나 프로스트",
         "sku": "1723WT-LUNAR-FROST",
         "cardImage": "/images/products/canada-goose-fallon-puffer-coat-women-lunar-frost-card.webp",
         "detailImages": [
@@ -34632,7 +34532,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Tonal Disc / Burnt Vermillion",
-        "colorKo": "토널 디스크 / 번트 Vermillion",
+        "colorKo": "토널 디스크 / 번트 버밀리언",
         "sku": "2266WT-TONAL-DISC-BURNT-VERMILLION",
         "cardImage": "/images/products/canada-goose-grandview-cropped-jacket-women-tonal-disc-burnt-vermillion-card.webp",
         "detailImages": [
@@ -34950,7 +34850,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Lunar Frost",
-        "colorKo": "Lunar Frost",
+        "colorKo": "루나 프로스트",
         "sku": "3043WT-LUNAR-FROST",
         "cardImage": "/images/products/canada-goose-montgomery-coat-women-lunar-frost-card.webp",
         "detailImages": [
@@ -35110,7 +35010,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Lunar Frost",
-        "colorKo": "Lunar Frost",
+        "colorKo": "루나 프로스트",
         "sku": "3042WT-LUNAR-FROST",
         "cardImage": "/images/products/canada-goose-montgomery-jacket-women-lunar-frost-card.webp",
         "detailImages": [
@@ -35349,7 +35249,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Burnt Vermillion",
-        "colorKo": "번트 Vermillion",
+        "colorKo": "번트 버밀리언",
         "sku": "3044WT-BURNT-VERMILLION",
         "cardImage": "/images/products/canada-goose-mystique-puffer-women-burnt-vermillion-card.webp",
         "detailImages": [
@@ -35369,7 +35269,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Lunar Frost",
-        "colorKo": "Lunar Frost",
+        "colorKo": "루나 프로스트",
         "sku": "3044WT-LUNAR-FROST",
         "cardImage": "/images/products/canada-goose-mystique-puffer-women-lunar-frost-card.webp",
         "detailImages": [
@@ -35537,7 +35437,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Classic Disc / Atlantic Nvy",
-        "colorKo": "클래식 디스크 / Atlantic Nvy",
+        "colorKo": "클래식 디스크 / 애틀랜틱 네이비",
         "sku": "3802W-CLASSIC-DISC-ATLANTIC-NVY",
         "cardImage": "/images/products/canada-goose-shelburne-parka-women-classic-disc-atlantic-nvy-card.webp",
         "detailImages": [
@@ -35824,7 +35724,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Tonal Disc / Bone",
-        "colorKo": "토널 디스크 / Bone",
+        "colorKo": "토널 디스크 / 본",
         "sku": "7234WT-TONAL-DISC-BONE",
         "cardImage": "/images/products/canada-goose-soren-fleece-vest-women-tonal-disc-bone-card.webp",
         "detailImages": [
@@ -36510,7 +36410,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Anthracite",
-        "colorKo": "Anthracite",
+        "colorKo": "앤트러사이트",
         "sku": "W5766R-ANTHRACITE",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-anthracite-card.webp",
         "detailImages": [
@@ -36540,7 +36440,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Bamboo Green",
-        "colorKo": "Bamboo 그린",
+        "colorKo": "뱀부 그린",
         "sku": "W5766R-BAMBOO-GREEN",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-bamboo-green-card.webp",
         "detailImages": [
@@ -36574,7 +36474,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "California Blue",
-        "colorKo": "California 블루",
+        "colorKo": "캘리포니아 블루",
         "sku": "W5766R-CALIFORNIA-BLUE",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-california-blue-card.webp",
         "detailImages": [
@@ -36592,7 +36492,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Candy Heart Pink",
-        "colorKo": "캔디 Heart 핑크",
+        "colorKo": "캔디 하트 핑크",
         "sku": "W5766R-CANDY-HEART-PINK",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-candy-heart-pink-card.webp",
         "detailImages": [
@@ -36610,7 +36510,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Deep Gravel",
-        "colorKo": "딥 Gravel",
+        "colorKo": "딥 그래블",
         "sku": "W5766R-DEEP-GRAVEL",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-deep-gravel-card.webp",
         "detailImages": [
@@ -36628,7 +36528,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Dune Grass",
-        "colorKo": "Dune Grass",
+        "colorKo": "듄 그래스",
         "sku": "W5766R-DUNE-GRASS",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-dune-grass-card.webp",
         "detailImages": [
@@ -36646,7 +36546,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Emerald Isle",
-        "colorKo": "Emerald Isle",
+        "colorKo": "에메랄드 아일",
         "sku": "W5766R-EMERALD-ISLE",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-emerald-isle-card.webp",
         "detailImages": [
@@ -36665,7 +36565,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W5766R-ESPRESSO",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-espresso-card.webp",
         "detailImages": [
@@ -36683,7 +36583,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Gravel",
-        "colorKo": "Gravel",
+        "colorKo": "그래블",
         "sku": "W5766R-GRAVEL",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-gravel-card.webp",
         "detailImages": [
@@ -36701,7 +36601,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Light Provence Blue",
-        "colorKo": "라이트 Provence 블루",
+        "colorKo": "라이트 프로방스 블루",
         "sku": "W5766R-LIGHT-PROVENCE-BLUE",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-light-provence-blue-card.webp",
         "detailImages": [
@@ -36720,7 +36620,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W5766R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-midnight-green-card.webp",
         "detailImages": [
@@ -36737,7 +36637,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Moonshadow Blue",
-        "colorKo": "Moonshadow 블루",
+        "colorKo": "문섀도 블루",
         "sku": "W5766R-MOONSHADOW-BLUE",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-moonshadow-blue-card.webp",
         "detailImages": [
@@ -36771,7 +36671,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Paradise Pink",
-        "colorKo": "Paradise 핑크",
+        "colorKo": "파라다이스 핑크",
         "sku": "W5766R-PARADISE-PINK",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-paradise-pink-card.webp",
         "detailImages": [
@@ -36788,7 +36688,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Summer Romance Red",
-        "colorKo": "Summer Romance 레드",
+        "colorKo": "서머 로맨스 레드",
         "sku": "W5766R-SUMMER-ROMANCE-RED",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-summer-romance-red-card.webp",
         "detailImages": [
@@ -36806,7 +36706,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Sun Kissed Brown",
-        "colorKo": "Sun Kissed 브라운",
+        "colorKo": "선 키스드 브라운",
         "sku": "W5766R-SUN-KISSED-BROWN",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-sun-kissed-brown-card.webp",
         "detailImages": [
@@ -36824,7 +36724,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Vintage Pink",
-        "colorKo": "Vintage 핑크",
+        "colorKo": "빈티지 핑크",
         "sku": "W5766R-VINTAGE-PINK",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-vintage-pink-card.webp",
         "detailImages": [
@@ -36843,7 +36743,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Winter Frost",
-        "colorKo": "Winter Frost",
+        "colorKo": "윈터 프로스트",
         "sku": "W5766R-WINTER-FROST",
         "cardImage": "/images/products/alo-7-8-high-waist-airlift-legging-women-winter-frost-card.webp",
         "detailImages": [
@@ -36911,7 +36811,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Bamboo Green",
-        "colorKo": "Bamboo 그린",
+        "colorKo": "뱀부 그린",
         "sku": "W54599R-BAMBOO-GREEN",
         "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-bamboo-green-card.webp",
         "detailImages": [
@@ -36947,7 +36847,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "California Blue",
-        "colorKo": "California 블루",
+        "colorKo": "캘리포니아 블루",
         "sku": "W54599R-CALIFORNIA-BLUE",
         "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-california-blue-card.webp",
         "detailImages": [
@@ -36965,7 +36865,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W54599R-ESPRESSO",
         "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-espresso-card.webp",
         "detailImages": [
@@ -37014,7 +36914,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Rich Bordeaux",
-        "colorKo": "Rich Bordeaux",
+        "colorKo": "리치 보르도",
         "sku": "W54599R-RICH-BORDEAUX",
         "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-rich-bordeaux-card.webp",
         "detailImages": [
@@ -37033,7 +36933,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Summer Romance Red",
-        "colorKo": "Summer Romance 레드",
+        "colorKo": "서머 로맨스 레드",
         "sku": "W54599R-SUMMER-ROMANCE-RED",
         "cardImage": "/images/products/alo-alo-softsculpt-7-8-define-legging-women-summer-romance-red-card.webp",
         "detailImages": [
@@ -37121,7 +37021,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W54234R-ESPRESSO",
         "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-espresso-card.webp",
         "detailImages": [
@@ -37156,7 +37056,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Moonshadow Blue",
-        "colorKo": "Moonshadow 블루",
+        "colorKo": "문섀도 블루",
         "sku": "W54234R-MOONSHADOW-BLUE",
         "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-moonshadow-blue-card.webp",
         "detailImages": [
@@ -37193,7 +37093,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Olive Tree",
-        "colorKo": "올리브 Tree",
+        "colorKo": "올리브 트리",
         "sku": "W54234R-OLIVE-TREE",
         "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-olive-tree-card.webp",
         "detailImages": [
@@ -37211,7 +37111,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Paradise Pink",
-        "colorKo": "Paradise 핑크",
+        "colorKo": "파라다이스 핑크",
         "sku": "W54234R-PARADISE-PINK",
         "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-paradise-pink-card.webp",
         "detailImages": [
@@ -37231,7 +37131,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Summer Romance Red",
-        "colorKo": "Summer Romance 레드",
+        "colorKo": "서머 로맨스 레드",
         "sku": "W54234R-SUMMER-ROMANCE-RED",
         "cardImage": "/images/products/alo-alo-softsculpt-high-waist-legging-women-summer-romance-red-card.webp",
         "detailImages": [
@@ -37328,7 +37228,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W3967R-ESPRESSO",
         "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-espresso-card.webp",
         "detailImages": [
@@ -37363,7 +37263,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W3967R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-midnight-green-card.webp",
         "detailImages": [
@@ -37380,7 +37280,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Moonshadow Blue",
-        "colorKo": "Moonshadow 블루",
+        "colorKo": "문섀도 블루",
         "sku": "W3967R-MOONSHADOW-BLUE",
         "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-moonshadow-blue-card.webp",
         "detailImages": [
@@ -37415,7 +37315,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Sun Kissed Brown",
-        "colorKo": "Sun Kissed 브라운",
+        "colorKo": "선 키스드 브라운",
         "sku": "W3967R-SUN-KISSED-BROWN",
         "cardImage": "/images/products/alo-alo-softsculpt-precision-1-4-zip-long-sleeve-women-sun-kissed-brown-card.webp",
         "detailImages": [
@@ -37491,7 +37391,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Athletic Heather Grey",
-        "colorKo": "Athletic 헤더 그레이",
+        "colorKo": "애슬레틱 헤더 그레이",
         "sku": "U3040RG-ATHLETIC-HEATHER-GREY",
         "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-athletic-heather-grey-card.webp",
         "detailImages": [
@@ -37540,7 +37440,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Deep Gravel",
-        "colorKo": "딥 Gravel",
+        "colorKo": "딥 그래블",
         "sku": "U3040RG-DEEP-GRAVEL",
         "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-deep-gravel-card.webp",
         "detailImages": [
@@ -37558,7 +37458,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "U3040RG-ESPRESSO",
         "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-espresso-card.webp",
         "detailImages": [
@@ -37606,7 +37506,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "U3040RG-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-midnight-green-card.webp",
         "detailImages": [
@@ -37624,7 +37524,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Moonshadow Blue",
-        "colorKo": "Moonshadow 블루",
+        "colorKo": "문섀도 블루",
         "sku": "U3040RG-MOONSHADOW-BLUE",
         "cardImage": "/images/products/alo-accolade-1-4-zip-pullover-women-moonshadow-blue-card.webp",
         "detailImages": [
@@ -37731,7 +37631,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Athletic Heather Grey",
-        "colorKo": "Athletic 헤더 그레이",
+        "colorKo": "애슬레틱 헤더 그레이",
         "sku": "U3031RG-ATHLETIC-HEATHER-GREY",
         "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-athletic-heather-grey-card.webp",
         "detailImages": [
@@ -37767,7 +37667,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Dark Ruby",
-        "colorKo": "다크 Ruby",
+        "colorKo": "다크 루비",
         "sku": "U3031RG-DARK-RUBY",
         "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-dark-ruby-card.webp",
         "detailImages": [
@@ -37798,7 +37698,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "U3031RG-ESPRESSO",
         "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-espresso-card.webp",
         "detailImages": [
@@ -37816,7 +37716,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Frosted Pearl",
-        "colorKo": "Frosted 펄",
+        "colorKo": "프로스티드 펄",
         "sku": "U3031RG-FROSTED-PEARL",
         "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-frosted-pearl-card.webp",
         "detailImages": [
@@ -37834,7 +37734,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Gravel",
-        "colorKo": "Gravel",
+        "colorKo": "그래블",
         "sku": "U3031RG-GRAVEL",
         "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-gravel-card.webp",
         "detailImages": [
@@ -37853,7 +37753,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Moonshadow Blue",
-        "colorKo": "Moonshadow 블루",
+        "colorKo": "문섀도 블루",
         "sku": "U3031RG-MOONSHADOW-BLUE",
         "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-moonshadow-blue-card.webp",
         "detailImages": [
@@ -37888,7 +37788,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Paradise Pink",
-        "colorKo": "Paradise 핑크",
+        "colorKo": "파라다이스 핑크",
         "sku": "U3031RG-PARADISE-PINK",
         "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-paradise-pink-card.webp",
         "detailImages": [
@@ -37907,7 +37807,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Pink Marshmallow",
-        "colorKo": "핑크 Marshmallow",
+        "colorKo": "핑크 마시멜로",
         "sku": "U3031RG-PINK-MARSHMALLOW",
         "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-pink-marshmallow-card.webp",
         "detailImages": [
@@ -37925,7 +37825,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Sun Kissed Brown",
-        "colorKo": "Sun Kissed 브라운",
+        "colorKo": "선 키스드 브라운",
         "sku": "U3031RG-SUN-KISSED-BROWN",
         "cardImage": "/images/products/alo-accolade-crew-neck-pullover-women-sun-kissed-brown-card.webp",
         "detailImages": [
@@ -38017,7 +37917,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Athletic Heather Grey",
-        "colorKo": "Athletic 헤더 그레이",
+        "colorKo": "애슬레틱 헤더 그레이",
         "sku": "U3041RG-ATHLETIC-HEATHER-GREY",
         "cardImage": "/images/products/alo-accolade-full-zip-hoodie-women-athletic-heather-grey-card.webp",
         "detailImages": [
@@ -38066,7 +37966,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Gravel",
-        "colorKo": "Gravel",
+        "colorKo": "그래블",
         "sku": "U3041RG-GRAVEL",
         "cardImage": "/images/products/alo-accolade-full-zip-hoodie-women-gravel-card.webp",
         "detailImages": [
@@ -38176,7 +38076,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Brownstone",
-        "colorKo": "Brownstone",
+        "colorKo": "브라운스톤",
         "sku": "U5012RG-BROWNSTONE",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-brownstone-card.webp",
         "detailImages": [
@@ -38194,7 +38094,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "California Blue",
-        "colorKo": "California 블루",
+        "colorKo": "캘리포니아 블루",
         "sku": "U5012RG-CALIFORNIA-BLUE",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-california-blue-card.webp",
         "detailImages": [
@@ -38212,7 +38112,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Dark Ruby",
-        "colorKo": "다크 Ruby",
+        "colorKo": "다크 루비",
         "sku": "U5012RG-DARK-RUBY",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-dark-ruby-card.webp",
         "detailImages": [
@@ -38243,7 +38143,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Deep Gravel",
-        "colorKo": "딥 Gravel",
+        "colorKo": "딥 그래블",
         "sku": "U5012RG-DEEP-GRAVEL",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-deep-gravel-card.webp",
         "detailImages": [
@@ -38260,7 +38160,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Dune Grass",
-        "colorKo": "Dune Grass",
+        "colorKo": "듄 그래스",
         "sku": "U5012RG-DUNE-GRASS",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-dune-grass-card.webp",
         "detailImages": [
@@ -38279,7 +38179,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "U5012RG-ESPRESSO",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-espresso-card.webp",
         "detailImages": [
@@ -38298,7 +38198,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Frosted Pearl",
-        "colorKo": "Frosted 펄",
+        "colorKo": "프로스티드 펄",
         "sku": "U5012RG-FROSTED-PEARL",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-frosted-pearl-card.webp",
         "detailImages": [
@@ -38316,7 +38216,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Gravel",
-        "colorKo": "Gravel",
+        "colorKo": "그래블",
         "sku": "U5012RG-GRAVEL",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-gravel-card.webp",
         "detailImages": [
@@ -38353,7 +38253,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Light Provence Blue",
-        "colorKo": "라이트 Provence 블루",
+        "colorKo": "라이트 프로방스 블루",
         "sku": "U5012RG-LIGHT-PROVENCE-BLUE",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-light-provence-blue-card.webp",
         "detailImages": [
@@ -38372,7 +38272,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "U5012RG-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-midnight-green-card.webp",
         "detailImages": [
@@ -38390,7 +38290,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Moonshadow Blue",
-        "colorKo": "Moonshadow 블루",
+        "colorKo": "문섀도 블루",
         "sku": "U5012RG-MOONSHADOW-BLUE",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-moonshadow-blue-card.webp",
         "detailImages": [
@@ -38426,7 +38326,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Sun Kissed Brown",
-        "colorKo": "Sun Kissed 브라운",
+        "colorKo": "선 키스드 브라운",
         "sku": "U5012RG-SUN-KISSED-BROWN",
         "cardImage": "/images/products/alo-accolade-straight-leg-sweatpant-women-sun-kissed-brown-card.webp",
         "detailImages": [
@@ -38510,7 +38410,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Candy Heart Pink",
-        "colorKo": "캔디 Heart 핑크",
+        "colorKo": "캔디 하트 핑크",
         "sku": "W4529R-CANDY-HEART-PINK",
         "cardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-candy-heart-pink-card.webp",
         "detailImages": [
@@ -38528,7 +38428,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Frosted Pearl",
-        "colorKo": "Frosted 펄",
+        "colorKo": "프로스티드 펄",
         "sku": "W4529R-FROSTED-PEARL",
         "cardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-frosted-pearl-card.webp",
         "detailImages": [
@@ -38558,7 +38458,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Light Provence Blue",
-        "colorKo": "라이트 Provence 블루",
+        "colorKo": "라이트 프로방스 블루",
         "sku": "W4529R-LIGHT-PROVENCE-BLUE",
         "cardImage": "/images/products/alo-airbrush-corset-full-zip-jacket-women-light-provence-blue-card.webp",
         "detailImages": [
@@ -38694,7 +38594,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Gravel",
-        "colorKo": "Gravel",
+        "colorKo": "그래블",
         "sku": "W51154R-GRAVEL",
         "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-gravel-card.webp",
         "detailImages": [
@@ -38712,7 +38612,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Light Provence Blue",
-        "colorKo": "라이트 Provence 블루",
+        "colorKo": "라이트 프로방스 블루",
         "sku": "W51154R-LIGHT-PROVENCE-BLUE",
         "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-light-provence-blue-card.webp",
         "detailImages": [
@@ -38729,7 +38629,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W51154R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-midnight-green-card.webp",
         "detailImages": [
@@ -38767,7 +38667,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Summer Romance Red",
-        "colorKo": "Summer Romance 레드",
+        "colorKo": "서머 로맨스 레드",
         "sku": "W51154R-SUMMER-ROMANCE-RED",
         "cardImage": "/images/products/alo-airlift-high-waist-7-8-line-up-legging-women-summer-romance-red-card.webp",
         "detailImages": [
@@ -38836,7 +38736,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Anthracite",
-        "colorKo": "Anthracite",
+        "colorKo": "앤트러사이트",
         "sku": "W9679R-ANTHRACITE",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-anthracite-card.webp",
         "detailImages": [
@@ -38854,7 +38754,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Bamboo Green",
-        "colorKo": "Bamboo 그린",
+        "colorKo": "뱀부 그린",
         "sku": "W9679R-BAMBOO-GREEN",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-bamboo-green-card.webp",
         "detailImages": [
@@ -38900,7 +38800,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Candy Heart Pink",
-        "colorKo": "캔디 Heart 핑크",
+        "colorKo": "캔디 하트 핑크",
         "sku": "W9679R-CANDY-HEART-PINK",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-candy-heart-pink-card.webp",
         "detailImages": [
@@ -38918,7 +38818,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Emerald Isle",
-        "colorKo": "Emerald Isle",
+        "colorKo": "에메랄드 아일",
         "sku": "W9679R-EMERALD-ISLE",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-emerald-isle-card.webp",
         "detailImages": [
@@ -38937,7 +38837,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W9679R-ESPRESSO",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-espresso-card.webp",
         "detailImages": [
@@ -38955,7 +38855,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Frosted Pearl",
-        "colorKo": "Frosted 펄",
+        "colorKo": "프로스티드 펄",
         "sku": "W9679R-FROSTED-PEARL",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-frosted-pearl-card.webp",
         "detailImages": [
@@ -38972,7 +38872,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Gravel",
-        "colorKo": "Gravel",
+        "colorKo": "그래블",
         "sku": "W9679R-GRAVEL",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-gravel-card.webp",
         "detailImages": [
@@ -38989,7 +38889,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Light Cocoa",
-        "colorKo": "라이트 Cocoa",
+        "colorKo": "라이트 코코아",
         "sku": "W9679R-LIGHT-COCOA",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-light-cocoa-card.webp",
         "detailImages": [
@@ -39006,7 +38906,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W9679R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-midnight-green-card.webp",
         "detailImages": [
@@ -39023,7 +38923,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Moonshadow Blue",
-        "colorKo": "Moonshadow 블루",
+        "colorKo": "문섀도 블루",
         "sku": "W9679R-MOONSHADOW-BLUE",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-moonshadow-blue-card.webp",
         "detailImages": [
@@ -39058,7 +38958,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Olive Tree",
-        "colorKo": "올리브 Tree",
+        "colorKo": "올리브 트리",
         "sku": "W9679R-OLIVE-TREE",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-olive-tree-card.webp",
         "detailImages": [
@@ -39076,7 +38976,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Rich Bordeaux",
-        "colorKo": "Rich Bordeaux",
+        "colorKo": "리치 보르도",
         "sku": "W9679R-RICH-BORDEAUX",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-rich-bordeaux-card.webp",
         "detailImages": [
@@ -39094,7 +38994,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Satsuma Breeze",
-        "colorKo": "Satsuma Breeze",
+        "colorKo": "사쓰마 브리즈",
         "sku": "W9679R-SATSUMA-BREEZE",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-satsuma-breeze-card.webp",
         "detailImages": [
@@ -39112,7 +39012,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Sun Kissed Brown",
-        "colorKo": "Sun Kissed 브라운",
+        "colorKo": "선 키스드 브라운",
         "sku": "W9679R-SUN-KISSED-BROWN",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-sun-kissed-brown-card.webp",
         "detailImages": [
@@ -39130,7 +39030,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Sunshine",
-        "colorKo": "Sunshine",
+        "colorKo": "선샤인",
         "sku": "W9679R-SUNSHINE",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-sunshine-card.webp",
         "detailImages": [
@@ -39149,7 +39049,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Vintage Pink",
-        "colorKo": "Vintage 핑크",
+        "colorKo": "빈티지 핑크",
         "sku": "W9679R-VINTAGE-PINK",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-vintage-pink-card.webp",
         "detailImages": [
@@ -39205,7 +39105,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Winter Frost",
-        "colorKo": "Winter Frost",
+        "colorKo": "윈터 프로스트",
         "sku": "W9679R-WINTER-FROST",
         "cardImage": "/images/products/alo-airlift-intrigue-bra-women-winter-frost-card.webp",
         "detailImages": [
@@ -39272,7 +39172,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Anthracite",
-        "colorKo": "Anthracite",
+        "colorKo": "앤트러사이트",
         "sku": "W3694R-ANTHRACITE",
         "cardImage": "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-anthracite-card.webp",
         "detailImages": [
@@ -39309,7 +39209,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W3694R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-alosoft-1-2-zip-rapid-pullover-women-midnight-green-card.webp",
         "detailImages": [
@@ -39458,7 +39358,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W4827R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-altitude-full-zip-jacket-women-midnight-green-card.webp",
         "detailImages": [
@@ -39545,7 +39445,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W54665R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-altitude-high-waist-wide-leg-pant-regular-women-midnight-green-card.webp",
         "detailImages": [
@@ -39622,7 +39522,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Athletic Heather Grey",
-        "colorKo": "Athletic 헤더 그레이",
+        "colorKo": "애슬레틱 헤더 그레이",
         "sku": "W3875R-ATHLETIC-HEATHER-GREY",
         "cardImage": "/images/products/alo-cropped-serenity-coverup-women-athletic-heather-grey-card.webp",
         "detailImages": [
@@ -39658,7 +39558,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Deep Gravel",
-        "colorKo": "딥 Gravel",
+        "colorKo": "딥 그래블",
         "sku": "W3875R-DEEP-GRAVEL",
         "cardImage": "/images/products/alo-cropped-serenity-coverup-women-deep-gravel-card.webp",
         "detailImages": [
@@ -39675,7 +39575,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W3875R-ESPRESSO",
         "cardImage": "/images/products/alo-cropped-serenity-coverup-women-espresso-card.webp",
         "detailImages": [
@@ -39711,7 +39611,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Light Cocoa",
-        "colorKo": "라이트 Cocoa",
+        "colorKo": "라이트 코코아",
         "sku": "W3875R-LIGHT-COCOA",
         "cardImage": "/images/products/alo-cropped-serenity-coverup-women-light-cocoa-card.webp",
         "detailImages": [
@@ -39725,7 +39625,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W3875R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-cropped-serenity-coverup-women-midnight-green-card.webp",
         "detailImages": [
@@ -39761,7 +39661,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Oatmeal Heather",
-        "colorKo": "Oatmeal 헤더",
+        "colorKo": "오트밀 헤더",
         "sku": "W3875R-OATMEAL-HEATHER",
         "cardImage": "/images/products/alo-cropped-serenity-coverup-women-oatmeal-heather-card.webp",
         "detailImages": [
@@ -39778,7 +39678,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Olive Tree",
-        "colorKo": "올리브 Tree",
+        "colorKo": "올리브 트리",
         "sku": "W3875R-OLIVE-TREE",
         "cardImage": "/images/products/alo-cropped-serenity-coverup-women-olive-tree-card.webp",
         "detailImages": [
@@ -39797,7 +39697,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Winter Frost",
-        "colorKo": "Winter Frost",
+        "colorKo": "윈터 프로스트",
         "sku": "W3875R-WINTER-FROST",
         "cardImage": "/images/products/alo-cropped-serenity-coverup-women-winter-frost-card.webp",
         "detailImages": [
@@ -39882,7 +39782,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Dark Ruby",
-        "colorKo": "다크 Ruby",
+        "colorKo": "다크 루비",
         "sku": "W31171R-DARK-RUBY",
         "cardImage": "/images/products/alo-dreamlight-full-length-cardigan-women-dark-ruby-card.webp",
         "detailImages": [
@@ -40055,7 +39955,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Athletic Heather Grey",
-        "colorKo": "Athletic 헤더 그레이",
+        "colorKo": "애슬레틱 헤더 그레이",
         "sku": "W3438R-ATHLETIC-HEATHER-GREY",
         "cardImage": "/images/products/alo-muse-hoodie-women-athletic-heather-grey-card.webp",
         "detailImages": [
@@ -40083,7 +39983,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Gravel Heather",
-        "colorKo": "Gravel 헤더",
+        "colorKo": "그래블 헤더",
         "sku": "W3438R-GRAVEL-HEATHER",
         "cardImage": "/images/products/alo-muse-hoodie-women-gravel-heather-card.webp",
         "detailImages": [
@@ -40204,7 +40104,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W31214R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-polar-fleece-cropped-retreat-full-zip-jacket-women-midnight-green-card.webp",
         "detailImages": [
@@ -40291,7 +40191,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W54623R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-polar-fleece-mid-rise-retreat-jogger-pant-women-midnight-green-card.webp",
         "detailImages": [
@@ -40357,7 +40257,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Athletic Heather Grey",
-        "colorKo": "Athletic 헤더 그레이",
+        "colorKo": "애슬레틱 헤더 그레이",
         "sku": "W4601R-ATHLETIC-HEATHER-GREY",
         "cardImage": "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-athletic-heather-grey-card.webp",
         "detailImages": [
@@ -40391,7 +40291,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W4601R-ESPRESSO",
         "cardImage": "/images/products/alo-scholar-knit-cropped-full-zip-jacket-women-espresso-card.webp",
         "detailImages": [
@@ -40496,7 +40396,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Bamboo Green",
-        "colorKo": "Bamboo 그린",
+        "colorKo": "뱀부 그린",
         "sku": "W54162R-BAMBOO-GREEN",
         "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-bamboo-green-card.webp",
         "detailImages": [
@@ -40531,7 +40431,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Deep Gravel",
-        "colorKo": "딥 Gravel",
+        "colorKo": "딥 그래블",
         "sku": "W54162R-DEEP-GRAVEL",
         "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-deep-gravel-card.webp",
         "detailImages": [
@@ -40548,7 +40448,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W54162R-ESPRESSO",
         "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-espresso-card.webp",
         "detailImages": [
@@ -40584,7 +40484,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W54162R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-serenity-wide-leg-sweatpant-women-midnight-green-card.webp",
         "detailImages": [
@@ -40688,7 +40588,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Emerald Isle / White",
-        "colorKo": "Emerald Isle / 화이트",
+        "colorKo": "에메랄드 아일 / 화이트",
         "sku": "W9351RG-EMERALD-ISLE-WHITE",
         "cardImage": "/images/products/alo-splendor-bra-women-emerald-isle-white-card.webp",
         "detailImages": [
@@ -40706,7 +40606,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Frosted Pearl / White",
-        "colorKo": "Frosted 펄 / 화이트",
+        "colorKo": "프로스티드 펄 / 화이트",
         "sku": "W9351RG-FROSTED-PEARL-WHITE",
         "cardImage": "/images/products/alo-splendor-bra-women-frosted-pearl-white-card.webp",
         "detailImages": [
@@ -40758,7 +40658,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Pink Marshmallow / White",
-        "colorKo": "핑크 Marshmallow / 화이트",
+        "colorKo": "핑크 마시멜로 / 화이트",
         "sku": "W9351RG-PINK-MARSHMALLOW-WHITE",
         "cardImage": "/images/products/alo-splendor-bra-women-pink-marshmallow-white-card.webp",
         "detailImages": [
@@ -40843,7 +40743,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Bamboo Green",
-        "colorKo": "Bamboo 그린",
+        "colorKo": "뱀부 그린",
         "sku": "W54187R-BAMBOO-GREEN",
         "cardImage": "/images/products/alo-suit-up-trouser-long-women-bamboo-green-card.webp",
         "detailImages": [
@@ -40878,7 +40778,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Deep Gravel",
-        "colorKo": "딥 Gravel",
+        "colorKo": "딥 그래블",
         "sku": "W54187R-DEEP-GRAVEL",
         "cardImage": "/images/products/alo-suit-up-trouser-long-women-deep-gravel-card.webp",
         "detailImages": [
@@ -40895,7 +40795,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W54187R-ESPRESSO",
         "cardImage": "/images/products/alo-suit-up-trouser-long-women-espresso-card.webp",
         "detailImages": [
@@ -40929,7 +40829,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Midnight Green",
-        "colorKo": "Midnight 그린",
+        "colorKo": "미드나이트 그린",
         "sku": "W54187R-MIDNIGHT-GREEN",
         "cardImage": "/images/products/alo-suit-up-trouser-long-women-midnight-green-card.webp",
         "detailImages": [
@@ -40965,7 +40865,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Rich Bordeaux",
-        "colorKo": "Rich Bordeaux",
+        "colorKo": "리치 보르도",
         "sku": "W54187R-RICH-BORDEAUX",
         "cardImage": "/images/products/alo-suit-up-trouser-long-women-rich-bordeaux-card.webp",
         "detailImages": [
@@ -41068,7 +40968,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Deep Gravel",
-        "colorKo": "딥 Gravel",
+        "colorKo": "딥 그래블",
         "sku": "W51304R-DEEP-GRAVEL",
         "cardImage": "/images/products/alo-sway-bootcut-sweatpant-women-deep-gravel-card.webp",
         "detailImages": [
@@ -41085,7 +40985,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W51304R-ESPRESSO",
         "cardImage": "/images/products/alo-sway-bootcut-sweatpant-women-espresso-card.webp",
         "detailImages": [
@@ -41121,7 +41021,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Olive Tree",
-        "colorKo": "올리브 Tree",
+        "colorKo": "올리브 트리",
         "sku": "W51304R-OLIVE-TREE",
         "cardImage": "/images/products/alo-sway-bootcut-sweatpant-women-olive-tree-card.webp",
         "detailImages": [
@@ -41207,7 +41107,7 @@ export const CATALOG: CatalogProduct[] = [
     "variants": [
       {
         "color": "Athletic Heather Grey",
-        "colorKo": "Athletic 헤더 그레이",
+        "colorKo": "애슬레틱 헤더 그레이",
         "sku": "W3980R-ATHLETIC-HEATHER-GREY",
         "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-athletic-heather-grey-card.webp",
         "detailImages": [
@@ -41244,7 +41144,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Dark Ruby",
-        "colorKo": "다크 Ruby",
+        "colorKo": "다크 루비",
         "sku": "W3980R-DARK-RUBY",
         "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-dark-ruby-card.webp",
         "detailImages": [
@@ -41262,7 +41162,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Deep Gravel",
-        "colorKo": "딥 Gravel",
+        "colorKo": "딥 그래블",
         "sku": "W3980R-DEEP-GRAVEL",
         "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-deep-gravel-card.webp",
         "detailImages": [
@@ -41279,7 +41179,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Espresso",
-        "colorKo": "Espresso",
+        "colorKo": "에스프레소",
         "sku": "W3980R-ESPRESSO",
         "cardImage": "/images/products/alo-sway-full-zip-hoodie-women-espresso-card.webp",
         "detailImages": [
@@ -41467,7 +41367,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Dark Ruby",
-        "colorKo": "다크 Ruby",
+        "colorKo": "다크 루비",
         "sku": "W54499R-DARK-RUBY",
         "cardImage": "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-dark-ruby-card.webp",
         "detailImages": [
@@ -41484,7 +41384,7 @@ export const CATALOG: CatalogProduct[] = [
       },
       {
         "color": "Frosted Pearl",
-        "colorKo": "Frosted 펄",
+        "colorKo": "프로스티드 펄",
         "sku": "W54499R-FROSTED-PEARL",
         "cardImage": "/images/products/alo-waffle-weekend-escape-wide-leg-pant-women-frosted-pearl-card.webp",
         "detailImages": [

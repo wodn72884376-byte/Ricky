@@ -1,9 +1,8 @@
 'use server';
 
 import type { SectionProduct } from '@/components/store/product-section';
-import { stockIndex } from '@/lib/stock-visibility.server';
-import { withStock } from '@/lib/stock-visibility';
-import { allProducts, mixedByBrand, toCardProps } from '@/lib/catalog';
+import { storeProducts } from '@/lib/store-catalog.server';
+import { mixedByBrand, toCardProps } from '@/lib/catalog';
 import { SORT_KEYS, sectionView, HOME_GRID_MAX, type SortKey } from '@/lib/product-section-view';
 
 /**
@@ -18,6 +17,6 @@ import { SORT_KEYS, sectionView, HOME_GRID_MAX, type SortKey } from '@/lib/produ
 export async function homeSectionView(tab: string | null, sort: SortKey): Promise<SectionProduct[]> {
   if (!SORT_KEYS.includes(sort)) return [];
   if (tab !== null && (typeof tab !== 'string' || tab.length > 40)) return [];
-  const stocked = withStock(allProducts(), await stockIndex());
+  const stocked = await storeProducts();
   return sectionView(mixedByBrand(stocked).map(toCardProps), tab, sort).slice(0, HOME_GRID_MAX);
 }

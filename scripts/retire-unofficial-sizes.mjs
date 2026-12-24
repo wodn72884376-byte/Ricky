@@ -30,6 +30,10 @@
  * 보이는데 Hooded Barn Jacket 은 18M·24M 만 보였다. 보이는 사이즈와 같은 척도(개월 · 유아 숫자 · 문자)면
  * 남기고, 다른 척도(문자 S~XL 만 보이는 페이지의 2T~7)만 끈다. 기준은 스크래핑/src/config/brands.ts
  * 의 `omitsSoldOut`. 캐나다구스는 품절도 품절로 싣으므로 그대로 비교한다.
+ *
+ * **같은 사이즈가 두 줄이면 카탈로그에 없는 쪽을 끈다** (2026-12-24). 캐나다구스 주니어에 `S` 와 `S (7-8)` 이
+ * 함께 켜져 있었다. 재고는 `S` 에 붙고 화면은 `S (7-8)` 을 팔아서, 재고가 있어도 주문할 수 없는 상태였다.
+ * 끄고 나면 load-stock.mjs 가 재고를 남은 쪽에 붙인다.
  */
 import { ROOT, adminClient, dbUnreachable, loadEnv } from './db-env.mjs';
 
@@ -78,6 +82,17 @@ for (let from = 0; ; from += 1000) {
   if (data.length < 1000) break;
 }
 
+/** 괄호 붙은 짝이 켜져 있는 아동 옵션 `slug|색상|S` */
+const withAge = new Set(
+  variants.filter((v) => v.active && v.size && kidsKey(v.size) !== canonicalSize(v.size)).map((v) => `${v.products?.slug}|${v.color}|${kidsKey(v.size)}`),
+);
+const catalogSizes = new Map(CATALOG.map((p) => [p.slug, new Set(p.sizes.map(canonicalSize))]));
+const isTwin = (v) => {
+  const slug = v.products?.slug;
+  const s = canonicalSize(v.size);
+  return isKids.has(slug) && kidsKey(v.size) === s && withAge.has(`${slug}|${v.color}|${s}`) && !catalogSizes.get(slug)?.has(s);
+};
+
 const targets = variants.filter((v) => {
   if (!v.active || !v.size) return false;
   const k = keep.get(v.products?.slug);
@@ -85,7 +100,7 @@ const targets = variants.filter((v) => {
   const s = canonicalSize(v.size);
   if (s === NO_SIZE) return false;
   const key = isKids.has(v.products?.slug) ? kidsKey(v.size) : s;
-  if (k.has(key)) return false;
+  if (k.has(key)) return isTwin(v);
   // 품절을 빼는 사이트: 같은 척도면 지금 품절일 수 있다 — 끄지 않는다
   const scales = seenScales.get(v.products?.slug);
   return !scales || !scales.has(scaleOf(key));
@@ -112,9 +127,11 @@ for (const v of targets) {
   bySlug.set(slug, e);
 }
 
-console.log(`옵션 ${variants.length}개 중 공식몰이 팔지 않는 사이즈 ${targets.length}개 · 상품 ${bySlug.size}개`);
+console.log(`옵션 ${variants.length}개 중 공식몰이 팔지 않거나 두 줄로 들어간 사이즈 ${targets.length}개 · 상품 ${bySlug.size}개`);
+const off = new Set(targets.map((v) => v.id));
+const left = (slug) => [...new Set(variants.filter((v) => v.active && v.products?.slug === slug && !off.has(v.id)).map((v) => v.size))].join(' · ');
 for (const [slug, e] of [...bySlug].sort()) {
-  console.log(`  ${slug}: ${[...e.sizes].join(' ')} (${e.n}개) — 남는 사이즈 ${[...keep.get(slug)].join(' ')}`);
+  console.log(`  ${slug}: ${[...e.sizes].join(' ')} (${e.n}개) — 남는 사이즈 ${left(slug)}`);
 }
 
 if (targets.length > 0) {

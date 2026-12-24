@@ -25,6 +25,8 @@ export type CheckoutLine = {
   size: string | null;
   /** variant의 영문 색상명. 같은 상품이라도 색상마다 값이 다를 수 있다 */
   color: string | null;
+  /** 카탈로그 색상 번호 — 카드 결제 주소(`buyPath`)가 쓴다 */
+  colorIndex: number;
   qty: number;
   unitPriceKrw: number;
   category: string;

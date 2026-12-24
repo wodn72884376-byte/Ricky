@@ -30,7 +30,7 @@ export function Field({ label, hint, error, required, className, ...props }: Fie
   const invalid = Boolean(error);
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex max-w-full flex-col gap-2', className)}>
       <label htmlFor={id} className="text-meta font-semibold text-ink">
         {label}
         {required && (
@@ -87,7 +87,7 @@ export function TextAreaField({ label, hint, error, required, className, ...prop
   const invalid = Boolean(error);
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex max-w-full flex-col gap-2', className)}>
       <label htmlFor={id} className="text-meta font-semibold text-ink">
         {label}
         {required && (
@@ -144,7 +144,7 @@ export function SelectField({ label, hint, error, required, className, options, 
   const invalid = Boolean(error);
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex max-w-full flex-col gap-2', className)}>
       <label htmlFor={id} className="text-meta font-semibold text-ink">
         {label}
         {required && (

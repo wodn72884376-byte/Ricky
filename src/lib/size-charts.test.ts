@@ -7,9 +7,11 @@ import type { SizeChart } from '@/lib/size-charts';
 const bySlug = (slug: string) => (CATALOG as unknown as CatalogProduct[]).find((p) => p.slug === slug)!;
 
 describe('사이즈표 칸', () => {
-  it('cm 값은 그대로, 인치는 cm 로 반올림한다', () => {
+  it('cm 값은 0.5 단위, 인치는 cm 정수로 반올림한다', () => {
     expect(formatCell(102)).toBe('102');
-    expect(formatCell([88.9, 96.5])).toBe('88.9–96.5');
+    expect(formatCell([88.9, 96.5])).toBe('89–96.5');
+    expect(formatCell([33, 34.29])).toBe('33–34.5');
+    expect(formatCell([78.74, 81.28])).toBe('78.5–81.5');
     expect(formatCell({ in: [32, 33] })).toBe('81–84');
     expect(formatCell({ in: 26.75 })).toBe('68');
   });
@@ -45,7 +47,7 @@ describe('어느 상품에 어떤 표가 붙나', () => {
   it('폴로 남성은 신체 치수 표 다음에 상품마다 M 실측 — 반팔은 소매 칸이 없다', () => {
     const [body, c] = sizeChartsFor(bySlug('polo-cable-knit-cotton-polo-sweater-men')) as [SizeChart, SizeChart];
     expect(body.kind).toBe('body');
-    expect(body.rows.find((r) => r.size === 'M')!.cells.map(formatCell)).toEqual(['96.5–101.6', '38.1–39.4', '86.4–88.9', '78.7–86.4']);
+    expect(body.rows.find((r) => r.size === 'M')!.cells.map(formatCell)).toEqual(['96.5–101.5', '38–39.5', '86.5–89', '78.5–86.5']);
     expect(c.kind).toBe('garment');
     expect(c.columns).toEqual(['총장', '어깨너비', '가슴둘레']);
     expect(c.rows[0]!.cells.map(formatCell)).toEqual(['68', '41', '102']);
@@ -77,8 +79,8 @@ describe('어느 상품에 어떤 표가 붙나', () => {
     // 공식몰이 숫자로 파는 상품은 숫자가 행, 알파벳은 옆 칸
     expect(tight.columns[0]).toBe('알파벳 사이즈');
     expect(tight.rows.filter((r) => r.cells[0] === 'XL').map((r) => [r.size, ...r.cells.slice(1).map(formatCell)])).toEqual([
-      ['12', '83.8', '109.2'],
-      ['14', '88.9', '114.3'],
+      ['12', '84', '109'],
+      ['14', '89', '114.5'],
     ]);
     expect(sizeChartFor(bySlug('lululemon-hold-tight-hooded-half-zip'))!.title).toMatch(/상의/);
     expect(sizeChartFor(bySlug('lululemon-scuba-evolve-oversized-jogger-regular'))!.title).toMatch(/하의/);

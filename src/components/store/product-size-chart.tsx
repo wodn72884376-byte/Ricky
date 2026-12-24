@@ -27,10 +27,22 @@ export function ProductSizeChart({ charts }: { charts: SizeChart[] }) {
   );
 }
 
+/** 가장 좁은 휴대폰(360px)의 본문 폭. 표 최소 폭이 이보다 넓으면 가로로 밀어야 끝 열이 보인다 */
+const NARROW_CONTENT = 328;
+
 function ChartBlock({ chart }: { chart: SizeChart }) {
+  const minWidth = 72 + chart.columns.length * 76;
   return (
     <div>
       <p className="text-label font-semibold text-ink">{chart.title}</p>
+      {/*
+          휴대폰에서 끝 열이 화면 밖에 있는데 밀 수 있다는 표시가 없었다(2026-12-23 점검).
+          페이드 그라데이션 대신 캡션 한 줄로 알린다 — 장식 그라데이션은 쓰지 않는다(DESIGN.md §2).
+          표가 다 들어가는 태블릿부터는 숨긴다.
+        */}
+      {minWidth > NARROW_CONTENT && (
+        <p className="mt-1 text-meta text-muted-text md:hidden">표를 옆으로 밀면 나머지 치수를 볼 수 있습니다.</p>
+      )}
 
       {/*
           폭은 읽기 폭(640px)까지만 — 화면 끝까지 늘리면 숫자 사이가 멀어 행을 따라 읽기 어렵다.
@@ -39,7 +51,7 @@ function ChartBlock({ chart }: { chart: SizeChart }) {
       <div className="mt-4 max-w-[var(--measure-prose)] overflow-x-auto">
         <table
           className="w-full border-collapse whitespace-nowrap text-label"
-          style={{ minWidth: 72 + chart.columns.length * 76 }}
+          style={{ minWidth }}
         >
           <thead>
             <tr className="border-y border-outline">

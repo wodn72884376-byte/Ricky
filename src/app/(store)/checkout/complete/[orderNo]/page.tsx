@@ -8,6 +8,7 @@ import { formatKoDate } from '@/lib/date';
 import { formatKrw } from '@/lib/money';
 import { ORDER_FLOW } from '@/lib/orders';
 import { createClient } from '@/lib/supabase/server';
+import { CartPurchased } from '@/components/store/cart-purchased';
 import { PendingRefresh } from './pending-refresh';
 
 export const dynamic = 'force-dynamic';
@@ -60,11 +61,12 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
   // 사진은 공개 뷰(store_variants, 원가 칸 없음)로만 찾는다. 못 찾으면 사진 없이 — 다른 사진을 걸지 않는다.
   const variantIds = (items ?? []).map((it) => it.variant_id);
   const { data: views } = variantIds.length
-    ? await supabase.from('store_variants').select('variant_id, color, products!inner(slug)').in('variant_id', variantIds)
+    ? await supabase.from('store_variants').select('variant_id, color, size, products!inner(slug)').in('variant_id', variantIds)
     : { data: [] };
-  type View = { variant_id: string; color: string | null; products: { slug: string } | null };
+  type View = { variant_id: string; color: string | null; size: string | null; products: { slug: string } | null };
+  const rows = (views ?? []) as unknown as View[];
   const imageOf = new Map(
-    ((views ?? []) as unknown as View[]).map((v) => {
+    rows.map((v) => {
       const p = v.products ? findProduct(v.products.slug) : undefined;
       const variant = p?.variants.find((x) => x.color === v.color);
       return [v.variant_id, { src: variant?.cardImage ?? null, brand: p?.brand ?? null }] as const;
@@ -73,11 +75,16 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
 
   const pending = order.status === 'pending_payment';
   const paid = !pending && order.status !== 'cancelled' && order.status !== 'refunded';
+  const purchased = rows.flatMap((v) => {
+    const qty = (items ?? []).filter((it) => it.variant_id === v.variant_id).reduce((n, it) => n + it.qty, 0);
+    return v.products && v.color ? [{ id: v.products.slug, size: v.size, color: v.color, qty }] : [];
+  });
   const title = paid ? '결제가 완료되었습니다' : pending ? '결제를 확인하고 있습니다' : '결제되지 않은 주문입니다';
 
   return (
     <Container as="section" className="py-14 lg:py-24">
       {pending && <PendingRefresh />}
+      {paid && <CartPurchased orderNo={order.order_no} items={purchased} />}
 
       <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-24">
         {/* ── 상태 ── */}

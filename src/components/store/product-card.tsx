@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { cn } from '@/lib/utils/cn';
+import { HoverCut } from './hover-cut';
 import { PriceBlock } from './price-block';
 
 /**
@@ -10,7 +11,7 @@ import { PriceBlock } from './price-block';
  *
  * **마우스를 올리면 두 번째 사진으로 바뀐다.** 확대하지 않고, 화살표도 두지 않는다 (2026-12-23).
  * 목록에서 알고 싶은 것은 "다른 각도는 어떤가" 하나이고, 나머지 컷은 상세에 있다.
- * 전부 CSS 라 상태가 없다 — 카드 수십 장이 자바스크립트를 들고 있지 않는다.
+ * 두 번째 사진은 올렸을 때 받는다 (`hover-cut.tsx`).
  *
  * 사진은 `plate` 위에 곱하기로 얹는다. 브랜드마다 흰색·회색으로 다른 배경이 같은 회색 판에
  * 놓인 것처럼 이어진다.
@@ -106,12 +107,7 @@ export function ProductCard({
       >
         <Cut src={cut.src} alt={cut.alt} lead={lead} priority={priority} />
         {cut.hoverUrl && (
-          <Cut
-            src={cut.hoverUrl}
-            alt=""
-            lead={lead}
-            className="opacity-0 transition-opacity duration-[var(--motion-cut)] ease-out group-hover:opacity-100 [@media(hover:none)]:hidden"
-          />
+          <HoverCut key={cut.hoverUrl} src={cut.hoverUrl} sizes={lead ? LEAD_SIZES : SIZES} />
         )}
       </div>
 
@@ -153,22 +149,20 @@ export function ProductCard({
   );
 }
 
-/** 사진 한 장. 자기 판(`plate`)을 들고 있어야 두 번째 사진이 첫 사진을 완전히 가린다 */
+/** 카드의 첫 사진. 판(`plate`) 위에 곱하기로 얹는다 */
 function Cut({
   src,
   alt,
   lead,
   priority = false,
-  className,
 }: {
   src: string;
   alt: string;
   lead: boolean;
   priority?: boolean;
-  className?: string;
 }) {
   return (
-    <div className={cn('absolute inset-0 isolate bg-plate', className)}>
+    <div className="absolute inset-0 isolate bg-plate">
       <Image
         src={src}
         alt={alt}

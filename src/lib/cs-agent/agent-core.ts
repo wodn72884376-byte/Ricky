@@ -1,4 +1,4 @@
-import { allProducts, priceOf, shippingKrwOf, type CatalogProduct } from '@/lib/catalog';
+import { allProducts, priceOf, shippingKrwOf, type CatalogProduct, type StoreProduct } from '@/lib/catalog';
 import { estimateCustoms } from '@/lib/customs';
 import { scheduleHumanBubbles, splitIntoHumanBubbles, type CsChannel, type ScheduledBubble } from './humanizer';
 import { analyzeInbound, validateOutbound, type OutboundValidation } from './policy-guard';
@@ -44,6 +44,7 @@ export type AgentDependencies = {
   stockProvider: (product: CatalogProduct) => StockStatus[];
   orderCache: OrderCacheRecord[];
   usdKrwRate: number;
+  products?: StoreProduct[];
   siteBaseUrl?: string;
   timeScale?: number;
   onOperatorAlert?: (alert: {
@@ -76,7 +77,7 @@ export type AgentReplyResult = {
 
 const ORDER_STATUS_KO: Record<OrderCacheRecord['orderStatus'], string> = {
   PAYED: '결제가 확인되어 현지 매입을 준비 중입니다.',
-  PURCHASING: '캘거리 현지 매장에서 매입을 진행 중입니다.',
+  PURCHASING: '캐나다 공식 온라인 및 오프라인 스토어에서 매입을 진행 중입니다.',
   INSPECTING: '매입이 완료되어 실물 검수 및 사진 촬영 단계에 있습니다.',
   DELIVERING: '캘거리에서 항공 특송으로 출고되어 이동 중입니다.',
   CUSTOMS: '한국 세관 통관 절차가 진행 중입니다.',
@@ -100,9 +101,15 @@ function formatKrw(amount: number): string {
 
 export class CsAgentCore {
   private sessions = new Map<string, SessionState>();
-  private readonly products = allProducts();
+  private readonly products: StoreProduct[];
 
-  constructor(private readonly deps: AgentDependencies) {}
+  constructor(private readonly deps: AgentDependencies) {
+    this.products = deps.products ?? allProducts();
+  }
+
+  findProduct(slug: string): CatalogProduct | undefined {
+    return this.products.find((p) => p.slug === slug);
+  }
 
   getSessionKey(channel: CsChannel, userId: string): string {
     return `${channel}:${userId}`;

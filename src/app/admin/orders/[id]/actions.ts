@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { parseCadToCents } from '@/lib/admin/ops';
+import { orderStatusFor, parseShippingProgress } from '@/lib/admin/shipping-progress';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { ORDER_STATUS_KO } from '@/lib/orders';
@@ -108,6 +109,55 @@ export async function saveTracking(
 
   revalidatePath(`/admin/orders/${id}`);
   return { status: 'ok', message: '송장을 저장했습니다.' };
+}
+
+/**
+ * 출고일 · 통관 상태 · 도착일. 적은 기록이 앞서면 주문 상태도 함께 옮긴다 (`orderStatusFor`).
+ * 고객은 주문 상태만 보므로, 둘을 따로 바꾸게 두면 도착한 물건이 고객에게 '출고' 로 남는다.
+ */
+export async function saveShippingProgress(_prev: OrderActionState, formData: FormData): Promise<OrderActionState> {
+  if (!(await isAdmin())) return { status: 'error', message: '권한이 없습니다.' };
+
+  const id = String(formData.get('id') ?? '');
+  if (!id) return { status: 'error', message: '주문을 찾을 수 없습니다.' };
+
+  const supabase = await createClient();
+  const [{ data: order, error: orderError }, { data: existing, error: findError }] = await Promise.all([
+    supabase.from('orders').select('status, placed_at').eq('id', id).maybeSingle(),
+    supabase.from('shipments').select('id').eq('order_id', id).order('created_at', { ascending: false }).limit(1),
+  ]);
+  if (orderError || findError || !order) return { status: 'error', message: '배송 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+
+  const parsed = parseShippingProgress(
+    {
+      shippedOn: String(formData.get('shippedOn') ?? ''),
+      customs: String(formData.get('customs') ?? ''),
+      deliveredOn: String(formData.get('deliveredOn') ?? ''),
+    },
+    order.placed_at,
+  );
+  if (!parsed.ok) return { status: 'error', message: parsed.message };
+  if (!existing[0] && !parsed.value.shipped_at) return { status: 'error', message: '출고일을 적어 주십시오.' };
+
+  const { error } = existing[0]
+    ? await supabase.from('shipments').update(parsed.value).eq('id', existing[0].id)
+    : await supabase.from('shipments').insert({ order_id: id, ...parsed.value });
+  if (error) return { status: 'error', message: '배송 기록을 저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+
+  const next = orderStatusFor(order.status, parsed.value);
+  let moved = false;
+  if (next) {
+    // 그 사이 취소·환불된 주문을 덮어쓰지 않도록 읽은 상태일 때만 바꾼다
+    const { data } = await supabase.from('orders').update({ status: next }).eq('id', id).eq('status', order.status).select('id');
+    moved = (data ?? []).length === 1;
+  }
+
+  revalidatePath(`/admin/orders/${id}`);
+  revalidatePath('/admin/orders');
+  revalidatePath('/admin/shipments');
+  revalidatePath('/admin');
+  if (next && !moved) return { status: 'error', message: '배송 기록은 저장했지만 주문 상태를 바꾸지 못했습니다. 주문 상태를 직접 바꿔 주십시오.' };
+  return { status: 'ok', message: next ? `저장했습니다. 주문 상태도 ${ORDER_STATUS_KO[next]}(으)로 바꿨습니다.` : '저장했습니다.' };
 }
 
 /**

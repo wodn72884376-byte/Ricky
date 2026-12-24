@@ -1045,7 +1045,7 @@ describe('패시브 수집 모드 — 직접 연 공식몰 상품 페이지 자�
     });
     const api = new Function(
       'chrome', 'fetch',
-      `${AUTH_WALL_SOURCE}\nconst TARGETS=[];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='cfp-1';\n${BACKGROUND_SOURCE}\nreturn { capturePassiveTab, flushPassive };`,
+      `${AUTH_WALL_SOURCE}\nconst BUY_ONLY_HOSTS=[];const TARGETS=[];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='cfp-1';\n${BACKGROUND_SOURCE}\nreturn { capturePassiveTab, flushPassive };`,
     )(chrome, fetchStub) as {
       capturePassiveTab: (tabId: number, expectedUrl: string) => Promise<void>;
       flushPassive: (why: string) => Promise<{ ok: boolean; count: number }>;
@@ -1168,7 +1168,7 @@ describe('패시브 수집 모드 — 직접 연 공식몰 상품 페이지 자�
       .replace('minGapMs: 45000', 'minGapMs: 1');
     const api = new Function(
       'chrome', 'fetch',
-      `${AUTH_WALL_SOURCE}\nconst TARGETS=[];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='cfp-2';\n${src}\nreturn { runOnce, capturePassiveTab };`,
+      `${AUTH_WALL_SOURCE}\nconst BUY_ONLY_HOSTS=[];const TARGETS=[];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='cfp-2';\n${src}\nreturn { runOnce, capturePassiveTab };`,
     )(chrome, fetchStub) as {
       runOnce: (why: string) => Promise<void>;
       capturePassiveTab: (tabId: number, expectedUrl: string) => Promise<void>;
@@ -1233,7 +1233,7 @@ describe('패시브 수집 모드 — 직접 연 공식몰 상품 페이지 자�
       : { ok: false, status: 404, text: async () => '' };
     const api = new Function(
       'chrome', 'fetch',
-      `${AUTH_WALL_SOURCE}\nconst TARGETS=[];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='cfp-3';\n${BACKGROUND_SOURCE}\nreturn { capturePassiveTab, openUserTab };`,
+      `${AUTH_WALL_SOURCE}\nconst BUY_ONLY_HOSTS=[];const TARGETS=[];const CAPTURE_VERSION=2;const TARGETS_FP='baked';const CODE_FP='cfp-3';\n${BACKGROUND_SOURCE}\nreturn { capturePassiveTab, openUserTab };`,
     )(chrome, fetchStub) as { capturePassiveTab: (id: number, u: string) => Promise<void>; openUserTab: (u: string) => Promise<void> };
 
     await api.openUserTab(oldUrl);

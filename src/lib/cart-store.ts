@@ -94,6 +94,31 @@ export function remove(id: string, size: string | null, color: string | null): v
   save(load().filter((l) => keyOf(l) !== keyOf({ id, size, color })));
 }
 
+const PURCHASED_KEY = 'ricky.cart.purchased';
+
+/**
+ * 결제가 확정된 주문의 상품을 담긴 수량에서 뺀다. 완료 화면은 다시 열 수 있으므로 주문마다 한 번만 한다 —
+ * 같은 상품을 나중에 다시 담았는데 그 화면을 열었다고 사라지면 안 된다.
+ */
+export function markPurchased(orderNo: string, items: readonly CartLine[]): void {
+  let done: string[] = [];
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(PURCHASED_KEY) ?? '[]');
+    if (Array.isArray(raw)) done = raw.filter((x): x is string => typeof x === 'string');
+    if (done.includes(orderNo)) return;
+    localStorage.setItem(PURCHASED_KEY, JSON.stringify([...done, orderNo].slice(-50)));
+  } catch {
+    return; // 기록할 수 없으면 빼지 않는다. 두 번 빼는 것보다 남는 편이 낫다
+  }
+  const bought = new Map(items.map((i) => [keyOf(i), i.qty]));
+  const lines = load();
+  if (!lines.some((l) => bought.has(keyOf(l)))) return;
+  save(lines.flatMap((l) => {
+    const qty = l.qty - (bought.get(keyOf(l)) ?? 0);
+    return qty > 0 ? [{ ...l, qty }] : [];
+  }));
+}
+
 export function clear(): void {
   save([]);
 }

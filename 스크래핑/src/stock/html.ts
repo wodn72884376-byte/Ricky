@@ -32,6 +32,9 @@ const STATE: Record<string, { mark: string; cls: string; label: string }> = {
   unknown: { mark: '?', cls: 'unk', label: '미확인' },
 };
 
+/** 변화 표에 상태 코드 대신 한국어를 적는다. */
+const stateLabel = (v: string | null) => (v === null ? '—' : (STATE[v]?.label ?? v));
+
 const EVENT_CLASS: Record<StockEventType, string> = {
   oos: 'ev-oos',
   restock: 'ev-restock',
@@ -264,7 +267,7 @@ export function renderStockHtml(
       const change =
         e.deltaCents !== undefined
           ? `${cad(Number(e.before))} → ${cad(Number(e.after))} <b>(${e.deltaCents > 0 ? '+' : ''}${(e.deltaCents / 100).toFixed(2)})</b>`
-          : `${esc(e.before ?? '—')} → ${esc(e.after ?? '—')}`;
+          : `${esc(stateLabel(e.before))} → ${esc(stateLabel(e.after))}`;
       return `<tr>
         <td><span class="ev ${EVENT_CLASS[e.type]}">${EVENT_LABEL[e.type]}</span></td>
         <td>${esc(BRANDS[e.brand].labelKo)}</td>
@@ -434,7 +437,7 @@ ${(meta.alerts ?? []).length ? `<div class="alerts">${(meta.alerts ?? []).map((a
 
 <div class="stats">
   <div class="stat"><b>${ok.length}</b><span>상품</span></div>
-  <div class="stat"><b>${total.totalVariants}</b><span>variant</span></div>
+  <div class="stat"><b>${total.totalVariants}</b><span>색상·사이즈</span></div>
   <div class="stat"><b>${total.inStock}</b><span>재고</span></div>
   <div class="stat${total.outOfStock ? ' bad' : ''}"><b>${total.outOfStock}</b><span>품절</span></div>
   ${failed.length ? `<div class="stat bad"><b>${failed.length}</b><span>수집 실패</span></div>` : ''}
@@ -463,7 +466,7 @@ ${missSection}
 ${failSection}
 
 <footer>
-재고는 이 시각 기준 스냅샷입니다. 주문매입 상품 판매는 신선도 게이트(기본 6시간)를 통과해야 합니다.<br>
+재고는 이 시각 기준 스냅샷입니다. 마지막 확인이 판매 유효 기간(기본 48시간)을 넘긴 상품은 다시 확인될 때까지 판매하지 않습니다.<br>
 원자료는 같은 폴더의 <code>.csv</code> / <code>.json</code> 을 참고하세요.
 </footer>
 </div>

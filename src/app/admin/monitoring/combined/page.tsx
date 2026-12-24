@@ -195,7 +195,7 @@ export default async function CombinedStockPage({ searchParams }: PageProps<'/ad
                         <summary className="flex cursor-pointer flex-wrap items-baseline gap-x-4 gap-y-1 py-3">
                           <span className={cn('min-w-0 flex-1 text-body text-ink', p.status !== 'active' && 'text-muted-text')}>
                             {p.name}
-                            <span className="ml-2 text-meta text-muted-text">{p.slug}</span>
+                            <span className="ml-2 break-all text-meta text-muted-text">{p.slug}</span>
                           </span>
                           <span className="text-meta tabular-nums text-muted-text">
                             재고 {p.counts.in_stock + p.counts.low_stock} · 품절 {p.counts.out_of_stock}

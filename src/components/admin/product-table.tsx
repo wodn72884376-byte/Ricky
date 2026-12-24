@@ -62,7 +62,8 @@ function Th({ children, right }: { children: React.ReactNode; right?: boolean })
 export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
   return (
     // 열을 숨기지 않는다 — 운영자는 전체 숫자를 봐야 한다 (DESIGN.md §8)
-    <div className="overflow-x-auto">
+    // relative — 표 안의 sr-only(absolute)가 스크롤 칸 밖으로 나가 화면 전체를 넓히지 않게 한다
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[1280px] border-collapse">
         <thead>
           <tr className="border-y border-outline">

@@ -15,7 +15,9 @@ import { aloFabricOf, aloShowsFit } from '@/lib/alo-guide';
 import { ProductMain, type ColorView } from './product-main';
 import { loadWishedKeys } from './wished';
 import { productMetadata } from '@/lib/seo';
-import { allProducts, byBrand, findProduct, hasVariantPricing, priceOf, shippingKrwOf, toCardProps, type CatalogProduct } from '@/lib/catalog';
+import { allProducts, byBrand, hasVariantPricing, priceOf, shippingKrwOf, toCardProps, type CatalogProduct } from '@/lib/catalog';
+import type { PricedVariant } from '@/lib/live-price';
+import { storeProduct, storeProducts } from '@/lib/store-catalog.server';
 import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { estimateCustoms } from '@/lib/customs';
 import { formatKrw } from '@/lib/money';
@@ -31,7 +33,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/products/[slug]'>) {
   const { slug } = await params;
-  const p = findProduct(slug);
+  const p = await storeProduct(slug);
   // 없는 상품이면 페이지가 notFound() 를 부르지만 메타데이터는 그 전에 만들어진다
   // 검색·공유용 제목·설명·대표 주소·공유 사진 (src/lib/seo.ts)
   return p ? productMetadata(p, undefined) : { title: '상품을 찾을 수 없습니다' };
@@ -39,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<'/products/[slug]'>
 
 export default async function ProductPage({ params }: PageProps<'/products/[slug]'>) {
   const { slug } = await params;
-  const product = findProduct(slug);
+  const product = await storeProduct(slug);
   if (!product) notFound();
   // 결제 키 유무·찜·`?color=` 가 요청마다 다르다
   await connection();
@@ -56,16 +58,19 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
   const shippingKrw = shippingKrwOf(product);
   const { rate: usdKrwRate } = await loadCustomsRate();
   // 코치는 소재가 다르면 값이 다르다. 색상마다 계산해 넘기고 화면은 고르기만 한다.
-  const colors: ColorView[] = product.variants.map((variant) => {
-    const priceKrw = priceOf(product, variant);
-    const retail = product.krRetailKrw;
-    return {
-      priceKrw,
-      discount: retail && retail > priceKrw ? Math.round((1 - priceKrw / retail) * 100) : null,
-      taxNote: taxNote(product, priceKrw, shippingKrw, usdKrwRate),
-    };
+  const retail = product.krRetailKrw;
+  const priced = (priceKrw: number) => ({
+    priceKrw,
+    discount: retail && retail > priceKrw ? Math.round((1 - priceKrw / retail) * 100) : null,
+    taxNote: taxNote(product, priceKrw, shippingKrw, usdKrwRate),
   });
-  const related = byBrand(product.brandSlug)
+  const colors: ColorView[] = product.variants.map((variant: PricedVariant) => ({
+    ...priced(priceOf(product, variant)),
+    sizes: variant.sizePricesKrw
+      ? Object.fromEntries(Object.entries(variant.sizePricesKrw).map(([size, krw]) => [size, priced(krw)]))
+      : undefined,
+  }));
+  const related = (await storeProducts(byBrand(product.brandSlug)))
     .filter((p) => p.slug !== product.slug)
     .slice(0, 6)
     .map(toCardProps);
@@ -133,7 +138,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
       </section>
 
       <p className="mt-16 max-w-[var(--measure-prose)] text-meta leading-relaxed text-muted-text">
-        RICKY는 캐나다 현지 공식 매장에서 상품을 직접 매입해 판매하는 독립 사업자입니다.
+        RICKY는 캐나다 공식 온라인 및 오프라인 스토어에서 상품을 직접 매입해 판매하는 독립 사업자입니다.
         각 브랜드의 공식 수입사·총판·대리점이 아니며, 브랜드와 직접적인 제휴 관계는 없습니다.
       </p>
     </Container>

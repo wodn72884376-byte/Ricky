@@ -8,7 +8,13 @@
     "originCode : 원산지 찾기 엑셀(originarea_20261220.xls)의 코드. 03 = 상세설명에 표시, 04 = 직접입력. countries 는 ISO 2자리 → 수입산 나라 코드.",
     "importer : 수입산 코드를 쓰면 네이버가 수입사를 필수로 요구한다. 비어 있으면 나라를 알아도 전부 03(상세설명에 표시)으로 낸다 — 제조국은 상세설명 고시 표에 들어간다.",
     "stockPerOption : 주문매입이라 실제 수량이 아니다. 공식몰에서 살 수 있으면 이 값, 아니면 0(사용 안 함).",
-    "vatType : 과세상품 · 면세상품 · 영세상품. 캐나다 사업자 해외 직배송에 딱 맞는 값이 없어 네이버 답변 대기 중(2026-12-19). 그동안 과세상품. 등록 후에는 일괄수정으로 바꾼다."
+    "vatType : 과세상품 · 면세상품 · 영세상품. 캐나다 사업자 해외 직배송에 딱 맞는 값이 없어 네이버 답변 대기 중(2026-12-19). 그동안 과세상품. 등록 후에는 일괄수정으로 바꾼다.",
+    "registered: 이미 스마트스토어에 올린 상품 slug → 언제. --all 에서 빠진다. 새로 올린 상품은 여기에 적어 중복 등록을 막는다.",
+    "asGuide: A/S 안내 문구. 고객 문구에 구매대행 표현을 쓰지 않으므로(DESIGN.md §10) DB 의 as_contact 대신 이 값을 쓴다.",
+    "sellerNote: 판매자특이사항 칸.",
+    "careKo: 공식몰 취급주의가 영어로 저장된 상품의 한국어 표기.",
+    "colourWords: 색상명에 남은 영문 단어 → 발음 표기. 색상명 전체를 키로 적으면 통째로 바꾼다.",
+    "names: 상품명을 바꿔 적을 slug → { ko, en }. 공식몰 이름이 같은 두 상품을 구분할 때 쓴다(구분 말은 공식몰 디테일 표기에서 가져온다)."
   ],
   "imageBase": "https://rickyca.com",
   "stockPerOption": 10,
@@ -61,5 +67,92 @@
     "polo-cable-knit-wool-cashmere-cardigan-women": "할인 색상 정가 미확인 (2026-12-20, 재고관리 POLO_CONFIRMED_PAGES)",
     "polo-mesh-knit-cotton-quarter-zip-sweater-men": "할인 색상 정가 미확인 (2026-12-20)"
   },
-  "importer": ""
+  "importer": "",
+  "registered": {
+    "arcteryx-atom-hoody-women": "2026-12-20 시험 등록",
+    "lululemon-lululemon-align-no-line-high-rise-pant-25": "2026-12-20 시험 등록",
+    "polo-cable-knit-cotton-cardigan-men": "2026-12-20 재시험 파일(202612200706) — 업로드 결과 미확인"
+  },
+  "asGuide": [
+    "캐나다 공식 스토어에서 RICKY가 직접 매입해 보내드리는 정품입니다.",
+    "해외에서 매입한 상품이라 국내 공식 매장의 무상 A/S는 지원되지 않습니다.",
+    "제조사 글로벌 워런티와 수리 신청에 필요한 구매 인보이스를 상품과 함께 보내드립니다. 분실하신 경우 고객센터로 요청해 주시면 다시 보내드립니다.",
+    "일반 수선이 필요한 경우 국내 전문 수선 업체를 이용하셔야 합니다."
+  ],
+  "sellerNote": "캐나다에서 발송하는 해외 배송 상품입니다. 출고 후 영업일 기준 7일에서 14일 안에 도착합니다. 관세와 부가세는 판매가에 포함되어 있지 않습니다. 주문하실 때 개인통관고유부호가 필요합니다.",
+  "careKo": {
+    "alo-sway-bootcut-sweatpant-women": "찬물에 단독으로 약하게 기계 세탁, 낮은 온도로 약하게 건조기 사용, 낮은 온도 다림질"
+  },
+  "colourWords": {
+    "Antique": "앤티크",
+    "Cruise": "크루즈",
+    "Nevis": "네비스",
+    "Old": "올드",
+    "Royal": "로열",
+    "Azure": "애저",
+    "Outback": "아웃백",
+    "Stucco": "스투코",
+    "Varsity": "바시티",
+    "Verano": "베라노",
+    "Carson": "카슨",
+    "Vintage": "빈티지",
+    "Berkshire": "버크셔",
+    "Agate": "애거트",
+    "Bone": "본",
+    "Riverstone": "리버스톤",
+    "Frost": "프로스트",
+    "Organza": "오간자",
+    "Smokey": "스모키",
+    "Nori": "노리",
+    "Glade": "글레이드",
+    "Atlantic": "애틀랜틱",
+    "Nvy": "네이비",
+    "Fortune": "포춘",
+    "Lucent": "루센트",
+    "Lunar": "루나",
+    "Vermillion": "버밀리언",
+    "Anthracite": "앤트러사이트",
+    "Bamboo": "뱀부",
+    "California": "캘리포니아",
+    "Heart": "하트",
+    "Gravel": "그래블",
+    "Dune": "듄",
+    "Grass": "그래스",
+    "Emerald": "에메랄드",
+    "Isle": "아일",
+    "Espresso": "에스프레소",
+    "Provence": "프로방스",
+    "Midnight": "미드나이트",
+    "Moonshadow": "문섀도",
+    "Paradise": "파라다이스",
+    "Summer": "서머",
+    "Romance": "로맨스",
+    "Sun": "선",
+    "Kissed": "키스드",
+    "Winter": "윈터",
+    "Rich": "리치",
+    "Bordeaux": "보르도",
+    "Tree": "트리",
+    "Athletic": "애슬레틱",
+    "Ruby": "루비",
+    "Frosted": "프로스티드",
+    "Marshmallow": "마시멜로",
+    "Brownstone": "브라운스톤",
+    "Cocoa": "코코아",
+    "Satsuma": "사츠마",
+    "Breeze": "브리즈",
+    "Sunshine": "선샤인",
+    "Oatmeal": "오트밀",
+    "Lt / 레니게이드": "라이트 레니게이드 / 레니게이드"
+  },
+  "names": {
+    "polo-cable-knit-wool-cashmere-sweater-men": {
+      "ko": "케이블 니트 울 캐시미어 폴로 칼라 스웨터",
+      "en": "Cable-Knit Wool-Cashmere Sweater"
+    },
+    "polo-cable-knit-wool-cashmere-sweater2-men": {
+      "ko": "케이블 니트 울 캐시미어 크루넥 스웨터",
+      "en": "Cable-Knit Wool-Cashmere Sweater"
+    }
+  }
 }

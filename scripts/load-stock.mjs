@@ -218,7 +218,7 @@ let varErr = null;
 for (let from = 0; ; from += 1000) {
   const { data, error } = await db
     .from('product_variants')
-    .select('id, sku, size, color, stock_type, cost_cad_cents, price_krw, products!inner(id, slug, brand_id, category, price_manual, shipping_krw, kr_retail_krw, brands(slug))')
+    .select('id, sku, size, color, active, stock_type, cost_cad_cents, price_krw, products!inner(id, slug, brand_id, category, price_manual, shipping_krw, kr_retail_krw, brands(slug))')
     .range(from, from + 999);
   if (error) { varErr = error; break; }
   dbVariants.push(...data);
@@ -252,10 +252,11 @@ const missing = [];
 
 for (const r of rows) {
   // listingRows 가 이미 canonicalSize 를 태웠다. 여기서 또 하지 않는다.
-  const id =
-    variantId.get(`${r.product_slug}|${r.color}|${r.size}`) ??
-    looseVariantId.get(`${r.product_slug}|${r.color}|${r.size}`) ??
-    null;
+  const exact = variantId.get(`${r.product_slug}|${r.color}|${r.size}`);
+  const loose = looseVariantId.get(`${r.product_slug}|${r.color}|${r.size}`);
+  // `S` 를 끄고 `S (7-8)` 만 파는 상품 — 꺼진 옵션에 재고를 붙이면 파는 옵션은 영영 '확인 안 됨'이다
+  const retired = exact && !dbVariantById.get(exact)?.active && dbVariantById.get(loose)?.active;
+  const id = (retired ? loose : exact ?? loose) ?? null;
   if (!id) {
     missing.push(`${r.product_slug} | ${r.color} | ${r.size}`);
     continue;
@@ -697,7 +698,7 @@ if (priceChanges.length > 0) {
         type: c.type,
         before: c.before,
         after: c.after,
-        action_taken: '판매가 자동 조정 — 스마트스토어 가격도 바꿔야 한다',
+        action_taken: '판매가를 자동 조정했습니다. 스마트스토어 가격도 바꿔 주십시오.',
         needs_review: true,
       });
     }

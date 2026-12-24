@@ -7,6 +7,8 @@ import { hasSupabaseEnv } from '@/lib/env';
 import { ORDER_STATUS_KO, isOrderInFlight } from '@/lib/orders';
 import { hasStripeEnv } from '@/lib/env';
 import { loadRefundState, type RefundState } from '@/lib/stripe-refund.server';
+import { buyUrl, isBuyable } from '@/lib/admin/buy-assist';
+import { BuyControl } from './buy-control';
 import { RefundControl } from './refund-control';
 import { requireAdminPage } from '@/lib/admin/guard';
 import { centsToCadInput } from '@/lib/admin/ops';
@@ -14,7 +16,8 @@ import { formatCad, formatKrw } from '@/lib/money';
 import { CLOSED_DISPUTE_STATUSES, DISPUTE_STATUS_KO, stripePaymentUrl } from '@/lib/stripe-settlement';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
-import { FreightControl, StatusControl, TrackingControl } from './order-controls';
+import { dayInput } from '@/lib/admin/shipping-progress';
+import { FreightControl, ProgressControl, StatusControl, TrackingControl } from './order-controls';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,7 +73,8 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
   const shipment = shipments?.[0] ?? null;
 
   const admin = createAdminClient();
-  const [{ data: pay, error: payError }, { data: freight }] = await Promise.all([
+  const buyable = isBuyable(order.status);
+  const [{ data: pay, error: payError }, { data: freight }, { data: buyRows }, { data: purchases }] = await Promise.all([
     admin
       .from('orders')
       .select('stripe_payment_intent_id, stripe_livemode, settled_gross_cad_cents, stripe_fee_cad_cents, settled_net_cad_cents, refunded_krw, refunded_at, refunded_cad_cents, dispute_status, dispute_opened_at, dispute_loss_cad_cents, dispute_fee_cad_cents')
@@ -79,7 +83,16 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
     shipment
       ? admin.from('shipments').select('shipping_cost_cad_cents').eq('id', shipment.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    buyable
+      ? admin
+          .from('order_items')
+          .select('id, variant_id, cost_snapshot_cad_cents, product_variants(sku, color, size, products(slug, official_url, brands(slug)), supplier_listings(product_url, active, last_success_at))')
+          .eq('order_id', id)
+          .returns<BuyRow[]>()
+      : Promise.resolve({ data: null }),
+    admin.from('purchases').select('variant_id, qty').eq('order_id', id),
   ]);
+  const buyByItem = new Map((buyRows ?? []).map((r) => [r.id, r]));
   const intent = pay?.stripe_payment_intent_id ?? null;
   // 환불 한도와 내역은 DB 가 아니라 Stripe 의 지금 값이다. 못 읽으면 환불을 열지 않는다
   let refund: RefundState | null = null;
@@ -111,8 +124,19 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
 
       <section className="mt-10">
         <h2 className="text-editorial font-bold text-ink">주문 상품</h2>
+        {buyable && (
+          <p className="mt-2 text-meta text-muted-text">
+            매입하기를 누르면 공식몰에서 재고와 가격을 다시 확인하고 장바구니에 담습니다. 결제는 직접 해 주십시오.
+            {pay?.stripe_livemode === false && ' 테스트 결제 주문이므로 실제로 결제하지 마십시오.'}
+          </p>
+        )}
         <ul className="mt-4 border-t border-outline">
-          {(items ?? []).map((it) => (
+          {(items ?? []).map((it) => {
+            const row = buyByItem.get(it.id);
+            const v = row?.product_variants;
+            const url = v ? buyUrl(v.supplier_listings, v.products?.official_url ?? null) : null;
+            const bought = (purchases ?? []).filter((p) => p.variant_id === row?.variant_id).reduce((n, p) => n + p.qty, 0);
+            return (
             <li key={it.id} className="flex items-start gap-4 border-b border-outline py-4">
               <div className="min-w-0 flex-1">
                 <p className="text-product text-ink">{it.product_name_snapshot}</p>
@@ -121,12 +145,32 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
                   {/* 원산지는 CKFTA 판정 근거다. 비어 있으면 비어 있다고 쓴다 (CLAUDE.md 규칙 5) */}
                   {it.origin_snapshot ? ` · 원산지 ${it.origin_snapshot}` : ' · 원산지 미확인'}
                 </p>
+                {row && bought >= it.qty ? (
+                  <p className="mt-2 text-meta text-ink">매입을 {bought}개 기록했습니다.</p>
+                ) : v && url && v.products ? (
+                  <BuyControl
+                    orderNo={order.order_no}
+                    item={{
+                      brand: v.products.brands?.slug ?? '',
+                      slug: v.products.slug,
+                      url,
+                      colour: v.color ?? '',
+                      size: v.size ?? '',
+                      sku: v.sku,
+                      qty: it.qty - bought,
+                      expectedUnitCadCents: row?.cost_snapshot_cad_cents ?? null,
+                    }}
+                  />
+                ) : row ? (
+                  <p className="mt-2 text-meta text-error">공식몰 주소가 없어 매입하기를 쓸 수 없습니다. 상품 화면에서 주소를 넣어 주십시오.</p>
+                ) : null}
               </div>
               <span data-numeric className="shrink-0 text-product font-bold text-ink">
                 {formatKrw(it.unit_price_krw * it.qty)}
               </span>
             </li>
-          ))}
+            );
+          })}
           {(items ?? []).length === 0 && (
             <li className="border-b border-outline py-4 text-body text-muted-text">품목이 없습니다.</li>
           )}
@@ -207,17 +251,34 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
           carrier={shipment?.carrier ?? null}
           trackingNo={shipment?.tracking_no ?? null}
         />
+        <ProgressControl
+          orderId={order.id}
+          shippedOn={dayInput(shipment?.shipped_at ?? null)}
+          customs={shipment?.customs_state ?? 'not_started'}
+          deliveredOn={dayInput(shipment?.delivered_at ?? null)}
+        />
+        <p className="mt-3 text-meta text-muted-text">
+          출고일, 통관 상태, 도착일을 저장하면 고객에게 보이는 주문 상태도 그 단계로 넘어갑니다. 뒤로 되돌리려면 위 주문 상태에서 바꿔 주십시오.
+        </p>
         <FreightControl orderId={order.id} value={freightCents == null ? '' : centsToCadInput(freightCents)} />
-        {shipment?.shipped_at && (
-          <p className="mt-3 text-meta text-muted-text">
-            {formatKoDateTime(shipment.shipped_at)} 출고
-            {shipment.delivered_at && ` · ${formatKoDateTime(shipment.delivered_at)} 배송 완료`}
-          </p>
-        )}
       </section>
     </>
   );
 }
+
+/** 매입하기에 쓰는 옵션 정보. 테이블 관계가 타입에 없어 모양을 여기 적는다 */
+type BuyRow = {
+  id: string;
+  variant_id: string;
+  cost_snapshot_cad_cents: number | null;
+  product_variants: {
+    sku: string;
+    color: string | null;
+    size: string | null;
+    products: { slug: string; official_url: string | null; brands: { slug: string } | null } | null;
+    supplier_listings: { product_url: string; active: boolean; last_success_at: string | null }[];
+  } | null;
+};
 
 type CardPay = {
   stripe_livemode: boolean | null;

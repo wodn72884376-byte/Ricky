@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { pricedCatalog } from '@/lib/store-catalog.server';
 import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { handleTalkTalkWebhook, type TalkTalkWebhookPayload } from '@/lib/cs-agent/talktalk-webhook';
 
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    await handleTalkTalkWebhook(body, { usdKrwRate: (await loadCustomsRate()).rate });
+    await handleTalkTalkWebhook(body, { usdKrwRate: (await loadCustomsRate()).rate, products: await pricedCatalog() });
     // 본문을 비운다. 네이버는 응답 JSON 을 고객에게 보낼 답장으로 읽는다 — 답은 보내기 API 로 이미 보냈다
     return new Response(null, { status: 200, headers: { 'cache-control': 'no-store' } });
   } catch (err) {

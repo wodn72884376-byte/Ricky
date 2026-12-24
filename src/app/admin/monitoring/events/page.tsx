@@ -44,7 +44,7 @@ function describe(v: Json | null): string {
   if (typeof v !== 'object' || Array.isArray(v)) return String(v);
   return Object.entries(v)
     .map(([k, val]) =>
-      typeof val === 'number' && k.endsWith('_cents') ? `${k.replace(/_cad_cents|_cents/, '')} ${formatCad(val)}`
+      typeof val === 'number' && k.endsWith('_cents') ? `${k === 'cost_cad_cents' ? '원가' : k.replace(/_cad_cents|_cents/, '')} ${formatCad(val)}`
       : typeof val === 'number' && k.endsWith('_krw') ? `판매가 ${formatKrw(val)}`
       : `${k} ${String(val)}`,
     )
@@ -111,7 +111,7 @@ export default async function AdminEventsPage({ searchParams }: PageProps<'/admi
       )}
 
       {rows.length > 0 && (
-        <AdminTable head={<><Th>시각</Th><Th>종류</Th><Th>상품 · SKU</Th><Th>전</Th><Th>후</Th><Th>자동 처리</Th><Th>확인</Th></>}>
+        <AdminTable className="[&>table]:min-w-[1080px]" head={<><Th>시각</Th><Th>종류</Th><Th>상품 · SKU</Th><Th>전</Th><Th>후</Th><Th>자동 처리</Th><Th>확인</Th></>}>
           {rows.map((r) => {
             const listing = r.supplier_listings;
             const variant = listing?.product_variants;

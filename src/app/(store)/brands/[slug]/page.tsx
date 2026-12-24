@@ -9,8 +9,7 @@ import { ButtonLink } from '@/components/ui/button';
 import { brandLogo } from '@/lib/brand-logos';
 import { brandMetadata } from '@/lib/seo';
 import { BRAND_COLUMNS, GENDER_LABEL, parseGender } from '@/lib/nav';
-import { stockIndex } from '@/lib/stock-visibility.server';
-import { withStock } from '@/lib/stock-visibility';
+import { storeProducts } from '@/lib/store-catalog.server';
 import { byBrand, categoryTabs, filterGender, genderTabs, mixedByGender, toCardProps } from '@/lib/catalog';
 import type { SortKey } from '@/components/store/product-filter-bar';
 
@@ -66,7 +65,7 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
 
   const logo = brandLogo(slug);
   // 공식몰에서 단종·품절인 색상과 상품은 뺀다 — 재입고가 수집되면 다시 나온다 (2026-12-16)
-  const allInBrand = withStock(byBrand(slug), await stockIndex());
+  const allInBrand = await storeProducts(byBrand(slug));
   // `전체` 에서는 성별을 번갈아 놓는다 — 카탈로그 순서는 성별 덩어리다 (2026-12-15)
   const brandProducts = gender ? filterGender(allInBrand, gender) : mixedByGender(allInBrand);
   const inBrand = brandProducts.map(toCardProps);
@@ -155,7 +154,11 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
               </div>
             ) : (
               // key 가 바뀌면 필터·정렬을 바꾼 것이다 — 다시 처음 20개부터
-              <PagedProductGrid key={`${gender}-${category}-${sort}`} products={visible} />
+              <PagedProductGrid
+              key={`${gender}-${category}-${sort}`}
+              listKey={`${slug}-${gender}-${category}-${sort}`}
+              products={visible}
+            />
             )}
           </>
         )}

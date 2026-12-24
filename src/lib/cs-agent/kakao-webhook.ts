@@ -1,4 +1,4 @@
-import { findProduct } from '@/lib/catalog';
+import type { StoreProduct } from '@/lib/catalog';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { hasSupabaseEnv } from '@/lib/env';
 import { siteUrl } from '@/lib/site';
@@ -290,6 +290,8 @@ export async function handleKakaoSkill(
     siteBaseUrl?: string;
     onAlert?: (text: string) => Promise<void> | void;
     usdKrwRate?: number;
+    /** DB 판매가를 입힌 카탈로그. 없으면 카탈로그 파일 값으로 답한다 */
+    products?: StoreProduct[];
     gemini?: GeminiHybridOptions;
   } = {},
 ): Promise<{ response: KakaoSkillResponse; escalated: boolean; resolvedProductSlug?: string; usedLlm?: boolean }> {
@@ -362,6 +364,7 @@ export async function handleKakaoSkill(
     stockProvider: (product) => stockBySlug.get(product.slug) ?? [],
     orderCache: [],
     usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
+    products: options.products,
     siteBaseUrl: baseUrl,
     timeScale: 0.001,
     onOperatorAlert: (alert) => {
@@ -413,7 +416,7 @@ export async function handleKakaoSkill(
   });
 
   const resolvedProductObj = baseResult.resolvedProductSlug
-    ? findProduct(baseResult.resolvedProductSlug)
+    ? agent.findProduct(baseResult.resolvedProductSlug)
     : resolved.product;
 
   const enhanced = await enhanceWithGemini(
@@ -428,6 +431,7 @@ export async function handleKakaoSkill(
       rememberedMetrics: agent.exportSession('kakao_channel', userId)?.rememberedMetrics,
       history: existing.recentHistory,
       usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
+      products: options.products,
     },
     {
       timeoutMs: 3500,

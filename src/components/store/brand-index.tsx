@@ -16,6 +16,17 @@ import { cn } from '@/lib/utils/cn';
  */
 export function BrandIndex({ brands }: { brands: BrandEntry[] }) {
   const [active, setActive] = useState(0);
+  // 올려 본 브랜드의 사진만 받는다. 전부 깔아 두면 보지 않을 일곱 장을 매번 받는다 (2026-12-23)
+  const [visited, setVisited] = useState([0]);
+  const [loaded, setLoaded] = useState<number[]>([]);
+  // 다 받을 때까지는 직전 사진을 그대로 둔다 — 빈 판이 번쩍이지 않게
+  const [shown, setShown] = useState(0);
+  if (shown !== active && loaded.includes(active)) setShown(active);
+
+  function show(i: number) {
+    setActive(i);
+    setVisited((v) => (v.includes(i) ? v : [...v, i]));
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[7fr_5fr]">
@@ -24,8 +35,8 @@ export function BrandIndex({ brands }: { brands: BrandEntry[] }) {
           <li key={b.slug} className="border-t border-outline">
             <Link
               href={brandHref(b.slug)}
-              onMouseEnter={() => setActive(i)}
-              onFocus={() => setActive(i)}
+              onMouseEnter={() => show(i)}
+              onFocus={() => show(i)}
               className="flex items-baseline justify-between py-3 text-index text-ink transition-colors
                          duration-[var(--motion-quick)] group-hover/list:text-[#767676] hover:!text-ink"
             >
@@ -45,16 +56,19 @@ export function BrandIndex({ brands }: { brands: BrandEntry[] }) {
             key={b.slug}
             className={cn(
               'absolute inset-0 isolate bg-plate transition-opacity duration-[var(--motion-cut)] ease-out',
-              i === active ? 'opacity-100' : 'opacity-0',
+              i === shown ? 'opacity-100' : 'opacity-0',
             )}
           >
-            <Image
-              src={b.imageUrl}
-              alt=""
-              fill
-              sizes="(max-width: 1023px) 1px, 42vw"
-              className="object-cover object-[50%_15%] mix-blend-multiply"
-            />
+            {visited.includes(i) && (
+              <Image
+                src={b.imageUrl}
+                alt=""
+                fill
+                sizes="(max-width: 1023px) 1px, 42vw"
+                onLoad={() => setLoaded((l) => (l.includes(i) ? l : [...l, i]))}
+                className="object-cover object-[50%_15%] mix-blend-multiply"
+              />
+            )}
           </div>
         ))}
       </div>

@@ -213,6 +213,18 @@ textarea,
   caret-color: var(--color-ink);
 }
 
+/*
+  아이폰은 16px 보다 작은 입력칸을 누르면 화면을 확대하고 되돌리지 않는다. 터치 기기에서는 전부 16px 다.
+  **레이어 밖에 둔다** — `text-product`(15px) 같은 유틸리티를 이겨야 한다. 16px 보다 큰 입력칸은 없다.
+*/
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* 스크롤바 — 얇게, 무채색으로. 지면과 경쟁하지 않는다.
    **base 레이어에 둔다.** 레이어 밖에 두면 `@layer utilities` 의 `.scrollbar-hide` 보다
    우선해서 가로 레일(BEST)에 막대가 다시 나타난다 — 레이어 없는 규칙이 항상 이긴다. */

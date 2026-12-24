@@ -1,4 +1,5 @@
-import { allProducts, priceOf, shippingKrwOf, type CatalogProduct } from '@/lib/catalog';
+import { priceRange } from '@/lib/live-price';
+import { allProducts, priceOf, shippingKrwOf, type CatalogProduct, type StoreProduct } from '@/lib/catalog';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { estimateCustoms } from '@/lib/customs';
 import { formatCell, sizeChartFor } from '@/lib/size-charts';
@@ -36,6 +37,7 @@ export type GeminiHybridInput = {
   rememberedMetrics?: ParsedBodyMetrics;
   history?: ChatHistoryTurn[];
   usdKrwRate?: number;
+  products?: StoreProduct[];
 };
 
 export type GeminiHybridOptions = {
@@ -114,7 +116,7 @@ function summarizeStock(stockList: StockStatus[] | undefined, colorKo?: string):
 /**
  * 질문에서 비교 대상 상품(예: "베타랑 아톰 차이")이 추가로 언급된 경우 최대 2개까지 보조 팩트를 찾습니다.
  */
-function findRelatedProductsFromQuery(query: string, primarySlug?: string): CatalogProduct[] {
+function findRelatedProductsFromQuery(query: string, primarySlug?: string, products = allProducts()): CatalogProduct[] {
   const lower = query.toLowerCase();
   const tokens = lower
     .replace(/[^a-z0-9가-힣\s]/g, ' ')
@@ -124,7 +126,7 @@ function findRelatedProductsFromQuery(query: string, primarySlug?: string): Cata
   if (tokens.length === 0) return [];
 
   const scored: { product: CatalogProduct; score: number }[] = [];
-  for (const p of allProducts()) {
+  for (const p of products) {
     if (p.slug === primarySlug) continue;
     const hay = `${p.name} ${p.slug.replace(/-/g, ' ')} ${p.brand}`.toLowerCase();
     let score = 0;
@@ -145,6 +147,8 @@ function summarizeProductBlock(
   includeChart = true,
 ): string {
   const goodsKrw = priceOf(product);
+  const { min, max } = priceRange(product);
+  const priceLine = min === max ? formatKrw(goodsKrw) : `${formatKrw(min)}~${formatKrw(max)} (색상·사이즈별 상이)`;
   const shippingKrw = shippingKrwOf(product);
   const ckfta = product.originCountry === 'CA';
   const est = estimateCustoms({
@@ -164,7 +168,7 @@ function summarizeProductBlock(
   const parts = [
     `상품명: ${product.brand} ${product.name}`,
     `구분: ${product.gender} / ${product.category} / 원산지: ${product.originCountry || '미표기'}`,
-    `판매가: ${formatKrw(goodsKrw)} / 국제 배송비: ${formatKrw(shippingKrw)}`,
+    `판매가: ${priceLine} / 국제 배송비: ${formatKrw(shippingKrw)}`,
     customsLine,
     `색상 목록: ${product.variants.map((v) => v.colorKo).join(', ')}`,
     `공식 사이즈 목록: ${product.sizes.join(', ')}`,
@@ -212,7 +216,7 @@ function buildContextPrompt(input: GeminiHybridInput): string {
     sections.push(`[현재 보고 있는 상품]\n${summarizeProductBlock(input.product, usdKrwRate, input.stockList, input.colorKo, true)}`);
   }
 
-  const extraProducts = findRelatedProductsFromQuery(input.userMessage, input.product?.slug);
+  const extraProducts = findRelatedProductsFromQuery(input.userMessage, input.product?.slug, input.products);
   if (extraProducts.length > 0) {
     const blocks = extraProducts.map((p) => summarizeProductBlock(p, usdKrwRate, undefined, undefined, false));
     sections.push(`[질문에서 함께 언급된 카탈로그 상품 참고 (실시간 재고 미조회 — 재고 단정 금지)]\n${blocks.join('\n---\n')}`);

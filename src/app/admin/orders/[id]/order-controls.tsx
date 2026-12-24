@@ -1,12 +1,13 @@
 'use client';
 
-import { useActionState } from 'react';
+import { startTransition, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Field, SelectField } from '@/components/ui/field';
+import { CUSTOMS_KO } from '@/lib/admin/labels';
 import { ORDER_STATUS_KO } from '@/lib/orders';
-import type { OrderStatus } from '@/lib/supabase/types';
-import { saveFreight, saveTracking, setOrderStatus } from './actions';
+import type { CustomsStatus, OrderStatus } from '@/lib/supabase/types';
+import { saveFreight, saveShippingProgress, saveTracking, setOrderStatus } from './actions';
 import { ORDER_ACTION_INITIAL } from './state';
 
 const STATUS_OPTIONS = (Object.keys(ORDER_STATUS_KO) as OrderStatus[]).map((value) => ({
@@ -59,6 +60,46 @@ export function TrackingControl({
         placeholder="1234567890"
       />
       <Submit idle="송장 저장" busy="저장하는 중…" />
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+const CUSTOMS_OPTIONS = Object.entries(CUSTOMS_KO).map(([value, label]) => ({ value, label }));
+
+/** 출고일 · 통관 · 도착일. 앞선 기록이면 서버가 주문 상태도 옮긴다 */
+export function ProgressControl({
+  orderId,
+  shippedOn,
+  customs,
+  deliveredOn,
+}: {
+  orderId: string;
+  shippedOn: string;
+  customs: CustomsStatus;
+  deliveredOn: string;
+}) {
+  const [state, action, pending] = useActionState(saveShippingProgress, ORDER_ACTION_INITIAL);
+
+  return (
+    // 저장된 값이 바뀌면 칸을 새 값으로 다시 그린다
+    <form
+      key={`${shippedOn}|${customs}|${deliveredOn}`}
+      // `action` 으로 보내면 React 가 끝난 뒤 칸을 비운다. 날짜 하나를 잘못 적었다고 셋을 다시 적게 하지 않는다
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="mt-4 flex flex-wrap items-end gap-3"
+    >
+      <input type="hidden" name="id" value={orderId} />
+      <Field label="출고일" name="shippedOn" type="date" defaultValue={shippedOn} />
+      <SelectField label="통관 상태" name="customs" defaultValue={customs} options={CUSTOMS_OPTIONS} />
+      <Field label="도착일" name="deliveredOn" type="date" defaultValue={deliveredOn} />
+      <Button type="submit" variant="ghost" size="md" disabled={pending}>
+        {pending ? '저장하는 중…' : '배송 단계 저장'}
+      </Button>
       <Feedback state={state} />
     </form>
   );

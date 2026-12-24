@@ -1,11 +1,10 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { Container, NarrowShell } from '@/components/layout/container';
 import { ButtonLink } from '@/components/ui/button';
-import { getLines, getLinesOnServer, subscribe } from '@/lib/cart-store';
-import { computeTotals, type CheckoutLine } from '@/lib/checkout';
-import { resolveCartLines } from '@/lib/catalog';
+import { CartPending } from '@/components/store/cart-pending';
+import { computeTotals } from '@/lib/checkout';
+import { useCheckoutLines } from '@/lib/use-checkout-lines';
 import { formatKrw } from '@/lib/money';
 
 /**
@@ -31,10 +30,21 @@ import { formatKrw } from '@/lib/money';
  *                그대로 넘긴다(×100 금지, PROJECT.md §2).
  */
 export function CheckoutView({ stripeEnabled = false, usdKrwRate }: { stripeEnabled?: boolean; usdKrwRate: number }) {
-  const stored = useSyncExternalStore(subscribe, getLines, getLinesOnServer);
-
   // 장바구니와 같은 함수를 쓴다. 두 화면이 따로 계산하면 금액이 갈린다.
-  const lines: CheckoutLine[] = resolveCartLines(stored);
+  const state = useCheckoutLines();
+
+  if (state.status !== 'ready') {
+    return (
+      <Container as="section" className="py-16">
+        <NarrowShell>
+          <h1 className="text-headline font-medium">주문</h1>
+          <CartPending state={state} />
+        </NarrowShell>
+      </Container>
+    );
+  }
+
+  const { lines } = state;
   const totals = computeTotals(lines, usdKrwRate);
 
   if (lines.length === 0) {
@@ -61,11 +71,11 @@ export function CheckoutView({ stripeEnabled = false, usdKrwRate }: { stripeEnab
           경고가 아니라 안내이므로 색을 쓰지 않고 보더와 위계로만 구분한다 (DESIGN.md §7).
         */}
         <div className="mt-8 border border-outline p-5 md:p-6">
-          <p className="text-product font-semibold text-ink">결제는 상품 페이지에서 진행됩니다</p>
+          <p className="text-product font-semibold text-ink">{stripeEnabled ? '결제는 상품마다 진행됩니다' : '결제는 상품 페이지에서 진행됩니다'}</p>
           <p className="mt-3 text-meta leading-relaxed text-muted-text">
             {stripeEnabled ? (
               <>
-                담아 두신 상품의 상세 페이지에서 <span className="text-ink">결제하기</span>(카드 결제) 또는{' '}
+                장바구니나 상품 상세 페이지에서 <span className="text-ink">결제하기</span>(카드 결제) 또는{' '}
                 <span className="text-ink">N Pay로 구매하기</span>(네이버 스마트스토어)를 선택해 진행하실 수 있습니다.
                 배송지와 개인통관고유부호는 각 주문서에서 입력하실 수 있습니다.
               </>
@@ -95,7 +105,7 @@ export function CheckoutView({ stripeEnabled = false, usdKrwRate }: { stripeEnab
 
           <ul className="mt-5 flex flex-col gap-3 border-b border-outline pb-4">
             {lines.map((line) => (
-              <li key={`${line.id}-${line.size}`} className="flex justify-between gap-3 text-meta">
+              <li key={`${line.id}-${line.size}-${line.color ?? ''}`} className="flex justify-between gap-3 text-meta">
                 <span className="min-w-0 text-ink">
                   {line.name}
                   {line.size && <span className="text-muted-text"> · {line.size}</span>}

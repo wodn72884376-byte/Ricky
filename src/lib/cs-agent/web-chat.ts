@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { findProduct, type CatalogProduct } from '@/lib/catalog';
+import type { CatalogProduct, StoreProduct } from '@/lib/catalog';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { hasSupabaseEnv } from '@/lib/env';
 import { createClient } from '@/lib/supabase/server';
@@ -187,6 +187,8 @@ export async function handleWebChatRequest(
   options: {
     loadProductContext?: LiveContextLoader;
     usdKrwRate?: number;
+    /** DB 판매가를 입힌 카탈로그. 없으면 카탈로그 파일 값으로 답한다 */
+    products?: StoreProduct[];
     timeScale?: number;
     gemini?: GeminiHybridOptions;
   } = {},
@@ -201,6 +203,7 @@ export async function handleWebChatRequest(
     stockProvider: (product) => stockBySlug.get(product.slug) ?? [],
     orderCache: [],
     usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
+    products: options.products,
     timeScale: options.timeScale ?? 1,
   });
 
@@ -263,7 +266,7 @@ export async function handleWebChatRequest(
 
   // 5. Gemini API 하이브리드 응답 (API 키 설정 시 자연스러운 실시간 응대, 미설정/실패 시 안전 폴백)
   const resolvedProductObj = baseResult.resolvedProductSlug
-    ? findProduct(baseResult.resolvedProductSlug)
+    ? agent.findProduct(baseResult.resolvedProductSlug)
     : resolved.product;
   const enhanced = await enhanceWithGemini(
     {
@@ -277,6 +280,7 @@ export async function handleWebChatRequest(
       rememberedMetrics: agent.exportSession('web_widget', userId)?.rememberedMetrics,
       history: req.session?.recentHistory,
       usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
+      products: options.products,
     },
     {
       ...options.gemini,

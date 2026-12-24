@@ -11,6 +11,7 @@ import { addedAtOf, isNewProduct } from './new-products';
 import { isListShot } from './model-card-shots';
 import { BRAND_COLUMNS, type CategoryEntry, type Gender } from './nav';
 import { type CheckoutLine } from './checkout';
+import { isPurchasable, sizePriceOf, withLivePrice, type LivePriceIndex } from './live-price';
 import { quoteShipping } from './shipping';
 import type { CartLine } from './cart-store';
 import type { ProductCardProps } from '@/components/store/product-card';
@@ -38,12 +39,15 @@ export function kidsLineOf(slug: string): string | null {
   return m ? KIDS_LINE[m[1]!]! : null;
 }
 
-const CATALOG: (CatalogProduct & { nameEn: string })[] = GENERATED.map(({ cadCents: _c, costKrw: _k, ...p }) => ({
+/** 스토어 상품 — 한국어 이름에 영문 원명(`nameEn`)이 붙는다 */
+export type StoreProduct = CatalogProduct & { nameEn: string };
+
+const CATALOG: StoreProduct[] = GENERATED.map(({ cadCents: _c, costKrw: _k, ...p }) => ({
   ...p,
   name: [koProductName(p.name), kidsLineOf(p.slug)].filter(Boolean).join(' '),
   nameEn: p.name,
   variants: p.variants.map(({ cadCents: _vc, costKrw: _vk, ...v }) => v),
-})) as (CatalogProduct & { nameEn: string })[];
+})) as StoreProduct[];
 
 /**
  * 색상별 판매가. 코치는 소재가 다르면 값이 다르므로 상품 하나에 가격 하나가 아니다.
@@ -339,11 +343,13 @@ export function categoryTabs(products: CatalogProduct[]) {
  * 색상까지 맞춰야 값이 맞는다 — 코치는 소재가 다르면 가격이 다르다.
  * 색상 없이 저장된 예전 항목은 첫 색상으로 본다.
  *
+ * **서버에서만 부른다** (`cart/resolve-action.ts`) — 카탈로그 파일이 약 2MB 라 브라우저로 보내지 않는다.
  * 장바구니와 결제가 같은 함수를 쓴다. 두 곳에서 따로 계산하면 금액이 갈린다.
  */
-export function resolveCartLines(stored: CartLine[]): CheckoutLine[] {
+export function resolveCartLines(stored: CartLine[], prices: LivePriceIndex | null): CheckoutLine[] {
   return stored.flatMap((line) => {
-    const p = findProduct(line.id);
+    const found = findProduct(line.id);
+    const p = found && withLivePrice(found, prices);
     if (!p) return []; // 카탈로그에서 사라진 항목은 조용히 제외한다
     const v = p.variants.find((x) => x.color === line.color) ?? p.variants[0]!;
     return [
@@ -352,12 +358,14 @@ export function resolveCartLines(stored: CartLine[]): CheckoutLine[] {
         slug: p.slug,
         brand: p.brand,
         name: `${p.name} ${v.colorKo}`,
-        color: v.color,
+        // 저장된 값 그대로 — 수량 변경·삭제가 이 값으로 줄을 찾는다
+        color: line.color ?? null,
+        colorIndex: p.variants.indexOf(v),
         imageUrl: v.cardImage,
         imageAlt: `${p.name} ${v.colorKo}`,
         size: line.size,
         qty: line.qty,
-        unitPriceKrw: priceOf(p, v),
+        unitPriceKrw: sizePriceOf(p, v, line.size),
         category: p.category,
         // 원산지 미확인이면 CKFTA를 적용하지 않는다 (PROJECT.md §3.3)
         originCountry: p.originCountry ?? '',
@@ -365,8 +373,8 @@ export function resolveCartLines(stored: CartLine[]): CheckoutLine[] {
         shippingKrw: shippingKrwOf(p),
         // 색상 전용 주소가 있으면 그것이 이긴다 — 장바구니는 색상이 확정된 화면이다
         smartstoreUrl: v.smartstoreUrl ?? p.smartstoreUrl,
-        // TODO(stock): 공급처 신선도 게이트가 붙기 전까지는 항상 구매 가능으로 둔다 (§6.5)
-        purchasable: true,
+        // 재고를 못 읽었으면 막지 않는다 — 결제 주문서가 다시 확인한다
+        purchasable: isPurchasable(prices, p.slug, v.color, line.size) ?? true,
       },
     ];
   });

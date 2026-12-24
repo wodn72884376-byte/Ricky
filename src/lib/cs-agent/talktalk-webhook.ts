@@ -1,4 +1,4 @@
-import { allProducts, findProduct } from '@/lib/catalog';
+import { allProducts, type StoreProduct } from '@/lib/catalog';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { hasSupabaseEnv } from '@/lib/env';
 import { siteUrl } from '@/lib/site';
@@ -273,6 +273,8 @@ export async function handleTalkTalkWebhook(
     onAlert?: (text: string) => Promise<void> | void;
     bubbleGapMs?: number;
     usdKrwRate?: number;
+    /** DB 판매가를 입힌 카탈로그. 없으면 카탈로그 파일 값으로 답한다 */
+    products?: StoreProduct[];
     gemini?: GeminiHybridOptions;
   } = {},
 ): Promise<TalkTalkWebhookOutcome> {
@@ -356,6 +358,7 @@ export async function handleTalkTalkWebhook(
     stockProvider: (product) => stockBySlug.get(product.slug) ?? [],
     orderCache: [],
     usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
+    products: options.products,
     siteBaseUrl: siteUrl(),
     timeScale: 0.001,
     onOperatorAlert: (alert) => {
@@ -395,7 +398,7 @@ export async function handleTalkTalkWebhook(
   });
 
   const resolvedProductObj = baseResult.resolvedProductSlug
-    ? findProduct(baseResult.resolvedProductSlug)
+    ? agent.findProduct(baseResult.resolvedProductSlug)
     : resolved.product;
 
   const enhanced = await enhanceWithGemini(
@@ -410,6 +413,7 @@ export async function handleTalkTalkWebhook(
       rememberedMetrics: agent.exportSession('naver_talktalk', userId)?.rememberedMetrics,
       history: existing.recentHistory,
       usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
+      products: options.products,
     },
     {
       timeoutMs: 3000, // 네이버가 5초까지만 기다린다. 넘으면 규칙 기반 답으로 보낸다

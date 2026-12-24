@@ -526,6 +526,16 @@ async function readOne(target) {
 
 // ── 회차 ────────────────────────────────────────────────────────
 let running = false;
+/** 매입 보조가 도는 중 (buy.ts). 그동안 회차는 다음 페이지를 열지 않는다. */
+let buying = false;
+/** 회차가 지금 공식몰 페이지를 읽는 중. 매입 보조는 이게 끝난 뒤에 탭을 연다. */
+let readingPage = false;
+/** 매입 보조가 돌면 끝날 때까지 쉰다. 두 작업이 같은 브라우저에서 겹치지 않게 한다. */
+async function yieldToBuying() {
+  readingPage = false;
+  while (buying) await sleep(500);
+  readingPage = true;
+}
 /*
  * 정지 요청. 회차 중간에 켜지면 **다음 상품부터** 열지 않는다.
  * 열려 있는 탭을 중간에 끊지는 않는다 — 그 페이지는 이미 열었으므로,
@@ -627,6 +637,7 @@ async function runOnce(reason) {
     }
     const lastVisit = {};
     for (const t of interleaveByHost(capped, hostOf).slice(0, maxPerRun)) {
+      await yieldToBuying();
       if (cancelled) { log('정지 요청 — 여기까지'); break; }
       if (!(await permitted(t.url))) { skipped.noPermission = (skipped.noPermission || 0) + 1; continue; }
       const allowed = await robotsAllows(t.url);
@@ -667,7 +678,11 @@ async function runOnce(reason) {
       const lim = HOST_LIMITS[host];
       if (lim && lastVisit[host]) {
         const wait = lastVisit[host] + lim.minGapMs - Date.now();
-        if (wait > 0) await sleep(wait);
+        if (wait > 0) {
+          readingPage = false;
+          await sleep(wait);
+          await yieldToBuying();
+        }
         if (cancelled) { log('정지 요청 — 여기까지'); break; }
       }
       if (host) lastVisit[host] = Date.now();
@@ -716,6 +731,7 @@ async function runOnce(reason) {
       done += 1;
       await setState({ done });
       if (cancelled) break;
+      readingPage = false;
       await sleep(GAP_MS);
     }
 
@@ -778,6 +794,7 @@ async function runOnce(reason) {
     await scheduleRetry(String(e));
   } finally {
     running = false;
+    readingPage = false;
     await closeOwnWindow();
   }
 }
@@ -1132,6 +1149,8 @@ async function capturePassiveTab(tabId, expectedUrl) {
   if (!(await isPassiveEnabled())) return;
   if (!isPassiveUrl(expectedUrl)) return;
   if (!(await permitted(expectedUrl))) return;
+  // 매입 보조 때문에 권한만 있는 사이트다. 재고는 서버가 읽으므로 여기서 걷지 않는다.
+  if (BUY_ONLY_HOSTS.includes(hostOf(expectedUrl))) return;
 
   const nowUrl = await tabUrl(tabId);
   if (!nowUrl || !isPassiveUrl(nowUrl)) return;

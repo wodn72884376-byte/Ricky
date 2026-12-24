@@ -202,7 +202,7 @@ const KO = {
   Void: '보이드', 'Void Cloud': '보이드 클라우드', Headwaters: '헤드워터스',
   Habitat: '해비탯', Mongoose: '몽구스', Tatsu: '타츠', 'Alpine Rose': '알파인 로즈',
   'Alpine Blue': '알파인 블루', 'Arctic Silk': '아틱 실크', 'Atmos Solitude': '아트모스 솔리튜드',
-  'Lt Renegade': '라이트 레니게이드', 'Arctic Silk Sea Salt': '아틱 실크 씨솔트',
+  'Lt Renegade': '라이트 레니게이드', 'Lt Renegade Renegade': '라이트 레니게이드', 'Arctic Silk Sea Salt': '아틱 실크 씨솔트',
   'Mongoose Sea Salt': '몽구스 씨솔트',
   // 소재 (코치)
   'pebbled leather': '페블 레더', 'polished pebble leather': '폴리시드 페블 레더',
@@ -272,6 +272,66 @@ function productSlugOf(p) {
  * `Heat` 는 폴로 폴더명이 잘린 `Heather` 다(`Light Coronet Purple Heat`).
  */
 const COLOUR_WORD_KO = {
+  // 2026-12-23 — 영문이 남던 색상 단어 (운영자 지시: 색상 이름 영문 섞인 것 번역)
+  Agate: '아게이트',
+  Antique: '앤티크',
+  Anthracite: '앤트러사이트',
+  Athletic: '애슬레틱',
+  Atlantic: '애틀랜틱',
+  Azure: '애저',
+  Bamboo: '뱀부',
+  Berkshire: '버크셔',
+  Bone: '본',
+  Bordeaux: '보르도',
+  Breeze: '브리즈',
+  Brownstone: '브라운스톤',
+  California: '캘리포니아',
+  Carson: '카슨',
+  Cocoa: '코코아',
+  Cruise: '크루즈',
+  Dune: '듄',
+  Emerald: '에메랄드',
+  Espresso: '에스프레소',
+  Fortune: '포춘',
+  Frost: '프로스트',
+  Frosted: '프로스티드',
+  Glade: '글레이드',
+  Grass: '그래스',
+  Gravel: '그래블',
+  Heart: '하트',
+  Isle: '아일',
+  Kissed: '키스드',
+  Lucent: '루센트',
+  Lunar: '루나',
+  Marshmallow: '마시멜로',
+  Midnight: '미드나이트',
+  Moonshadow: '문섀도',
+  Nevis: '네비스',
+  Nori: '노리',
+  Nvy: '네이비',
+  Oatmeal: '오트밀',
+  Old: '올드',
+  Organza: '오간자',
+  Outback: '아웃백',
+  Paradise: '파라다이스',
+  Provence: '프로방스',
+  Rich: '리치',
+  Riverstone: '리버스톤',
+  Romance: '로맨스',
+  Royal: '로열',
+  Ruby: '루비',
+  Satsuma: '사쓰마',
+  Smokey: '스모키',
+  Stucco: '스투코',
+  Summer: '서머',
+  Sun: '선',
+  Sunshine: '선샤인',
+  Tree: '트리',
+  Varsity: '바시티',
+  Verano: '베라노',
+  Vermillion: '버밀리언',
+  Vintage: '빈티지',
+  Winter: '윈터',
   Cake: '케이크',
   Club: '클럽',
   Dove: '도브',
@@ -912,6 +972,34 @@ const productDirUrl = (dir) => {
 };
 
 /** 채워 넣은 색상 중 카탈로그에 없는 것. 색상명을 고치면 조용히 버려지므로 경고한다. */
+/*
+ * 같은 색인데 공식몰이 줄임 표기로 한 번 더 내놓은 색상 — 카탈로그에서 뺀다
+ * (운영자 승인 2026-12-24 "같은 색이면 하나로 합침").
+ * 원본 폴더는 지우지 않는다. 남기는 쪽은 줄이지 않은 이름이다. 같은 색임은 공식몰 주소와 사진으로
+ * 확인했다(Wyndham 은 사진 md5 까지 같다). 번역하면 이름까지 같아져 같은 스와치가 두 칸 보였다.
+ * DB 쪽 옵션은 scripts/retire-gone-colours.mjs 가 끈다.
+ */
+const DUPLICATE_COLOURS = [
+  { slug: 'canada-goose-wyndham-parka-men', drop: 'Classic Disc / Atlantic Nvy', keep: 'Classic Disc / Atlantic Navy' },
+  { slug: 'canada-goose-youth-expedition-parka', drop: 'Nrth Star Wh', keep: 'North Star White' },
+  { slug: 'canada-goose-youth-logan-parka', drop: 'Nrth Star Wh', keep: 'North Star White' },
+  { slug: 'canada-goose-youth-vanier-vest', drop: 'Northstar White', keep: 'North Star White' },
+  { slug: 'canada-goose-kids-vanier-vest', drop: 'Northstar White', keep: 'North Star White' },
+];
+
+function dropDuplicateColours(productSlug, p) {
+  for (const d of DUPLICATE_COLOURS.filter((x) => x.slug === productSlug)) {
+    const before = p.colors.length;
+    // 남길 색이 없으면 빼지 않는다 — 그때는 줄임 표기 쪽이 유일한 색이다
+    if (!p.colors.some((c) => c.label === d.keep)) {
+      warnings.push(`중복 색상 정리: ${productSlug} 에 남길 색 "${d.keep}" 가 없어 "${d.drop}" 를 그대로 둔다`);
+      continue;
+    }
+    p.colors = p.colors.filter((c) => c.label !== d.drop);
+    if (p.colors.length === before) warnings.push(`중복 색상 정리: ${productSlug} 에 "${d.drop}" 가 없다 — 목록을 지워도 된다`);
+  }
+}
+
 function warnStrayColors(productSlug, colors) {
   for (const [label, map] of [['공식몰', officialUrls.byColor], ['스마트스토어', smartstoreUrls.byColor]]) {
     const known = map[productSlug];
@@ -1083,6 +1171,7 @@ for (const p of arcteryx) {
 // ── 코치 · 폴로 · 룰루레몬 (폴더 텍스트 기반) ─────────────────────
 for (const p of others) {
   const productSlug = productSlugOf(p);
+  dropDuplicateColours(productSlug, p);
   /*
    * 0바이트 사진(받다 끊긴 파일)은 뺀다. 한 장 때문에 sharp 가 'Input Buffer is empty' 로 죽어
    * 카탈로그 전체가 멈췄다 (실측 2026-11-16: 룰루레몬 Dance Studio / Graphite Grey / 7.jpg).

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { startTransition, useActionState } from 'react';
 import { ADMIN_BUTTON, ADMIN_CONTROL, Field, FormMessage } from '@/components/admin/admin-ui';
 import type { SettingField } from '@/lib/admin/ops';
 import { saveSetting } from './actions';
@@ -18,7 +18,16 @@ export function SettingForm({
   const [state, action, pending] = useActionState(saveSetting, IDLE);
 
   return (
-    <form action={action} className="mt-5 flex flex-col gap-5">
+    <form
+      action={action}
+      // React 는 action 이 끝나면 실패해도 입력을 되돌린다. 직접 보내서 고칠 값을 남겨 둔다.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="mt-5 flex flex-col gap-5"
+    >
       <input type="hidden" name="__key" value={settingKey} />
       <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
         {fields.map((f) => (

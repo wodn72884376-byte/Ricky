@@ -4,7 +4,7 @@ import { StatCard } from '@/components/admin/stat-card';
 import { EmptyResult } from '@/components/ui/states';
 import { requireAdminPage } from '@/lib/admin/guard';
 import { PURCHASE_SOURCE_KO, one } from '@/lib/admin/labels';
-import { centsToCadInput, kstMonth, monthlyPurchaseSpend, purchaseTotalCents } from '@/lib/admin/ops';
+import { calgaryDate, centsToCadInput, kstMonth, monthlyPurchaseSpend, purchaseTotalCents } from '@/lib/admin/ops';
 import { loadOpsSettings } from '@/lib/admin/settings';
 import { formatKoDate } from '@/lib/date';
 import { hasSupabaseEnv } from '@/lib/env';
@@ -12,6 +12,7 @@ import { formatCad } from '@/lib/money';
 import { createClient } from '@/lib/supabase/server';
 import type { PurchaseSource } from '@/lib/supabase/types';
 import { PurchaseForm } from './purchase-form';
+import { previousMonth, readPrefill } from './purchase-input';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: '매입' };
@@ -41,34 +42,33 @@ type PurchaseListRow = {
   } | null;
 };
 
-function kstToday(): string {
-  return new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
-}
-
 export default async function AdminPurchasesPage({ searchParams }: PageProps<'/admin/purchases'>) {
   const sp = await searchParams;
   const month = typeof sp.month === 'string' && /^\d{4}-\d{2}$/.test(sp.month) ? sp.month : '';
-  const source = typeof sp.source === 'string' && sp.source in PURCHASE_SOURCE_KO ? (sp.source as PurchaseSource) : '';
+  // 주문 상세의 `매입 기록` 링크로 들어왔으면 새 매입 폼을 채운다. `source` 는 거르기와 이름이 같아 그때는 거르지 않는다
+  const prefill = readPrefill(sp);
+  const source = !prefill && typeof sp.source === 'string' && sp.source in PURCHASE_SOURCE_KO ? (sp.source as PurchaseSource) : '';
 
   const header = <AdminHeader title="매입" lead="캘거리에서 산 기록. 원가는 여기에만 있습니다." />;
   if (!hasSupabaseEnv()) return <>{header}<NoDatabase what="매입 기록" /></>;
-  await requireAdminPage('/admin/purchases');
+  await requireAdminPage(prefill ? `/admin/purchases?${new URLSearchParams(prefill.values)}` : '/admin/purchases');
 
   const supabase = await createClient();
   const settings = await loadOpsSettings(supabase);
 
-  let query = supabase
+  const { data, error } = await supabase
     .from('purchases')
     .select('id, qty, unit_cost_cad_cents, gst_cad_cents, handling_fee_cad_cents, source, purchased_at, note, orders(order_no), product_variants(sku, size, color, products(name, brands(name)))')
     .order('purchased_at', { ascending: false })
     .limit(1000);
-  if (source) query = query.eq('source', source);
-
-  const { data, error } = await query;
   const all = (data ?? []) as unknown as PurchaseListRow[];
-  const rows = month ? all.filter((r) => kstMonth(r.purchased_at) === month) : all;
+  // 위 카드는 전체 기준이고 거르기는 표에만 건다
+  const rows = all.filter((r) => (!month || kstMonth(r.purchased_at) === month) && (!source || r.source === source));
   const months = monthlyPurchaseSpend(all);
-  const thisMonth = months.find((m) => m.month === kstMonth(new Date().toISOString()));
+  // 매입은 캘거리에서 한다. 한국 날짜로 두면 저녁에 적을 때 내일 날짜가 들어간다
+  const today = calgaryDate(new Date().toISOString());
+  const thisMonth = months.find((m) => m.month === today.slice(0, 7));
+  const lastMonth = months.find((m) => m.month === previousMonth(today.slice(0, 7)));
   const filtering = Boolean(month || source);
 
   return (
@@ -78,7 +78,9 @@ export default async function AdminPurchasesPage({ searchParams }: PageProps<'/a
       <section className="mt-10 border border-outline p-6">
         <h2 className="text-editorial font-bold text-ink">새 매입</h2>
         <PurchaseForm
-          today={kstToday()}
+          key={JSON.stringify(prefill)}
+          today={today}
+          prefill={prefill}
           defaultHandling={centsToCadInput(settings.handlingFeeCents)}
           gstPercent={String(Math.round(settings.gstRate * 1000) / 10)}
         />
@@ -87,7 +89,7 @@ export default async function AdminPurchasesPage({ searchParams }: PageProps<'/a
       {!error && all.length > 0 && (
         <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
           <StatCard label="이번 달 매입" value={thisMonth ? formatCad(thisMonth.totalCents) : formatCad(0)} note={`${thisMonth?.count ?? 0}건 · GST·수수료 포함`} />
-          <StatCard label="지난 달" value={formatCad(months.find((m) => m.month < (thisMonth?.month ?? kstMonth(new Date().toISOString())))?.totalCents ?? 0)} />
+          <StatCard label="지난 달" value={formatCad(lastMonth?.totalCents ?? 0)} note={`${lastMonth?.count ?? 0}건`} />
           <StatCard label="전체 기록" value={all.length.toLocaleString('ko-KR')} unit="건" note={all.length >= 1000 ? '최근 1,000건만 집계' : undefined} />
         </div>
       )}

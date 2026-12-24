@@ -34,11 +34,17 @@ export type SizeChart = {
 
 const inch = (v: number | [number, number]): Cell => ({ in: v });
 
-/** 칸 → 화면 문자열. cm 정수로 반올림한다. 범위는 `81–84`. */
+/**
+ * 칸 → 화면 문자열. 인치는 cm 정수로 반올림한다. 범위는 `81–84`.
+ * cm 값은 0.5 단위로 반올림한다 — 공식 표가 인치를 환산한 소수(34.29 · 78.74)를 그대로 적어 두어
+ * 읽기 어려웠다(2026-12-23). 표 아래에 "근사값"이라고 밝혀 둔다. 원래 값은 위 데이터에 그대로 남는다.
+ */
 export function formatCell(c: Cell): string {
   const cm = (n: number) => Math.round(n * 2.54);
-  if (typeof c === 'number' || typeof c === 'string') return String(c);
-  if (Array.isArray(c)) return `${c[0]}–${c[1]}`;
+  const half = (n: number) => String(Math.round(n * 2) / 2);
+  if (typeof c === 'string') return c;
+  if (typeof c === 'number') return half(c);
+  if (Array.isArray(c)) return `${half(c[0])}–${half(c[1])}`;
   const v = c.in;
   return Array.isArray(v) ? `${cm(v[0])}–${cm(v[1])}` : String(cm(v));
 }

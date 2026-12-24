@@ -182,3 +182,70 @@ describe('빠진 것을 품절이라고 하지 않는다', () => {
     expect(BRANDS.canadagoose.ca.omitsSoldOut).toBeUndefined();
   });
 });
+
+describe('줄임 표기 중복을 합친 뒤 (운영자 승인 2026-12-24)', () => {
+  /*
+   * 카탈로그에서 줄임 표기 색(Atlantic Nvy · Nrth Star Wh · Northstar White)을 뺐다
+   * (scripts/import-catalog.mjs DUPLICATE_COLOURS). 공식몰은 계속 줄임 표기로 보낼 수 있다 —
+   * 그 행이 **남긴 색에 붙어야** 재고가 끊기지 않고, 고아 행으로 남지 않아야 새 색상 후보로
+   * 다시 올라오지 않는다(colour-diff.ts 는 orphans 를 본다).
+   */
+  const merged = [
+    {
+      slug: 'canada-goose-wyndham-parka-men', brandSlug: 'canada-goose', name: 'Wyndham Parka',
+      variants: [
+        { sku: '2048M-CLASSIC-DISC-ATLANTIC-NAVY', color: 'Classic Disc / Atlantic Navy' },
+        { sku: '2048M-CLASSIC-DISC-OXFORD-NAVY', color: 'Classic Disc / Oxford Navy' },
+        { sku: '2048MB-BLACK-DISC-NORTH-STAR-WHITE', color: 'Black Disc / North Star White' },
+      ],
+    },
+    {
+      slug: 'canada-goose-youth-expedition-parka', brandSlug: 'canada-goose', name: 'Youth Expedition Parka',
+      variants: [
+        { sku: '4552Y-BLACK', color: 'Black' },
+        { sku: '4552Y-NORTH-STAR-WHITE', color: 'North Star White' },
+      ],
+    },
+    {
+      slug: 'canada-goose-youth-logan-parka', brandSlug: 'canada-goose', name: 'Youth Logan Parka',
+      variants: [
+        { sku: '4557Y-BLACK', color: 'Black' },
+        { sku: '4557Y-NORTH-STAR-WHITE', color: 'North Star White' },
+      ],
+    },
+    {
+      slug: 'canada-goose-youth-vanier-vest', brandSlug: 'canada-goose', name: 'Youth Vanier Vest',
+      variants: [
+        { sku: '4554Y-BLACK', color: 'Black' },
+        { sku: '4554Y-NORTH-STAR-WHITE', color: 'North Star White' },
+        { sku: '4554Y-OXFORD-NAVY', color: 'Oxford Navy' },
+      ],
+    },
+    {
+      slug: 'canada-goose-kids-vanier-vest', brandSlug: 'canada-goose', name: 'Kids Vanier Vest',
+      variants: [
+        { sku: '4554K-BLACK', color: 'Black' },
+        { sku: '4554K-NORTH-STAR-WHITE', color: 'North Star White' },
+      ],
+    },
+  ];
+  const at = (colour: string, productCode: string, productName: string) => ({ ...row(colour, 'M'), productCode, productName });
+
+  it.each([
+    ['Atlantic Nvy', '2048M', 'Wyndham Parka', '2048M-CLASSIC-DISC-ATLANTIC-NAVY'],
+    ['Nrth Star Wh', '4552Y', 'Youth Expedition Parka', '4552Y-NORTH-STAR-WHITE'],
+    ['Nrth Star Wh', '4557Y', 'Youth Logan Parka', '4557Y-NORTH-STAR-WHITE'],
+    ['Northstar White', '4554Y', 'Youth Vanier Vest', '4554Y-NORTH-STAR-WHITE'],
+    ['Northstar White', '4554K', 'Kids Vanier Vest', '4554K-NORTH-STAR-WHITE'],
+  ])('%s (%s) → 남긴 색 %s 에만 붙는다', (colour, code, name, sku) => {
+    const rep = linkStock([at(colour, code, name)], merged as never);
+    expect(rep.linked.map((l) => l.sku)).toEqual([sku]);
+    expect(rep.orphans).toHaveLength(0);
+  });
+
+  it('줄이지 않은 이름으로 와도 같은 색에 붙는다', () => {
+    const rep = linkStock([at('North Star White', '4554Y', 'Youth Vanier Vest'), at('Atlantic Navy', '2048M', 'Wyndham Parka')], merged as never);
+    expect(rep.linked.map((l) => l.sku).sort()).toEqual(['2048M-CLASSIC-DISC-ATLANTIC-NAVY', '4554Y-NORTH-STAR-WHITE']);
+    expect(rep.orphans).toHaveLength(0);
+  });
+});

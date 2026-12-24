@@ -33,6 +33,9 @@ const STATUS_FILTERS: { value: string; label: string }[] = [
   })),
 ];
 
+/** 한 번에 읽는 주문 수. 넘치면 화면에 밝힌다 */
+const LIST_LIMIT = 200;
+
 const CONTROL =
   'h-11 rounded-ghost border border-outline-strong bg-paper px-4 text-body text-ink ' +
   'transition-colors duration-[var(--motion-quick)] focus:border-ink';
@@ -67,7 +70,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/admi
     // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃는다.
     .select('id, order_no, placed_at, status, receiver_name, total_krw, contact_email')
     .order('placed_at', { ascending: false })
-    .limit(200);
+    .limit(LIST_LIMIT);
 
   if (q) query = query.or(`order_no.ilike.%${escapeLike(q)}%,receiver_name.ilike.%${escapeLike(q)}%`);
   if (status) query = query.eq('status', status as OrderStatus);
@@ -141,7 +144,9 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/admi
 
       {!error && rows.length > 0 && (
         <>
-          <p className="mt-8 text-meta text-muted-text">{rows.length}건</p>
+          <p className="mt-8 text-meta text-muted-text">
+            {rows.length < LIST_LIMIT ? `${rows.length}건` : `최근 ${LIST_LIMIT}건만 보입니다. 이전 주문은 주문번호나 상태로 찾아 주십시오.`}
+          </p>
           <div className="mt-3">
             <OrderTable rows={rows} />
           </div>

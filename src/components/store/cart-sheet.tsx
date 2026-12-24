@@ -52,7 +52,12 @@ export function CartSheet() {
   return (
     <Sheet open={open} onClose={closeCart} title={count > 0 ? `장바구니 ${count}` : '장바구니'}>
       {stored.length === 0 ? (
-        <p className="text-product text-muted-text">장바구니가 비어 있습니다.</p>
+        <div className="flex flex-col items-start gap-6">
+          <p className="text-product text-ink">장바구니가 비어 있습니다.</p>
+          <ButtonLink href="/shop" chevron onClick={closeCart}>
+            상품 둘러보기
+          </ButtonLink>
+        </div>
       ) : (
         <>
           <ul className="flex-1 overflow-y-auto">

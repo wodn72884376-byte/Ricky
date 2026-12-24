@@ -20,17 +20,22 @@ export function subscribe(listener: () => void): () => void {
   };
 }
 
-/** 기본은 펼침. 처음 오는 운영자에게 라벨이 보여야 한다. */
-export function isOpen(): boolean {
+/**
+ * 기본은 펼침 — 처음 오는 운영자에게 라벨이 보여야 한다.
+ * 휴대폰·태블릿은 접힘이다. 펼친 폭(240px)이 화면을 다 차지해 본문이 100px 남는다.
+ */
+export function isOpen(): boolean | null {
   try {
-    return localStorage.getItem(KEY) !== 'closed';
+    const saved = localStorage.getItem(KEY);
+    return saved ? saved !== 'closed' : window.matchMedia('(min-width: 1024px)').matches;
   } catch {
     return true;
   }
 }
 
-export function isOpenOnServer(): boolean {
-  return true;
+/** 서버는 화면 폭을 모른다. `null` 이면 사이드바가 CSS 로 폭을 정한다 — 휴대폰에서 펼쳐졌다 접히지 않게 */
+export function isOpenOnServer(): boolean | null {
+  return null;
 }
 
 export function toggle(): void {

@@ -27,6 +27,17 @@ const GONE = [
   // 폴로는 한 페이지에 색상 여럿 — 페이지는 살아 있고 이 색상만 빠졌다. 2026-12-22 05:43Z 수집에서
   // 100103909 에 Hunter Navy 만 남음. 마지막 정상 수집 12-18 20:43Z (전 사이즈 품절). 운영자 확인 2026-12-22
   { slug: 'polo-relaxed-fit-cable-knit-sweater-jacket-men', color: 'Dark Granite Heather' },
+  /*
+   * 캐나다구스 줄임 표기 중복 — 내려간 색이 아니라 같은 색이 두 번 있던 것이다 (운영자 승인 2026-12-24
+   * "같은 색이면 하나로 합침"). 공식몰 주소와 사진으로 같은 색임을 확인했고(Wyndham 은 사진 md5 동일),
+   * 남기는 쪽은 줄이지 않은 이름이다. 카탈로그에서는 import-catalog.mjs DUPLICATE_COLOURS 가 뺀다.
+   * 재고 수집은 줄임 표기를 남긴 색에 붙인다(스크래핑 테스트로 확인).
+   */
+  { slug: 'canada-goose-wyndham-parka-men', color: 'Classic Disc / Atlantic Nvy' }, // ← Classic Disc / Atlantic Navy
+  { slug: 'canada-goose-youth-expedition-parka', color: 'Nrth Star Wh' }, // ← North Star White
+  { slug: 'canada-goose-youth-logan-parka', color: 'Nrth Star Wh' }, // ← North Star White
+  { slug: 'canada-goose-youth-vanier-vest', color: 'Northstar White' }, // ← North Star White
+  { slug: 'canada-goose-kids-vanier-vest', color: 'Northstar White' }, // ← North Star White
 ];
 
 const ids = [];

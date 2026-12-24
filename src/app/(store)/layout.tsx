@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { allProducts, brandIndex, brandMenu, categoryCounts } from '@/lib/catalog';
-import { stockIndex } from '@/lib/stock-visibility.server';
-import { withStock } from '@/lib/stock-visibility';
+import { brandIndex, brandMenu, categoryCounts } from '@/lib/catalog';
+import { storeProducts } from '@/lib/store-catalog.server';
 import { AnnouncementBar } from '@/components/layout/announcement-bar';
 import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
@@ -19,7 +18,7 @@ import { GoogleTagManager } from '@/components/analytics/google-tag-manager';
  */
 export default async function StoreLayout({ children }: { children: ReactNode }) {
   const menus = { men: brandMenu('men'), women: brandMenu('women'), kids: brandMenu('kids') };
-  const stocked = withStock(allProducts(), await stockIndex());
+  const stocked = await storeProducts();
   const brandsMenu = { brands: brandIndex(stocked), categories: categoryCounts(stocked) };
 
   return (

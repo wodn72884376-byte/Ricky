@@ -23,7 +23,7 @@ const CATEGORY_LABEL: Record<string, string> = {
 const GENDER_LABEL: Record<string, string> = { men: '남성', women: '여성', unisex: '공용', kids: '아동' };
 
 const STATUS_LABEL: Record<string, string> = {
-  draft: '작성 중', active: '판매 중', paused: '판매 중지', archived: '보관',
+  draft: '임시저장', active: '판매 중', paused: '일시중지', archived: '보관',
 };
 
 /** 엑셀이 수식으로 해석하는 선두 문자. 탭·개행도 포함된다. */

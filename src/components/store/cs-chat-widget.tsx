@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Chat, ChevronRight } from '@/components/ui/icons';
 import type { SupportActionLink } from '@/lib/cs-agent/agent-core';
@@ -151,9 +150,9 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
 
   const headingId = useId();
   const inputId = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const timersRef = useRef<number[]>([]);
 
@@ -197,32 +196,46 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
     };
   }, [clearPendingTimers]);
 
-  // 시트 모드: 열림 시 입력창 포커스 · 바디 스크롤 잠금 · Esc 키 닫기
+  /*
+   * 시트 모드. 뒤 지면 잠금·포커스 가두기·Esc 는 네이티브 dialog 가 한다(globals.css `.sheet`).
+   * 휴대폰에서는 그것만으로 모자라다 — 키보드가 올라오면 보이는 화면만 줄고 창은 그대로라,
+   * 손가락으로 밀면 대화가 아니라 뒤 지면이 움직인다. 그래서
+   *   1. 창 크기를 실제로 보이는 화면(visualViewport)에 맞추고
+   *   2. 대화 목록이 아닌 곳을 미는 동작은 지면에 넘기지 않고
+   *   3. 터치 기기에서는 열자마자 키보드를 띄우지 않는다.
+   */
   useEffect(() => {
-    if (mode !== 'sheet' || !open) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const focusTimer = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 60);
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!open) {
+      if (dialog.open) dialog.close();
+      return;
     }
+    if (!dialog.open) dialog.showModal();
+    if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus();
 
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
+    const vv = window.visualViewport;
+    const fit = () => {
+      if (!vv || vv.scale !== 1) return; // 확대해서 보는 중에는 건드리지 않는다
+      dialog.style.top = `${vv.offsetTop}px`;
+      dialog.style.height = `${vv.height}px`;
     };
-  }, [mode, open]);
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 1) return;
+      const log = listRef.current;
+      const scrollable = log && log.scrollHeight > log.clientHeight && log.contains(e.target as Node);
+      if (!scrollable && e.cancelable) e.preventDefault();
+    };
+    fit();
+    vv?.addEventListener('resize', fit);
+    vv?.addEventListener('scroll', fit);
+    dialog.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      vv?.removeEventListener('resize', fit);
+      vv?.removeEventListener('scroll', fit);
+      dialog.removeEventListener('touchmove', onTouchMove);
+    };
+  }, [open]);
 
   // 새 메시지가 추가되면 로그 하단으로 부드럽게 스크롤
   useEffect(() => {
@@ -341,9 +354,9 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
     inputRef.current?.focus();
   }
 
+  // 닫은 뒤 포커스는 dialog 가 트리거로 되돌린다
   function closeSheet() {
     setOpen(false);
-    triggerRef.current?.focus();
   }
 
   const quickPrompts = quickPromptsFor(product);
@@ -401,7 +414,7 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
         aria-live="polite"
         aria-relevant="additions"
         className={cn(
-          'flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5',
+          'flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-5',
           mode === 'inline' && 'max-h-[420px] min-h-[240px]',
         )}
       >
@@ -507,7 +520,7 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
                 ? '예: 175에 72인데 맨투맨 입고 M 맞을까요?'
                 : '예: 아크테릭스 베타 175/72 사이즈 추천'
             }
-            className="h-12 min-w-0 flex-1 rounded-ghost border border-outline-strong bg-paper px-3.5 text-label text-ink placeholder:text-muted-text focus:border-ink disabled:opacity-40"
+            className="h-12 min-w-0 flex-1 rounded-ghost border border-outline-strong bg-paper px-3.5 text-body text-ink placeholder:text-muted-text focus:border-ink md:text-label disabled:opacity-40"
           />
           <Button
             type="submit"
@@ -537,7 +550,6 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
     <div className={className}>
       {/* 상품 상세의 트리거 — 구매 버튼과 경쟁하지 않게 글자 링크로 둔다 */}
       <button
-        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
@@ -547,28 +559,17 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
         AI 사이즈·재고 상담
       </button>
 
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <>
-            {/* 스크림 — DESIGN.md §5: #000000 opacity 0.4, z-scrim(400) */}
-            <div
-              aria-hidden="true"
-              onClick={closeSheet}
-              className="fixed inset-0 z-[var(--z-scrim)] bg-ink/40"
-            />
-            {/* 시트 — z-sheet(500), 플로팅 컨트롤(300)·헤더(200) 위에서 깔끔하게 덮음, 그림자 없음 */}
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={headingId}
-              className="animate-panel-in fixed inset-0 z-[var(--z-sheet)] flex flex-col bg-paper md:inset-y-0 md:left-auto md:right-0 md:w-[440px] md:border-l md:border-outline"
-            >
-              {panelBody}
-            </div>
-          </>,
-          document.body,
-        )}
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={headingId}
+        className="sheet"
+        style={{ width: 'min(440px, 100%)' }}
+        onClose={closeSheet}
+        // 배경(::backdrop)을 누르면 이벤트 대상이 dialog 자신이다
+        onClick={(e) => e.target === e.currentTarget && closeSheet()}
+      >
+        {panelBody}
+      </dialog>
     </div>
   );
 }

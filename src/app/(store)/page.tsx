@@ -6,10 +6,8 @@ import { BrandIndex } from '@/components/store/brand-index';
 import { ProductSection } from '@/components/store/product-section';
 import { precomputeViews, HOME_GRID_MAX } from '@/lib/product-section-view';
 import { homeSectionView } from './home-section-action';
-import { stockIndex } from '@/lib/stock-visibility.server';
-import { withStock } from '@/lib/stock-visibility';
+import { storeProducts } from '@/lib/store-catalog.server';
 import {
-  allProducts,
   brandIndex,
   categoryTabs,
   mixedByBrand,
@@ -88,7 +86,7 @@ export const revalidate = 300;
 
 export default async function Home() {
   // 공식몰에서 단종·품절인 색상과 상품은 뺀다 — 재입고가 수집되면 다시 나온다 (2026-12-16)
-  const stocked = withStock(allProducts(), await stockIndex());
+  const stocked = await storeProducts();
   const tabs = categoryTabs(stocked);
   const brands = brandIndex(stocked);
   const hero = heroPair(stocked);

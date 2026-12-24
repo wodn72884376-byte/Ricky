@@ -10,6 +10,7 @@ import {
   type ReportFilter,
   type ReportListing,
 } from '@/lib/admin/price-report';
+import { STATUS_LABEL } from '@/app/admin/products/state';
 import type { CompetitorPriceRow } from '@/lib/db/price-sync';
 import { hasSupabaseEnv } from '@/lib/env';
 import { formatKrw } from '@/lib/money';
@@ -20,7 +21,6 @@ import { cn } from '@/lib/utils/cn';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: '가격 리포트' };
 
-const STATUS_KO: Record<string, string> = { draft: '작성 중', active: '판매 중', paused: '판매 중지' };
 const BASES = Object.keys(PRICE_BASIS_KO) as PriceBasis[];
 
 /**
@@ -197,12 +197,12 @@ export default async function PriceReportPage({ searchParams }: PageProps<'/admi
         {rows.map((r) => (
           <tr key={r.id} className="border-b border-outline">
             <Td className="whitespace-nowrap text-muted-text">{r.brandName}</Td>
-            <Td>
-              <Link href={`/admin/products/${r.id}`} className="text-ink hover:underline">
+            <Td className="min-w-[200px]">
+              <Link href={`/admin/products/${r.id}/edit`} className="text-ink hover:underline">
                 {r.name}
               </Link>
             </Td>
-            <Td className="whitespace-nowrap">{STATUS_KO[r.status] ?? r.status}</Td>
+            <Td className="whitespace-nowrap">{STATUS_LABEL[r.status] ?? r.status}</Td>
             <Td numeric>{r.krRetailKrw ? formatKrw(r.krRetailKrw) : '—'}</Td>
             <Td numeric>{r.competitorTotalKrw ? formatKrw(r.competitorTotalKrw) : '—'}</Td>
             <Td numeric>{r.competitorAll ? `${r.competitorConfirmed}/${r.competitorAll}` : '—'}</Td>

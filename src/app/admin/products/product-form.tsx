@@ -148,7 +148,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 }
 
 function Row({ children }: { children: React.ReactNode }) {
-  return <div className="grid gap-5 md:grid-cols-2">{children}</div>;
+  return <div className="grid grid-cols-1 gap-5 md:grid-cols-2">{children}</div>;
 }
 
 /** 산출 결과 한 줄. 숫자 열은 tabular-nums 우측 정렬 (DESIGN.md §3) */
@@ -278,7 +278,7 @@ export function ProductForm({
   }
 
   return (
-    <form action={formAction} className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-16">
+    <form action={formAction} className="grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-16">
       <div className="flex min-w-0 flex-col gap-10">
         <div>
           <h1 className="text-headline font-bold text-ink">{editing ? '상품 수정' : '상품 등록'}</h1>

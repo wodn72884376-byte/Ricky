@@ -28,6 +28,15 @@ import { catalogTargets, resolveTargetUrls } from '../stock/catalog.ts';
 import { brandFromUrl } from '../stock/import.ts';
 import { CAPTURE_VERSION, collectorSource, targetsFingerprint } from '../stock/bookmarklet.ts';
 import { COLLECTOR_TAIL } from './collector.ts';
+import {
+  ADMIN_ORIGINS,
+  BUY_BACKGROUND,
+  BUY_PAGE_SOURCE,
+  BUY_RELAY_SOURCE,
+  BUY_SOURCE,
+  buyHostPermissions,
+  buyHosts,
+} from './buy.ts';
 import { BACKGROUND_SOURCE } from './background.ts';
 import { AUTH_WALL_SOURCE } from '../extract/authwall.ts';
 import { extensionCodeFp } from './fingerprint.ts';
@@ -353,7 +362,13 @@ export async function buildExtension(
   await mkdir(dir, { recursive: true });
   await writeTargetsFile(dir, targets);
 
-  await writeFile(join(dir, 'manifest.json'), manifest({ hosts, version: buildVersion() }), 'utf8');
+  // 매입 보조가 담기까지 하는 브랜드의 권한을 더한다. 재고 대상(targets)에는 넣지 않는다.
+  const buyOnly = buyHostPermissions().filter((h) => !hosts.includes(h));
+  await writeFile(
+    join(dir, 'manifest.json'),
+    manifest({ hosts: [...hosts, ...buyOnly], version: buildVersion() }),
+    'utf8',
+  );
 
   await writeFile(
     join(dir, 'background.js'),
@@ -365,10 +380,17 @@ export async function buildExtension(
       `const CODE_FP = ${JSON.stringify(extensionCodeFp())};`,
       // 로그인·결제 영역 판정. 규칙은 extract/authwall.ts 한 곳에서 온다.
       AUTH_WALL_SOURCE,
+      `const BUY_HOSTS = ${JSON.stringify(buyHosts())};`,
+      `const BUY_ONLY_HOSTS = ${JSON.stringify(buyOnly.map((h) => new URL(h.replace('*', '')).host))};`,
+      `const ADMIN_ORIGINS = ${JSON.stringify(ADMIN_ORIGINS)};`,
+      BUY_SOURCE,
       BACKGROUND_SOURCE,
+      BUY_BACKGROUND,
     ].join('\n'),
     'utf8',
   );
+  await writeFile(join(dir, 'buy-page.js'), `${BUY_SOURCE}\n${BUY_PAGE_SOURCE}`, 'utf8');
+  await writeFile(join(dir, 'admin-relay.js'), `${BUY_SOURCE}\n${BUY_RELAY_SOURCE}`, 'utf8');
 
   // 추출 규칙은 북마클릿과 같은 소스에서 온다 — 두 벌로 두면 결과가 조용히 갈린다.
   await writeFile(

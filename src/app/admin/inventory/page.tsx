@@ -181,7 +181,7 @@ export default async function AdminInventoryPage({ searchParams }: PageProps<'/a
                   <Td numeric className={cn(failing && 'font-bold text-sale')}>{r.listing?.fail_count ?? '—'}</Td>
                   <Td>
                     {r.listing ? (
-                      <a href={r.listing.product_url} target="_blank" rel="noopener noreferrer" className="text-meta text-ink underline underline-offset-4">열기</a>
+                      <a href={r.listing.product_url} target="_blank" rel="noopener noreferrer" className="-m-3 inline-block p-3 text-meta text-ink underline underline-offset-4">열기</a>
                     ) : '—'}
                   </Td>
                 </tr>

@@ -56,7 +56,7 @@ export default async function AdminShipmentsPage({ searchParams }: PageProps<'/a
   const sp = await searchParams;
   const view = typeof sp.view === 'string' ? sp.view : '';
 
-  const header = <AdminHeader title="배송" lead="출고부터 도착까지. 운송장과 통관 상태는 주문 상세에서 고칩니다." />;
+  const header = <AdminHeader title="배송" lead="출고부터 도착까지. 운송장, 날짜, 통관 상태, 운임은 주문 상세에서 적습니다." />;
   if (!hasSupabaseEnv()) return <>{header}<NoDatabase what="배송" /></>;
   await requireAdminPage('/admin/shipments');
 
@@ -102,7 +102,7 @@ export default async function AdminShipmentsPage({ searchParams }: PageProps<'/a
               className="items-center px-6 py-16 text-center"
               /* 스마트스토어 주문은 이 DB로 들어오지 않는다. 등록하는 기능도 없다.
                  "배송이 없다"와 "여기로는 안 들어온다"를 구분해 밝힌다. */
-              message="진행 중인 배송이 없습니다. 카드 결제 주문에 송장을 적으면 여기 쌓입니다. 스마트스토어 배송은 스마트스토어센터에서 확인해 주십시오."
+              message="진행 중인 배송이 없습니다. 카드 결제 주문에 송장이나 출고일을 적으면 여기 쌓입니다. 스마트스토어 배송은 스마트스토어센터에서 확인해 주십시오."
               action={<ButtonLink href="/admin/orders" chevron>주문 보기</ButtonLink>}
             />
           </div>

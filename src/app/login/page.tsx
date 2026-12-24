@@ -29,6 +29,8 @@ const ERROR_KO: Record<string, string> = {
   exchange_failed: '로그인 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다.',
 };
 
+export const metadata = { title: '로그인' };
+
 export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   const params = await searchParams;
   const signup = params.mode === 'signup';

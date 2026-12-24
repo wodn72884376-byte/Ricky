@@ -13,6 +13,15 @@ import { hasSupabaseEnv } from '@/lib/env';
 import { createClient } from '@/lib/supabase/server';
 import { cn } from '@/lib/utils/cn';
 
+/** stock_checks.status 표기 */
+const CHECK_STATUS_KO: Record<string, string> = {
+  ok: '정상',
+  blocked: '접속 차단',
+  parse_error: '읽기 실패',
+  not_found: '페이지 없음',
+  network_error: '연결 실패',
+};
+
 export const dynamic = 'force-dynamic';
 export const metadata = { title: '공급처 모니터링' };
 
@@ -142,7 +151,7 @@ export default async function AdminMonitoringPage({ searchParams }: PageProps<'/
                 stalled
                   ? `${settings.freshnessHours}시간 넘게 적재가 없습니다. 스크래핑 터미널에서 npm run stock:all 을 확인해 주십시오`
                   : latest
-                    ? `결과 ${latest.status}`
+                    ? `결과 ${CHECK_STATUS_KO[latest.status] ?? latest.status}`
                     : undefined
               }
               alert={stalled}
@@ -214,13 +223,13 @@ export default async function AdminMonitoringPage({ searchParams }: PageProps<'/
               <div className="flex items-center gap-4 text-meta">
                 <Link
                   href="/admin/monitoring"
-                  className={cn(!activeOnly ? 'font-bold text-ink underline underline-offset-4' : 'text-muted-text')}
+                  className={cn('inline-flex min-h-11 items-center', !activeOnly ? 'font-bold text-ink underline underline-offset-4' : 'text-muted-text')}
                 >
                   전체 ({allManualCount})
                 </Link>
                 <Link
                   href="/admin/monitoring?scope=active"
-                  className={cn(activeOnly ? 'font-bold text-ink underline underline-offset-4' : 'text-muted-text')}
+                  className={cn('inline-flex min-h-11 items-center', activeOnly ? 'font-bold text-ink underline underline-offset-4' : 'text-muted-text')}
                 >
                   판매 중만 ({activeManualCount})
                 </Link>
@@ -252,7 +261,7 @@ export default async function AdminMonitoringPage({ searchParams }: PageProps<'/
                     <Td numeric>{m.variantCount}</Td>
                     <Td className="whitespace-nowrap text-muted-text">{m.lastSuccessAt ? formatElapsed(m.lastSuccessAt) : '없음'}</Td>
                     <Td>
-                      <a href={m.productUrl} target="_blank" rel="noopener noreferrer" className="text-meta font-bold text-ink underline underline-offset-4">
+                      <a href={m.productUrl} target="_blank" rel="noopener noreferrer" className="-m-3 inline-block p-3 text-meta font-bold text-ink underline underline-offset-4">
                         열기
                       </a>
                     </Td>
@@ -288,7 +297,7 @@ export default async function AdminMonitoringPage({ searchParams }: PageProps<'/
                     <Td numeric>{r.fail_count}</Td>
                     <Td className="whitespace-nowrap text-muted-text">{r.last_success_at ? formatElapsed(r.last_success_at) : '없음'}</Td>
                     <Td>
-                      <a href={r.product_url} target="_blank" rel="noopener noreferrer" className="text-meta text-ink underline underline-offset-4">
+                      <a href={r.product_url} target="_blank" rel="noopener noreferrer" className="-m-3 inline-block p-3 text-meta text-ink underline underline-offset-4">
                         열기
                       </a>
                     </Td>

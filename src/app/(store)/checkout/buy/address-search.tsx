@@ -96,7 +96,7 @@ export function AddressSearch({
       <div className="flex flex-col gap-2">
         <div className="flex items-end gap-3">
           <Field
-            className="flex-1"
+            className="min-w-0 flex-1"
             label="우편번호"
             name="postcode"
             value={postcode}

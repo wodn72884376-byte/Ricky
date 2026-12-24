@@ -47,6 +47,7 @@ export function ProductFilterBar({
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
   useEffect(() => {
@@ -54,7 +55,11 @@ export function ProductFilterBar({
     const onPointer = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -101,6 +106,7 @@ export function ProductFilterBar({
 
       <div ref={wrapRef} className="relative shrink-0">
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
@@ -124,7 +130,7 @@ export function ProductFilterBar({
             className="absolute right-0 top-full z-[var(--z-dropdown)] mt-1 min-w-[160px] border border-outline bg-paper py-1"
           >
             {SORT_OPTIONS.map((option) => (
-              <li key={option.key}>
+              <li key={option.key} role="none">
                 <button
                   type="button"
                   role="option"
@@ -132,6 +138,8 @@ export function ProductFilterBar({
                   onClick={() => {
                     onSortChange(option.key);
                     setOpen(false);
+                    // 고른 버튼이 사라지면 키보드 위치가 페이지 맨 위로 돌아간다
+                    triggerRef.current?.focus({ preventScroll: true });
                   }}
                   className={cn(
                     'flex min-h-11 w-full items-center px-4 text-left text-body hover:bg-skeleton',

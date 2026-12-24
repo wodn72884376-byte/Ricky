@@ -34,13 +34,16 @@ import type { StockCell } from '@/app/api/stock/[slug]/route';
  * 장바구니는 남는다. 결제는 상품 하나씩 일어나지만, 배송비가 상품마다 정해져 있어서
  * 담아 두면 총액을 미리 알 수 있다 — 담는 것과 결제하는 것을 분리한 셈이다.
  */
-export type ColorView = {
+type PriceView = {
   priceKrw: number;
   /** 국내 정발가 대비 할인율(%). 정발가보다 비싸거나 모르면 null */
   discount: number | null;
   /** 예상 세액 문장. 금액은 언제나 `예상` 이다 (§12-8) */
   taxNote: string;
 };
+
+/** 색상의 금액. 사이즈마다 다르면 `sizes` 가 있고, 고르기 전에는 살 수 있는 최저가를 `부터` 로 보여 준다 */
+export type ColorView = PriceView & { sizes?: Record<string, PriceView> };
 
 const GENDER_LABEL: Record<string, string> = { men: "Men's", women: "Women's", kids: 'Kids' };
 
@@ -74,7 +77,6 @@ export function ProductMain({
 }) {
   const router = useRouter();
   const colorIndex = useColorIndex(product.variants.length);
-  const view = colors[colorIndex]!;
   const sizeRef = useRef<HTMLFieldSetElement>(null);
   const actsRef = useRef<HTMLDivElement>(null);
   const [barOn, setBarOn] = useState(false);
@@ -92,6 +94,11 @@ export function ProductMain({
     product.sizes.length === 1 ? product.sizes[0]! : null,
   );
   const [error, setError] = useState<string | null>(null);
+
+  const color = colors[colorIndex]!;
+  const picked = size === null ? undefined : color.sizes?.[size];
+  const view: PriceView = picked ?? color;
+  const from = color.sizes && !picked ? '부터' : '';
 
   /*
    * 재고는 요청 시점에 읽는다.
@@ -246,7 +253,7 @@ export function ProductMain({
 
         <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 text-[20px]">
           {view.discount && <span className="font-semibold text-sale">{view.discount}%</span>}
-          <span data-numeric className="font-semibold text-ink">{formatKrw(view.priceKrw)}</span>
+          <span data-numeric className="font-semibold text-ink">{formatKrw(view.priceKrw)}{from}</span>
           {/* 할인율을 쓰면 기준가를 함께 밝혀야 한다(표시광고법) — 취소선 정발가를 지우지 않는다 */}
           {view.discount && product.krRetailKrw && (
             <s data-numeric className="text-label text-muted-text">
@@ -257,8 +264,11 @@ export function ProductMain({
         </p>
         {variantPricing && (
           <p className="mt-1 text-meta text-muted-text">
-            선택하신 색상의 가격이며, 소재에 따라 금액이 달라질 수 있습니다.
+            선택하신 색상의 가격이며, 색상에 따라 금액이 다릅니다.
           </p>
+        )}
+        {color.sizes && (
+          <p className="mt-1 text-meta text-muted-text">사이즈에 따라 금액이 다릅니다.</p>
         )}
 
         {/*
@@ -446,7 +456,7 @@ export function ProductMain({
         )}
       >
         <p>
-          <span data-numeric className="block text-product font-semibold text-ink">{formatKrw(view.priceKrw)}</span>
+          <span data-numeric className="block text-product font-semibold text-ink">{formatKrw(view.priceKrw)}{from}</span>
           <span className="block text-meta text-muted-text">{size ? `${size} 선택됨` : '사이즈 선택 전'}</span>
         </p>
         <Button variant="inverted" onClick={addToCart}>장바구니 담기</Button>

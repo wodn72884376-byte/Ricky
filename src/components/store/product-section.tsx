@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { recall, useRemember } from '@/lib/back-memory';
 import { HOME_GRID_MAX, sectionView, viewKey, type SortKey as ViewSortKey } from '@/lib/product-section-view';
 import type { ProductCardProps } from './product-card';
 import { ProductGrid } from './product-grid';
@@ -33,6 +34,15 @@ export type SectionProduct = ProductCardProps & {
  * 정렬 순서에 기대지 않는다.
  */
 const PREVIEW = 'max-md:[&>*:nth-child(n+8)]:hidden md:max-2xl:[&>*:nth-child(n+10)]:hidden';
+/** 상품을 보고 뒤로 왔을 때 되살리는 것. 받아 온 정렬 목록도 함께 둔다 — 없으면 다시 받는 동안 그리드가 빈다 */
+type Saved = {
+  tab: string | null;
+  sort: SortKey;
+  pool: Map<string, SectionProduct>;
+  views?: Record<string, string[]>;
+};
+const MEMORY_KEY = 'product-section';
+
 /** 이보다 적으면 큰 칸을 두지 않는다 — 옆이 비어 보인다 */
 const LEAD_MIN = 9;
 
@@ -56,11 +66,14 @@ export function ProductSection({
   /** 앞부분만 보여준다. 홈처럼 전체 목록으로 넘기는 자리에 쓴다 */
   preview?: boolean;
 }) {
-  const [tab, setTab] = useState<string | null>(null);
-  const [sort, setSort] = useState<SortKey>('recommended');
+  const [saved] = useState(() => recall<Saved>(MEMORY_KEY));
+  const [tab, setTab] = useState(saved?.tab ?? null);
+  const [sort, setSort] = useState<SortKey>(saved?.sort ?? 'recommended');
 
-  const [pool, setPool] = useState(() => new Map(products.map((p) => [p.id, p])));
-  const [views, setViews] = useState(initialViews);
+  // 방금 서버가 준 값이 남겨 둔 값을 이긴다 — 그사이 가격이 바뀌었을 수 있다
+  const [pool, setPool] = useState(() => new Map([...(saved?.pool ?? []), ...products.map((p) => [p.id, p] as const)]));
+  const [views, setViews] = useState(initialViews && { ...saved?.views, ...initialViews });
+  useRemember(MEMORY_KEY, useMemo<Saved>(() => ({ tab, sort, pool, views }), [tab, sort, pool, views]));
   const requested = useRef(new Set<string>());
 
   const key = viewKey(tab, sort);
@@ -83,7 +96,7 @@ export function ProductSection({
   }, [views, ids, loadView, key, tab, sort]);
 
   // 받아 오는 동안에는 직전 목록을 그대로 둔다 — 비었다가 채워지면 지면이 출렁인다
-  const [shownKey, setShownKey] = useState(key);
+  const [shownKey, setShownKey] = useState(ids ? key : viewKey(null, 'recommended'));
   if (ids && shownKey !== key) setShownKey(key);
   const shownIds = ids ?? views?.[shownKey];
 

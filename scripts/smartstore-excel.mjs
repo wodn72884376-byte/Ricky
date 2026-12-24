@@ -15,6 +15,13 @@
  *
  * 원가·환율·마진은 넣지 않는다 (CLAUDE.md 규칙 1) — 원가 열은 조회하지도 않는다.
  *
+ * --all 은 파일을 나눠 만든다:
+ *   …-등록-<시각>.xlsx        바로 올릴 성인 상품
+ *   …-아동-<시각>.xlsx        아동 상품. KC 인증 확인 전에는 올리지 않는다
+ *   …-제외목록-<시각>.csv     빠진 상품과 이유
+ * 이미 등록한 상품(config.registered)·보류(hold)·고시 필수 항목(소재·제조국)이 빈 상품은 빠진다.
+ * --slugs 로 직접 지정하면 registered 는 무시한다(재등록용).
+ *
  * 사용:
  *   npx tsx scripts/smartstore-excel.mjs --slugs arcteryx-atom-hoody-women,lululemon-...
  *   npx tsx scripts/smartstore-excel.mjs --all
@@ -23,6 +30,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 
 import { ROOT, adminClient, dbUnreachable, loadEnv } from './db-env.mjs';
 
@@ -32,6 +40,16 @@ const { DETAIL_PAGES } = await import('../src/lib/detail-pages.generated.ts');
 const { koProductName } = await import('../src/lib/product-name-ko.ts');
 const { countryLabel } = await import('../src/lib/customs/country.ts');
 const { originNoteFor } = await import('../src/lib/disclosure.ts');
+const { audienceLabel, catalogSize, categoryFor, cleanText, colourLabel, dedupeOptions, fitWords, listingName, priceOptions } =
+  await import('../src/lib/smartstore/listing.ts');
+const { formatCell, sizeChartsFor } = await import('../src/lib/size-charts.ts');
+const { estimateCustoms } = await import('../src/lib/customs/index.ts');
+const { kstDate, pickCustomsRate } = await import('../src/lib/customs-rate.ts');
+
+/** 상세페이지 스튜디오와 같은 말투 변환(~합니다). 브라우저용 파일이라 window 를 넣어 읽는다 */
+const toneSandbox = { window: {} };
+runInNewContext(await readFile(join(ROOT, '상세이미지', 'js', 'formal-tone.js'), 'utf8'), toneSandbox);
+const formal = (s) => toneSandbox.window.toFormalTone(String(s ?? ''));
 
 const DOWNLOADS = '/mnt/c/Users/kjw92/Downloads';
 const args = process.argv.slice(2);
@@ -49,7 +67,9 @@ const outDir = arg('--out') ?? join(DOWNLOADS, 'RICKY-스마트스토어');
 
 const config = JSON.parse(await readFile(join(ROOT, 'scripts', 'smartstore-config.json'), 'utf8'));
 const warnings = [];
+const excluded = [];
 const warn = (slug, msg) => warnings.push(`${slug}: ${msg}`);
+const exclude = (p, reason) => excluded.push({ slug: p.slug, brand: p.brands?.name ?? '', name: p.name, reason });
 
 // ── DB ─────────────────────────────────────────────────────────────────────
 const db = adminClient();
@@ -57,7 +77,7 @@ const products = [];
 for (let from = 0; ; from += 500) {
   let q = db
     .from('products')
-    .select('id, slug, name, category, gender, origin_country, origin_note, material, care, manufacturer, as_contact, shipping_krw, brands(slug, name)')
+    .select('id, slug, name, status, category, gender, origin_country, origin_note, material, care, manufacturer, shipping_krw, brands(slug, name)')
     .order('slug')
     .range(from, from + 499);
   if (slugs) q = q.in('slug', slugs);
@@ -111,10 +131,16 @@ for (let i = 0; i < ids.length; i += 50) {
   }
 }
 
+const { data: fxRows, error: fxError } = await db
+  .from('fx_rates')
+  .select('rate, effective_date')
+  .eq('pair', 'USD/KRW')
+  .eq('source', 'customs_notice');
+if (fxError) dbUnreachable('고시환율 조회', fxError);
+const customsRate = pickCustomsRate(fxRows ?? [], kstDate());
+
 // ── 변환 ───────────────────────────────────────────────────────────────────
 const catalogBySlug = new Map(CATALOG.map((p) => [p.slug, p]));
-const GENDER_KO = { men: '남성', women: '여성', unisex: '남녀공용', kids: '아동' };
-
 /** 네이버는 jpg/png 만 받는다. 사이트 이미지는 webp 라 Netlify 이미지 변환 주소로 jpg 를 준다 */
 function jpg(path, w) {
   if (/^https?:\/\//.test(path)) return path;
@@ -123,227 +149,371 @@ function jpg(path, w) {
   return `${config.imageBase}/.netlify/images?${q}`;
 }
 
-/** 엑셀 칸 구분자(콤마·줄바꿈)와 네이버 금지 문자를 뺀다 */
-const clean = (s) => String(s ?? '').replace(/[\\*?"<>,\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const won = (n) => `₩${Math.round(n).toLocaleString('ko-KR')}`;
+const uniq = (xs) => [...new Set(xs.filter(Boolean))];
+const colourOf = (v) => colourLabel(v.colorKo || v.color, config.colourWords);
+/** 상세페이지 이미지와 공식몰은 영문 색상명을 쓰므로 함께 적는다 */
+const colourBoth = (v) => (colourOf(v) === v.color ? v.color : `${colourOf(v)} (${v.color})`);
 
+// ── 상세설명 HTML ──────────────────────────────────────────────────────────
+// 네이버는 <style> 을 지운다 → 전부 인라인. 외부로 나가는 링크는 넣지 않는다(양식 안내: 사용 제한).
+const FONT = "font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#000;word-break:keep-all;overflow-wrap:anywhere";
+const para = (t, style = '') => `<p style="margin:0 0 12px;font-size:16px;line-height:1.7;${style}">${t}</p>`;
+const note = (t) => `<p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#5d5d5d">${t}</p>`;
+const section = (title, body) =>
+  `<div style="padding:48px 0 0"><h3 style="margin:0 0 16px;font-size:22px;font-weight:500;line-height:1.4">${esc(title)}</h3>${body}</div>`;
+const image = (src, alt, w = 860) => `<img src="${esc(jpg(src, w))}" alt="${esc(alt)}" style="width:100%;display:block">`;
+const infoTable = (rows) =>
+  '<table style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.6">' +
+  rows
+    .map(
+      ([k, v]) =>
+        `<tr><th style="width:30%;text-align:left;vertical-align:top;font-weight:500;padding:10px 8px;border-top:1px solid #c4c4c4;border-bottom:1px solid #c4c4c4">${esc(k)}</th>` +
+        `<td style="padding:10px 8px;border-top:1px solid #c4c4c4;border-bottom:1px solid #c4c4c4">${esc(v).replace(/\n/g, '<br>')}</td></tr>`,
+    )
+    .join('') +
+  '</table>';
 
-/** 상세설명 HTML — 고시 표를 맨 위에, 그 아래 상세페이지 이미지 */
-function detailHtml(p, cat, originText) {
-  const rows = [
-    ['제품 소재', p.material],
-    ['색상', [...new Set(cat?.variants.map((v) => v.colorKo || v.color) ?? [])].join(', ')],
-    ['치수', (cat?.sizes ?? []).join(', ')],
+function sizeChartHtml(cat) {
+  return sizeChartsFor(cat)
+    .map((c) => {
+      const cell = 'padding:8px 4px;border-bottom:1px solid #c4c4c4;text-align:center';
+      return (
+        `<p style="margin:16px 0 8px;font-size:14px;font-weight:500">${esc(c.title)}</p>` +
+        '<table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.5">' +
+        `<tr>${[c.rowHeader ?? '사이즈', ...c.columns].map((h) => `<th style="${cell};border-top:1px solid #000;font-weight:500">${esc(h)}</th>`).join('')}</tr>` +
+        c.rows.map((r) => `<tr>${[r.size, ...r.cells.map(formatCell)].map((v) => `<td style="${cell}">${esc(v)}</td>`).join('')}</tr>`).join('') +
+        '</table>' +
+        note([...c.notes, `출처: ${c.source.label} (${c.source.checked} 확인)`].map(esc).join('<br>'))
+      );
+    })
+    .join('');
+}
+
+/** 색상마다 값이 다른 표기(코치 가방의 소재·치수). 같으면 한 줄, 다르면 색상별로 적는다 */
+function specByColour(variants, label) {
+  const per = variants
+    .map((v) => [colourOf(v), (v.specs ?? []).filter((s) => s.label === label).flatMap((s) => s.values).join(', ')])
+    .filter(([, text]) => text);
+  if (!per.length) return '';
+  const texts = uniq(per.map(([, t]) => t));
+  if (texts.length === 1) return texts[0];
+  return texts.map((t) => `${per.filter(([, x]) => x === t).map(([c]) => c).join(' · ')}: ${t}`).join('\n');
+}
+
+function customsHtml(p, prices, shippingKrw) {
+  const est = (goodsValueKrw) =>
+    estimateCustoms({
+      goodsValueKrw,
+      internationalShippingKrw: shippingKrw ?? 0,
+      usdKrwRate: customsRate.rate,
+      category: p.category,
+      ckftaEligible: p.origin_country === 'CA',
+    }).totalTaxKrw;
+  const [lo, hi] = [est(Math.min(...prices)), est(Math.max(...prices))];
+  const amount =
+    hi === 0
+      ? '한 점만 주문하시면 관세·부가세 면제가 예상됩니다.'
+      : lo === hi
+        ? `한 점 기준 예상 관세·부가세는 약 ${won(hi)}입니다.`
+        : `한 점 기준 예상 관세·부가세는 옵션에 따라 ${lo === 0 ? '면제' : `약 ${won(lo)}`}에서 약 ${won(hi)}까지입니다.`;
+  return (
+    para('판매가에는 한국 관세·부가세가 포함되어 있지 않습니다. 과세 대상이면 통관할 때 받으시는 분이 납부하십니다.') +
+    para(`<b style="font-weight:600">${amount}</b>`) +
+    note(
+      `${kstDate()} 기준, 1달러 ${customsRate.rate.toLocaleString('ko-KR')}원으로 계산한 예상 금액입니다. 실제 세액은 통관 시점의 환율로 확정됩니다.<br>` +
+        '물품 가격이 미화 150달러 이하면 관세와 부가세가 면제됩니다. 이 기준에 국제 배송비는 넣지 않습니다.<br>' +
+        '같은 날 같은 분께 도착하는 상품은 합산해 과세될 수 있습니다.' +
+        (p.origin_country === 'CA' ? '<br>캐나다산이라 한-캐나다 FTA로 관세는 0%가 예상되며, 부가세 10%는 부과됩니다.' : ''),
+    )
+  );
+}
+
+function coloursHtml(variants) {
+  const cell = (v) =>
+    v
+      ? `<td style="width:50%;padding:0 4px 20px;vertical-align:top">${image(v.cardImage, colourOf(v), 430)}<p style="margin:8px 0 0;font-size:14px">${esc(colourOf(v))}<br><span style="font-size:13px;color:#5d5d5d">${esc(v.color)}</span></p></td>`
+      : '<td style="width:50%"></td>';
+  const rows = [];
+  for (let i = 0; i < variants.length; i += 2) rows.push(`<tr>${cell(variants[i])}${cell(variants[i + 1])}</tr>`);
+  return section(
+    `컬러 ${variants.length}가지`,
+    `<table style="width:100%;border-collapse:collapse">${rows.join('')}</table>` +
+      note('색상명은 공식몰 표기입니다. 화면 설정에 따라 실제 색과 다르게 보일 수 있습니다.'),
+  );
+}
+
+/** 우리 상세페이지 이미지가 없는 상품 — 같은 내용(소개·사진·특징·색상)을 글과 사진으로 채운다 */
+function introHtml(cat, names, variants) {
+  const d = cat.details;
+  const head =
+    `<div style="padding:32px 0 24px;text-align:center"><p style="margin:0 0 8px;font-size:14px;color:#5d5d5d">${esc(names.brand)}</p>` +
+    `<h2 style="margin:0;font-size:26px;font-weight:500;line-height:1.35">${esc(names.ko)}</h2>` +
+    `<p style="margin:8px 0 0;font-size:14px;color:#5d5d5d">${esc(names.en)}</p></div>`;
+  const photos = uniq(variants[0].detailImages?.length ? variants[0].detailImages : [variants[0].cardImage]);
+  const story = (d?.description ?? '').split(/\n+/).map((t) => t.trim()).filter(Boolean).map((t) => para(esc(formal(t)))).join('');
+  // 영문이 남은 줄은 옮기지 않은 값이다 — 스튜디오와 같이 한글이 있는 것만 싣는다
+  const hasKo = (t) => /[가-힣]/.test(t);
+  const groups = (d?.groups ?? [])
+    .map((g) => ({ label: g.label, values: g.values.filter(hasKo) }))
+    .filter((g) => g.values.length && hasKo(g.label));
+  const specs = (variants[0].specs ?? []).filter((s) => !['소재', '치수'].includes(s.label));
+  const features = groups.length ? groups : variants.length === 1 ? specs : [];
+  const fit = d?.fit && hasKo(d.fit.label ?? '') ? `${d.fit.label}${d.fit.text && hasKo(d.fit.text) ? ` — ${formal(d.fit.text)}` : ''}` : '';
+  const featureRows = [...(fit ? [['핏', fit]] : []), ...features.map((g) => [g.label, g.values.map(formal).join('\n')])];
+  return (
+    head +
+    image(photos[0], names.ko) +
+    (story ? `<div style="padding:32px 0 0">${story}</div>` : '') +
+    photos.slice(1, 8).map((src) => `<div style="padding:8px 0 0">${image(src, names.ko)}</div>`).join('') +
+    (featureRows.length ? section('제품 특징', infoTable(featureRows)) : '') +
+    (variants.length > 1 ? coloursHtml(variants) : '')
+  );
+}
+
+function detailHtml(p, cat, { names, variants, sizes, prices, originText, material, care, shippingKrw, asGuide }) {
+  const pages = DETAIL_PAGES[p.slug]?.map((x) => x.src) ?? [];
+  // 상세페이지 이미지의 컬러 칸은 앞의 8색까지만 그린다. 엑셀의 색상과 다르면 전체 목록을 이어 붙인다
+  const drawn = cat.variants.slice(0, 8).map((v) => v.color);
+  const sameColours = drawn.length === variants.length && variants.every((v) => drawn.includes(v.color));
+  const intro = pages.length
+    ? pages.map((src) => image(src, names.ko)).join('') + (sameColours ? '' : coloursHtml(variants))
+    : introHtml(cat, names, variants);
+  const chart = sizeChartHtml(cat);
+  const measures = specByColour(variants, '치수');
+  const facts = [
+    ['제품 소재', material],
+    ['색상', variants.map(colourBoth).join(', ')],
+    ['치수', measures || (sizes.length ? sizes.join(', ') : '원사이즈')],
     ['제조자', p.manufacturer],
     ['제조국', originText],
-    ['세탁방법 및 취급시 주의사항', p.care],
+    ['세탁방법 및 취급시 주의사항', care],
     ['품질보증기준', '관련 법 및 소비자분쟁해결기준에 따름'],
-    ['A/S 책임자와 전화번호', p.as_contact],
+    ['A/S 책임자와 전화번호', `RICKY 고객센터 ${config.asPhone}\n${asGuide}`],
   ].filter(([, v]) => v);
-  const table =
-    '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:0 0 24px">' +
-    rows
-      .map(
-        ([k, v]) =>
-          `<tr><th style="width:28%;text-align:left;padding:8px;border:1px solid #c4c4c4;background:#fff">${esc(k)}</th>` +
-          `<td style="padding:8px;border:1px solid #c4c4c4">${esc(v).replace(/\n/g, '<br>')}</td></tr>`,
-      )
-      .join('') +
-    '</table>';
-  const pages = DETAIL_PAGES[p.slug]?.map((x) => x.src) ?? cat?.variants[0]?.detailImages ?? [];
-  const imgs = pages.map((src) => `<img src="${jpg(src)}" style="width:100%;display:block" alt="">`).join('');
-  return `<div>${table}${imgs}</div>`;
+  return (
+    `<div style="max-width:860px;margin:0 auto;${FONT}">${intro}` +
+    (chart ? section('사이즈', chart) : '') +
+    section('상품 정보', infoTable(facts)) +
+    section(
+      '배송',
+      para('주문이 확인되면 캐나다 공식 스토어에서 RICKY가 직접 매입하고, 택·시리얼·봉제 상태를 사진으로 기록한 뒤 출고합니다.') +
+        para('캘거리에서 주 3회 항공으로 출고하며, 출고일 기준 영업일 7~14일 안에 도착합니다. 통관 일정과 항공편 사정에 따라 달라질 수 있습니다.') +
+        note('주문하실 때 개인통관고유부호(P로 시작하는 13자리)가 필요합니다. 받는 분의 성명·연락처·통관부호가 일치해야 통관이 늦어지지 않습니다.'),
+    ) +
+    section('관세·부가세', customsHtml(p, prices, shippingKrw)) +
+    section(
+      '교환·반품',
+      infoTable([
+        ['신청 기간', '수령일로부터 7일 이내'],
+        ['상품 하자·오배송', '왕복 배송비를 RICKY가 부담합니다.'],
+        ['단순 변심', '국제 배송비와 반송비를 고객님이 부담하십니다. 금액은 이 페이지의 반품·교환 안내에 적혀 있습니다.'],
+        ['교환 범위', '같은 상품의 다른 사이즈·색상으로 교환하실 수 있습니다.'],
+      ]) +
+        note(
+          'RICKY는 캐나다 공식 스토어에서 상품을 직접 매입해 판매하는 독립 사업자입니다. 각 브랜드의 공식 수입사·총판·대리점이 아니며, 브랜드와 직접적인 제휴 관계는 없습니다. 국제 배송 중 발생한 파손·분실에 대한 1차 책임은 RICKY가 집니다.',
+        ),
+    ) +
+    '<div style="height:48px"></div></div>'
+  );
 }
 
-
-/**
- * 네이버 카테고리 — 상품 이름으로 고른다. 우리 category 값만으로는 모자라다
- * (아크테릭스 Hoody 는 top 이지만 실제로는 재킷·패딩이고, 몇몇 상품은 분류가 잘못 들어가 있다).
- * 코드는 스마트스토어 「카테고리 찾기」 엑셀(category_20261220.xls)에서 옮겼다. 위에서부터 먼저 맞는 규칙이 이긴다.
- */
-const CAT = {
-  men: {
-    vest: '50021759', padding: '50021739', jacket: '50021640', hoodzip: '50021620',
-    cardigan: '50021599', knit: '50021579', shirt: '50000833', tee: '50000830', pants: '50000836',
-  },
-  women: {
-    vest: '50021441', padding: '50021321', jacket: '50021360', hoodzip: '50021399',
-    cardigan: '50021319', knit: '50021299', shirt: '50000804', tee: '50000803', pants: '50000810',
-    legging: '50000812', yogaTop: '50003171',
-  },
-  kids: {
-    vest: '50000270', padding: '50000419', jacket: '50000418', coat: '50000420',
-    cardigan: '50000410', knit: '50000409', set: '50000271', tee: '50000535',
-  },
-  bag: { backpack: '50000651', womenBackpack: '50000644', cross: '50000641', tote: '50000640', shoulder: '50000639' },
-  hairPin: '50000561',
-};
-
-function categoryFor(p) {
-  const n = p.name;
-  const brand = p.brands?.slug;
-  const has = (re) => re.test(n);
-  if (has(/claw|hair clip/i)) return CAT.hairPin;
-  if (p.category === 'bag') {
-    if (has(/backpack|brief pack/i)) return p.gender === 'women' ? CAT.bag.womenBackpack : CAT.bag.backpack;
-    if (has(/crossbody/i)) return CAT.bag.cross;
-    if (has(/carryall/i)) return CAT.bag.tote;
-    return CAT.bag.shoulder;
-  }
-  const g = p.gender === 'kids' ? 'kids' : p.gender === 'men' ? 'men' : 'women';
-  const c = CAT[g];
-  if (g === 'kids') {
-    if (has(/& skirt/i)) return c.set;
-    if (has(/cardigan/i)) return c.cardigan;
-    if (has(/sweater vest/i)) return c.knit;
-    if (has(/vest/i)) return c.vest;
-    if (has(/toggle coat/i)) return c.coat;
-    if (has(/parka|down|puffer|quilted|packable/i) || brand === 'canada-goose') return c.padding;
-    if (has(/jacket|full-zip hoodie/i)) return c.jacket;
-    return c.knit;
-  }
-  if (g === 'women') {
-    if (has(/\bbra\b|bralette|tank top/i)) return c.yogaTop;
-    // 'Hold Tight Hooded Half Zip' 같은 이름이 있어서 'tight' 뒤에 길이 숫자나 with 가 올 때만 타이츠다
-    if (has(/legging|\btight(\s+\d|\s+with)/i)) return c.legging;
-  }
-  if (has(/\b(pant|pants|jogger|sweatpant|trouser|short)\b/i) && !has(/parka|jacket/i)) return c.pants;
-  if (has(/sweater vest/i)) return c.knit;
-  if (has(/\bvest\b/i)) return c.vest;
-  if (has(/parka|puffer|down|insulated|\bpuff\b|\batom\b|clarkia/i)) return c.padding;
-  if (brand === 'canada-goose' && p.category === 'outerwear' && !has(/fleece|knit/i)) return c.padding;
-  if (has(/cardigan/i)) return c.cardigan;
-  if (has(/sweater|knit|pullover|henley|crew\b/i) && !has(/hoodie/i)) {
-    if (has(/corduroy polo shirt/i)) return c.tee;
-    return c.knit;
-  }
-  if (has(/oxford shirt/i)) return c.shirt;
-  if (brand === 'arcteryx' && has(/hoody/i)) return c.jacket;
-  if (has(/full[- ]zip.*(hoodie|jacket)|zip up/i) && p.category !== 'outerwear') return c.hoodzip ?? c.jacket;
-  if (p.category === 'outerwear' || has(/jacket|windbreaker|coat|bomber/i)) return c.jacket;
-  return c.tee;
-}
-
-const rows = [];
-const optionMap = {};
+// ── 상품 → 엑셀 행 ─────────────────────────────────────────────────────────
+const CARE_FALLBACK = '제품에 부착된 라벨의 세탁 표시를 따라 주십시오.';
+const listings = [];
 for (const p of products) {
+  const cat = catalogBySlug.get(p.slug);
   if (config.hold?.[p.slug]) {
-    warn(p.slug, `등록 보류 — ${config.hold[p.slug]}`);
+    exclude(p, `등록 보류 — ${config.hold[p.slug]}`);
     continue;
   }
-  const cat = catalogBySlug.get(p.slug);
+  if (!slugs && config.registered?.[p.slug]) {
+    exclude(p, `이미 등록함 — ${config.registered[p.slug]}`);
+    continue;
+  }
+  if (p.status === 'archived') {
+    exclude(p, '보관 처리한 상품');
+    continue;
+  }
+  if (!cat) {
+    exclude(p, '카탈로그에 없음 — 대표 이미지가 없어 네이버가 거부한다');
+    continue;
+  }
+  const originText = countryLabel(p.origin_country) ?? p.origin_note ?? originNoteFor(p.brands?.slug, p.origin_country) ?? '';
+
   // Skip combinations never linked to any supplier listing: the official store does not sell them
   // (e.g. seeded size 14 on colors that only come up to 12). They would only widen the price range.
-  const vs = (variantsByProduct.get(p.id) ?? []).filter(
-    (v) => v.price_krw > 0 && (v.supplier_listings ?? []).some((l) => l.last_success_at),
-  );
-  if (!vs.length) {
-    warn(p.slug, '판매가 있는 옵션이 없어 건너뜀');
+  // Discontinued ones go too: they never come back, so they would just be dead choices.
+  const live = (variantsByProduct.get(p.id) ?? []).filter((v) => {
+    const seen = (v.supplier_listings ?? []).filter((l) => l.last_success_at);
+    return v.price_krw > 0 && seen.length && (v.purchasable || seen.some((l) => l.active && l.availability !== 'discontinued'));
+  });
+  if (!live.some((v) => v.purchasable)) {
+    exclude(p, '지금 살 수 있는 옵션이 없음 — 네이버는 재고 있는 옵션이 하나는 있어야 받는다');
     continue;
   }
-  const colorKo = new Map(cat?.variants.map((v) => [v.color, v.colorKo || v.color]) ?? []);
-  const sizeOrder = cat?.sizes ?? [];
-  const colorOrder = cat?.variants.map((v) => v.color) ?? [];
-  vs.sort(
-    (a, b) =>
-      (colorOrder.indexOf(a.color) - colorOrder.indexOf(b.color)) ||
-      (sizeOrder.indexOf(a.size) - sizeOrder.indexOf(b.size)),
-  );
+  const missing = [!originText && '제조국', !p.material && !specByColour(cat.variants, '소재') && '소재'].filter(Boolean);
+  if (missing.length) {
+    exclude(p, `고시 필수 항목 없음 — ${missing.join(' · ')}`);
+    continue;
+  }
+
+  const sizeOf = (v) => catalogSize(v.size, cat.sizes);
+  const colorOrder = cat.variants.map((v) => v.color);
+  const colorKo = new Map(cat.variants.map((v) => [v.color, colourOf(v)]));
+  const unknownColour = uniq(live.filter((v) => !colorKo.has(v.color)).map((v) => v.color));
+  if (unknownColour.length) warn(p.slug, `카탈로그에 없는 색상은 뺀다: ${unknownColour.join(', ')}`);
+  const vs = live
+    .filter((v) => colorKo.has(v.color))
+    .sort(
+      (a, b) =>
+        colorOrder.indexOf(a.color) - colorOrder.indexOf(b.color) || cat.sizes.indexOf(sizeOf(a)) - cat.sizes.indexOf(sizeOf(b)),
+    );
 
   // 옵션 값은 고객이 읽는 문구이자 주문 엑셀을 SKU 로 되돌리는 열쇠다 — 겹치면 안 된다
   // 사이즈가 하나뿐인 상품(가방 ONE SIZE 등)은 사이즈를 빼고 색상만 쓴다
-  const oneSize = new Set(vs.map((v) => v.size)).size <= 1;
-  const values = vs.map((v) => clean([colorKo.get(v.color) ?? v.color, oneSize ? null : v.size].filter(Boolean).join(' ')));
-  if (new Set(values).size !== values.length) warn(p.slug, '옵션 값이 겹친다 — 주문을 SKU 로 되돌릴 수 없다');
-  if (vs.length > config.maxOptions) warn(p.slug, `옵션 ${vs.length}개 — 상한(${config.maxOptions}) 초과, 색상별로 나눠야 할 수 있다`);
-
-  // 네이버 규칙: 옵션가는 판매가의 -50%~+50%, 그리고 옵션 하나는 0 이어야 한다.
-  // 그래서 판매가는 '어떤 옵션의 값'이면서 [최고가/1.5, 최저가×2] 안이어야 한다 — 그중 가장 낮은 값.
-  const prices = vs.map((v) => v.price_krw);
-  const lo = Math.min(...prices);
-  const hi = Math.max(...prices);
-  // 그리고 옵션가 0 인 옵션 중 하나는 재고가 있어야 한다(업로드 실패 2026-12-20) — 판매가는 살 수 있는 옵션의 값에서 고른다.
-  const sellable = vs.filter((v) => v.purchasable).map((v) => v.price_krw);
-  if (!sellable.length) {
-    warn(p.slug, '살 수 있는 옵션이 하나도 없어 건너뜀 — 네이버는 재고 있는 0원 옵션이 없으면 등록을 거부한다');
+  const oneSize = new Set(vs.map(sizeOf)).size <= 1;
+  const colourOfSku = new Map(vs.map((v) => [v.sku, v.color]));
+  const sizeOfSku = new Map(vs.map((v) => [v.sku, sizeOf(v)]));
+  const options = dedupeOptions(
+    vs.map((v) => ({
+      sku: v.sku,
+      label: cleanText([colorKo.get(v.color), oneSize ? null : sizeOf(v)].filter(Boolean).join(' ')),
+      priceKrw: v.price_krw,
+      purchasable: v.purchasable,
+      checkedAt: (v.supplier_listings ?? []).map((l) => l.last_success_at).filter(Boolean).sort().at(-1) ?? null,
+    })),
+  );
+  if (options.length < vs.length) warn(p.slug, `같은 옵션 문구 ${vs.length - options.length}개를 합쳤다`);
+  const priced = priceOptions(options);
+  if (!priced) {
+    exclude(p, '옵션 가격 차이가 네이버 한도(판매가 ±50%)를 넘음 — 색상별로 나눠 등록해야 한다');
     continue;
   }
-  const base = [...new Set(sellable)].sort((a, b) => a - b).find((x) => x * 1.5 >= hi && x * 0.5 <= lo);
-  if (base === undefined) {
-    warn(p.slug, `옵션 가격 폭이 너무 넓다(${lo}~${hi}원) — 네이버 옵션가 ±50% 규칙에 안 맞아 건너뜀, 색상별로 나눠야 한다`);
+  if (priced.dropped.length) warn(p.slug, `가격 한도(±50%)를 벗어난 품절 옵션 ${priced.dropped.length}개를 뺐다`);
+  const { base, options: opts } = priced;
+  if (opts.length > config.maxOptions) {
+    exclude(p, `옵션 ${opts.length}개 — 상한(${config.maxOptions}) 초과, 색상별로 나눠야 한다`);
     continue;
   }
-  if (base !== lo) warn(p.slug, `판매가를 최저가 ${lo}원이 아닌 ${base}원으로 둔다(재고 있는 0원 옵션 · 옵션가 ±50% 규칙) — 검색 결과에 ${base}원으로 보인다`);
-  const deltas = prices.map((x) => x - base);
-  const stock = vs.map((v) => (v.purchasable ? config.stockPerOption : 0));
+  const buyable = opts.filter((o) => o.purchasable);
+  const lowest = Math.min(...buyable.map((o) => o.priceKrw));
+  if (base !== lowest) warn(p.slug, `살 수 있는 최저가는 ${lowest}원이지만 옵션가 ±50% 규칙 때문에 판매가를 ${base}원으로 둔다`);
+  const stock = opts.map((o) => (o.purchasable ? config.stockPerOption : 0));
 
-  const brandKo = p.brands?.name ?? cat?.brand ?? '';
-  const nameKo = koProductName(p.name);
-  const name = clean([brandKo, nameKo, p.name, GENDER_KO[p.gender]].filter(Boolean).join(' ')).slice(0, 100);
+  // 엑셀에 남은 색상만, 살 수 있는 색상부터 — 대표 사진이 품절 색상이면 안 된다
+  const inExcel = new Set(opts.map((o) => colourOfSku.get(o.sku)));
+  const canBuy = new Set(buyable.map((o) => colourOfSku.get(o.sku)));
+  const variants = cat.variants
+    .filter((v) => inExcel.has(v.color))
+    .sort((a, b) => Number(canBuy.has(b.color)) - Number(canBuy.has(a.color)))
+    // 공식몰이 같은 색을 두 철자로 적은 경우(Atlantic Navy · Atlantic Nvy) 한 번만 보인다
+    .filter((v, i, all) => all.findIndex((x) => colourOf(x) === colourOf(v)) === i);
+  const usedSizes = new Set(opts.map((o) => sizeOfSku.get(o.sku)));
+  const sizes = oneSize && /one ?size|^os$|free/i.test([...usedSizes][0] ?? '') ? [] : cat.sizes.filter((x) => usedSizes.has(x));
 
-  const originText = countryLabel(p.origin_country) ?? p.origin_note ?? originNoteFor(p.brands?.slug, p.origin_country) ?? '';
+  const cards = uniq(variants.map((v) => v.cardImage));
+  if (!cards.length) {
+    exclude(p, '대표 이미지 없음');
+    continue;
+  }
+  // 색상이 적으면 첫 색상의 다른 각도 사진으로 추가 이미지를 채운다 (최대 9장)
+  const extra = uniq([...cards.slice(1), ...(variants[0].detailImages ?? [])]).filter((x) => x !== cards[0]).slice(0, 9);
+
+  const brandKo = p.brands?.name ?? cat.brand ?? '';
+  const nameKo = cleanText(config.names[p.slug]?.ko ?? koProductName(p.name));
+  const nameEn = cleanText(config.names[p.slug]?.en ?? p.name);
   // 수입산 코드를 쓰면 네이버가 수입사를 필수로 요구한다. 수입사를 정하기 전에는 전부 「상세설명에 표시」 —
-  // 상세설명 맨 위 고시 표에 제조국(또는 나열 표기)이 들어간다.
+  // 상세설명의 상품 정보 표에 제조국(또는 나열 표기)이 들어간다.
   const countryCode = config.importer && p.origin_country ? config.originCode.countries[p.origin_country] : '';
   if (config.importer && p.origin_country && !countryCode) warn(p.slug, `원산지 나라 코드 없음 (${p.origin_country}) — 상세설명 표시로 낸다`);
   const originCode = countryCode || config.originCode.fallback;
 
-  // 설정 파일의 slug 지정이 이긴다 — 규칙이 틀린 상품만 거기 적는다
-  const category = config.categoryCode[p.slug] || categoryFor(p);
-  const shipping = p.shipping_krw ?? cat?.shippingKrw ?? null;
-  const shipTpl = shipping != null ? config.shippingTemplate[String(shipping)] ?? '' : '';
-  if (!shipTpl) warn(p.slug, `배송비 템플릿 미정 (배송비 ${shipping ?? '없음'}원)`);
-
-  // 대표: 첫 색상 카드, 추가: 나머지 색상 카드 (최대 9)
-  const cards = [...new Set(cat?.variants.map((v) => v.cardImage).filter(Boolean) ?? [])];
-  if (!cards.length) warn(p.slug, '대표 이미지 없음');
+  const shippingKrw = p.shipping_krw ?? cat.shippingKrw ?? null;
+  const shipTpl = shippingKrw != null ? config.shippingTemplate[String(shippingKrw)] ?? '' : '';
+  if (!shipTpl) {
+    exclude(p, `배송비 템플릿 없음 (배송비 ${shippingKrw ?? '미정'}원)`);
+    continue;
+  }
+  const care = config.careKo?.[p.slug] ?? p.care ?? CARE_FALLBACK;
+  if (!p.care) warn(p.slug, '취급주의가 비어 있어 「라벨의 세탁 표시를 따라 주십시오」로 적었다');
+  // 코치처럼 색상마다 소재가 다르면 색상별 표기가 상품 하나의 소재보다 정확하다
+  const material = specByColour(variants, '소재') || p.material;
+  for (const [k, v] of [['소재', material], ['취급주의', care]]) if (!/[가-힣]/.test(v)) warn(p.slug, `${k}가 영어로만 되어 있다: ${v.slice(0, 60)}`);
 
   const code = p.id.replace(/-/g, '').slice(0, 20);
-  optionMap[code] = { slug: p.slug, options: Object.fromEntries(values.map((v, i) => [v, vs[i].sku])) };
-
-  rows.push({
-    A: code,
-    B: category,
-    C: name,
-    D: '신상품',
-    E: base,
-    J: config.vatType,
-    K: '관부가세 미포함',
-    L: stock.reduce((a, b) => a + b, 0) || 0,
-    M: '조합형',
-    N: '색상/사이즈',
-    O: values.join(','),
-    P: deltas.join(','),
-    Q: stock.join(','),
-    W: cards[0] ? jpg(cards[0], 1000) : '',
-    X: cards.slice(1, 10).map((c) => jpg(c, 1000)).join('\n'),
-    Y: detailHtml(p, cat, originText),
-    Z: brandKo,
-    AA: p.manufacturer ?? '',
-    AD: originCode,
-    AE: countryCode ? config.importer : '',
-    AF: 'N',
-    AG: originCode === config.originCode.direct ? originText.slice(0, 100) : '',
-    AH: 'Y',
-    AI: shipTpl,
-    AZ: nameKo,
-    BA: p.name,
-    BC: p.manufacturer ?? '',
-    BE: config.asPhone,
-    BF: (p.as_contact ?? '').slice(0, 1000),
+  const asGuide = config.asGuide.join('\n');
+  listings.push({
+    kids: p.gender === 'kids',
+    code,
+    options: { slug: p.slug, options: Object.fromEntries(opts.map((o) => [o.label, o.sku])) },
+    row: {
+      A: code,
+      // 설정 파일의 slug 지정이 이긴다 — 규칙이 틀린 상품만 거기 적는다
+      B: config.categoryCode[p.slug] || categoryFor({ slug: p.slug, name: p.name, brandSlug: p.brands?.slug, gender: p.gender, category: p.category }),
+      C: listingName(brandKo, nameKo, nameEn, audienceLabel(p)),
+      D: '신상품',
+      E: base,
+      J: config.vatType,
+      K: '관부가세 미포함',
+      L: stock.reduce((a, b) => a + b, 0),
+      M: '조합형',
+      N: oneSize ? '색상' : '색상/사이즈',
+      O: opts.map((o) => o.label).join(','),
+      P: opts.map((o) => o.priceKrw - base).join(','),
+      Q: stock.join(','),
+      W: jpg(cards[0], 1000),
+      X: extra.map((c) => jpg(c, 1000)).join('\n'),
+      Y: detailHtml(p, cat, {
+        names: { brand: brandKo, ko: nameKo, en: nameEn },
+        variants, sizes, originText, material, care, shippingKrw, asGuide,
+        prices: buyable.map((o) => o.priceKrw),
+      }),
+      Z: brandKo,
+      AA: p.manufacturer ?? '',
+      AD: originCode,
+      AE: countryCode ? config.importer : '',
+      AF: 'N',
+      AG: originCode === config.originCode.direct ? originText.slice(0, 100) : '',
+      AH: 'Y',
+      AI: shipTpl,
+      AZ: fitWords(nameKo, 50),
+      BA: fitWords(nameEn, 50),
+      BC: cleanText(p.manufacturer),
+      BE: config.asPhone,
+      BF: asGuide.slice(0, 1000),
+      BG: config.sellerNote,
+    },
   });
 }
 
+// ── 파일 쓰기 ──────────────────────────────────────────────────────────────
 await mkdir(outDir, { recursive: true });
 const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-const base = join(outDir, `RICKY-스마트스토어-등록-${stamp}`);
-await writeFile(`${base}.rows.json`, JSON.stringify(rows), 'utf8');
-await writeFile(`${base}-옵션맵.json`, `${JSON.stringify(optionMap, null, 2)}\n`, 'utf8');
-execFileSync('python3', ['-I', join(ROOT, 'scripts', 'smartstore-xlsx.py'), template, `${base}.rows.json`, `${base}.xlsx`], {
-  stdio: 'inherit',
-});
-await rm(`${base}.rows.json`);
-
-console.log(`상품 ${rows.length}개 · 옵션 ${Object.values(optionMap).reduce((n, x) => n + Object.keys(x.options).length, 0)}개 → ${base}.xlsx`);
-if (!config.asPhone) warnings.unshift('(전체) A/S 전화번호 미정 — smartstore-config.json asPhone');
+async function writeExcel(kind, items) {
+  if (!items.length) return;
+  const base = join(outDir, `RICKY-스마트스토어-${kind}-${stamp}`);
+  await writeFile(`${base}.rows.json`, JSON.stringify(items.map((x) => x.row)), 'utf8');
+  await writeFile(`${base}-옵션맵.json`, `${JSON.stringify(Object.fromEntries(items.map((x) => [x.code, x.options])), null, 2)}\n`, 'utf8');
+  execFileSync('python3', ['-I', join(ROOT, 'scripts', 'smartstore-xlsx.py'), template, `${base}.rows.json`, `${base}.xlsx`], {
+    stdio: 'inherit',
+  });
+  await rm(`${base}.rows.json`);
+  console.log(`상품 ${items.length}개 · 옵션 ${items.reduce((n, x) => n + Object.keys(x.options.options).length, 0)}개 → ${base}.xlsx`);
+}
+if (slugs) {
+  await writeExcel('지정상품', listings);
+} else {
+  await writeExcel('등록', listings.filter((x) => !x.kids));
+  await writeExcel('아동', listings.filter((x) => x.kids));
+}
+if (excluded.length) {
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const path = join(outDir, `RICKY-스마트스토어-제외목록-${stamp}.csv`);
+  // BOM 이 없으면 엑셀이 한글을 깨뜨린다
+  await writeFile(path, `\ufeff${[['브랜드', '상품', '이유', 'slug'], ...excluded.map((x) => [x.brand, x.name, x.reason, x.slug])].map((r) => r.map(q).join(',')).join('\r\n')}\r\n`, 'utf8');
+  console.log(`뺀 상품 ${excluded.length}개 → ${path}`);
+}
+if (!customsRate.effectiveDate) warnings.unshift(`(전체) 관세청 고시환율이 등록되지 않아 예상 세액을 기준값 ${customsRate.rate}원으로 계산했다`);
 if (warnings.length) console.log(`\n확인할 것 ${warnings.length}건:\n  ${warnings.join('\n  ')}`);

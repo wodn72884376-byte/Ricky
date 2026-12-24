@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { createClientIfConfigured } from '@/lib/supabase/client';
-import { hasSupabaseEnv } from '@/lib/env';
 import { ChevronDown, Lock, PersonOutline } from '@/components/ui/icons';
 import { ButtonLink } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
@@ -27,10 +25,16 @@ const MENU = [
   { label: '1:1 문의', href: '/support' },
 ];
 
+/**
+ * 로그인 라이브러리(압축 뒤 약 128KB, 첫 방문 자바스크립트의 40%)는 **로그인 흔적이 있을 때만** 받는다.
+ * 헤더는 모든 화면에 있어서 그냥 import 하면 구경만 하는 손님도 전부 받는다 (2026-12-23).
+ * 세션은 `@supabase/ssr` 이 `sb-…-auth-token` 쿠키에 둔다. 로그인은 다른 사이트에 다녀오는 것이라
+ * 돌아올 때 화면이 새로 뜨고, 그때 여기서 다시 본다.
+ */
+const hasSessionCookie = () => /(?:^|;\s*)sb-[^=]*-auth-token/.test(document.cookie);
+const loadClient = async () => (await import('@/lib/supabase/client')).createClientIfConfigured();
+
 export function AccountMenu({ iconsOnly = false }: { iconsOnly?: boolean } = {}) {
-  // 환경 설정 여부는 렌더 시점에 이미 안다(빌드 때 인라인된다).
-  // effect에서 setState로 알릴 일이 아니라 초기값이다.
-  const configured = hasSupabaseEnv();
   /*
     로그인 여부는 **세션의 유무**로 판단한다. 이메일로 판단하면 안 된다 —
     네이버·카카오는 이메일을 주지 않을 수 있어서(20260829000008_members_only.sql B)
@@ -39,21 +43,18 @@ export function AccountMenu({ iconsOnly = false }: { iconsOnly?: boolean } = {})
   const [signedIn, setSignedIn] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [provider, setProvider] = useState<string | null>(null);
-  const [ready, setReady] = useState(!configured);
+  const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
   const firstItemRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    // Supabase 미설정이면 구독할 것이 없다. 여기서 던지면 헤더가 모든 페이지에
-    // 있으므로 사이트 전체 하이드레이션이 죽는다 — 실제로 그렇게 배포가 깨졌다.
-    const supabase = createClientIfConfigured();
-    if (!supabase) return;
-
     let alive = true;
+    let stop: (() => void) | undefined;
 
     const apply = (session: Session | null) => {
+      if (!alive) return;
       setSignedIn(session !== null);
       setEmail(session?.user.email ?? null);
       // 이메일이 없을 때 드롭다운에 "무엇으로 로그인했는지"라도 밝히기 위해 들고 있는다.
@@ -61,18 +62,22 @@ export function AccountMenu({ iconsOnly = false }: { iconsOnly?: boolean } = {})
       setReady(true);
     };
 
-    supabase.auth.getSession().then(({ data }) => {
+    // Supabase 미설정이거나 라이브러리를 못 받으면 비로그인으로 보인다. 여기서 던지면 헤더가 모든
+    // 페이지에 있으므로 사이트 전체 하이드레이션이 죽는다 — 실제로 그렇게 배포가 깨졌다.
+    const start = async () => {
+      const supabase = hasSessionCookie() ? await loadClient() : null;
+      if (!supabase) return apply(null);
       if (!alive) return;
+      const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => apply(session));
+      stop = () => sub.subscription.unsubscribe();
+      const { data } = await supabase.auth.getSession();
       apply(data.session);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      apply(session);
-    });
+    };
+    start().catch(() => apply(null));
 
     return () => {
       alive = false;
-      sub.subscription.unsubscribe();
+      stop?.();
     };
   }, []);
 
@@ -94,7 +99,7 @@ export function AccountMenu({ iconsOnly = false }: { iconsOnly?: boolean } = {})
   }, [open]);
 
   async function signOut() {
-    await createClientIfConfigured()?.auth.signOut();
+    await (await loadClient())?.auth.signOut();
     setOpen(false);
   }
 

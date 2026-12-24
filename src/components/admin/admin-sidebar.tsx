@@ -66,7 +66,8 @@ const SECTIONS: { heading?: string; items: NavItem[] }[] = [
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const open = useSyncExternalStore(subscribe, isOpen, isOpenOnServer);
+  const state = useSyncExternalStore(subscribe, isOpen, isOpenOnServer);
+  const open = state ?? true;
   const activeHref = SECTIONS.flatMap((sec) => sec.items.filter((i) => !i.external).map((i) => i.href))
     .filter((h) => pathname === h || pathname.startsWith(`${h}/`))
     .sort((a, b) => b.length - a.length)[0];
@@ -77,7 +78,8 @@ export function AdminSidebar() {
       className={cn(
         'sticky top-0 flex h-dvh shrink-0 flex-col border-r border-outline bg-paper',
         'transition-[width] duration-[var(--motion-standard)] ease-out',
-        open ? 'w-60' : 'w-16',
+        // 첫 화면은 접힘 여부를 아직 모른다. 펼친 내용을 좁은 폭으로 잘라 둔다
+        state === null ? 'w-16 overflow-hidden lg:w-60' : open ? 'w-60' : 'w-16',
       )}
     >
       <div className={cn('flex h-14 shrink-0 items-center border-b border-outline', open ? 'px-4' : 'justify-center')}>
@@ -167,12 +169,12 @@ export function AdminSidebar() {
 /** 스토어로 돌아가는 링크. 운영자는 자기 화면을 자주 확인한다. */
 export function AdminTopBar({ email }: { email: string | null }) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-outline px-6">
-      <Link href="/" className="flex min-h-11 items-center gap-1.5 text-util text-ink">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-outline px-4 md:px-6">
+      <Link href="/" className="flex min-h-11 shrink-0 items-center gap-1.5 text-util text-ink">
         스토어 보기
         <ChevronRight size={14} />
       </Link>
-      {email && <span className="text-meta text-muted-text">{email}</span>}
+      {email && <span className="min-w-0 truncate text-meta text-muted-text">{email}</span>}
     </header>
   );
 }

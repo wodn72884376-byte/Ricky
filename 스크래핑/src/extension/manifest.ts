@@ -11,6 +11,8 @@
  * 권한은 필요한 최소로 둔다 — 호스트는 카탈로그에 등록된 브랜드 공식몰만 적는다.
  * `<all_urls>` 를 요구하면 사용자가 확장에 브라우저 전체를 내주게 된다.
  */
+import { ADMIN_MATCHES } from './buy.ts';
+
 export type ManifestInput = {
   hosts: string[];
   version: string;
@@ -26,6 +28,8 @@ export function manifest({ hosts, version }: ManifestInput): string {
       permissions: ['alarms', 'downloads', 'notifications', 'scripting', 'tabs', 'storage'],
       host_permissions: hosts,
       background: { service_worker: 'background.js', type: 'module' },
+      // 관리자 「매입하기」의 요청을 받는 전달 스크립트. 관리자 화면에만 들어간다 (buy.ts).
+      content_scripts: [{ matches: ADMIN_MATCHES, js: ['admin-relay.js'], run_at: 'document_start' }],
       action: { default_popup: 'popup.html', default_title: 'RICKY 재고수집' },
     },
     null,

@@ -80,7 +80,7 @@ export function SiteFooter() {
                 : '문의 고객센터 1:1 문의 · 카카오톡 채널'}
             </p>
             <p className="text-meta leading-relaxed text-paper/70">
-              RICKY는 캐나다 현지 공식 매장에서 상품을 직접 매입해 판매하는 독립 사업자입니다.
+              RICKY는 캐나다 공식 온라인 및 오프라인 스토어에서 상품을 직접 매입해 판매하는 독립 사업자입니다.
               각 브랜드의 공식 수입사·총판·대리점이 아니며, 브랜드와 직접적인 제휴 관계는 없습니다.
             </p>
             <p className="text-meta leading-relaxed text-paper/70">

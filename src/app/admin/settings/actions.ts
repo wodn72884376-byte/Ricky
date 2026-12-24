@@ -38,8 +38,8 @@ export async function saveSetting(_prev: FormState, formData: FormData): Promise
   return { status: 'ok', message: '저장했습니다.' };
 }
 
-const PAIRS = ['CAD/KRW', 'USD/KRW'] as const;
-const SOURCES = ['market', 'customs_notice'] as const;
+/** 통화쌍마다 출처가 하나다 — 원가용은 시장환율, 관세 안내용은 관세청 고시 */
+const FX_SOURCE: Record<string, string> = { 'CAD/KRW': 'market', 'USD/KRW': 'customs_notice' };
 
 /**
  * 환율 한 건 기록. 덮어쓰지 않고 쌓는다 — 주문은 그 시점 값을 스냅샷으로 가진다(규칙 7).
@@ -49,17 +49,20 @@ export async function addFxRate(_prev: FormState, formData: FormData): Promise<F
   if (!(await requireAdmin())) return { status: 'error', message: '권한이 없습니다.' };
 
   const pair = String(formData.get('pair') ?? '');
-  const source = String(formData.get('source') ?? '');
+  const source = Object.hasOwn(FX_SOURCE, pair) ? FX_SOURCE[pair] : undefined;
   const rateRaw = String(formData.get('rate') ?? '').trim().replace(/,/g, '');
   const date = String(formData.get('effective_date') ?? '');
 
-  if (!(PAIRS as readonly string[]).includes(pair)) return { status: 'error', message: '통화쌍을 골라 주십시오.' };
-  if (!(SOURCES as readonly string[]).includes(source)) return { status: 'error', message: '출처를 골라 주십시오.' };
+  if (!source) return { status: 'error', message: '환율 종류를 골라 주십시오.' };
   if (!/^\d+(\.\d{1,6})?$/.test(rateRaw) || Number(rateRaw) <= 0) {
     return { status: 'error', message: '환율은 0보다 큰 숫자로, 소수 여섯째 자리까지 적어 주십시오.' };
   }
   if (pair === 'USD/KRW' && (Number(rateRaw) < 800 || Number(rateRaw) > 2500)) {
     return { status: 'error', message: 'USD/KRW 환율이 맞는지 확인해 주십시오. 예: 1319.44' };
+  }
+  // 달러 환율을 캐나다 달러 칸에 적으면 순이익이 30% 넘게 어긋난다
+  if (pair === 'CAD/KRW' && (Number(rateRaw) < 600 || Number(rateRaw) > 1250)) {
+    return { status: 'error', message: 'CAD/KRW 환율이 맞는지 확인해 주십시오. 예: 960.50' };
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { status: 'error', message: '적용일을 골라 주십시오.' };
 
