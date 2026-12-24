@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin/guard';
-import { repriceProduct } from '@/lib/admin/reprice';
+import { repriceProducts } from '@/lib/admin/reprice';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -28,7 +28,7 @@ export type CompetitorInput = {
   checkedAt: string;
 };
 export type ApplyResult =
-  | { ok: true; retail: number; competitors: number; repriced: number; changedVariants: number; manual: string[] }
+  | { ok: true; retail: number; competitors: number; repriced: number; changedVariants: number; failed: number; manual: string[] }
   | { ok: false; message: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -103,17 +103,19 @@ export async function applyMarket(retail: RetailInput[], competitors: Competitor
   const ids = [...new Set([...retail.map((r) => r.productId), ...competitors.map((c) => c.productId)])];
   let repriced = 0;
   let changedVariants = 0;
+  let failed = 0;
   const manual: string[] = [];
-  for (const id of ids) {
-    const r = await repriceProduct(supabase, id);
-    if (!r.ok) continue;
-    if (r.skipped === 'manual') manual.push(id);
-    if (r.skipped) continue;
-    repriced++;
-    changedVariants += r.changed;
-  }
+  const results = await repriceProducts(supabase, ids);
+  results.forEach((r, i) => {
+    if (!r.ok) failed++;
+    else if (r.skipped === 'manual') manual.push(ids[i]!);
+    else {
+      repriced++;
+      changedVariants += r.changed;
+    }
+  });
 
   revalidatePath('/admin/market');
   revalidatePath('/admin/products');
-  return { ok: true, retail: retail.length, competitors: uniq.size, repriced, changedVariants, manual };
+  return { ok: true, retail: retail.length, competitors: uniq.size, repriced, changedVariants, failed, manual };
 }

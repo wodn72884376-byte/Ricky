@@ -225,6 +225,16 @@ describe('planRetail · planCompetitors', () => {
       ['X몰', null, false],
     ]);
   });
+
+  it('우리 스마트스토어는 경쟁가로 세지 않는다 — 우리 값보다 1% 싸게 내리기를 되풀이한다', () => {
+    const rows = planCompetitors(
+      matchedOf([
+        ['[해외] AJPFM09556\n412,000원\n배송비 39,000원', { hints: { mall: ['엘브라더스'] } }],
+        ['[해외] AJPFM09556\n300,000원\n배송비 19,000원', { hints: { mall: ['스마일리키'] } }],
+      ]),
+    );
+    expect(rows.map((r) => r.offer.mall)).toEqual(['엘브라더스']);
+  });
 });
 
 describe('검토표 CSV', () => {

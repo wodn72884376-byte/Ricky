@@ -14,6 +14,7 @@
  * 정발가 = 국내 판매처의 취소선 정가(없으면 판매가). 여러 곳이 같은 값을 대면 그것이 정발가다.
  * 경쟁가 = 해외 판매처의 판매가 + 배송비. 관부가세 별도.
  */
+import { BUSINESS } from '../business';
 import { koProductName } from '../product-name-ko';
 import type { Offer } from './naver-capture.ts';
 
@@ -256,9 +257,12 @@ export type CompetitorRow = {
   confident: boolean;
 };
 
+/** 우리 스마트스토어. 네이버에 우리 상품도 나온다 — 경쟁가로 넣으면 우리 값보다 1% 싸게 내리기를 되풀이한다(2026-12-24). */
+const isOwnStore = (mall: string | null) => mall?.replace(/\s/g, '') === BUSINESS.nameKo;
+
 export function planCompetitors(matched: { offer: Offer; match: Match }[]): CompetitorRow[] {
   return matched
-    .filter(({ offer }) => offer.overseas && !offer.bundle)
+    .filter(({ offer }) => offer.overseas && !offer.bundle && !isOwnStore(offer.mall))
     .map(({ offer, match }) => ({
       product: match.product,
       how: match.how,

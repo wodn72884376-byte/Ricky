@@ -95,7 +95,13 @@ export function MarketClient({ groups, catalog }: { groups: SearchGroup[]; catal
 
   const apply = () =>
     start(async () => {
-      const r = await applyMarket(picked.retail, picked.competitors);
+      let r: ApplyResult;
+      try {
+        r = await applyMarket(picked.retail, picked.competitors);
+      } catch {
+        // 응답이 끊겨도 서버에서는 일부가 저장됐을 수 있다. 같은 줄을 다시 반영해도 두 번 쌓이지 않는다.
+        r = { ok: false, message: '응답을 받지 못했습니다. 일부만 저장됐을 수 있습니다. 「반영」을 한 번 더 눌러 주십시오.' };
+      }
       setResult(r);
       if (r.ok) setPlan(null);
     });
@@ -161,6 +167,7 @@ export function MarketClient({ groups, catalog }: { groups: SearchGroup[]; catal
               <p className="text-body text-ink">
                 정발가 {result.retail}개 · 경쟁가 {result.competitors}건을 반영했습니다. {result.repriced}개 상품의 판매가를 다시 냈고, 옵션 {result.changedVariants}개가 바뀌었습니다.
                 {result.manual.length > 0 && ` 판매가를 직접 정한 상품 ${result.manual.length}개는 그대로 뒀습니다.`}
+                {result.failed > 0 && ` ${result.failed}개 상품은 판매가를 다시 내지 못했습니다(원가 없음 또는 저장 실패).`}
               </p>
               <button
                 type="button"

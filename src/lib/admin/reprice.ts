@@ -42,12 +42,20 @@ export async function repriceProduct(
   const anchors = await priceAnchorsFor(supabase, id, row.kr_retail_krw);
   const formula = known.map((v) => ({ id: v.id, old: v.price_krw, ...computeStorePrice(v.cost_cad_cents!, row.category, brandSlug, anchors) }));
 
+  // 같은 값으로 가는 옵션은 한 번에 쓴다. 옵션마다 따로 쓰면 룰루레몬 한 상품에 요청이 200번 나가서
+  // 「시세」 반영이 서버 제한 시간에 끊겼다(2026-12-24, 89개 상품 · 옵션 2,669개).
   let changed = 0;
+  const byPrice = new Map<number, string[]>();
   for (const f of formula) {
-    if (f.old === f.priceKrw) continue;
-    const { error: e } = await supabase.from('product_variants').update({ price_krw: f.priceKrw }).eq('id', f.id);
-    if (e) return { ok: false, message: '저장하지 못했습니다.' };
-    changed++;
+    if (f.old !== f.priceKrw) byPrice.set(f.priceKrw, [...(byPrice.get(f.priceKrw) ?? []), f.id]);
+  }
+  for (const [priceKrw, ids] of byPrice) {
+    for (let i = 0; i < ids.length; i += 100) {
+      const chunk = ids.slice(i, i + 100);
+      const { error: e } = await supabase.from('product_variants').update({ price_krw: priceKrw }).in('id', chunk);
+      if (e) return { ok: false, message: '저장하지 못했습니다.' };
+      changed += chunk.length;
+    }
   }
   const votes = new Map<number, number>();
   for (const f of formula) votes.set(f.shippingKrw, (votes.get(f.shippingKrw) ?? 0) + 1);
@@ -58,4 +66,18 @@ export async function repriceProduct(
     .eq('id', id);
   if (pe) return { ok: false, message: '판매가는 저장했지만 배송비를 맞추지 못했습니다.' };
   return { ok: true, changed, prices: [...new Set(formula.map((f) => f.priceKrw))] };
+}
+
+/** 여러 상품을 다시 낸다 — 몇 개씩 동시에. 한 상품이 실패해도 나머지는 계속한다. 결과 순서는 ids 와 같다. */
+export async function repriceProducts(supabase: Supabase, ids: string[], concurrency = 10): Promise<RepriceResult[]> {
+  const out: RepriceResult[] = new Array(ids.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < ids.length) {
+      const i = next++;
+      out[i] = await repriceProduct(supabase, ids[i]!);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, ids.length) }, worker));
+  return out;
 }
