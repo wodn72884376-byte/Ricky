@@ -226,7 +226,7 @@ export function invoiceEmail(i: InvoiceInput): EmailContent {
       </table>
     </td></tr>
     <tr><td style="padding:32px 32px 12px 32px;">
-      ${p('캐나다 공식 온라인 스토어에서 매입 및 실물 검수를 마친 뒤 출고됩니다. 주 3회 정기 출고하며, 출고 후 한국 자택까지 영업일 기준 7~14일이 소요됩니다. 진행 상황은 주문 상세에서 확인하실 수 있습니다.')}
+      ${p('캐나다 공식 온라인 및 오프라인 스토어에서 매입 및 실물 검수를 마친 뒤 출고됩니다. 주 3회 정기 출고하며, 출고 후 한국 자택까지 영업일 기준 7~14일이 소요됩니다. 진행 상황은 주문 상세에서 확인하실 수 있습니다.')}
     </td></tr>
     <tr><td style="padding:20px 32px 48px 32px;">${ctaButton(`${i.site}/orders/${encodeURIComponent(i.orderNo)}`, '주문 상세 보기')}</td></tr>`;
 

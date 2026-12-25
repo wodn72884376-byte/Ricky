@@ -35,7 +35,7 @@ export default function AboutPage() {
           이점이 있으며, 이 혜택이 판매가에 그대로 반영됩니다.
         </P>
         <P>
-          모든 상품은 캐나다 공식 온라인 스토어에서 직접 매입하며, 캘거리에서 밴쿠버를 거쳐 인천으로 이어지는 항공
+          모든 상품은 캐나다 공식 온라인 및 오프라인 스토어에서 직접 매입하며, 캘거리에서 밴쿠버를 거쳐 인천으로 이어지는 항공
           화물로 안전하게 발송합니다.
         </P>
       </DocSection>
@@ -44,7 +44,7 @@ export default function AboutPage() {
         <DocList
           items={[
             <>
-              <strong className="font-semibold">100% 정품.</strong> 모든 상품은 캐나다 공식 온라인 스토어에서 직접
+              <strong className="font-semibold">100% 정품.</strong> 모든 상품은 캐나다 공식 온라인 및 오프라인 스토어에서 직접
               매입하며, 구매 인보이스를 함께 동봉해 드립니다.
             </>,
             <>

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: '%s — RICKY',
   },
   description:
-    '캐나다 알버타주 캘거리에서 아크테릭스·룰루레몬·코치를 캐나다 공식 온라인 스토어에서 직접 매입해 한국으로 보냅니다. 검수 사진과 구매 인보이스를 함께 드립니다.',
+    '캐나다 알버타주 캘거리에서 아크테릭스·룰루레몬·코치를 캐나다 공식 온라인 및 오프라인 스토어에서 직접 매입해 한국으로 보냅니다. 검수 사진과 구매 인보이스를 함께 드립니다.',
   applicationName: 'RICKY',
   openGraph: {
     type: 'website',

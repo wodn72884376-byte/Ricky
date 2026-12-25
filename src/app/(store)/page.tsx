@@ -44,7 +44,7 @@ function heroPair(stocked: CatalogProduct[]): CatalogProduct[] {
 const AFTER_ORDER = [
   {
     title: '직접 매입',
-    body: '캐나다 공식 온라인 스토어에서 RICKY 이름으로 삽니다. 구매 인보이스를 함께 보내 드립니다.',
+    body: '캐나다 공식 온라인 및 오프라인 스토어에서 RICKY 이름으로 삽니다. 구매 인보이스를 함께 보내 드립니다.',
     href: '/guide/inspection#sourcing',
     link: '매입 방식',
   },
