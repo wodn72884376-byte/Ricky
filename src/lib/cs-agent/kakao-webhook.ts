@@ -448,6 +448,9 @@ export async function handleKakaoSkill(
     if (live.fitProfile) {
       fitProfiles.set(resolved.product.slug, live.fitProfile);
     }
+    if (live.liveProduct) {
+      agent.updateProduct(live.liveProduct);
+    }
   }
 
   const turnCountBefore = existing.turnCount;

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { CatalogProduct, StoreProduct } from '@/lib/catalog';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { hasSupabaseEnv } from '@/lib/env';
+import { buildLivePriceIndex, withLivePrice, type LivePriceRow } from '@/lib/live-price';
 import { createClient } from '@/lib/supabase/server';
 import {
   CsAgentCore,
@@ -109,6 +110,9 @@ export type WebChatResponse = {
 export type StoreVariantRow = {
   color: string | null;
   size: string | null;
+  price_krw?: number | null;
+  shipping_krw?: number | null;
+  kr_retail_krw?: number | null;
   purchasable: boolean | null;
   supplier_checked_at: string | null;
 };
@@ -117,6 +121,7 @@ export type LiveProductContext = {
   stockList: StockStatus[];
   stockVerified: boolean;
   fitProfile?: ProductFitProfile;
+  liveProduct?: CatalogProduct;
 };
 
 export type LiveContextLoader = (product: CatalogProduct) => Promise<LiveProductContext>;
@@ -157,41 +162,56 @@ export async function loadLiveProductContext(product: CatalogProduct): Promise<L
 
   try {
     const db = await createClient();
-    const { data, error } = await db
-      .from('store_variants')
-      .select('color, size, purchasable, supplier_checked_at, products!inner(slug)')
-      .eq('products.slug', product.slug);
+    const [variantsRes, fitRes] = await Promise.all([
+      db
+        .from('store_variants')
+        .select('color, size, price_krw, shipping_krw, kr_retail_krw, purchasable, supplier_checked_at, products!inner(slug)')
+        .eq('products.slug', product.slug),
+      Promise.resolve(
+        db
+          .from('cs_product_fit_profiles')
+          .select('fit_type, chest_offset_cm, size_bands, layering_note, products!inner(slug)')
+          .eq('products.slug', product.slug)
+          .maybeSingle(),
+      ).catch(() => ({ data: null })),
+    ]);
 
-    const stockList = !error && Array.isArray(data) ? mapStoreVariantsToStock(product, data) : [];
+    const rows = !variantsRes.error && Array.isArray(variantsRes.data) ? (variantsRes.data as StoreVariantRow[]) : [];
+    const stockList = mapStoreVariantsToStock(product, rows);
 
-    // 선택적 핏 프로필 (마이그레이션 미적용 환경에서도 실패 없이 무시)
+    let liveProduct: CatalogProduct | undefined;
+    if (rows.length > 0) {
+      const priceRows: LivePriceRow[] = rows.map((r) => ({
+        slug: product.slug,
+        color: r.color,
+        size: r.size,
+        price_krw: r.price_krw ?? null,
+        shipping_krw: r.shipping_krw ?? null,
+        kr_retail_krw: r.kr_retail_krw ?? null,
+        purchasable: r.purchasable,
+      }));
+      liveProduct = withLivePrice(product, buildLivePriceIndex(priceRows));
+    }
+
     let fitProfile: ProductFitProfile | undefined;
-    try {
-      const { data: fp } = await db
-        .from('cs_product_fit_profiles')
-        .select('fit_type, chest_offset_cm, size_bands, layering_note, products!inner(slug)')
-        .eq('products.slug', product.slug)
-        .maybeSingle();
-
-      if (fp && (fp.fit_type === 'slim' || fp.fit_type === 'regular' || fp.fit_type === 'relaxed' || fp.fit_type === 'oversized')) {
-        const bands = Array.isArray(fp.size_bands)
-          ? (fp.size_bands as ProductFitProfile['sizeBands'])
-          : undefined;
-        fitProfile = {
-          fitType: fp.fit_type,
-          chestOffsetCm: Number(fp.chest_offset_cm ?? 0),
-          sizeBands: bands,
-          layeringNote: fp.layering_note ?? undefined,
-        };
-      }
-    } catch {
-      // 테이블 미적용 또는 권한 없음 시 공식 사이즈표(Tier 2)로 자연스럽게 진행
+    const fp = fitRes?.data;
+    if (fp && (fp.fit_type === 'slim' || fp.fit_type === 'regular' || fp.fit_type === 'relaxed' || fp.fit_type === 'oversized')) {
+      const bands = Array.isArray(fp.size_bands)
+        ? (fp.size_bands as ProductFitProfile['sizeBands'])
+        : undefined;
+      fitProfile = {
+        fitType: fp.fit_type,
+        chestOffsetCm: Number(fp.chest_offset_cm ?? 0),
+        sizeBands: bands,
+        layeringNote: fp.layering_note ?? undefined,
+      };
     }
 
     return {
       stockList,
-      stockVerified: !error && stockList.length > 0,
+      stockVerified: !variantsRes.error && stockList.length > 0,
       fitProfile,
+      liveProduct,
     };
   } catch {
     return { stockList: [], stockVerified: false };

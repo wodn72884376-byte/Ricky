@@ -184,6 +184,14 @@ export class CsAgentCore {
     return this.products.find((p) => p.slug === slug);
   }
 
+  /** 단건 상품의 실시간 DB 판매가·배송비를 반영한다 (전체 4,000행 스캔 없이 최신가 사용) */
+  updateProduct(updated: CatalogProduct): void {
+    const idx = this.products.findIndex((p) => p.slug === updated.slug);
+    if (idx !== -1) {
+      this.products[idx] = { ...this.products[idx]!, ...updated };
+    }
+  }
+
   getSessionKey(channel: CsChannel, userId: string): string {
     return `${channel}:${userId}`;
   }
@@ -424,7 +432,7 @@ export class CsAgentCore {
     // 3-A. 하자·파손·오배송 클레임 → 공감·사과 우선 + 정책 요약 + 웹사이트 1:1 문의 접수 유도 + 긴급 알림 + 봇 잠금
     if (effectiveInbound.supportRouting === 'claim_defect') {
       const inquiryRef = isWebWidget ? '아래 1:1 문의에서' : `웹사이트 1:1 문의(${returnInquiryUrl})에서`;
-      const reply = `${greeting}기대하고 기다리셨을 텐데 상품 수령 과정에서 큰 불편을 드려 진심으로 죄송합니다. 상품 하자나 오배송, 배송 중 파손은 확인 시 왕복 배송비를 스마일리키에서 부담하며, 사실을 인지하신 날로부터 30일 이내에 접수하실 수 있습니다. 정확한 확인을 위해 ${inquiryRef} 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 하자 부위·송장 사진을 함께 남겨 주십시오. 담당자가 우선 확인하여 안내해 드리겠습니다.`;
+      const reply = `${greeting}기대하고 기다리셨을 텐데 상품 수령 과정에서 큰 불편을 드려 진심으로 죄송합니다. 상품 하자나 오배송, 배송 중 파손은 확인 시 왕복 배송비를 스마일리키에서 부담하며, 상품 수령일로부터 7일 이내에 접수해 주시기 바랍니다. 정확한 확인을 위해 ${inquiryRef} 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 하자 부위·송장 사진을 함께 남겨 주십시오. 담당자가 우선 확인하여 안내해 드리겠습니다.`;
       this.pauseBotForSession(input.channel, input.userId, effectiveInbound.escalationReason ?? '상품 클레임');
       this.deps.onOperatorAlert?.({
         channel: input.channel,
@@ -450,7 +458,7 @@ export class CsAgentCore {
     // 3-B. 단순 변심 · 사이즈 교환/반품 → 핵심 조건 대략 안내 + 웹사이트 1:1 문의 유도 (후속 질문 가능하도록 봇 유지)
     if (effectiveInbound.supportRouting === 'return_exchange') {
       const inquiryRef = isWebWidget ? '아래 1:1 문의에' : `웹사이트 1:1 문의(${returnInquiryUrl})에`;
-      const reply = `${opening}단순 변심이나 사이즈 교환·반품은 상품 수령일로부터 7일 이내에 신청하실 수 있습니다. 택과 브랜드 박스가 훼손되지 않은 미착용 상태여야 하며, 왕복 국제 배송비는 고객님 부담으로 실비 산정됩니다. 안내를 받으시기 전에 먼저 반송하시면 확인이 지연되므로, ${inquiryRef} 로그인 후 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 사유를 남겨 주십시오. 확인 후 반송 절차와 정확한 비용을 안내해 드리겠습니다.`;
+      const reply = `${opening}단순 변심이나 사이즈 교환·반품은 상품 수령일로부터 7일 이내에 신청하실 수 있습니다. 택과 브랜드 박스가 훼손되지 않은 미착용 상태여야 하며, 왕복 국제 배송비는 고객님 부담으로 실비 산정됩니다. 사이즈·색상 교환은 반품과 환불을 진행한 뒤 원하시는 옵션을 새로 주문하시는 방식입니다. 안내를 받으시기 전에 먼저 반송하시면 확인이 지연되므로, ${inquiryRef} 로그인 후 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 사유를 남겨 주십시오. 확인 후 반송 절차와 정확한 비용을 안내해 드리겠습니다.`;
       return this.finalize(
         session,
         input.channel,
@@ -906,10 +914,10 @@ export class CsAgentCore {
     }
 
     if (ckftaEligible) {
-      return `${greeting}${product.name}은 캐나다 원산지 상품으로 CKFTA 적용 시 관세는 0%로 예상됩니다. 다만 부가세 10%는 별도로 부과되어 예상 세액은 약 ${formatKrw(est.totalTaxKrw)}입니다. 정확한 세액은 통관 시점 고시환율에 따라 확정됩니다.`;
+      return `${greeting}${product.name}은 캐나다 원산지 상품으로 CKFTA 적용 시 관세는 0%로 예상됩니다. 다만 부가세 10%는 별도로 부과되어 예상 세액은 약 ${formatKrw(est.totalTaxKrw)}입니다. 참고 금액이며, 정확한 금액은 세관에 문의해 주시기 바랍니다.`;
     }
 
-    return `${greeting}${product.name}은 미화 150달러를 초과하는 상품으로 통관 시 관세와 부가세가 별도로 부과됩니다. 고시환율 ${this.deps.usdKrwRate.toLocaleString('ko-KR')}원 기준 예상 세액은 약 ${formatKrw(est.totalTaxKrw)}이며, 정확한 금액은 통관 시점에 확정됩니다.`;
+    return `${greeting}${product.name}은 미화 150달러를 초과하는 상품으로 통관 시 관세와 부가세가 별도로 부과됩니다. 고시환율 ${this.deps.usdKrwRate.toLocaleString('ko-KR')}원 기준 예상 세액은 약 ${formatKrw(est.totalTaxKrw)}입니다. 참고 금액이며, 정확한 금액은 세관에 문의해 주시기 바랍니다.`;
   }
 
   private composeStockReply(

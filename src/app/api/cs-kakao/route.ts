@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
-import { pricedCatalog } from '@/lib/store-catalog.server';
 import { loadCustomsRate } from '@/lib/customs-rate.server';
 import {
   DEFAULT_KAKAO_BOT_ID,
@@ -87,17 +86,14 @@ export async function POST(req: Request) {
 
   const startedAt = Date.now();
   try {
-    // 카카오 5초 제한 엄수: 5분 캐시 만료·콜드스타트 시 전체 store_variants 조회가 길어져
-    // 타임아웃으로 응답이 버려지지 않도록 최대 900ms만 대기하고 초과 시 즉시 인메모리 카탈로그로 폴백
-    const [rate, products] = await Promise.all([
-      withTimeout(
-        loadCustomsRate().then((r) => r.rate),
-        700,
-        CUSTOMS_USD_KRW,
-      ),
-      withTimeout(pricedCatalog(), 900, undefined),
-    ]);
-    const { response } = await handleKakaoSkill(body, { usdKrwRate: rate, products, startedAt });
+    // 카카오 5초 제한 엄수: 전체 4,000+행 스캔(pricedCatalog)을 하지 않고,
+    // 단건 상품 식별 시 loadLiveProductContext에서 해당 1개 상품의 실시간 가격·재고만 조회한다.
+    const rate = await withTimeout(
+      loadCustomsRate().then((r) => r.rate),
+      500,
+      CUSTOMS_USD_KRW,
+    );
+    const { response } = await handleKakaoSkill(body, { usdKrwRate: rate, startedAt });
     return NextResponse.json(response, {
       status: 200,
       headers: { 'cache-control': 'no-store' },
