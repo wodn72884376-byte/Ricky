@@ -12,6 +12,7 @@ import {
 } from '@/lib/admin/price-report';
 import { STATUS_LABEL } from '@/app/admin/products/state';
 import type { CompetitorPriceRow } from '@/lib/db/price-sync';
+import { formatKoDate } from '@/lib/date';
 import { hasSupabaseEnv } from '@/lib/env';
 import { formatKrw } from '@/lib/money';
 import { fetchAll } from '@/lib/supabase/fetch-all';
@@ -83,16 +84,16 @@ export default async function PriceReportPage({ searchParams }: PageProps<'/admi
         .order('id')
         .range(from, to) as never,
     ),
-    fetchAll<CompetitorPriceRow & { id: string; product_id: string }>((from, to) =>
+    fetchAll<CompetitorPriceRow & { id: string; product_id: string; mall: string; url: string }>((from, to) =>
       supabase
         .from('competitor_prices')
-        .select('id, product_id, price_krw, shipping_krw, tax_included, confirmed, checked_at')
+        .select('id, product_id, mall, url, price_krw, shipping_krw, tax_included, confirmed, checked_at')
         .order('id')
         .range(from, to) as never,
     ),
   ]);
 
-  const compByProduct = new Map<string, CompetitorPriceRow[]>();
+  const compByProduct = new Map<string, typeof competitors.data>();
   for (const c of competitors.data) compByProduct.set(c.product_id, [...(compByProduct.get(c.product_id) ?? []), c]);
 
   const now = new Date();
@@ -170,7 +171,7 @@ export default async function PriceReportPage({ searchParams }: PageProps<'/admi
         <Link href={href({ sort: asc ? null : 'asc' })} className="text-ink underline underline-offset-4">
           {asc ? '높은 순으로' : '낮은 순으로'}
         </Link>
-        {' '}· 경쟁가는 확인된 · 30일 이내 · 관부가세 별도 줄의 최저 합계입니다.
+        {' '}· 경쟁가는 확인된 · 30일 이내 · 관부가세 별도 줄의 최저 합계입니다. 판매처 이름을 누르면 그 상품 페이지가 열립니다.
       </p>
 
       <AdminTable
@@ -204,7 +205,26 @@ export default async function PriceReportPage({ searchParams }: PageProps<'/admi
             </Td>
             <Td className="whitespace-nowrap">{STATUS_LABEL[r.status] ?? r.status}</Td>
             <Td numeric>{r.krRetailKrw ? formatKrw(r.krRetailKrw) : '—'}</Td>
-            <Td numeric>{r.competitorTotalKrw ? formatKrw(r.competitorTotalKrw) : '—'}</Td>
+            <Td numeric>
+              {r.competitorTotalKrw ? formatKrw(r.competitorTotalKrw) : '—'}
+              {r.competitorLow && (
+                <span className="block whitespace-nowrap text-meta text-muted-text">
+                  {r.competitorLow.url ? (
+                    <a
+                      href={r.competitorLow.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`${formatKoDate(r.competitorLow.checkedAt)} 확인 · 새 창`}
+                      className="inline-block py-1 text-ink underline underline-offset-4 visited:text-muted-text"
+                    >
+                      {r.competitorLow.mall}
+                    </a>
+                  ) : (
+                    `${r.competitorLow.mall} · 주소 없음`
+                  )}
+                </span>
+              )}
+            </Td>
             <Td numeric>{r.competitorAll ? `${r.competitorConfirmed}/${r.competitorAll}` : '—'}</Td>
             <Td numeric>{r.priceKrw != null ? formatKrw(r.priceKrw) : '—'}</Td>
             <Td numeric>{r.shippingKrw != null ? formatKrw(r.shippingKrw) : '—'}</Td>

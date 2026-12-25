@@ -412,6 +412,7 @@ const variantPayload = variants.map(({ product_slug, ...rest }) => {
     price_krw: computeStorePrice(live.cost_cad_cents, categoryOf.get(product_slug) ?? '', brandOf.get(product_slug) ?? '', {
       krRetailKrw: retailOf.get(product_slug),
       competitorTotalKrw: competitorTotalKrw(competitorRows.get(product_id) ?? []),
+      productSlug: product_slug,
     }).priceKrw,
   };
 });

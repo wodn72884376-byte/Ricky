@@ -10,7 +10,7 @@
  * 그 공식 판매가가 지금 판매가와 다르면 따로 표시한다(직접 정한 가격 · 아직 적재 전 등).
  * 순이익은 **지금 사는 값**(cost_cad_cents, 세일 중이면 세일가)으로 낸다 — 실제로 남는 돈이다.
  */
-import { basisCadCents, competitorTotalKrw, latestObserved, type CompetitorPriceRow } from '@/lib/db/price-sync';
+import { basisCadCents, competitorLowest, latestObserved, type CompetitorPriceRow } from '@/lib/db/price-sync';
 import { computeStorePrice, storeMargin, type StorePrice } from '@/lib/pricing';
 
 export type PriceBasis = StorePrice['basis'];
@@ -46,7 +46,7 @@ export type ReportProductInput = {
   priceManual: boolean;
   variants: { id: string; active: boolean; priceKrw: number | null; costCadCents: number | null }[];
   listings: ReportListing[];
-  competitors: CompetitorPriceRow[];
+  competitors: (CompetitorPriceRow & { mall?: string; url?: string })[];
 };
 
 export type PriceReportRow = {
@@ -59,6 +59,8 @@ export type PriceReportRow = {
   krRetailKrw: number | null;
   /** 확인된 · 30일 이내 · 관부가세 포함 제외 경쟁가 최저 합계 */
   competitorTotalKrw: number | null;
+  /** 그 최저 합계를 낸 판매처. 주소가 없거나 웹 주소가 아니면 url 은 null */
+  competitorLow: { mall: string; url: string | null; checkedAt: string } | null;
   competitorConfirmed: number;
   competitorAll: number;
   priceManual: boolean;
@@ -93,7 +95,8 @@ function mode(xs: number[]): number | null {
 }
 
 export function priceReportRow(p: ReportProductInput, now = new Date()): PriceReportRow {
-  const ct = competitorTotalKrw(p.competitors, now);
+  const low = competitorLowest(p.competitors, now);
+  const ct = low && low.price_krw + low.shipping_krw;
   const base = {
     id: p.id,
     slug: p.slug,
@@ -103,6 +106,11 @@ export function priceReportRow(p: ReportProductInput, now = new Date()): PriceRe
     brandName: p.brandName,
     krRetailKrw: p.krRetailKrw,
     competitorTotalKrw: ct,
+    competitorLow: low && {
+      mall: low.mall || '판매처',
+      url: /^https?:\/\//.test(low.url ?? '') ? low.url! : null,
+      checkedAt: low.checked_at,
+    },
     competitorConfirmed: p.competitors.filter((c) => c.confirmed).length,
     competitorAll: p.competitors.length,
     priceManual: p.priceManual,
@@ -143,7 +151,7 @@ export function priceReportRow(p: ReportProductInput, now = new Date()): PriceRe
         listCadCents: listing.list_price_cad_cents,
       })) ??
     v.costCadCents!;
-  const formula = computeStorePrice(basisCad, category, p.brandSlug, { krRetailKrw: p.krRetailKrw, competitorTotalKrw: ct });
+  const formula = computeStorePrice(basisCad, category, p.brandSlug, { krRetailKrw: p.krRetailKrw, competitorTotalKrw: ct, productSlug: p.slug });
 
   return {
     ...base,

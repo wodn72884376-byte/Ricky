@@ -128,19 +128,24 @@ export type CompetitorPriceRow = {
 };
 
 /**
- * 판매가 상한이 될 경쟁사 최저 합계(판매가 + 배송비). 없으면 null.
+ * 판매가 상한이 될 경쟁사 최저 합계(판매가 + 배송비)의 줄. 없으면 null.
  * 사람이 같은 상품이라고 확인했고(confirmed), 30일 안에 봤고, 관부가세 포함가가 아닌 것만 —
  * 포함가는 우리(관부가세 별도)와 그대로 비교할 수 없다.
  */
-export function competitorTotalKrw(rows: readonly CompetitorPriceRow[], now = new Date()): number | null {
+export function competitorLowest<T extends CompetitorPriceRow>(rows: readonly T[], now = new Date()): T | null {
   const since = now.getTime() - COMPETITOR_MAX_AGE_DAYS * 86_400_000;
-  let best: number | null = null;
+  let best: T | null = null;
   for (const r of rows) {
     if (!r.confirmed || r.tax_included === true || Date.parse(r.checked_at) < since) continue;
-    const t = r.price_krw + r.shipping_krw;
-    if (best == null || t < best) best = t;
+    if (!best || r.price_krw + r.shipping_krw < best.price_krw + best.shipping_krw) best = r;
   }
   return best;
+}
+
+/** 위 줄의 합계 (원) */
+export function competitorTotalKrw(rows: readonly CompetitorPriceRow[], now = new Date()): number | null {
+  const low = competitorLowest(rows, now);
+  return low && low.price_krw + low.shipping_krw;
 }
 
 /** 판매가의 기준이 되는 공식몰가 — 세일 중이면 정가, 아니면 표시가 */

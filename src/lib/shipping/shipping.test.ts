@@ -65,7 +65,14 @@ describe('경쟁사식 배송비', () => {
     expect(competitorShippingKrw('polo', 'top', 498_000)).toBe(25_000);
     expect(competitorShippingKrw('polo', 'outerwear', 185_000)).toBe(30_000);
     expect(competitorShippingKrw('lululemon', 'bottom', 158_000)).toBe(15_000);
+    expect(competitorShippingKrw('lululemon', 'bottom', 200_100)).toBe(19_000);
     expect(competitorShippingKrw('lululemon', 'outerwear', 339_000)).toBe(69_000);
+    // 상품별로 정한 배송비가 표보다 먼저다 — 판매가와 상관없이 같다
+    for (const price of [100_000, 480_000]) {
+      expect(competitorShippingKrw('lululemon', 'outerwear', price, 'lululemon-wunder-puff-oversized-jacket')).toBe(49_000);
+      expect(competitorShippingKrw('lululemon', 'outerwear', price, 'lululemon-wunder-puff-600-down-fill-long-jacket-women')).toBe(99_000);
+    }
+    expect(competitorShippingKrw('lululemon', 'outerwear', 480_000, 'lululemon-define-jacket-luon')).toBe(69_000);
     expect(competitorShippingKrw('alo', 'top', 176_000)).toBe(20_000);
     expect(competitorShippingKrw('lululemon', 'accessory', 55_000)).toBe(15_000);
     expect(competitorShippingKrw('coach', 'bag', 200_000)).toBe(35_000);
@@ -74,8 +81,18 @@ describe('경쟁사식 배송비', () => {
     expect(competitorShippingKrw('coach', 'bag', 400_100)).toBe(69_000);
     expect(competitorShippingKrw('tumi', 'bag', 817_800)).toBe(69_000);
     expect(competitorShippingKrw('arcteryx', 'outerwear', 280_000)).toBe(49_000);
-    expect(competitorShippingKrw('arcteryx', 'outerwear', 1_078_600)).toBe(69_000);
-    expect(competitorShippingKrw('arcteryx', 'top', 354_600)).toBe(69_000);
+    expect(competitorShippingKrw('arcteryx', 'outerwear', 1_078_600)).toBe(49_000);
+    expect(competitorShippingKrw('arcteryx', 'top', 354_600)).toBe(49_000);
+  });
+
+  it('아크테릭스 패딩은 30만 원 넘으면 79,000, 얇은 옷은 49,000', async () => {
+    const { competitorShippingKrw } = await import('@/lib/shipping');
+    const at = (slug: string, price = 400_000) => competitorShippingKrw('arcteryx', 'top', price, `arcteryx-${slug}`);
+    for (const s of ['atom-hoody-men', 'atom-sv-jacket-women', 'proton-sl-hoody-men', 'sabre-insulated-jacket-men', 'fissile-sv-down-jacket-men', 'thorium-jacket-women'])
+      expect(at(s)).toBe(79_000);
+    for (const s of ['atom-sl-hoody-women', 'beta-sl-jacket-outlet-men', 'sabre-sv-jacket-men', 'altira-cropped-jacket-women', 'gamma-hoody-women', 'selection-jacket-men'])
+      expect(at(s)).toBe(49_000);
+    expect(at('atom-hoody-men', 300_000)).toBe(49_000);
   });
 
   it('자료가 없는 브랜드·품목은 2026-11-16 표 그대로다', async () => {

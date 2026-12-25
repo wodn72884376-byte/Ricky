@@ -1220,6 +1220,7 @@ for (const p of others) {
     // 정발가가 있으면 그 아래로 맞춘다 — 모든 브랜드 시세 상한 (2026-12-16, src/lib/pricing)
     const { costKrw, priceKrw, shippingKrw } = priceFromCad(c.priceCad, p.category, p.brandSlug, {
       krRetailKrw: krPrices[productSlug]?.krw ?? null,
+      productSlug,
     });
     if (variants.length === 0) leadShippingKrw = shippingKrw;
     variants.push({

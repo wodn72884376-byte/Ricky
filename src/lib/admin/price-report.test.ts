@@ -48,6 +48,25 @@ describe('priceReportRow', () => {
     expect(r.noMarket).toBe(false);
   });
 
+  it('경쟁가 최저를 낸 판매처와 주소를 같이 준다 — 확인 안 된 줄·오래된 줄은 빼고, 웹 주소가 아니면 링크 없음', () => {
+    const c = (over: object) => ({
+      price_krw: 500_000, shipping_krw: 50_000, tax_included: false, confirmed: true,
+      checked_at: '2026-12-15T00:00:00Z', mall: '세레나마켓', url: 'https://smartstore.naver.com/main/products/1', ...over,
+    });
+    const at = (competitors: ReturnType<typeof c>[]) => priceReportRow(product({ competitors }), now);
+    const r = at([
+      c({}),
+      c({ price_krw: 510_000, shipping_krw: 0, mall: '찰스월드', url: 'https://smartstore.naver.com/main/products/2' }),
+      c({ price_krw: 1, confirmed: false, mall: '확인 전' }),
+      c({ price_krw: 2, checked_at: '2026-10-01T00:00:00Z', mall: '오래된 곳' }),
+    ]);
+    expect(r.competitorTotalKrw).toBe(510_000);
+    expect(r.competitorLow).toEqual({ mall: '찰스월드', url: 'https://smartstore.naver.com/main/products/2', checkedAt: '2026-12-15T00:00:00Z' });
+    expect(at([c({ url: '' })]).competitorLow).toMatchObject({ mall: '세레나마켓', url: null });
+    expect(at([c({ url: 'javascript:alert(1)' })]).competitorLow!.url).toBeNull();
+    expect(at([]).competitorLow).toBeNull();
+  });
+
   it('세일 중이면 원가가 세일가여도 정가로 기준을 낸다 — 공식과 같다고 나온다', () => {
     const { priced } = formulaVariant(60000);
     const variant = { id: 'v1', active: true, priceKrw: priced.priceKrw, costCadCents: 42000 };

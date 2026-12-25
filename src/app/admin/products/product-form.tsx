@@ -203,6 +203,7 @@ export function ProductForm({
   const store = computeStorePrice(Math.max(cadCents, 0), calc.category, calc.brandSlug, {
     krRetailKrw: num(calc.krRetailKrw) || null,
     competitorTotalKrw: current?.competitorTotalKrw ?? null,
+    productSlug: current?.slug ?? null,
   });
 
   // 수정 중에 매입가를 비워 두면 판매가는 지금 값 그대로다.

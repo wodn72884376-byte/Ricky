@@ -382,6 +382,7 @@ const { changes: priceChanges, skipped: priceSkipped, shipping: shippingChanges 
       anchors: {
         krRetailKrw: v?.products?.kr_retail_krw ?? null,
         competitorTotalKrw: competitorTotal.get(v?.products?.id) ?? null,
+        productSlug: v?.products?.slug ?? null,
       },
     };
   }),

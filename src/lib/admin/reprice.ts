@@ -23,11 +23,12 @@ export async function repriceProduct(
 ): Promise<RepriceResult> {
   const { data, error } = await supabase
     .from('products')
-    .select('category, kr_retail_krw, price_manual, brands(slug), product_variants(id, active, price_krw, cost_cad_cents)')
+    .select('slug, category, kr_retail_krw, price_manual, brands(slug), product_variants(id, active, price_krw, cost_cad_cents)')
     .eq('id', id)
     .single();
   if (error || !data) return { ok: false, message: '상품을 불러오지 못했습니다.' };
   const row = data as unknown as {
+    slug: string;
     category: string;
     kr_retail_krw: number | null;
     price_manual: boolean;
@@ -39,7 +40,7 @@ export async function repriceProduct(
 
   const known = row.product_variants.filter((v) => v.active && v.cost_cad_cents != null);
   if (known.length === 0) return { ok: false, message: '원가가 없어 공식 판매가를 낼 수 없습니다.' };
-  const anchors = await priceAnchorsFor(supabase, id, row.kr_retail_krw);
+  const anchors = { ...(await priceAnchorsFor(supabase, id, row.kr_retail_krw)), productSlug: row.slug };
   const formula = known.map((v) => ({ id: v.id, old: v.price_krw, ...computeStorePrice(v.cost_cad_cents!, row.category, brandSlug, anchors) }));
 
   // 같은 값으로 가는 옵션은 한 번에 쓴다. 옵션마다 따로 쓰면 룰루레몬 한 상품에 요청이 200번 나가서

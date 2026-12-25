@@ -72,6 +72,7 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
   // 새 상품은 경쟁가가 아직 없다 — 정발가만 시세로 넘긴다 (아크테릭스)
   const formula = computeStorePrice(unitCostCadCents, input.category, input.brandSlug, {
     krRetailKrw: input.krRetailKrw ? Number(input.krRetailKrw) : null,
+    productSlug: input.slug,
   });
   const { priceKrw } = formula;
 

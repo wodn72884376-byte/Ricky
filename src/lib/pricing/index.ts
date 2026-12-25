@@ -226,6 +226,8 @@ export type PriceAnchors = {
   krRetailKrw?: number | null;
   /** 경쟁사 최저 합계 (판매가 + 배송비). 오래된 값은 넘기지 않는다 */
   competitorTotalKrw?: number | null;
+  /** 상품 slug — 배송비를 따로 정한 상품이면 그 값을 쓴다 (src/lib/shipping PRODUCT_FEES) */
+  productSlug?: string | null;
 };
 
 export type StorePrice = {
@@ -254,7 +256,8 @@ export function computeStorePrice(
   const keep = 1 - cfg.feeRate;
   const freight = cfg.estimatedShipCostKrw[brandSlug] ?? 0;
 
-  const ctx = { costKrw, keep, freight, category, brandSlug, cfg };
+  const { productSlug } = anchors;
+  const ctx = { costKrw, keep, freight, category, brandSlug, productSlug, cfg };
   const anchored = cfg.anchored[brandSlug];
   if (anchored) return capToMarket(splitTotal(totalForMargin(anchored.margin, ctx), ctx), anchored, anchors, ctx);
 
@@ -263,7 +266,7 @@ export function computeStorePrice(
   if (inclusive === undefined) {
     const marginRate = cfg.marginByCategory[category] ?? cfg.defaultMarginRate;
     const priceKrw = ceilTo(costKrw / (keep - marginRate), cfg.roundToKrw);
-    return capToMarket({ priceKrw, shippingKrw: competitorShippingKrw(brandSlug, category, priceKrw) }, rule, anchors, ctx);
+    return capToMarket({ priceKrw, shippingKrw: competitorShippingKrw(brandSlug, category, priceKrw, productSlug) }, rule, anchors, ctx);
   }
 
   /*
@@ -273,8 +276,8 @@ export function computeStorePrice(
    */
   const solve = (margin: number) => {
     let best: { priceKrw: number; shippingKrw: number } | null = null;
-    for (const [lo, hi] of shippingPriceBands(brandSlug, category)) {
-      const ship = competitorShippingKrw(brandSlug, category, lo);
+    for (const [lo, hi] of shippingPriceBands(brandSlug, category, productSlug)) {
+      const ship = competitorShippingKrw(brandSlug, category, lo, productSlug);
       const raw = (costKrw + freight) / (keep - margin) - ship;
       let price = ceilTo(raw, cfg.roundToKrw);
       if (price > hi) continue;
@@ -290,7 +293,7 @@ export function computeStorePrice(
   return capToMarket(r, rule, anchors, ctx);
 }
 
-type PriceCtx = { costKrw: number; keep: number; freight: number; category: string; brandSlug: string; cfg: typeof STORE_PRICING };
+type PriceCtx = { costKrw: number; keep: number; freight: number; category: string; brandSlug: string; productSlug?: string | null; cfg: typeof STORE_PRICING };
 
 /** 합계(판매가 + 배송비)가 이 순마진이 되는 가장 낮은 합계 */
 const totalForMargin = (margin: number, { costKrw, freight, keep, cfg }: PriceCtx) =>
@@ -307,12 +310,12 @@ const rateOfTotal = (total: number, { costKrw, freight, keep }: PriceCtx) =>
  * **가장 높은 배송비 구간부터 맞춰 보고, 판매가가 그 구간 아래로 떨어지면 한 단계 낮은 배송비로 받는다**
  * (예: 410,800 + 30,000). 캐나다구스·노비스처럼 배송비가 고정이면 어느 구간이든 같다.
  */
-function splitTotal(total: number, { brandSlug, category, cfg }: PriceCtx): { priceKrw: number; shippingKrw: number } {
-  for (const [lo] of shippingPriceBands(brandSlug, category).reverse()) {
-    const ship = competitorShippingKrw(brandSlug, category, lo);
+function splitTotal(total: number, { brandSlug, category, productSlug, cfg }: PriceCtx): { priceKrw: number; shippingKrw: number } {
+  for (const [lo] of shippingPriceBands(brandSlug, category, productSlug).reverse()) {
+    const ship = competitorShippingKrw(brandSlug, category, lo, productSlug);
     if (total - ship >= lo) return { priceKrw: total - ship, shippingKrw: ship };
   }
-  const ship = competitorShippingKrw(brandSlug, category, 0);
+  const ship = competitorShippingKrw(brandSlug, category, 0, productSlug);
   return { priceKrw: Math.max(total - ship, cfg.roundToKrw), shippingKrw: ship };
 }
 

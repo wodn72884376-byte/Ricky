@@ -104,7 +104,10 @@ export async function updateProduct(
         Math.round(Number(input.unitCostCad) * 100),
         input.category,
         input.brandSlug,
-        await priceAnchorsFor(supabase, id, input.krRetailKrw ? Number(input.krRetailKrw) : null),
+        {
+          ...(await priceAnchorsFor(supabase, id, input.krRetailKrw ? Number(input.krRetailKrw) : null)),
+          productSlug: input.slug,
+        },
       )
     : null;
 
