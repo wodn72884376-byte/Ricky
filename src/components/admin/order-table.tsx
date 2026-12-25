@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { InvertedChip } from '@/components/ui/states';
 import { formatElapsed, formatKoDate } from '@/lib/date';
 import { formatKrw } from '@/lib/money';
+import { isCancelOpen } from '@/lib/order-cancel';
 import { ORDER_STATUS_KO, isOrderInFlight } from '@/lib/orders';
 import type { OrderStatus } from '@/lib/supabase/types';
 
@@ -24,6 +25,8 @@ export type AdminOrderRow = {
   receiver_name: string;
   total_krw: number;
   contact_email: string | null;
+  cancel_requested_at: string | null;
+  cancel_declined_at: string | null;
 };
 
 function Th({ children, right }: { children: React.ReactNode; right?: boolean }) {
@@ -82,6 +85,7 @@ export function OrderTable({ rows }: { rows: AdminOrderRow[] }) {
                   ) : (
                     <span className="text-meta text-muted-text">{ORDER_STATUS_KO[row.status]}</span>
                   )}
+                  {isCancelOpen(row) && <p className="mt-2 text-meta font-bold text-sale">취소 요청</p>}
                 </td>
                 <td className="px-4 py-4 text-right text-meta text-muted-text">
                   {formatElapsed(row.placed_at)}

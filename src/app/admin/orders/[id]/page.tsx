@@ -4,6 +4,7 @@ import { InvertedChip } from '@/components/ui/states';
 import { formatElapsed, formatKoDateTime } from '@/lib/date';
 import { maskPccc } from '@/lib/customs';
 import { hasSupabaseEnv } from '@/lib/env';
+import { CANCEL_REASONS, isCancelOpen, isCancelReason } from '@/lib/order-cancel';
 import { ORDER_STATUS_KO, isOrderInFlight } from '@/lib/orders';
 import { hasStripeEnv } from '@/lib/env';
 import { loadRefundState, type RefundState } from '@/lib/stripe-refund.server';
@@ -17,6 +18,7 @@ import { CLOSED_DISPUTE_STATUSES, DISPUTE_STATUS_KO, stripePaymentUrl } from '@/
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { dayInput } from '@/lib/admin/shipping-progress';
+import { CancelRequest } from './cancel-request';
 import { FreightControl, ProgressControl, StatusControl, TrackingControl } from './order-controls';
 
 export const dynamic = 'force-dynamic';
@@ -51,7 +53,7 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
   const { data: order } = await supabase
     .from('orders')
     // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃는다.
-    .select('id, order_no, placed_at, paid_at, status, receiver_name, receiver_phone, postcode, address1, address2, pccc, contact_email, subtotal_krw, shipping_krw, discount_krw, total_krw, duty_free_expected')
+    .select('id, order_no, placed_at, paid_at, status, receiver_name, receiver_phone, postcode, address1, address2, pccc, contact_email, subtotal_krw, shipping_krw, discount_krw, total_krw, duty_free_expected, cancel_requested_at, cancel_reason, cancel_declined_at')
     .eq('id', id)
     .maybeSingle();
   if (!order) notFound();
@@ -73,7 +75,10 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
   const shipment = shipments?.[0] ?? null;
 
   const admin = createAdminClient();
-  const buyable = isBuyable(order.status);
+  const cancelOpen = isCancelOpen(order);
+  const cancelReason = order.cancel_reason && isCancelReason(order.cancel_reason) ? CANCEL_REASONS[order.cancel_reason] : null;
+  // 취소를 기다리는 주문은 사지 않는다
+  const buyable = isBuyable(order.status) && !cancelOpen;
   const [{ data: pay, error: payError }, { data: freight }, { data: buyRows }, { data: purchases }] = await Promise.all([
     admin
       .from('orders')
@@ -122,11 +127,28 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
         </div>
       </div>
 
+      {cancelOpen && (
+        <CancelRequest
+          orderId={order.id}
+          requestedAt={order.cancel_requested_at!}
+          reason={cancelReason}
+          beforeSourcing={order.status === 'paid'}
+          isCard={intent !== null}
+          refunded={refund !== null && refund.remainingKrw <= 0}
+        />
+      )}
+      {order.cancel_declined_at && (
+        <p className="mt-6 text-meta text-muted-text">
+          {formatKoDateTime(order.cancel_declined_at)} 고객의 취소 요청을 받지 않고 배송을 계속하기로 했습니다.
+        </p>
+      )}
+
       <section className="mt-10">
         <h2 className="text-editorial font-bold text-ink">주문 상품</h2>
         {buyable && (
           <p className="mt-2 text-meta text-muted-text">
-            매입하기를 누르면 공식몰에서 재고와 가격을 다시 확인하고 장바구니에 담습니다. 결제는 직접 해 주십시오.
+            구매하기를 누르면 주문이 현지 구매로 바뀌고, 공식몰에서 재고와 가격을 다시 확인해 장바구니에 담습니다. 결제는 직접 해 주십시오.
+            공식몰에서 직접 사실 때는 아래 주문 상태를 먼저 현지 구매로 바꿔 주십시오. 결제 완료로 두면 고객이 바로 취소할 수 있습니다.
             {pay?.stripe_livemode === false && ' 테스트 결제 주문이므로 실제로 결제하지 마십시오.'}
           </p>
         )}
@@ -149,6 +171,7 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
                   <p className="mt-2 text-meta text-ink">매입을 {bought}개 기록했습니다.</p>
                 ) : v && url && v.products ? (
                   <BuyControl
+                    orderId={order.id}
                     orderNo={order.order_no}
                     item={{
                       brand: v.products.brands?.slug ?? '',
@@ -162,7 +185,7 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
                     }}
                   />
                 ) : row ? (
-                  <p className="mt-2 text-meta text-error">공식몰 주소가 없어 매입하기를 쓸 수 없습니다. 상품 화면에서 주소를 넣어 주십시오.</p>
+                  <p className="mt-2 text-meta text-error">공식몰 주소가 없어 구매하기를 쓸 수 없습니다. 상품 화면에서 주소를 넣어 주십시오.</p>
                 ) : null}
               </div>
               <span data-numeric className="shrink-0 text-product font-bold text-ink">
@@ -230,11 +253,11 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
         </section>
       ) : pay && intent ? (
         <CardPayment pay={pay} intent={intent} status={order.status}>
-          <Refunds refund={refund} orderId={order.id} orderNo={order.order_no} />
+          <Refunds refund={refund} orderId={order.id} orderNo={order.order_no} note={cancelOpen ? `고객 취소 요청${cancelReason ? ` · ${cancelReason}` : ''}` : ''} />
         </CardPayment>
       ) : null}
 
-      <section className="mt-12 border-t border-outline pt-8">
+      <section id="status" className="mt-12 scroll-mt-24 border-t border-outline pt-8">
         <h2 className="text-editorial font-bold text-ink">처리</h2>
         <StatusControl orderId={order.id} current={order.status} isCard={intent !== null} />
         <p className="mt-3 text-meta text-muted-text">
@@ -260,13 +283,16 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
         <p className="mt-3 text-meta text-muted-text">
           출고일, 통관 상태, 도착일을 저장하면 고객에게 보이는 주문 상태도 그 단계로 넘어갑니다. 뒤로 되돌리려면 위 주문 상태에서 바꿔 주십시오.
         </p>
+        <p className="mt-1 text-meta text-muted-text">
+          출고일과 송장번호가 모두 저장되면 배송 시작 메일이, 도착일이 저장되면 배송 완료 메일이 고객에게 한 번씩 갑니다.
+        </p>
         <FreightControl orderId={order.id} value={freightCents == null ? '' : centsToCadInput(freightCents)} />
       </section>
     </>
   );
 }
 
-/** 매입하기에 쓰는 옵션 정보. 테이블 관계가 타입에 없어 모양을 여기 적는다 */
+/** 구매하기에 쓰는 옵션 정보. 테이블 관계가 타입에 없어 모양을 여기 적는다 */
 type BuyRow = {
   id: string;
   variant_id: string;
@@ -358,9 +384,9 @@ const REFUND_STATUS_KO: Record<string, string> = {
 };
 
 /** 환불 내역(Stripe 의 지금 값)과 환불 실행 */
-function Refunds({ refund, orderId, orderNo }: { refund: RefundState | null; orderId: string; orderNo: string }) {
+function Refunds({ refund, orderId, orderNo, note }: { refund: RefundState | null; orderId: string; orderNo: string; note: string }) {
   return (
-    <div className="mt-8">
+    <div id="refund" className="mt-8 scroll-mt-24">
       <h3 className="text-body font-bold text-ink">환불</h3>
       {!refund ? (
         <p role="alert" className="mt-3 text-body text-error">Stripe 에서 지금 결제 상태를 확인하지 못해 환불을 열지 않았습니다. Stripe 화면에서 확인해 주십시오.</p>
@@ -383,7 +409,7 @@ function Refunds({ refund, orderId, orderNo }: { refund: RefundState | null; ord
             <p role="alert" className="mt-3 text-body text-error">분쟁이 있는 결제라 환불을 막았습니다. 분쟁과 환불로 돈이 두 번 나갈 수 있습니다. Stripe 에서 분쟁부터 처리해 주십시오.</p>
           ) : refund.remainingKrw > 0 ? (
             /* 환불하면 한도가 바뀐다. key 로 폼을 새로 만들지 않는다 — 요청 결과 문장이 사라진다 */
-            <RefundControl orderId={orderId} orderNo={orderNo} remainingKrw={refund.remainingKrw} />
+            <RefundControl orderId={orderId} orderNo={orderNo} remainingKrw={refund.remainingKrw} defaultNote={note} />
           ) : (
             <p className="mt-3 text-body text-muted-text">전액 환불했습니다.</p>
           )}

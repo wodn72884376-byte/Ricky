@@ -577,3 +577,45 @@ describe('새 색상 후보 (20261222000034_colour_candidates.sql)', () => {
     expect(pol.map((p) => p.policyname)).toEqual(['colour_candidates_admin_all']);
   });
 });
+
+describe('주문 단계별 날짜 (20261224000041_order_status_events.sql)', () => {
+  const steps = async (no: string) =>
+    (await db.query<{ status: string }>(
+      `select e.status from order_status_events e join orders o on o.id = e.order_id where o.order_no = $1 order by e.status`, [no],
+    )).rows.map((r) => r.status);
+  const move = (no: string, status: string) => db.query(`update orders set status = $2 where order_no = $1`, [no, status]);
+
+  it('단계가 바뀔 때마다 한 줄씩 남고, 결제 전과 취소는 적지 않는다', async () => {
+    const no = await insertOrder({ contact_email: 'steps@example.com' });
+    expect(await steps(no)).toEqual([]);
+    await move(no, 'paid');
+    await move(no, 'sourcing');
+    await move(no, 'sourcing');
+    await move(no, 'cancelled');
+    expect(await steps(no)).toEqual(['paid', 'sourcing']);
+  });
+
+  it('되돌리면 뒤 단계 기록만 지우고, 앞 단계의 첫 시각은 그대로다', async () => {
+    const no = await insertOrder({ contact_email: 'steps2@example.com', status: 'paid' });
+    await db.query(`update order_status_events set entered_at = '2025-01-01' where order_id = (select id from orders where order_no = $1)`, [no]);
+    await move(no, 'shipped');
+    await move(no, 'delivered');
+    await move(no, 'shipped');
+    expect(await steps(no)).toEqual(['paid', 'shipped']);
+    await move(no, 'paid');
+    const { rows } = await db.query<{ y: number }>(
+      `select extract(year from entered_at)::int as y from order_status_events where order_id = (select id from orders where order_no = $1)`, [no],
+    );
+    expect(rows).toEqual([{ y: 2025 }]);
+  });
+
+  it('고객 롤은 읽기만 하고, 본인 주문 정책이 하나 있다', async () => {
+    const { rows } = await db.query<{ priv: string }>(
+      `select privilege_type as priv from information_schema.role_table_grants
+        where table_name = 'order_status_events' and grantee in ('anon', 'authenticated')`,
+    );
+    expect(rows).toEqual([{ priv: 'SELECT' }]);
+    const { rows: pol } = await db.query<{ cmd: string }>(`select cmd from pg_policies where tablename = 'order_status_events'`);
+    expect(pol).toEqual([{ cmd: 'SELECT' }]);
+  });
+});

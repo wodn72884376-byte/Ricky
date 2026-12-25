@@ -28,6 +28,8 @@ export type WaybillOrder = {
   status: OrderStatus;
   /** 테스트 결제면 false */
   livemode: boolean | null;
+  /** 처리하지 않은 고객 취소 요청이 있다 */
+  cancelOpen: boolean;
   receiverName: string;
   receiverPhone: string;
   postcode: string;
@@ -75,6 +77,7 @@ export function buildWaybill(orders: WaybillOrder[], sender: WaybillSender): Way
     const at = `${ref} ${o.orderNo}`;
     const errors: string[] = [];
     if (!WAYBILL_STATUSES.includes(o.status)) errors.push('출고할 수 있는 상태가 아닙니다(결제 전, 취소, 환불 또는 이미 출고).');
+    if (o.cancelOpen) errors.push('고객의 취소 요청이 있습니다. 관리자 화면에서 먼저 처리해 주십시오.');
     if (o.livemode === false) errors.push('테스트 결제 주문입니다.');
     if (!isValidPccc(o.pccc)) errors.push('개인통관고유부호 형식이 맞지 않습니다.');
     if (!/^\d{5}$/.test(o.postcode.trim())) errors.push('우편번호가 5자리가 아닙니다.');

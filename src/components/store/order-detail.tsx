@@ -2,7 +2,11 @@ import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/button';
 import { formatKrw } from '@/lib/money';
 import { maskPccc } from '@/lib/customs';
+import { CANCEL_DECLINED, CANCEL_TOO_LATE, type CancelView } from '@/lib/order-cancel';
+import { CUSTOMS_HELD, trackingPage, type StepDates } from '@/lib/order-progress';
 import { ORDER_FLOW, ORDER_TERMINAL } from '@/lib/orders';
+import { OrderCancel } from './order-cancel';
+import { TrackingLink } from './tracking-link';
 import type { OrderStatus } from '@/lib/supabase/types';
 
 /**
@@ -51,16 +55,25 @@ export type OrderDetail = {
   subtotalKrw: number;
   shippingKrw: number;
   totalKrw: number;
+  /** 이미 일부 환불한 금액을 뺀, 취소하면 돌려받을 금액 */
+  refundableKrw: number;
   /** 주문 시점에 계산한 예상 세액(원). 저장된 값이 없으면 null — 지어내지 않는다 */
   estimatedTaxKrw: number | null;
   dutyFree: boolean;
   trackingNo: string | null;
   carrier: string | null;
+  /** 단계별 날짜. 모르는 단계는 없다 */
+  stepDates: StepDates;
+  /** 세관에서 통관이 보류된 상태 */
+  customsHeld: boolean;
+  /** 지금 고객이 할 수 있는 취소 (`cancelView`) */
+  cancel: CancelView;
 };
 
 export function OrderDetailView({ order }: { order: OrderDetail }) {
   const currentIndex = ORDER_FLOW.findIndex((s) => s.key === order.status);
   const terminal = ORDER_TERMINAL[order.status];
+  const lookup = trackingPage(order.carrier);
 
   return (
     <>
@@ -75,6 +88,17 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
         </ButtonLink>
       </div>
 
+      {order.cancel === 'open' && (
+        <div role="status" className="mt-10 border border-outline p-5 text-body text-ink">
+          <p className="font-semibold">{order.status === 'paid' ? '주문 취소를 접수했습니다.' : '취소 요청을 접수했습니다.'}</p>
+          <p className="mt-2">
+            {order.status === 'paid'
+              ? '결제하신 금액은 전액 환불해 드립니다. 카드사 사정에 따라 명세서 반영까지 3~5영업일이 더 걸릴 수 있습니다.'
+              : '확인한 뒤 결제하신 금액을 전액 환불해 드립니다. 특송사에 이미 넘어갔다면 취소가 어려울 수 있습니다.'}
+          </p>
+        </div>
+      )}
+
       {terminal ? (
         <p className="mt-10 border border-outline p-5 text-body text-ink">{terminal}</p>
       ) : (
@@ -85,6 +109,9 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
             {ORDER_FLOW.map((step, i) => {
               const done = i < currentIndex;
               const current = i === currentIndex;
+              const held = current && order.customsHeld;
+              // 앞으로 갈 단계에는 날짜를 적지 않는다
+              const date = i <= currentIndex ? order.stepDates[step.key] : undefined;
               return (
                 <li
                   key={step.key}
@@ -100,12 +127,23 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
                   >
                     {i + 1}
                   </span>
-                  <div className="min-w-0">
-                    <p className={current ? 'text-util font-semibold text-ink' : done ? 'text-util text-ink' : 'text-util text-muted-text'}>
-                      {step.label}
-                      {current && <span className="ml-2 text-meta font-normal text-muted-text">진행 중</span>}
-                    </p>
-                    {current && step.hint && <p className="mt-1 text-meta text-muted-text">{step.hint}</p>}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <p className={current ? 'text-util font-semibold text-ink' : done ? 'text-util text-ink' : 'text-util text-muted-text'}>
+                        {step.label}
+                        {current && step.key !== 'delivered' && (
+                          <span className={held ? 'ml-2 text-meta font-semibold text-ink' : 'ml-2 text-meta font-normal text-muted-text'}>
+                            {held ? '보류' : '진행 중'}
+                          </span>
+                        )}
+                      </p>
+                      {date && <span data-numeric className="shrink-0 text-meta text-muted-text">{date}</span>}
+                    </div>
+                    {held ? (
+                      <p className="mt-1 text-meta text-ink">{CUSTOMS_HELD}</p>
+                    ) : (
+                      current && step.hint && <p className="mt-1 text-meta text-muted-text">{step.hint}</p>
+                    )}
                   </div>
                 </li>
               );
@@ -113,11 +151,14 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
           </ol>
 
           {order.trackingNo ? (
-            <p className="mt-4 text-util text-ink">
-              {order.carrier} <span data-numeric className="font-semibold">{order.trackingNo}</span>
-            </p>
-          ) : (
-            <p className="mt-4 text-meta text-muted-text">출고 후 송장번호가 등록되면 안내해 드립니다.</p>
+            <>
+              <p className="mt-4 text-util text-ink">
+                {order.carrier} <span data-numeric className="font-semibold">{order.trackingNo}</span>
+              </p>
+              {lookup && <TrackingLink trackingNo={order.trackingNo} page={lookup} />}
+            </>
+          ) : order.status === 'delivered' ? null : (
+            <p className="mt-4 text-meta text-muted-text">출고 후 송장번호가 등록되면 메일로 안내해 드립니다.</p>
           )}
         </section>
       )}
@@ -196,6 +237,20 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
           </p>
         </section>
       </div>
+
+      {(order.cancel === 'instant' || order.cancel === 'request') && (
+        <OrderCancel orderNo={order.orderNo} view={order.cancel} refundableKrw={order.refundableKrw} />
+      )}
+      {(order.cancel === 'too_late' || order.cancel === 'declined') && (
+        <section className="mt-12">
+          <h2 className="text-editorial font-medium">주문 취소</h2>
+          <p className="mt-3 max-w-[var(--measure-prose)] text-body text-ink">
+            {order.cancel === 'too_late'
+              ? CANCEL_TOO_LATE
+              : CANCEL_DECLINED}
+          </p>
+        </section>
+      )}
 
       <section className="mt-12">
         <h2 className="text-editorial font-medium">검수 기록</h2>

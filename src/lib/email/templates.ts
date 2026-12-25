@@ -1,5 +1,5 @@
 /**
- * 메일 본문 — 회원가입 환영 · 결제 완료 인보이스 (2026-12-20 운영자 요청).
+ * 메일 본문 — 회원가입 환영 · 결제 완료 인보이스 · 환불 · 취소 요청 결과 · 배송 시작 · 배송 완료 (2026-12-20 운영자 요청).
  *
  * 목소리는 고객 화면과 같다: `~합니다` 종결(preferences #20), 금지어 없음(§10),
  * 추정치는 `예상`·`약` (§12-8). 가격은 통합 단일가 + 배송비만 — 원가·수수료·환율을 싣지 않는다
@@ -9,7 +9,9 @@
  */
 import { BUSINESS } from '@/lib/business';
 import { maskPccc } from '@/lib/customs';
+import { formatKoDate } from '@/lib/date';
 import { formatKrw } from '@/lib/money';
+import { CANCEL_DECLINED } from '@/lib/order-cancel';
 import { FONT, INK, MUTED, OUTLINE, RULE, ctaButton, emailImage, esc, layout } from './layout';
 
 export type EmailContent = { subject: string; html: string; text: string };
@@ -42,7 +44,7 @@ const p = (html: string, style = '') =>
 
 const PROMISES: { title: string; body: string }[] = [
   {
-    title: '캐나다 공식 스토어에서 직접 매입합니다',
+    title: '캐나다 공식 스토어에서 직접 구매합니다',
     body: '현지 파트너나 도매상을 거치지 않습니다. 글로벌 워런티 접수에 필요한 구매 인보이스를 상품과 함께 동봉해 드립니다.',
   },
   {
@@ -226,7 +228,7 @@ export function invoiceEmail(i: InvoiceInput): EmailContent {
       </table>
     </td></tr>
     <tr><td style="padding:32px 32px 12px 32px;">
-      ${p('캐나다 공식 온라인 및 오프라인 스토어에서 매입 및 실물 검수를 마친 뒤 출고됩니다. 주 3회 정기 출고하며, 출고 후 한국 자택까지 영업일 기준 7~14일이 소요됩니다. 진행 상황은 주문 상세에서 확인하실 수 있습니다.')}
+      ${p('캐나다 공식 온라인 및 오프라인 스토어에서 상품 구매와 실물 검수를 마친 뒤 출고됩니다. 주 3회 정기 출고하며, 출고 후 한국 자택까지 영업일 기준 7~14일이 소요됩니다. 진행 상황은 주문 상세에서 확인하실 수 있습니다.')}
     </td></tr>
     <tr><td style="padding:20px 32px 48px 32px;">${ctaButton(`${i.site}/orders/${encodeURIComponent(i.orderNo)}`, '주문 상세 보기')}</td></tr>`;
 
@@ -261,4 +263,128 @@ export function invoiceEmail(i: InvoiceInput): EmailContent {
       legalText(),
     ].join('\n'),
   };
+}
+
+/* -------------------------------------------------------------------------- */
+/* 환불 · 취소 요청 결과                                                       */
+/* -------------------------------------------------------------------------- */
+
+export type RefundInput = {
+  site: string;
+  orderNo: string;
+  items: { name: string; option: string | null; qty: number }[];
+  /** 이번에 돌려준 금액 */
+  refundKrw: number;
+  /** 결제 금액 전부를 돌려줬다 */
+  full: boolean;
+  /** 고객이 취소한 주문의 환불이다 */
+  cancelled: boolean;
+};
+
+const CARD_TIMING = '카드사 사정에 따라 명세서 반영까지 3~5영업일이 더 걸릴 수 있습니다.';
+
+/** 제목 · 문단 · 표 · 주문 상세 버튼. 받는 분 정보는 싣지 않는다 — 이름·주소·전화·통관부호 없이도 뜻이 통한다 */
+function orderNotice(n: { site: string; orderNo: string; title: string; preheader: string; paragraphs: string[]; rows: [string, string][]; askHelp?: boolean }): EmailContent {
+  const url = `${n.site}/orders/${encodeURIComponent(n.orderNo)}`;
+  const help = `${n.site}/support?category=order#inquiry`;
+  const body = `
+    <tr><td style="padding:48px 32px 12px 32px;">
+      <h1 style="margin:0;font-family:${FONT};font-size:28px;line-height:38px;font-weight:700;color:${INK};">${esc(n.title)}</h1>
+    </td></tr>
+    <tr><td style="padding:12px 32px 32px 32px;">${n.paragraphs.map((x) => p(esc(x), 'margin-bottom:8px;')).join('')}</td></tr>
+    ${RULE}
+    <tr><td style="padding:28px 32px 28px 32px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+        ${n.rows.map(([k, v]) => infoRow(k, esc(v))).join('')}
+      </table>
+    </td></tr>
+    <tr><td style="padding:4px 32px 48px 32px;">${ctaButton(url, '주문 상세 보기')}${
+      n.askHelp ? `<p style="margin:20px 0 0 0;font-family:${FONT};font-size:14px;line-height:22px;"><a href="${esc(help)}" style="color:${INK};text-decoration:underline;">1:1 문의 남기기</a></p>` : ''
+    }</td></tr>`;
+  return {
+    subject: `[RICKY] ${n.title} — 주문번호 ${n.orderNo}`,
+    html: layout({ site: n.site, preheader: n.preheader, body, legal: LEGAL }),
+    text: [n.title, '', ...n.paragraphs, '', ...n.rows.map(([k, v]) => `${k}: ${v}`), '', `주문 상세: ${url}`, ...(n.askHelp ? [`1:1 문의: ${help}`] : []), '', legalText()].join('\n'),
+  };
+}
+
+const itemLine = (it: { name: string; option: string | null; qty: number }) => `${it.name}${it.option ? ` (${it.option})` : ''} ${it.qty}개`;
+
+export function refundEmail(i: RefundInput): EmailContent {
+  const title = i.full && i.cancelled ? '주문이 취소되었습니다' : i.full ? '환불이 처리되었습니다' : '일부 금액이 환불되었습니다';
+  return orderNotice({
+    site: i.site,
+    orderNo: i.orderNo,
+    title,
+    preheader: `주문번호 ${i.orderNo} · 환불 금액 ${formatKrw(i.refundKrw)}`,
+    paragraphs: [
+      i.full
+        ? '결제하신 금액을 결제하신 카드로 전액 환불했습니다.'
+        : '아래 금액을 결제하신 카드로 환불했습니다.',
+      CARD_TIMING,
+    ],
+    rows: [
+      ['주문번호', i.orderNo],
+      ['상품', i.items.map(itemLine).join(', ')],
+      ['환불 금액', formatKrw(i.refundKrw)],
+    ],
+  });
+}
+
+export function cancelDeclinedEmail(i: Pick<RefundInput, 'site' | 'orderNo' | 'items'>): EmailContent {
+  return orderNotice({
+    site: i.site,
+    orderNo: i.orderNo,
+    title: '취소 요청 결과를 안내해 드립니다',
+    preheader: `주문번호 ${i.orderNo} · 배송을 계속 진행합니다`,
+    paragraphs: [CANCEL_DECLINED],
+    rows: [
+      ['주문번호', i.orderNo],
+      ['상품', i.items.map(itemLine).join(', ')],
+    ],
+  });
+}
+
+type ShippingBase = Pick<RefundInput, 'site' | 'orderNo' | 'items'>;
+
+export function shippedEmail(i: ShippingBase & { shippedAt: string; carrier: string | null; trackingNo: string }): EmailContent {
+  return orderNotice({
+    site: i.site,
+    orderNo: i.orderNo,
+    title: '상품이 출고되었습니다',
+    preheader: `주문번호 ${i.orderNo} · 송장번호 ${i.trackingNo}`,
+    paragraphs: [
+      '주문하신 상품이 캘거리에서 출고되었습니다.',
+      '통관 상황이나 항공 스케줄에 따라 예상보다 늦어질 수 있습니다.',
+      '관세·부가세가 부과되는 경우 통관 시 수취인이 납부하셔야 합니다.',
+    ],
+    rows: [
+      ['주문번호', i.orderNo],
+      ['상품', i.items.map(itemLine).join(', ')],
+      ['출고일', formatKoDate(i.shippedAt)],
+      ...(i.carrier ? [['배송사', i.carrier] as [string, string]] : []),
+      ['송장번호', i.trackingNo],
+      ['예상 도착', '출고 후 영업일 7~14일'],
+    ],
+  });
+}
+
+export function deliveredEmail(i: ShippingBase & { deliveredAt: string }): EmailContent {
+  return orderNotice({
+    site: i.site,
+    orderNo: i.orderNo,
+    title: '배송이 완료되었습니다',
+    preheader: `주문번호 ${i.orderNo} · ${formatKoDate(i.deliveredAt)} 도착`,
+    paragraphs: [
+      '주문하신 상품이 도착했습니다.',
+      '상품을 받지 못하셨거나 상품에 문제가 있으면 1:1 문의로 알려 주시기 바랍니다.',
+      '교환·반품은 수령일로부터 7일 이내에 신청하실 수 있습니다. 상품에 하자가 있거나 주문과 다른 상품이 배송된 경우는 교환·반품 안내의 별도 기간을 따릅니다.',
+    ],
+    rows: [
+      ['주문번호', i.orderNo],
+      ['상품', i.items.map(itemLine).join(', ')],
+      ['도착일', formatKoDate(i.deliveredAt)],
+    ],
+    askHelp: true,
+  });
 }

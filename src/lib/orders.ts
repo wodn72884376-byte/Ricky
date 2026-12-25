@@ -11,7 +11,7 @@ import type { OrderStatus } from '@/lib/supabase/types';
 /** 정상 흐름. 취소·환불은 이 흐름 밖이라 타임라인에 넣지 않는다. */
 export const ORDER_FLOW: { key: OrderStatus; label: string; hint: string }[] = [
   { key: 'paid', label: '결제 완료', hint: '주문이 정상적으로 접수되었습니다.' },
-  { key: 'sourcing', label: '현지 매입', hint: '캘거리 현지 공식 스토어에서 상품을 매입하고 있습니다.' },
+  { key: 'sourcing', label: '현지 구매', hint: '캘거리 현지 공식 스토어에서 상품을 구매하고 있습니다.' },
   { key: 'at_forwarder', label: '검수·포장', hint: '출고 전 실물 검수 및 포장을 진행하고 있습니다.' },
   { key: 'shipped', label: '출고', hint: '캘거리에서 출고되어 한국으로 이동 중입니다.' },
   { key: 'in_customs', label: '통관', hint: '한국 세관에서 수입 통관이 진행 중입니다.' },
@@ -34,7 +34,7 @@ export const ORDER_TERMINAL: Partial<Record<OrderStatus, string>> = {
 export const ORDER_STATUS_KO: Record<OrderStatus, string> = {
   pending_payment: '결제 대기',
   paid: '결제 완료',
-  sourcing: '현지 매입',
+  sourcing: '현지 구매',
   at_forwarder: '검수·포장',
   shipped: '출고',
   in_customs: '통관',

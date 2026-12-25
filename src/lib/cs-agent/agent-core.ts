@@ -1,5 +1,6 @@
 import { allProducts, priceOf, shippingKrwOf, type CatalogProduct, type StoreProduct } from '@/lib/catalog';
 import { estimateCustoms } from '@/lib/customs';
+import { CANCEL_TOO_LATE } from '@/lib/order-cancel';
 import { scheduleHumanBubbles, splitIntoHumanBubbles, type CsChannel, type ScheduledBubble } from './humanizer';
 import { analyzeInbound, validateOutbound, type OutboundValidation } from './policy-guard';
 import {
@@ -101,9 +102,9 @@ export type AgentReplyResult = {
 };
 
 const ORDER_STATUS_KO: Record<OrderCacheRecord['orderStatus'], string> = {
-  PAYED: '결제가 확인되어 현지 매입을 준비 중입니다.',
-  PURCHASING: '캐나다 공식 온라인 및 오프라인 스토어에서 매입을 진행 중입니다.',
-  INSPECTING: '매입이 완료되어 실물 검수 및 사진 촬영 단계에 있습니다.',
+  PAYED: '결제가 확인되어 현지 구매를 준비 중입니다.',
+  PURCHASING: '캐나다 공식 온라인 및 오프라인 스토어에서 구매를 진행 중입니다.',
+  INSPECTING: '구매가 완료되어 실물 검수 및 사진 촬영 단계에 있습니다.',
   DELIVERING: '캘거리에서 항공 특송으로 출고되어 이동 중입니다.',
   CUSTOMS: '한국 세관 통관 절차가 진행 중입니다.',
   DELIVERED: '배송이 완료된 상태입니다.',
@@ -458,21 +459,18 @@ export class CsAgentCore {
       );
     }
 
-    // 3-C. 주문 취소 → 매입 전/후 기준 안내 + 웹사이트 1:1 문의 유도
+    // 3-C. 주문 취소 · 주문 정보 변경 → 고객이 직접 취소하는 곳을 안내한다. 기준은 src/lib/order-cancel.ts
+    const cancelWhere = `스마트스토어 주문은 네이버 주문 내역에서, 카드로 결제하신 주문은 ${isWebWidget ? '로그인 후 주문 상세 화면' : `웹사이트 주문 내역(${siteBase}/account/orders)`}에서 취소하실 수 있습니다.`;
+    const ordersLink = { label: '주문 내역 보기', href: '/account/orders' };
     if (effectiveInbound.supportRouting === 'order_cancel') {
-      const inquiryRef = isWebWidget ? '아래 1:1 문의에' : `웹사이트 1:1 문의(${orderInquiryUrl})에`;
-      const reply = `${opening}결제 후 캘거리 현지 매입이 시작되기 전까지는 전액 취소가 가능합니다. 이미 매입이 완료된 뒤에는 취소 대신 반품 절차로 진행됩니다. 빠른 확인을 위해 ${inquiryRef} 스마트스토어 주문번호와 취소 요청 내용을 남겨 주시면 매입 진행 여부를 확인해 안내해 드리겠습니다.`;
-      return this.finalize(
-        session,
-        input.channel,
-        reply,
-        'reply',
-        effectiveInbound,
-        session.currentProductSlug,
-        undefined,
-        undefined,
-        { label: '주문·취소 1:1 문의 접수하기', href: '/support?category=order#inquiry' },
-      );
+      const reply = `${opening}저희가 현지에서 상품을 구매하기 전이면 바로 취소되어 전액 환불됩니다. 구매한 뒤라도 특송사에 넘기기 전이면 취소 요청을 확인한 뒤 전액 환불해 드립니다. ${cancelWhere} ${CANCEL_TOO_LATE}`;
+      return this.finalize(session, input.channel, reply, 'reply', effectiveInbound, session.currentProductSlug, undefined, undefined, ordersLink);
+    }
+
+    if (effectiveInbound.supportRouting === 'order_change') {
+      const inquiryRef = isWebWidget ? '고객센터 1:1 문의' : `웹사이트 1:1 문의(${orderInquiryUrl})`;
+      const reply = `${opening}접수된 주문의 주소, 연락처, 통관부호, 옵션은 고칠 수 없습니다. 아직 출고 전이면 주문을 취소하신 뒤 바른 정보로 다시 주문해 주십시오. ${cancelWhere} 다시 주문하실 때 가격과 재고는 달라질 수 있습니다. 이미 출고된 주문의 통관부호가 틀렸다면 ${inquiryRef}로 바로 알려 주십시오. 이 채팅에는 주소나 통관부호 같은 개인정보를 적지 말아 주십시오.`;
+      return this.finalize(session, input.channel, reply, 'reply', effectiveInbound, session.currentProductSlug, undefined, undefined, ordersLink);
     }
 
     // 3-D. 환불 기간 및 관세 환급 문의

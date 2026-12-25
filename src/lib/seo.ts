@@ -42,7 +42,7 @@ export function productPriceText(p: CatalogProduct): string {
 
 export function productDescription(p: CatalogProduct): string {
   return (
-    `${p.brand} ${p.name}(${GENDER_KO[p.gender]}). 캐나다 공식 온라인 및 오프라인 스토어에서 직접 매입해 한국으로 보냅니다. ` +
+    `${p.brand} ${p.name}(${GENDER_KO[p.gender]}). 캐나다 공식 온라인 및 오프라인 스토어에서 직접 구매해 한국으로 보냅니다. ` +
     `판매가 ${productPriceText(p)}, 국제 배송비 별도.`
   );
 }
@@ -71,7 +71,7 @@ export function productMetadata(p: CatalogProduct, variant: CatalogVariant | und
 
 export function brandMetadata(slug: string, label: string): Metadata {
   const url = `/brands/${slug}`;
-  const description = `${label} 상품을 캐나다 공식 온라인 및 오프라인 스토어에서 직접 매입해 한국으로 보냅니다. 원화 판매가로 결제하고, 검수 사진과 구매 인보이스를 함께 드립니다.`;
+  const description = `${label} 상품을 캐나다 공식 온라인 및 오프라인 스토어에서 직접 구매해 한국으로 보냅니다. 원화 판매가로 결제하고, 검수 사진과 구매 인보이스를 함께 드립니다.`;
   return {
     title: label,
     description,

@@ -3,6 +3,7 @@ import { OrderTable, type AdminOrderRow } from '@/components/admin/order-table';
 import { EmptyResult, EmptyState } from '@/components/ui/states';
 import { ButtonLink } from '@/components/ui/button';
 import { hasSupabaseEnv } from '@/lib/env';
+import { CANCEL_OPEN_STATUSES } from '@/lib/order-cancel';
 import { ORDER_FLOW, ORDER_STATUS_KO } from '@/lib/orders';
 import { createClient } from '@/lib/supabase/server';
 import type { OrderStatus } from '@/lib/supabase/types';
@@ -26,6 +27,7 @@ const escapeLike = (s: string) => s.replace(/[%_\\]/g, '');
 /** 상태 필터. 흐름 순서를 따르고 흐름 밖(취소·환불·결제대기)은 뒤에 붙인다 */
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: '', label: '전체 상태' },
+  { value: 'cancel_open', label: '취소 요청' },
   ...ORDER_FLOW.map((s) => ({ value: s.key, label: ORDER_STATUS_KO[s.key] })),
   ...(['pending_payment', 'cancelled', 'refunded'] as const).map((s) => ({
     value: s,
@@ -68,12 +70,14 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<'/admi
   let query = supabase
     .from('orders')
     // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃는다.
-    .select('id, order_no, placed_at, status, receiver_name, total_krw, contact_email')
+    .select('id, order_no, placed_at, status, receiver_name, total_krw, contact_email, cancel_requested_at, cancel_declined_at')
     .order('placed_at', { ascending: false })
     .limit(LIST_LIMIT);
 
   if (q) query = query.or(`order_no.ilike.%${escapeLike(q)}%,receiver_name.ilike.%${escapeLike(q)}%`);
-  if (status) query = query.eq('status', status as OrderStatus);
+  if (status === 'cancel_open') {
+    query = query.not('cancel_requested_at', 'is', null).is('cancel_declined_at', null).in('status', CANCEL_OPEN_STATUSES);
+  } else if (status) query = query.eq('status', status as OrderStatus);
 
   const { data, error } = await query;
   const rows = (data ?? []) as AdminOrderRow[];

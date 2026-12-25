@@ -5,7 +5,8 @@ import { allProducts, type CatalogProduct } from '@/lib/catalog';
 import { sizeChartFor } from '@/lib/size-charts';
 import { CsAgentCore, type OrderCacheRecord } from './agent-core';
 import { splitIntoHumanBubbles } from './humanizer';
-import { claimsUnverifiedStock } from './llm-responder';
+import { CANCEL_TOO_LATE } from '@/lib/order-cancel';
+import { claimsUnverifiedStock, shouldBypassLlm } from './llm-responder';
 import { analyzeInbound, validateOutbound } from './policy-guard';
 import { createCsWebhookServer, NaverQnaPoller, RateLimitedNaverClient, type NaverQnaItem, type SentTalkTalkMessage } from './server-adapters';
 import { estimateChestCm, parseBodyMetrics, recommendSize, type StockStatus } from './sizing-engine';
@@ -647,7 +648,7 @@ describe('5. 반품 안내 · 클레임 웹사이트 1:1 문의 접수 유도 �
     expect(agent.isBotPaused('naver_talktalk', 'u-claim-1')).toBe(true);
   });
 
-  it('주문 취소 문의: 현지 매입 전/후 기준 안내 + /support?category=order#inquiry 유도', () => {
+  it('주문 취소 문의: 단계별 기준 + 고객이 직접 취소하는 곳을 안내한다', () => {
     const { agent } = createTestAgent({ siteBaseUrl: 'https://smilericky.com' });
     const res = agent.handleMessage({
       channel: 'kakao_channel',
@@ -656,8 +657,49 @@ describe('5. 반품 안내 · 클레임 웹사이트 1:1 문의 접수 유도 �
     });
     expect(res.action).toBe('reply');
     expect(res.validation.ok).toBe(true);
-    expect(res.fullText).toContain('현지 매입이 시작되기 전');
-    expect(res.fullText).toContain('https://smilericky.com/support?category=order#inquiry');
+    expect(res.fullText).toContain('구매하기 전이면 바로 취소');
+    expect(res.fullText).toContain('네이버 주문 내역');
+    expect(res.fullText).toContain('https://smilericky.com/account/orders');
+    expect(res.fullText).toContain(CANCEL_TOO_LATE);
+    expect(res.fullText).not.toMatch(/매입|취소\s*불가/);
+  });
+
+  it('주문 정보 변경 요청: 고치지 않고 취소 후 재주문을 안내한다', () => {
+    for (const channel of ['naver_talktalk', 'kakao_channel', 'web_widget'] as const) {
+      for (const text of [
+        '주소 잘못 적었어요 바꿔주세요',
+        '통관부호를 잘못 입력했는데 수정 가능할까요',
+        '배송지 변경하고 싶어요',
+        '받는 사람 바꿔주세요',
+        '주문한 사이즈 S로 바꿔주세요',
+        '잘못 적은 전화번호 고쳐 주세요',
+      ]) {
+        const { agent } = createTestAgent({ siteBaseUrl: 'https://smilericky.com' });
+        const res = agent.handleMessage({ channel, userId: 'u-change', text });
+        expect(res.action, text).toBe('reply');
+        expect(res.validation.violations, text).toEqual([]);
+        expect(res.fullText, text).toContain('취소하신 뒤 바른 정보로 다시 주문');
+        expect(res.fullText, text).toContain('개인정보를 적지 말아');
+        expect(shouldBypassLlm(text, res), text).toBe(true);
+      }
+    }
+  });
+
+  it('상담 중의 색상·사이즈 질문과 받은 뒤의 교환은 주문 변경이 아니다', () => {
+    for (const text of ['다른 색상으로 바꿔서 보여주세요', '블랙으로 6 사이즈 있나요', '통관부호는 어디서 발급받나요', '배송지는 제주도도 되나요']) {
+      expect(analyzeInbound(text).supportRouting, text).toBeNull();
+    }
+    expect(analyzeInbound('주문한 옷 받았는데 사이즈 변경하고 싶어요').supportRouting).toBe('return_exchange');
+  });
+
+  it('통관부호와 전화번호는 어떻게 적어도 가리고, 새 주소는 기록하지 않는다', () => {
+    for (const t of ['P123456789012', 'p 1234-5678-9012', 'P1234 5678 9012']) {
+      const r = analyzeInbound(`제 번호는 ${t} 이고 010-1234-5678 입니다`);
+      expect(r.containedPccc).toBe(true);
+      expect(r.sanitizedText).not.toMatch(/5678/);
+    }
+    expect(analyzeInbound('주소 바꿔주세요 서울시 강남구 테헤란로 1 홍길동').sanitizedText).toBe('(주문 정보 변경 문의)');
+    expect(analyzeInbound('키 162 몸무게 51 가슴 84 입니다').sanitizedText).toBe('키 162 몸무게 51 가슴 84 입니다');
   });
 
   it('클레임 채팅 문구가 카카오 500자 제한 및 합쇼체 가드레일을 모두 통과한다', () => {
@@ -830,7 +872,7 @@ describe('AI 가 확인되지 않은 재고를 있다고 말하면 막는다', (
     expect(claimsUnverifiedStock(t, ALIGN_PANT, [])).toBe(true);
     expect(claimsUnverifiedStock(t, ALIGN_PANT, [{ ...none[0]!, purchasable: true }])).toBe(false);
   });
-  it.each(['현재 현지 재고가 확인되지 않습니다.', '즉시 주문 가능 여부를 안내해 드리기 어렵습니다.', '매입 전에는 전액 취소가 가능합니다.'])('막지 않음: %s', (t) => {
+  it.each(['현재 현지 재고가 확인되지 않습니다.', '즉시 주문 가능 여부를 안내해 드리기 어렵습니다.', '현지 구매 전에는 전액 취소가 가능합니다.'])('막지 않음: %s', (t) => {
     expect(claimsUnverifiedStock(t, ALIGN_PANT, none)).toBe(false);
   });
 });

@@ -12,19 +12,19 @@ export const dynamic = 'force-static';
 
 const SAMPLE: OrderSummary[] = [
   {
-    orderNo: 'R260828-QPMZ4T', status: 'at_forwarder', placedAt: '2026-08-28T02:14:00Z',
+    orderNo: 'R260828-QPMZ4T', status: 'at_forwarder', cancelOpen: false, placedAt: '2026-08-28T02:14:00Z',
     totalKrw: 1_007_000, leadItemName: 'Beta LT 자켓', itemCount: 3,
   },
   {
-    orderNo: 'R260812-KD7WNR', status: 'shipped', placedAt: '2026-08-12T23:40:00Z',
+    orderNo: 'R260812-KD7WNR', status: 'shipped', cancelOpen: false, placedAt: '2026-08-12T23:40:00Z',
     totalKrw: 412_000, leadItemName: 'Scuba 오버사이즈 후디', itemCount: 1,
   },
   {
-    orderNo: 'R260721-BX2LHV', status: 'delivered', placedAt: '2026-07-21T11:05:00Z',
+    orderNo: 'R260721-BX2LHV', status: 'delivered', cancelOpen: false, placedAt: '2026-07-21T11:05:00Z',
     totalKrw: 689_000, leadItemName: 'Brooklyn 숄더백 28', itemCount: 2,
   },
   {
-    orderNo: 'R260703-VN9GJC', status: 'cancelled', placedAt: '2026-07-03T05:22:00Z',
+    orderNo: 'R260703-VN9GJC', status: 'cancelled', cancelOpen: false, placedAt: '2026-07-03T05:22:00Z',
     totalKrw: 238_000, leadItemName: 'Gamma 라이트웨이트 후디', itemCount: 1,
   },
 ];

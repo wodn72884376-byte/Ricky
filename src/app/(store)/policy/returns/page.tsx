@@ -6,6 +6,7 @@ import {
   P,
   RelatedDocs,
 } from '@/components/store/prose-page';
+import { CANCEL_TOO_LATE } from '@/lib/order-cancel';
 
 export const metadata = {
   title: '교환·반품 안내',
@@ -99,12 +100,28 @@ export default function ReturnsPolicyPage() {
       </DocSection>
 
       <DocSection id="cancel" title="주문 취소">
+        <P>카드로 결제하신 주문은 주문 상세 화면에서 직접 취소하실 수 있습니다. 배송 단계에 따라 처리가 다릅니다.</P>
+        <DocList
+          items={[
+            <>
+              <strong className="font-semibold">현지 구매 전</strong> — 「주문 취소」를 누르시면 바로 취소되고 전액 환불됩니다.
+            </>,
+            <>
+              <strong className="font-semibold">현지 구매 후, 특송사 인계 전</strong> — 「취소 요청」을 남겨 주시면 확인한 뒤 전액
+              환불해 드립니다.
+            </>,
+            <>
+              <strong className="font-semibold">특송사 인계 후</strong> — {CANCEL_TOO_LATE}
+            </>,
+          ]}
+        />
         <P>
-          결제 후 현지 매입이 시작되기 전까지는 전액 취소하실 수 있습니다. 매입이 끝난 뒤에는 취소 대신 반품 절차로
-          진행됩니다.
+          접수된 주문의 받는 분 정보와 옵션은 고칠 수 없습니다. 바꾸시려면 취소하신 뒤 다시 주문해 주시기 바랍니다. 출고된
+          뒤에 개인통관고유부호가 틀린 것을 알게 되셨다면 1:1 문의로 바로 알려 주시기 바랍니다.
         </P>
+        <P>네이버 스마트스토어에서 결제하신 주문은 네이버 주문 내역에서 취소를 신청해 주시기 바랍니다.</P>
         <P>
-          현지 공식 스토어 재고 소진으로 매입이 어려운 경우에는 저희가 주문을 취소하고 전액 환불해 드립니다. 이 경우
+          현지 공식 스토어 재고 소진으로 구매가 어려운 경우에는 저희가 주문을 취소하고 전액 환불해 드립니다. 이 경우
           고객님께서 부담하시는 비용은 없습니다.
         </P>
       </DocSection>

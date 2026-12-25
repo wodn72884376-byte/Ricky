@@ -4,6 +4,8 @@ import { ButtonLink } from '@/components/ui/button';
 import { OrderDetailView, type OrderDetail } from '@/components/store/order-detail';
 import { createClient } from '@/lib/supabase/server';
 import { formatKoDate } from '@/lib/date';
+import { cancelView } from '@/lib/order-cancel';
+import { isCustomsHeld, stepDates } from '@/lib/order-progress';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +41,7 @@ async function loadOrder(orderNo: string): Promise<OrderDetail | null> {
     const { data: order } = await supabase
       .from('orders')
       // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃고 결과가 무너진다.
-      .select('id, order_no, status, placed_at, receiver_name, receiver_phone, postcode, address1, address2, pccc, contact_email, subtotal_krw, shipping_krw, total_krw, duty_free_expected')
+      .select('id, order_no, status, placed_at, receiver_name, receiver_phone, postcode, address1, address2, pccc, contact_email, subtotal_krw, shipping_krw, total_krw, refunded_krw, duty_free_expected, cancel_requested_at, cancel_declined_at')
       .eq('order_no', orderNo)
       .maybeSingle();
     if (!order) return null;
@@ -49,9 +51,10 @@ async function loadOrder(orderNo: string): Promise<OrderDetail | null> {
       `Relationships` 가 채워져 있어야 하는데 손으로 유지하는 타입이라 비어 있고,
       그러면 반환 타입이 조용히 무너진다. `npm run db:types` 로 갈아탄 뒤 합칠 것.
 
-      둘 다 RLS 가 주문 소유자만 통과시킨다(`order_items_self_read` · `shipments_self_read`).
+      셋 다 RLS 가 주문 소유자만 통과시킨다(`*_self_read`).
+      단계별 날짜를 못 읽어도 화면은 날짜 없이 그대로 연다.
     */
-    const [{ data: items }, { data: shipments }] = await Promise.all([
+    const [{ data: items }, { data: shipments }, { data: events }] = await Promise.all([
       supabase
         .from('order_items')
         .select('product_name_snapshot, option_snapshot, qty, unit_price_krw')
@@ -59,10 +62,11 @@ async function loadOrder(orderNo: string): Promise<OrderDetail | null> {
         .order('created_at'),
       supabase
         .from('shipments')
-        .select('carrier, tracking_no, shipped_at')
+        .select('carrier, tracking_no, customs_state, shipped_at, delivered_at')
         .eq('order_id', order.id)
         .order('created_at', { ascending: false })
         .limit(1),
+      supabase.from('order_status_events').select('status, entered_at').eq('order_id', order.id),
     ]);
 
     // 송장은 가장 최근 것 하나만 쓴다. 분할 출고는 아직 화면에 없다.
@@ -89,6 +93,7 @@ async function loadOrder(orderNo: string): Promise<OrderDetail | null> {
       subtotalKrw: order.subtotal_krw,
       shippingKrw: order.shipping_krw,
       totalKrw: order.total_krw,
+      refundableKrw: order.total_krw - order.refunded_krw,
       /*
         예상 세액을 여기서 다시 계산하지 않는다. 계산하려면 품목마다 카테고리와 원산지가
         필요한데 카테고리는 `products` 에 있고 그 경로가 고객에게 닫혀 있다. 무엇보다
@@ -99,6 +104,9 @@ async function loadOrder(orderNo: string): Promise<OrderDetail | null> {
       dutyFree: order.duty_free_expected === true,
       trackingNo: shipment?.tracking_no ?? null,
       carrier: shipment?.carrier ?? null,
+      stepDates: stepDates(events ?? [], shipment),
+      customsHeld: isCustomsHeld(order.status, shipment?.customs_state),
+      cancel: cancelView(order),
     };
   } catch {
     return null;

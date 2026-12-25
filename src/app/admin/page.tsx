@@ -11,6 +11,7 @@ import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { formatElapsed, formatKoDate } from '@/lib/date';
 import { hasSupabaseEnv } from '@/lib/env';
 import { formatKrw } from '@/lib/money';
+import { CANCEL_OPEN_STATUSES, NO_OPEN_CANCEL } from '@/lib/order-cancel';
 import { CLOSED_DISPUTE_STATUSES, LINKABLE_ISSUES, PAYMENT_ISSUE_KO, stripePaymentUrl, type PaymentIssueKind } from '@/lib/stripe-settlement';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { OrderStatus, PaymentIssueRow } from '@/lib/supabase/types';
@@ -43,11 +44,15 @@ async function loadHome() {
   const orders = () => db.from('orders').select('id', head).or('stripe_livemode.is.null,stripe_livemode.eq.true');
   const byStatus = (s: OrderStatus) => orders().eq('status', s);
 
-  const [paid, sourcing, packing, disputes, unrefunded, inquiries, issues, products, allOrders, listings, failing, lastCheck, customs] =
+  /** 취소를 기다리는 주문은 구매·출고할 일이 아니다 */
+  const toShip = (s: OrderStatus) => byStatus(s).or(NO_OPEN_CANCEL);
+
+  const [cancels, paid, sourcing, packing, disputes, unrefunded, inquiries, issues, products, allOrders, listings, failing, lastCheck, customs] =
     await Promise.all([
-      byStatus('paid'),
-      byStatus('sourcing'),
-      byStatus('at_forwarder'),
+      orders().not('cancel_requested_at', 'is', null).is('cancel_declined_at', null).in('status', CANCEL_OPEN_STATUSES),
+      toShip('paid'),
+      toShip('sourcing'),
+      toShip('at_forwarder'),
       orders().not('dispute_status', 'is', null).not('dispute_status', 'in', `(${CLOSED_DISPUTE_STATUSES.join(',')})`),
       // 상태만 환불로 바꾸고 Stripe 에서는 돌려주지 않은 주문
       byStatus('refunded').not('stripe_payment_intent_id', 'is', null).eq('refunded_krw', 0),
@@ -67,9 +72,10 @@ async function loadHome() {
     issues: issues.error ? null : ((issues.data ?? []) as PaymentIssueRow[]),
     queue: [
       { label: '결제 분쟁 — Stripe 에서 답변', count: n(disputes), href: 'https://dashboard.stripe.com/disputes', urgent: true },
+      { label: '취소 요청 — 환불하거나 배송 계속', count: n(cancels), href: '/admin/orders?status=cancel_open', urgent: true },
       { label: '환불 표시만 하고 Stripe 환불은 안 된 주문', count: n(unrefunded), href: '/admin/orders?status=refunded', urgent: true },
-      { label: '결제 완료 — 매입할 주문', count: n(paid), href: '/admin/orders?status=paid' },
-      { label: '매입 중 — 도착을 기다리는 주문', count: n(sourcing), href: '/admin/orders?status=sourcing' },
+      { label: '결제 완료 — 구매할 주문', count: n(paid), href: '/admin/orders?status=paid' },
+      { label: '현지 구매 — 도착을 기다리는 주문', count: n(sourcing), href: '/admin/orders?status=sourcing' },
       { label: '검수·포장 — 출고할 주문', count: n(packing), href: '/admin/orders?status=at_forwarder' },
       { label: '답변할 문의', count: n(inquiries), href: '/admin/inquiries?status=open' },
     ] as { label: string; count: number | null; href: string; urgent?: boolean }[],

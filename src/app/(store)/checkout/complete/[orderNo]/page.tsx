@@ -99,7 +99,7 @@ export default async function CompletePage({ params }: PageProps<'/checkout/comp
 
           {paid ? (
             <p className="mt-6 text-body text-ink">
-              캐나다 공식 온라인 및 오프라인 스토어에서 매입과 실물 검수를 마친 뒤 출고됩니다.
+              캐나다 공식 온라인 및 오프라인 스토어에서 상품 구매와 실물 검수를 마친 뒤 출고됩니다.
               <br />
               진행 상황은 주문 상세 화면에서 언제든 확인하실 수 있습니다.
             </p>

@@ -21,6 +21,8 @@ import type { OrderStatus } from '@/lib/supabase/types';
 export type OrderSummary = {
   orderNo: string;
   status: OrderStatus;
+  /** 처리 중인 취소 요청이 있다 */
+  cancelOpen: boolean;
   /** ISO 문자열. 표시 시각대는 `formatKoDate`가 KST로 고정한다 */
   placedAt: string;
   totalKrw: number;
@@ -59,7 +61,7 @@ export function OrderList({ orders }: { orders: OrderSummary[] }) {
                   <span className="text-muted-text">{formatKoDate(order.placedAt)}</span>
                   {/* 색이 아니라 웨이트로 진행 중인 주문을 올린다 (DESIGN.md §2) */}
                   <span className={inFlight ? 'font-semibold text-ink' : 'text-muted-text'}>
-                    {ORDER_STATUS_KO[order.status]}
+                    {order.cancelOpen ? '취소 처리 중' : ORDER_STATUS_KO[order.status]}
                   </span>
                 </p>
 

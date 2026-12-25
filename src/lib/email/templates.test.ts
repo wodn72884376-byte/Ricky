@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { esc } from './layout';
-import { invoiceEmail, maskPhone, welcomeEmail } from './templates';
+import { cancelDeclinedEmail, deliveredEmail, invoiceEmail, maskPhone, refundEmail, shippedEmail, welcomeEmail } from './templates';
 
 const SITE = 'https://rickyca.com';
 
@@ -74,4 +74,47 @@ describe('welcomeEmail', () => {
 describe('helpers', () => {
   it('maskPhone', () => expect(maskPhone('01012345678')).toBe('010-****-5678'));
   it('esc', () => expect(esc(`"a'&<`)).toBe('&quot;a&#39;&amp;&lt;'));
+});
+
+describe('환불 · 취소 요청 결과', () => {
+  const base = { site: SITE, orderNo: 'R-7K2M9Q', items: [{ name: '아톰 <b>후디</b>', option: '블랙 · M', qty: 1 }] };
+
+  it('취소·전액·일부 환불의 제목이 다르고 금액이 실린다', () => {
+    const cancelled = refundEmail({ ...base, refundKrw: 408_000, full: true, cancelled: true });
+    expect(cancelled.subject).toContain('주문이 취소되었습니다');
+    expect(cancelled.html).toContain('₩408,000');
+    expect(cancelled.html).toContain('3~5영업일');
+    expect(refundEmail({ ...base, refundKrw: 408_000, full: true, cancelled: false }).subject).toContain('환불이 처리되었습니다');
+    const part = refundEmail({ ...base, refundKrw: 19_000, full: false, cancelled: true });
+    expect(part.subject).toContain('일부 금액이 환불되었습니다');
+    expect(part.text).not.toContain('전액');
+  });
+
+  it('취소하지 않기로 했으면 반품 방법을 알린다', () => {
+    const m = cancelDeclinedEmail(base);
+    expect(m.text).toContain('배송을 계속 진행합니다');
+    expect(m.text).toContain('7일 이내');
+    expect(m.html).not.toContain('<b>후디</b>');
+  });
+});
+
+describe('배송 시작 · 배송 완료', () => {
+  const base = { site: SITE, orderNo: 'R-7K2M9Q', items: [{ name: '아톰 후디', option: '블랙 · M', qty: 1 }] };
+
+  it('송장번호와 예상 기간을 싣고, 배송사가 비었으면 그 줄을 뺀다', () => {
+    const m = shippedEmail({ ...base, shippedAt: '2026-12-24T12:00:00.000Z', carrier: 'LTC <x>', trackingNo: '1234567890' });
+    expect(m.text).toContain('송장번호: 1234567890');
+    expect(m.text).toContain('2026년 12월 24일');
+    expect(m.text).toContain('예상 도착: 출고 후 영업일 7~14일');
+    expect(m.text).toContain('통관 시 수취인이 납부');
+    expect(m.html).not.toContain('<x>');
+    expect(shippedEmail({ ...base, shippedAt: '2026-12-24T12:00:00.000Z', carrier: null, trackingNo: '1' }).text).not.toContain('배송사');
+  });
+
+  it('도착일과 1:1 문의 주소를 싣는다', () => {
+    const m = deliveredEmail({ ...base, deliveredAt: '2027-01-08T12:00:00.000Z' });
+    expect(m.text).toContain('도착일: 2027년 1월 8일');
+    expect(m.html).toContain('/support?category=order#inquiry');
+    expect(m.text).toContain('/support?category=order#inquiry');
+  });
 });

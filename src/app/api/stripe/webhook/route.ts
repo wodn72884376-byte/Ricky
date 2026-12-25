@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { alertAmount, sendOpsAlert } from '@/lib/email/ops-alert';
 import { sendInvoice } from '@/lib/email/order-invoice';
+import { sendRefundNotice } from '@/lib/email/order-notice';
 import { hasStripeEnv, stripeEnv } from '@/lib/env';
 import { formatKrw } from '@/lib/money';
 import { ORDER_STATUS_KO } from '@/lib/orders';
@@ -151,7 +152,7 @@ async function handlePaid(admin: Admin, s: Stripe.Checkout.Session, livemode: bo
       sendInvoice(admin, order.id, paidAt),
       sendOpsAlert({
         title: '새 결제가 들어왔습니다',
-        lines: [`${order.order_no} · ${formatKrw(order.total_krw)}`, '공식 온라인 스토어에서 매입해 주십시오.'],
+        lines: [`${order.order_no} · ${formatKrw(order.total_krw)}`, '공식 온라인 스토어에서 구매해 주십시오.'],
         path: `/admin/orders/${order.id}`,
         test: !livemode,
       }),
@@ -213,6 +214,7 @@ async function handleRefund(admin: Admin, c: Stripe.Charge, livemode: boolean): 
   }
   const { error } = await admin.from('orders').update(update).eq('id', order.id);
   if (error) throw new RetryableError('환불 반영');
+  await sendRefundNotice(admin, order.id, order.refunded_krw, patch.refunded_krw);
   console.warn('[stripe] 환불 반영', order.order_no, patch.full ? '전액' : '부분');
 }
 
@@ -284,7 +286,7 @@ async function handleDispute(admin: Admin, received: Stripe.Dispute, created: bo
 async function orderByIntent(admin: Admin, pi: string) {
   const { data, error } = await admin
     .from('orders')
-    .select('id, order_no, status, stripe_balance_txn_id')
+    .select('id, order_no, status, stripe_balance_txn_id, refunded_krw')
     .eq('stripe_payment_intent_id', pi)
     .maybeSingle();
   if (error) throw new RetryableError('주문 조회');

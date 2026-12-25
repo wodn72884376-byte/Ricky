@@ -6,6 +6,10 @@ import { parseCadToCents } from '@/lib/admin/ops';
 import { orderStatusFor, parseShippingProgress } from '@/lib/admin/shipping-progress';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { sendCancelDeclined, sendShippingNotice } from '@/lib/email/order-notice';
+import { SHIPPING_NOTICE_KO } from '@/lib/email/shipping-notice';
+import { loadRefundState } from '@/lib/stripe-refund.server';
+import { CANCEL_OPEN_STATUSES, FORWARD_STATUSES, NO_OPEN_CANCEL } from '@/lib/order-cancel';
 import { ORDER_STATUS_KO } from '@/lib/orders';
 import type { OrderStatus } from '@/lib/supabase/types';
 import type { OrderActionState } from './state';
@@ -21,7 +25,11 @@ async function isAdmin() {
   return (await getSessionUser())?.isAdmin === true;
 }
 
+/** 저장이 끝난 뒤에만 부른다. 메일이 실패해도 저장 결과는 그대로다 */
+const mailNote = async (orderId: string) => SHIPPING_NOTICE_KO[await sendShippingNotice(createAdminClient(), orderId)];
+
 const STATUSES = Object.keys(ORDER_STATUS_KO) as OrderStatus[];
+const CANCEL_FIRST = '고객의 취소 요청이 있습니다. 화면을 새로 고쳐 취소 요청부터 처리해 주십시오.';
 
 export async function setOrderStatus(
   _prev: OrderActionState,
@@ -54,8 +62,12 @@ export async function setOrderStatus(
     if (!data?.paid_at) patch.paid_at = new Date().toISOString();
   }
 
-  const { error } = await supabase.from('orders').update(patch).eq('id', id);
+  // 고객이 방금 취소했을 수 있다. 조건을 갱신문에 넣어야 동시에 눌러도 하나만 된다
+  let update = supabase.from('orders').update(patch).eq('id', id);
+  if (FORWARD_STATUSES.includes(next)) update = update.or(NO_OPEN_CANCEL);
+  const { data: moved, error } = await update.select('id');
   if (error) return { status: 'error', message: '상태를 바꾸지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+  if (!moved.length) return { status: 'error', message: CANCEL_FIRST };
 
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath('/admin/orders');
@@ -65,7 +77,7 @@ export async function setOrderStatus(
     message:
       next === 'refunded'
         ? '환불 완료로 바꿨습니다. 상태만 바뀌었으니 고객에게 돈을 따로 돌려주십시오.'
-        : `${ORDER_STATUS_KO[next]}(으)로 바꿨습니다.`,
+        : `${ORDER_STATUS_KO[next]}(으)로 바꿨습니다.${await mailNote(id)}`,
   };
 }
 
@@ -108,7 +120,7 @@ export async function saveTracking(
   if (error) return { status: 'error', message: '송장을 저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
 
   revalidatePath(`/admin/orders/${id}`);
-  return { status: 'ok', message: '송장을 저장했습니다.' };
+  return { status: 'ok', message: `송장을 저장했습니다.${await mailNote(id)}` };
 }
 
 /**
@@ -148,7 +160,7 @@ export async function saveShippingProgress(_prev: OrderActionState, formData: Fo
   let moved = false;
   if (next) {
     // 그 사이 취소·환불된 주문을 덮어쓰지 않도록 읽은 상태일 때만 바꾼다
-    const { data } = await supabase.from('orders').update({ status: next }).eq('id', id).eq('status', order.status).select('id');
+    const { data } = await supabase.from('orders').update({ status: next }).eq('id', id).eq('status', order.status).or(NO_OPEN_CANCEL).select('id');
     moved = (data ?? []).length === 1;
   }
 
@@ -156,8 +168,9 @@ export async function saveShippingProgress(_prev: OrderActionState, formData: Fo
   revalidatePath('/admin/orders');
   revalidatePath('/admin/shipments');
   revalidatePath('/admin');
-  if (next && !moved) return { status: 'error', message: '배송 기록은 저장했지만 주문 상태를 바꾸지 못했습니다. 주문 상태를 직접 바꿔 주십시오.' };
-  return { status: 'ok', message: next ? `저장했습니다. 주문 상태도 ${ORDER_STATUS_KO[next]}(으)로 바꿨습니다.` : '저장했습니다.' };
+  if (next && !moved) return { status: 'error', message: '배송 기록은 저장했지만 주문 상태를 바꾸지 못했습니다. 화면을 새로 고쳐 취소 요청이 있는지 확인해 주십시오.' };
+  const saved = next ? `저장했습니다. 주문 상태도 ${ORDER_STATUS_KO[next]}(으)로 바꿨습니다.` : '저장했습니다.';
+  return { status: 'ok', message: saved + (await mailNote(id)) };
 }
 
 /**
@@ -193,4 +206,60 @@ export async function saveFreight(_prev: OrderActionState, formData: FormData): 
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath('/admin/reports');
   return { status: 'ok', message: cents === null ? '운임 기록을 지웠습니다.' : '운임을 저장했습니다.' };
+}
+
+/**
+ * 「구매하기」를 누르면 결제 완료 주문을 현지 구매로 옮긴다 (2026-12-24).
+ * 결제 완료로 두면 사는 도중에 고객이 취소해 바로 환불될 수 있다. 취소 요청이 먼저 들어왔으면 사지 않게 한다.
+ */
+export async function startSourcing(orderId: string): Promise<OrderActionState> {
+  if (!(await isAdmin())) return { status: 'error', message: '권한이 없습니다.' };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('orders')
+    .update({ status: 'sourcing' })
+    .eq('id', orderId)
+    .in('status', ['paid', 'sourcing'])
+    .or(NO_OPEN_CANCEL)
+    .select('id');
+  if (error) return { status: 'error', message: '주문 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+  if (!data.length) return { status: 'error', message: '취소 요청이 있거나 구매할 수 없는 상태입니다. 사지 말고 화면을 새로 고쳐 주십시오.' };
+
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath('/admin/orders');
+  revalidatePath('/admin');
+  return { status: 'ok' };
+}
+
+/** 취소하지 않고 배송을 계속한다. 이미 환불한 주문이면 받지 않는다 — 돈을 돌려주고 물건도 보내게 된다 */
+export async function declineCancel(_prev: OrderActionState, formData: FormData): Promise<OrderActionState> {
+  if (!(await isAdmin())) return { status: 'error', message: '권한이 없습니다.' };
+
+  const id = String(formData.get('id') ?? '');
+  const admin = createAdminClient();
+  const { data: order, error } = await admin.from('orders').select('stripe_payment_intent_id').eq('id', id).maybeSingle();
+  if (error || !order) return { status: 'error', message: '주문을 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+  if (order.stripe_payment_intent_id) {
+    const refund = await loadRefundState(order.stripe_payment_intent_id).catch(() => null);
+    if (!refund) return { status: 'error', message: 'Stripe 에서 환불 여부를 확인하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+    if (refund.remainingKrw <= 0) return { status: 'error', message: '이미 전액 환불한 주문입니다. 상품을 보내지 마십시오.' };
+  }
+
+  const { data, error: updateError } = await admin
+    .from('orders')
+    .update({ cancel_declined_at: new Date().toISOString() })
+    .eq('id', id)
+    .in('status', CANCEL_OPEN_STATUSES)
+    .not('cancel_requested_at', 'is', null)
+    .is('cancel_declined_at', null)
+    .select('id');
+  if (updateError) return { status: 'error', message: '저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+  if (!data.length) return { status: 'error', message: '이미 처리한 요청입니다. 화면을 새로 고쳐 주십시오.' };
+
+  revalidatePath(`/admin/orders/${id}`);
+  revalidatePath('/admin/orders');
+  revalidatePath('/admin');
+  await sendCancelDeclined(admin, id);
+  return { status: 'ok', message: '배송을 계속하기로 했습니다.' };
 }

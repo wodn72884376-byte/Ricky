@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Disclosure } from '@/components/store/disclosure';
+import { CANCEL_TOO_LATE } from '@/lib/order-cancel';
 
 /**
  * 자주 묻는 질문. 카테고리 단위 아코디언이다.
@@ -58,7 +59,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
           <li>주문번호 확인 — 주문 내역에서 진행 현황 조회</li>
         </ol>
         <A>
-          모든 상품은 결제 확인 후 캐나다 현지 공식 스토어에서 직접 매입해 발송합니다.
+          모든 상품은 결제 확인 후 캐나다 현지 공식 스토어에서 직접 구매해 발송합니다.
         </A>
         <A>
           현지 재고가 최근에 확인되지 않은 상품은 &lsquo;재고를 확인하고 있습니다&rsquo;로 표시하며 결제를 열지 않습니다.
@@ -118,6 +119,24 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
     ),
   },
   {
+    title: '주문 취소·변경 안내',
+    body: (
+      <div className="flex flex-col gap-4">
+        <A>
+          주문 상세 화면에서 직접 취소하실 수 있습니다. 저희가 현지에서 상품을 구매하기 전이면 바로 취소되어 전액 환불되고, 구매한 뒤 특송사에
+          넘기기 전이면 취소 요청을 확인한 뒤 전액 환불해 드립니다.
+        </A>
+        <A>{CANCEL_TOO_LATE}</A>
+        <A>
+          접수된 주문의 주소, 연락처, 통관부호, 옵션은 고칠 수 없습니다. 바꾸시려면 취소하신 뒤 다시 주문해 주시기
+          바랍니다. 출고된 뒤에 통관부호가 틀린 것을 알게 되셨다면 1:1 문의로 바로 알려 주시기 바랍니다.
+        </A>
+        <A>네이버 스마트스토어에서 결제하신 주문은 네이버 주문 내역에서 취소를 신청해 주시기 바랍니다.</A>
+        <More href="/policy/returns#cancel" label="취소 기준 보기" />
+      </div>
+    ),
+  },
+  {
     title: '교환·반품 안내',
     body: (
       <div className="flex flex-col gap-4">
@@ -138,7 +157,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
           반송하신 상품을 확인한 날로부터 3영업일 이내에 환불합니다. 카드 결제는 승인 취소로 처리되고, 카드사 사정에
           따라 명세서 반영까지 3~5영업일이 더 걸릴 수 있습니다.
         </A>
-        <A>현지 재고가 없어 매입하지 못한 경우에는 저희가 주문을 취소하고 전액 환불해 드립니다.</A>
+        <A>현지 재고가 없어 구매하지 못한 경우에는 저희가 주문을 취소하고 전액 환불해 드립니다.</A>
         <More href="/policy/returns#refund" label="환불 조건 보기" />
       </div>
     ),
@@ -148,7 +167,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
     body: (
       <div className="flex flex-col gap-4">
         <A>
-          모든 상품은 캐나다 공식 온라인 및 오프라인 스토어에서 매입합니다. 출고 전에 실물 택, 시리얼, 사이즈 라벨, 봉제를 촬영해 남기고,
+          모든 상품은 캐나다 공식 온라인 및 오프라인 스토어에서 구매합니다. 출고 전에 실물 택, 시리얼, 사이즈 라벨, 봉제를 촬영해 남기고,
           구매 인보이스를 함께 보내드립니다.
         </A>
         <A>검수 사진은 별도 보정이나 워터마크 없이 실물 그대로 촬영해 기록합니다.</A>

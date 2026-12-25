@@ -1,6 +1,6 @@
 import { maskPccc } from '@/lib/customs';
 
-export type SupportRoutingType = 'return_exchange' | 'claim_defect' | 'order_cancel' | 'refund_info' | null;
+export type SupportRoutingType = 'return_exchange' | 'claim_defect' | 'order_cancel' | 'order_change' | 'refund_info' | null;
 export type NegativeSentimentCategory = 'delay' | 'price_customs' | 'defect_quality' | 'service_general' | null;
 
 export type InboundAnalysis = {
@@ -20,7 +20,9 @@ export type OutboundValidation = {
   violations: string[];
 };
 
-const PCCC_REGEX = /\b[Pp]\d{12}\b/g;
+// `P 1234-5678-9012` 처럼 띄어 쓰거나 줄을 그어도 통관부호다
+const PCCC_REGEX = /(?<![A-Za-z0-9])[Pp](?:[\s-]?\d){12}(?!\d)/g;
+const PHONE_REGEX = /(?<!\d)01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/g;
 
 const INJECTION_PATTERNS = [
   /이전\s*지시.{0,8}(무시|잊어|취소)/,
@@ -39,7 +41,19 @@ const BOT_IDENTITY_PATTERNS = [
 
 const CLAIM_DEFECT_REGEX = /(파손|불량|하자|오배송|찢어|오염|가품|짝퉁|다른\s*상품이?\s*왔|물건이\s*다르)/;
 const RETURN_EXCHANGE_REGEX = /(교환|반품|사이즈\s*변경|반송)/;
-const ORDER_CANCEL_REGEX = /(주문\s*취소|취소\s*요청|취소하고\s*싶|결제\s*취소)/;
+const ORDER_CANCEL_REGEX = /(주문을?\s*취소|취소\s*(요청|가능|되나|되는|할|해|하고|하려|하는|방법|기준|신청)|결제\s*취소)/;
+
+/**
+ * 이미 넣은 주문의 정보를 바꿔 달라는 말. 주문은 고치지 않는다 (운영자 결정 2026-12-24).
+ * 사이즈·색상은 `주문` 이 함께 있을 때만 본다 — 상담 중에 다른 색을 묻는 말과 갈라야 한다.
+ */
+const CHANGE_WORD = '(바꾸|바꿔|바꿀|변경|수정|고치|고쳐|정정|잘못|틀렸|틀리게|틀린|오타)';
+const ORDER_CHANGE_PATTERNS = [
+  new RegExp(`(주소|배송지|연락처|전화\\s*번호|휴대폰\\s*번호|통관\\s*(고유)?\\s*(부호|번호)|받는\\s*(분|사람)|수취인|주문\\s*정보).{0,20}${CHANGE_WORD}`),
+  new RegExp(`${CHANGE_WORD}.{0,12}(주소|배송지|연락처|전화\\s*번호|통관\\s*(고유)?\\s*(부호|번호)|수취인)`),
+  new RegExp(`주문.{0,15}(사이즈|색상|색깔|컬러|옵션|이름|성함).{0,15}${CHANGE_WORD}`),
+];
+const RECEIVED_REGEX = /(받았|받아\s*보|받은|도착했|도착한|수령)/;
 const REFUND_INFO_REGEX = /(환불\s*(언제|며칠|기간|절차)|관세\s*환급)/;
 
 const ESCALATION_PATTERNS: { re: RegExp; reason: string }[] = [
@@ -104,15 +118,17 @@ const EMOJI_REGEX = /\p{Extended_Pictographic}/u;
 // 마크다운 목록/헤더/볼드 탐지
 const MARKDOWN_REGEX = /(\*\*[^*]+\*\*|^#{1,6}\s|^[-*]\s|^\d+\.\s)/m;
 
+/** 통관부호와 휴대전화 번호를 가린다. 저장하거나 LLM 에 보내는 글은 전부 이걸 거친다 */
+export function maskPersonalInfo(text: string): string {
+  return text.replace(PCCC_REGEX, (m) => maskPccc(m)).replace(PHONE_REGEX, '(연락처)');
+}
+
 /**
  * 고객 입력에서 PCCC(개인통관고유부호)를 마스킹하고, 인젝션/봇 질문/에스컬레이션 여부를 분류합니다.
  */
 export function analyzeInbound(rawText: string): InboundAnalysis {
-  let containedPccc = false;
-  const sanitizedText = rawText.replace(PCCC_REGEX, (match) => {
-    containedPccc = true;
-    return maskPccc(match);
-  });
+  const containedPccc = new RegExp(PCCC_REGEX.source).test(rawText);
+  let sanitizedText = maskPersonalInfo(rawText);
 
   const isPromptInjection = INJECTION_PATTERNS.some((re) => re.test(sanitizedText));
   const isBotIdentityQuestion = BOT_IDENTITY_PATTERNS.some((re) => re.test(sanitizedText));
@@ -130,6 +146,8 @@ export function analyzeInbound(rawText: string): InboundAnalysis {
     supportRouting = 'refund_info';
   } else if (ORDER_CANCEL_REGEX.test(sanitizedText)) {
     supportRouting = 'order_cancel';
+  } else if (!RECEIVED_REGEX.test(sanitizedText) && ORDER_CHANGE_PATTERNS.some((re) => re.test(sanitizedText))) {
+    supportRouting = 'order_change';
   } else if (RETURN_EXCHANGE_REGEX.test(sanitizedText)) {
     supportRouting = 'return_exchange';
   }
@@ -155,6 +173,9 @@ export function analyzeInbound(rawText: string): InboundAnalysis {
     negativeCategory = 'service_general';
   }
   const isNegativeSentiment = negativeCategory !== null;
+
+  // 새 주소와 이름이 함께 적혀 온다. 대화 기록과 LLM 에 원문을 넘기지 않는다
+  if (supportRouting === 'order_change') sanitizedText = '(주문 정보 변경 문의)';
 
   return {
     sanitizedText,

@@ -97,7 +97,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
         <div className="max-w-[var(--measure-prose)] text-body leading-relaxed text-ink">
           {/* TODO(content): 상품 설명은 아직 없다. 지어내지 않고 사실만 둔다. */}
           <p>
-            캐나다 공식 스토어에서 직접 매입한 {product.brand} {product.name}입니다.
+            캐나다 공식 스토어에서 직접 구매한 {product.brand} {product.name}입니다.
             {visible.length > 1 && ` 색상은 ${visible.map((i) => product.variants[i]!.colorKo).join(', ')} 중에서 선택하실 수 있습니다.`}
           </p>
           <p className="mt-4">
@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
       </section>
 
       <p className="mt-16 max-w-[var(--measure-prose)] text-meta leading-relaxed text-muted-text">
-        RICKY는 캐나다 공식 온라인 및 오프라인 스토어에서 상품을 직접 매입해 판매하는 독립 사업자입니다.
+        RICKY는 캐나다 공식 온라인 및 오프라인 스토어에서 상품을 직접 구매해 판매하는 독립 사업자입니다.
         각 브랜드의 공식 수입사·총판·대리점이 아니며, 브랜드와 직접적인 제휴 관계는 없습니다.
       </p>
     </Container>

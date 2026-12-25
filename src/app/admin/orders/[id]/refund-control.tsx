@@ -11,10 +11,10 @@ import { ORDER_ACTION_INITIAL } from './state';
  * Stripe 환불. 돈이 나가고 되돌릴 수 없어서 **금액 적기 → 확인 → 실행** 두 단계다.
  * 확인 단계를 열 때마다 요청 번호를 새로 만든다 — 같은 확인 화면에서 두 번 눌러도 한 번만 환불된다.
  */
-export function RefundControl({ orderId, orderNo, remainingKrw }: { orderId: string; orderNo: string; remainingKrw: number }) {
+export function RefundControl({ orderId, orderNo, remainingKrw, defaultNote = '' }: { orderId: string; orderNo: string; remainingKrw: number; defaultNote?: string }) {
   const [state, action, pending] = useActionState(requestRefund, ORDER_ACTION_INITIAL);
   const [amount, setAmount] = useState(remainingKrw.toLocaleString('ko-KR'));
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(defaultNote);
   const [problem, setProblem] = useState('');
   const [requestId, setRequestId] = useState<string | null>(null);
 

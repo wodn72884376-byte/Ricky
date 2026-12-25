@@ -1,13 +1,13 @@
 'use client';
 
-import { startTransition, useActionState } from 'react';
+import { startTransition, useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Field, SelectField } from '@/components/ui/field';
 import { CUSTOMS_KO } from '@/lib/admin/labels';
 import { ORDER_STATUS_KO } from '@/lib/orders';
 import type { CustomsStatus, OrderStatus } from '@/lib/supabase/types';
-import { saveFreight, saveShippingProgress, saveTracking, setOrderStatus } from './actions';
+import { declineCancel, saveFreight, saveShippingProgress, saveTracking, setOrderStatus } from './actions';
 import { ORDER_ACTION_INITIAL } from './state';
 
 const STATUS_OPTIONS = (Object.keys(ORDER_STATUS_KO) as OrderStatus[]).map((value) => ({
@@ -30,8 +30,34 @@ export function StatusControl({ orderId, current, isCard }: { orderId: string; c
   return (
     <form action={action} className="mt-4 flex flex-wrap items-end gap-3">
       <input type="hidden" name="id" value={orderId} />
-      <SelectField label="주문 상태" name="status" defaultValue={current} options={options} />
+      {/* 구매하기·취소가 상태를 바꾸면 칸도 새 값으로 다시 그린다 */}
+      <SelectField key={current} label="주문 상태" name="status" defaultValue={current} options={options} />
       <Submit idle="상태 바꾸기" busy="바꾸는 중…" />
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** 취소하지 않고 배송을 계속한다. 고객 화면에 그대로 보이므로 한 번 더 묻는다 */
+export function DeclineCancelControl({ orderId }: { orderId: string }) {
+  const [state, action, pending] = useActionState(declineCancel, ORDER_ACTION_INITIAL);
+  const [asking, setAsking] = useState(false);
+
+  if (!asking) {
+    return (
+      <Button type="button" size="md" onClick={() => setAsking(true)}>
+        취소하지 않고 배송 계속
+      </Button>
+    );
+  }
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-3">
+      <input type="hidden" name="id" value={orderId} />
+      <p className="basis-full text-body text-ink">
+        고객 화면에 「취소하지 않고 배송을 계속 진행합니다」로 보이고, 고객은 다시 취소를 누를 수 없습니다.
+      </p>
+      <Button type="submit" size="md" disabled={pending}>{pending ? '저장하는 중' : '배송 계속하기'}</Button>
+      <Button type="button" size="md" disabled={pending} onClick={() => setAsking(false)}>돌아가기</Button>
       <Feedback state={state} />
     </form>
   );
@@ -52,7 +78,7 @@ export function TrackingControl({
   return (
     <form action={action} className="mt-4 flex flex-wrap items-end gap-3">
       <input type="hidden" name="id" value={orderId} />
-      <Field label="배송사" name="carrier" defaultValue={carrier ?? ''} placeholder="LTC" />
+      <Field label="배송사" name="carrier" defaultValue={carrier ?? 'LTC'} />
       <Field
         label="송장번호"
         name="trackingNo"

@@ -21,6 +21,7 @@ import { ROOT, adminClient, dbUnreachable, loadEnv } from './db-env.mjs';
 await loadEnv();
 const { WAYBILL_STATUSES, buildWaybill } = await import('../src/lib/shipping/ltc-waybill.ts');
 const { BUSINESS } = await import('../src/lib/business.ts');
+const { isCancelOpen } = await import('../src/lib/order-cancel.ts');
 const { ORDER_STATUS_KO } = await import('../src/lib/orders.ts');
 
 const args = process.argv.slice(2);
@@ -35,13 +36,13 @@ const db = adminClient();
 if (!orderNos?.length) {
   const { data, error } = await db
     .from('orders')
-    .select('order_no, status, placed_at, stripe_livemode')
+    .select('order_no, status, placed_at, stripe_livemode, cancel_requested_at, cancel_declined_at')
     .in('status', WAYBILL_STATUSES)
     .order('placed_at');
   if (error) dbUnreachable('주문 조회', error);
   console.log(`출고할 수 있는 주문 ${data.length}건 (오래된 순서)`);
   for (const o of data) {
-    console.log(`  ${o.order_no}  ${ORDER_STATUS_KO[o.status]}  ${o.placed_at.slice(0, 10)}${o.stripe_livemode === false ? '  테스트 결제' : ''}`);
+    console.log(`  ${o.order_no}  ${ORDER_STATUS_KO[o.status]}  ${o.placed_at.slice(0, 10)}${o.stripe_livemode === false ? '  테스트 결제' : ''}${isCancelOpen(o) ? '  취소 요청 — 보내지 마십시오' : ''}`);
   }
   console.log('\n엑셀 만들기: npm run ltc:waybill -- --date <출고일 YYYY-MM-DD> --orders <주문번호,주문번호>');
   process.exit(0);
@@ -58,7 +59,7 @@ if (new Set(orderNos).size !== orderNos.length) {
 const { data, error } = await db
   .from('orders')
   .select(
-    'order_no, status, stripe_livemode, receiver_name, receiver_phone, postcode, address1, address2, pccc, discount_krw, subtotal_krw, fx_usd_krw_customs, order_items(qty, unit_price_krw, origin_snapshot, created_at, product_variants(color, size, products(name, name_en, hs_code, brands(name))))',
+    'order_no, status, stripe_livemode, cancel_requested_at, cancel_declined_at, receiver_name, receiver_phone, postcode, address1, address2, pccc, discount_krw, subtotal_krw, fx_usd_krw_customs, order_items(qty, unit_price_krw, origin_snapshot, created_at, product_variants(color, size, products(name, name_en, hs_code, brands(name))))',
   )
   .in('order_no', orderNos);
 if (error) dbUnreachable('주문 조회', error);
@@ -76,6 +77,7 @@ const orders = orderNos.map((no) => {
     orderNo: no,
     status: o.status,
     livemode: o.stripe_livemode,
+    cancelOpen: isCancelOpen(o),
     receiverName: o.receiver_name,
     receiverPhone: o.receiver_phone,
     postcode: o.postcode,

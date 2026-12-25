@@ -58,9 +58,9 @@ describe('전 상품 공통 고시', () => {
    * 비면 아무것도 게시할 수 없고, 게시가 안 되면 store_variants 가 비어
    * 재고 연동이 화면까지 오지 못한다.
    */
-  it('A/S 안내가 직접 매입과 국내 무상 A/S 불가를 밝힌다 — 대행이라고 쓰지 않는다', async () => {
+  it('A/S 안내가 직접 구매와 국내 무상 A/S 불가를 밝힌다 — 대행이라고 쓰지 않는다', async () => {
     const { AS_CONTACT } = await import('../disclosure');
-    expect(AS_CONTACT).toContain('직접 매입');
+    expect(AS_CONTACT).toContain('직접 구매');
     expect(AS_CONTACT).not.toMatch(/대행/);
     expect(AS_CONTACT).toContain('무상 A/S는 지원되지 않습니다');
   });

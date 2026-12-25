@@ -43,11 +43,11 @@ export default function ShippingPolicyPage() {
         <DocList
           items={[
             <>
-              <strong className="font-semibold">주 3회 정기 출고</strong> — 매입 및 검수가 완료된 순서대로 다음 출고 편에 발송합니다.
+              <strong className="font-semibold">주 3회 정기 출고</strong> — 구매 및 검수가 완료된 순서대로 다음 출고 편에 발송합니다.
             </>,
             <>
-              <strong className="font-semibold">현지 매입 및 검수</strong> — 모든 상품은 결제 확인 후 캐나다 현지 공식 스토어에서
-              직접 매입해 출고하며, 매입 및 검수에 영업일 기준 1~3일이 소요됩니다.
+              <strong className="font-semibold">현지 구매 및 검수</strong> — 모든 상품은 결제 확인 후 캐나다 현지 공식 스토어에서
+              직접 구매해 출고하며, 구매 및 검수에 영업일 기준 1~3일이 소요됩니다.
             </>,
             '캘거리 출고 후 인천 도착·통관·국내 배송까지 영업일 기준 7~14일이 소요됩니다.',
             '통관 상황이나 항공 스케줄에 따라 지연될 수 있으며, 변동이 생기면 개별적으로 안내해 드립니다.',

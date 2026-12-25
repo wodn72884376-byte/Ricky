@@ -235,6 +235,13 @@ export type OrderRow = {
   stripe_livemode: boolean | null;
   dispute_loss_cad_cents: number;
   dispute_fee_cad_cents: number;
+  /** 고객이 누른 취소 (20261224000038). 규칙은 src/lib/order-cancel.ts */
+  cancel_requested_at: string | null;
+  cancel_reason: string | null;
+  cancel_declined_at: string | null;
+  /** 배송 메일을 보낸 시각 (20261224000040). service_role 만 쓴다 */
+  shipped_email_sent_at: string | null;
+  delivered_email_sent_at: string | null;
   paid_at: string | null;
   placed_at: string;
   updated_at: string;
@@ -283,6 +290,13 @@ export type ShipmentRow = {
   created_at: string;
   updated_at: string;
 }
+
+/** 주문이 진행 단계에 들어간 시각 (20261224000041). 트리거만 쓴다 */
+export type OrderStatusEventRow = {
+  order_id: string;
+  status: OrderStatus;
+  entered_at: string;
+};
 
 export type CustomerRow = {
   id: string;
@@ -581,6 +595,7 @@ export type Database = {
       listing_events: TableDef<ListingEventRow>;
       order_items: TableDef<OrderItemRow>;
       orders: TableDef<OrderRow>;
+      order_status_events: TableDef<OrderStatusEventRow>;
       payment_issues: TableDef<PaymentIssueRow>;
       product_variants: TableDef<ProductVariantRow>;
       products: TableDef<ProductRow>;

@@ -43,10 +43,10 @@ function heroPair(stocked: CatalogProduct[]): CatalogProduct[] {
 
 const AFTER_ORDER = [
   {
-    title: '직접 매입',
+    title: '직접 구매',
     body: '캐나다 공식 온라인 및 오프라인 스토어에서 RICKY 이름으로 삽니다. 구매 인보이스를 함께 보내 드립니다.',
     href: '/guide/inspection#sourcing',
-    link: '매입 방식',
+    link: '구매 경로',
   },
   {
     title: '사진 기록',
@@ -112,7 +112,7 @@ export default async function Home() {
             한국으로 보냅니다
           </h1>
           <p className="mt-3 max-w-[30ch] text-body text-muted-text lg:mt-5">
-            아크테릭스, 캐나다구스, 룰루레몬을 비롯한 {brands.length}개{'\u00a0'}브랜드를 캘거리에서 직접 매입합니다.
+            아크테릭스, 캐나다구스, 룰루레몬을 비롯한 {brands.length}개{'\u00a0'}브랜드를 캘거리에서 직접 구매합니다.
           </p>
           <div className="mt-5 flex gap-2 lg:mt-8 lg:gap-3">
             <ButtonLink href="/shop?gender=women" className="flex-1 lg:flex-none">
@@ -180,7 +180,7 @@ export default async function Home() {
           <div>
             <h2 className="text-headline font-medium text-ink">주문하신 뒤에는</h2>
             <p className="mt-3 max-w-[28ch] text-body text-muted-text">
-              매입부터 도착까지 정해진 순서대로 진행합니다.
+              현지 구매부터 도착까지 정해진 순서대로 진행합니다.
             </p>
           </div>
           <dl className="border-b border-outline">

@@ -282,10 +282,13 @@ function buildOutputs(
   }));
 
   if (buttons.length > 0) {
+    const toOrders = options.supportAction?.href.startsWith('/account/orders');
     outputs.push({
       textCard: {
-        title: options.supportAction ? '웹사이트 1:1 문의' : '상품 상세 확인',
-        description: options.supportAction
+        title: toOrders ? '주문 내역 확인' : options.supportAction ? '웹사이트 1:1 문의' : '상품 상세 확인',
+        description: toOrders
+          ? '카드로 결제하신 주문은 주문 상세 화면에서 직접 취소하실 수 있습니다.'
+          : options.supportAction
           ? '주문번호 입력과 사진 첨부는 1:1 문의에서 빠르게 접수하실 수 있습니다.'
           : '공식 사이즈표와 실시간 옵션을 상품 페이지에서 확인하실 수 있습니다.',
         buttons,

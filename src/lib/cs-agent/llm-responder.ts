@@ -5,7 +5,8 @@ import { estimateCustoms } from '@/lib/customs';
 import { formatCell, sizeChartFor } from '@/lib/size-charts';
 import type { AgentReplyResult } from './agent-core';
 import { scheduleHumanBubbles, splitIntoHumanBubbles, type CsChannel } from './humanizer';
-import { analyzeInbound, validateOutbound } from './policy-guard';
+import { CANCEL_TOO_LATE } from '@/lib/order-cancel';
+import { analyzeInbound, maskPersonalInfo, validateOutbound } from './policy-guard';
 import type { ParsedBodyMetrics, SizingDecision, StockStatus } from './sizing-engine';
 
 /**
@@ -124,7 +125,7 @@ async function discoverActiveFlashModel(
 }
 
 const SYSTEM_INSTRUCTION = [
-  '당신은 캐나다 알버타주 캘거리 현지에서 공식 스토어 상품을 직접 매입해 한국으로 발송하는 셀렉트 리테일 브랜드 RICKY(스마일리키)의 상담원입니다.',
+  '당신은 캐나다 알버타주 캘거리 현지에서 공식 스토어 상품을 직접 구매해 한국으로 발송하는 셀렉트 리테일 브랜드 RICKY(스마일리키)의 상담원입니다.',
   '',
   '[말투 및 형식 규칙 — 반드시 준수]',
   '1. 기본 말투는 차분하고 정중한 합쇼체(~습니다, ~입니다, ~드리겠습니다)를 유지합니다. 다만 확인 질문이나 짧은 요청처럼 합쇼체로 쓰면 지나치게 길어지거나 딱딱해지는 문장(예: "말씀하신 상품이 베타 재킷 맞으실까요?", "키와 몸무게를 알려 주실까요?", "편하게 말씀해 주세요.")은 간결하고 자연스러운 존댓말(~실까요?, ~나요?, ~주세요)로 대체할 수 있습니다. 답변 전체가 해요체로 기울거나 가벼운 구어체(~거든요, ~잖아요, ~맞죠, ~할게요, ~네요)는 절대 사용하지 않습니다.',
@@ -142,14 +143,17 @@ const SYSTEM_INSTRUCTION = [
   '2. 제공된 [공식 사이즈표]와 [사이즈 엔진 분석] 수치를 우선 근거로 삼아 체형·이너·어깨/팔 길이 등 고객의 세부 질문에 사람처럼 자연스럽게 조언합니다.',
   '3. 제공된 카탈로그에 없는 상품이나 확인할 수 없는 주문번호별 실시간 배송 상태는 지어내지 말고, 확인이 필요한 사항은 웹사이트 1:1 문의를 안내합니다.',
   '4. [사이즈 엔진 분석]에 추천 사이즈가 없으면 키·몸무게만으로 사이즈를 짐작해 권하지 않고, 추가 확인 포인트에 적힌 치수를 묻습니다.',
-  '5. 매입·발송이 진행 중이라거나 관세를 어디에 어떻게 내는지처럼 제공되지 않은 사실을 덧붙이지 않습니다. 제공된 자료로 답이 끝나면 거기서 마칩니다.',
+  '5. 구매·발송이 진행 중이라거나 관세를 어디에 어떻게 내는지처럼 제공되지 않은 사실을 덧붙이지 않습니다. 제공된 자료로 답이 끝나면 거기서 마칩니다.',
   '',
   '[RICKY 공식 운영 정책]',
-  '- 매입·정품: 캐나다 공식 스토어 직접 매입, 출고 전 실물 택·시리얼·사이즈 라벨·봉제 무보정 검수 촬영, 공식 스토어 구매 인보이스 동봉.',
+  '- 구매·정품: 캐나다 공식 스토어 직접 구매, 출고 전 실물 택·시리얼·사이즈 라벨·봉제 무보정 검수 촬영, 공식 스토어 구매 인보이스 동봉.',
   '- 출고·배송: 캘거리 현지 주 3회 정기 출고, 출고 후 한국 자택까지 영업일 기준 7~14일 소요.',
   '- 관세·부가세(DDU): 판매가 미포함. 미화 150달러 이하 목록통관 면세(배송비 제외 기준), 150달러 초과 시 상품가+국제운임 합계에 관세·부가세 부과(통관 시 수취인 납부). 캐나다 원산지(CKFTA)는 관세 0%이며 부가세 10%만 부과.',
   '- 교환·반품: 단순 변심·사이즈 교환은 수령일로부터 7일 이내 미착용·택/브랜드 박스 훼손 없음 조건, 왕복 국제배송비 실비 고객 부담. 상품 하자·오배송·배송 중 파손은 인지일로부터 30일 이내 RICKY 부담. 사전 접수 없이 먼저 반송하지 않도록 웹사이트 1:1 문의를 안내.',
-  '- 주문 취소: 캘거리 현지 매입 시작 전 전액 취소 가능, 매입 완료 후에는 반품 절차 진행.',
+  // 기준은 src/lib/order-cancel.ts
+  '- 주문 취소: RICKY가 현지에서 상품을 구매하기 전이면 바로 취소·전액 환불, 구매 후 특송사 인계 전이면 취소 요청을 확인한 뒤 전액 환불. 스마트스토어 주문은 네이버 주문 내역에서, 카드 결제 주문은 웹사이트 주문 상세 화면에서 고객이 직접 취소.',
+  `- 특송사 인계 후: ${CANCEL_TOO_LATE}`,
+  '- 주문 정보 변경: 접수된 주문의 주소·연락처·통관부호·옵션은 고칠 수 없으므로 취소 후 재주문을 안내. 대신 바꿔 주겠다고 약속하지 않으며, 채팅에 개인정보를 적어 달라고 하지 않음. 출고 후 통관부호 오류만 웹사이트 1:1 문의로 안내.',
   '- 상담 시간: 평일 한국 시간 10:00~15:00 (주말 및 캐나다·한국 공휴일 휴무).',
 ].join('\n');
 
@@ -360,6 +364,8 @@ export function shouldBypassLlm(userMessage: string, baseResult: AgentReplyResul
   const inbound = analyzeInbound(userMessage);
   if (inbound.isPromptInjection || inbound.isBotIdentityQuestion) return true;
   if (inbound.supportRouting === 'claim_defect' || inbound.needsHumanEscalation) return true;
+  // 취소·변경은 돈과 개인정보가 걸린다. 정해 둔 문장만 쓴다
+  if (inbound.supportRouting === 'order_cancel' || inbound.supportRouting === 'order_change') return true;
   return false;
 }
 
@@ -409,7 +415,7 @@ export async function enhanceWithGemini(
 
   const recentHistory = (input.history ?? []).slice(-6).map((h) => ({
     role: h.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: analyzeInbound(h.text).sanitizedText.slice(0, 350) }],
+    parts: [{ text: (h.role === 'user' ? analyzeInbound(h.text).sanitizedText : maskPersonalInfo(h.text)).slice(0, 350) }],
   }));
 
   const contextBlock = buildContextPrompt(input);

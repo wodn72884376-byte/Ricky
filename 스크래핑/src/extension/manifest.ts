@@ -28,7 +28,7 @@ export function manifest({ hosts, version }: ManifestInput): string {
       permissions: ['alarms', 'downloads', 'notifications', 'scripting', 'tabs', 'storage'],
       host_permissions: hosts,
       background: { service_worker: 'background.js', type: 'module' },
-      // 관리자 「매입하기」의 요청을 받는 전달 스크립트. 관리자 화면에만 들어간다 (buy.ts).
+      // 관리자 「구매하기」의 요청을 받는 전달 스크립트. 관리자 화면에만 들어간다 (buy.ts).
       content_scripts: [{ matches: ADMIN_MATCHES, js: ['admin-relay.js'], run_at: 'document_start' }],
       action: { default_popup: 'popup.html', default_title: 'RICKY 재고수집' },
     },

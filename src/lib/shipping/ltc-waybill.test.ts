@@ -6,12 +6,18 @@ const item = (o: Partial<WaybillItem> = {}): WaybillItem => ({
   nameEn: 'Alpha Jacket', brand: "Arc'teryx", color: 'Black', size: 'M', qty: 1, unitPriceKrw: 700_000, origin: 'VN', hsCode: null, ...o,
 });
 const order = (o: Partial<WaybillOrder> = {}): WaybillOrder => ({
-  orderNo: 'R1', status: 'at_forwarder', livemode: true, receiverName: '홍길동', receiverPhone: '010-1234-5678',
+  orderNo: 'R1', status: 'at_forwarder', livemode: true, cancelOpen: false, receiverName: '홍길동', receiverPhone: '010-1234-5678',
   postcode: '04524', address1: '서울 중구 세종대로 110', address2: '101호', pccc: 'P123456789012',
   discountKrw: 0, subtotalKrw: 700_000, usdKrwRate: 1_400, items: [item()], ...o,
 });
 
 describe('LTC 운송장 행', () => {
+  it('취소 요청이 걸린 주문은 접수하지 않는다', () => {
+    const out = buildWaybill([order({ cancelOpen: true })], sender);
+    expect(out.rows).toEqual([]);
+    expect(out.errors[0]).toContain('취소 요청');
+  });
+
   it('해외판매자(A)로 신고하고 구매대행 칸은 비운다', () => {
     const [row] = buildWaybill([order()], sender).rows;
     expect(row).toMatchObject({ E: 'DY1', Q: 'A', S: 'SMILE RICKY', N: 1, O: 1, AC: 1, AD: 1, I: '04524', K: '101호' });

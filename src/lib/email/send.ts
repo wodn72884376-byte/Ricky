@@ -14,7 +14,7 @@ export function hasEmailEnv(): boolean {
   return Boolean(process.env.RESEND_API_KEY?.startsWith('re_'));
 }
 
-export async function sendEmail(to: string, content: EmailContent, tag: string): Promise<boolean> {
+export async function sendEmail(to: string, content: EmailContent, tag: string, idempotencyKey?: string): Promise<boolean> {
   if (!hasEmailEnv()) {
     console.warn(`[email] RESEND_API_KEY 없음 — ${tag} 메일을 보내지 않았다`);
     return false;
@@ -26,6 +26,8 @@ export async function sendEmail(to: string, content: EmailContent, tag: string):
       headers: {
         Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
         'Content-Type': 'application/json',
+        // 같은 키로 다시 부르면 Resend 가 24시간 동안 한 통만 보낸다
+        ...(idempotencyKey && { 'Idempotency-Key': idempotencyKey }),
       },
       body: JSON.stringify({ from, to: [to], subject: content.subject, html: content.html, text: content.text, tags: [{ name: 'type', value: tag }] }),
       signal: AbortSignal.timeout(10_000),

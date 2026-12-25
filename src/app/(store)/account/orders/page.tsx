@@ -1,6 +1,7 @@
 import { Container } from '@/components/layout/container';
 import { ButtonLink } from '@/components/ui/button';
 import { OrderList, type OrderSummary } from '@/components/store/order-list';
+import { isCancelOpen } from '@/lib/order-cancel';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ async function loadOrders(): Promise<Result> {
 
     const { data: orders, error } = await supabase
       .from('orders')
-      .select('id, order_no, status, placed_at, total_krw')
+      .select('id, order_no, status, placed_at, total_krw, cancel_requested_at, cancel_declined_at')
       .order('placed_at', { ascending: false })
       .limit(LIMIT);
     if (error || !orders) return { ok: false };
@@ -62,6 +63,7 @@ async function loadOrders(): Promise<Result> {
         return {
           orderNo: o.order_no,
           status: o.status,
+          cancelOpen: isCancelOpen(o),
           placedAt: o.placed_at,
           totalKrw: o.total_krw,
           leadItemName: names[0] ?? null,
