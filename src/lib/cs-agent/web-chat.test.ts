@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allProducts } from '@/lib/catalog';
 import { DEFAULT_KAKAO_BOT_ID, handleKakaoSkill, isAllowedKakaoBot, type KakaoOutput } from './kakao-webhook';
+import { resetDiscoveredGeminiModelForTest } from './llm-responder';
 import { validateOutbound } from './policy-guard';
 import { handleTalkTalkWebhook, inflowProductNo } from './talktalk-webhook';
 import {
@@ -472,15 +473,39 @@ describe('llm-responder — Gemini API 하이브리드 실시간 응대 & 가드
     );
 
     expect(res.usedLlm).toBe(true);
-    expect(capture.url).toContain('gemini-2.5-flash:generateContent');
+    expect(capture.url).toContain('/gemini-3.5-flash-lite:generateContent');
     expect(capture.apiKey).toBe('test-gemini-key');
-    expect(capture.body).toContain('"thinkingBudget":0');
+    // 3.x 가 받지 않는 옛 설정을 보내지 않는다
+    expect(capture.body).not.toMatch(/thinkingBudget|temperature/);
     expect(capture.body).toContain(betaJacket.name);
     expect(capture.body).not.toContain('cadCents');
     expect(capture.body).not.toContain('costKrw');
     expect(res.fullText).toContain('어깨가 넓은 편');
     expect(validateOutbound(res.fullText).ok).toBe(true);
     expect(res.session.recentHistory).toHaveLength(2);
+  });
+
+  it('종료된 모델이 설정에 남아 있으면 기본 모델로 부르고, 끊긴 답은 보내지 않는다', async () => {
+    let url = '';
+    const truncated = (async (input: RequestInfo | URL) => {
+      url = String(input);
+      return new Response(
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: '안녕하세요, 스마일리키입니다. 현재 이 상품은' }] }, finishReason: 'MAX_TOKENS' }] }),
+        { status: 200 },
+      );
+    }) as typeof fetch;
+    const res = await handleWebChatRequest(
+      { message: '재고 있나요?', productSlug: betaJacket.slug },
+      {
+        loadProductContext: async () => liveStockContext,
+        timeScale: 0.001,
+        gemini: { apiKey: 'k', model: 'gemini-2.5-flash', fetchImpl: truncated },
+      },
+    );
+    expect(url).toContain('/gemini-3.5-flash-lite:generateContent');
+    expect(res.usedLlm).toBe(false);
+    expect(res.llmFallbackReason).toBe('truncated');
+    expect(res.fullText).toContain('주문 가능');
   });
 
   it('Gemini가 해요체나 금지어를 출력하면 즉시 차단하고 안전한 규칙 기반 답변으로 폴백한다', async () => {
@@ -576,5 +601,55 @@ describe('llm-responder — Gemini API 하이브리드 실시간 응대 & 가드
     expect(text).toContain('레이어링하시기 좋습니다');
     expect(text).toContain('안녕하세요, 스마일리키입니다.\n\n');
     expect(validateOutbound(text).ok).toBe(true);
+  });
+
+  it('기본 모델이 404를 반환하면 /v1beta/models 에서 활성 Flash 모델을 자동 탐색해 응답한다', async () => {
+    resetDiscoveredGeminiModelForTest();
+    const calledUrls: string[] = [];
+    const smartFetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      calledUrls.push(url);
+      if (url.includes('/v1beta/models?')) {
+        return new Response(
+          JSON.stringify({
+            models: [
+              { name: 'models/gemini-3.6-flash', supportedGenerationMethods: ['generateContent'] },
+              { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('/gemini-3.6-flash:generateContent')) {
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: '안녕하세요, 스마일리키입니다. 캘거리 현지에서 주 3회 정기 출고를 진행하며 영업일 기준 7~14일 소요됩니다.',
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({ error: { message: 'not found' } }), { status: 404 });
+    }) as typeof fetch;
+
+    const res = await handleWebChatRequest(
+      { message: '배송은 얼마나 걸리나요?' },
+      { timeScale: 0.001, gemini: { apiKey: 'test-key', fetchImpl: smartFetch } },
+    );
+
+    expect(res.usedLlm).toBe(true);
+    expect(calledUrls.some((u) => u.includes('/v1beta/models?'))).toBe(true);
+    expect(calledUrls.some((u) => u.includes('/gemini-3.6-flash:generateContent'))).toBe(true);
+    expect(validateOutbound(res.fullText).ok).toBe(true);
+    resetDiscoveredGeminiModelForTest();
   });
 });

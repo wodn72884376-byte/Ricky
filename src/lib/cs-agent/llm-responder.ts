@@ -16,7 +16,7 @@ import type { ParsedBodyMetrics, SizingDecision, StockStatus } from './sizing-en
  *    공식 사이즈표 치수, 관세 계산, 정책)와 보안 검사(PCCC 마스킹, 인젝션, 클레임 에스컬레이션)를 완료한다.
  * 2. 하드 가드레일(인젝션·클레임·봇 정체 질문·에스컬레이션)은 LLM을 거치지 않고 결정론적 응답을 즉시 반환한다.
  * 3. 일반 상담·사이즈·재고·상품 비교·착용감·배송/관세 질문은 검증된 팩트만 프롬프트에 주입해
- *    `gemini-2.5-flash`(thinkingBudget=0, 응답 0.7~1.5초)가 사람 상담원처럼 자연스러운 합쇼체로 작성한다.
+ *    `gemini-3.5-flash-lite` 가 사람 상담원처럼 자연스러운 합쇼체로 작성한다.
  * 4. 응답 직전 `validateOutbound()`로 합쇼체·금지어·원가·PCCC·이모지·느낌표를 최종 검증하고,
  *    API 키 미설정·타임아웃·오류·검증 실패 시 결정론적 응답으로 무중단 폴백한다.
  */
@@ -48,7 +48,80 @@ export type GeminiHybridOptions = {
   timeScale?: number;
 };
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const FALLBACK_GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash-lite'];
+/** 2026-12-01 에 종료된 모델. Netlify 의 GEMINI_CS_MODEL 에 남아 있어도 404 대신 기본 모델로 답한다 */
+const RETIRED_GEMINI_MODELS = new Set(['gemini-2.5-flash']);
+
+/** 404 발생 시 `/v1beta/models` 로 자동 탐색한 활성 Flash 모델 캐시 (인스턴스 단위) */
+let discoveredFlashModel: string | null = null;
+
+export function resetDiscoveredGeminiModelForTest(): void {
+  discoveredFlashModel = null;
+}
+
+const EXCLUDED_MODEL_SUBSTRINGS = [
+  'embedding',
+  'imagen',
+  'veo',
+  'tts',
+  'audio',
+  'image',
+  'live',
+  'robotics',
+  'computer-use',
+  'deep-research',
+  'gemma',
+];
+
+async function discoverActiveFlashModel(
+  apiKey: string,
+  fetchFn: typeof fetch,
+  timeoutMs: number,
+): Promise<string | null> {
+  try {
+    const res = await fetchFn('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+      method: 'GET',
+      headers: { 'x-goog-api-key': apiKey },
+      signal: AbortSignal.timeout(Math.min(timeoutMs, 2500)),
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      models?: { name?: string; supportedGenerationMethods?: string[] }[];
+    };
+    const candidates = (json.models ?? [])
+      .filter((m) => {
+        if (!m.name) return false;
+        if (!m.supportedGenerationMethods?.includes('generateContent')) return false;
+        const lower = m.name.toLowerCase();
+        if (!lower.includes('gemini')) return false;
+        if (EXCLUDED_MODEL_SUBSTRINGS.some((ex) => lower.includes(ex))) return false;
+        return true;
+      })
+      .map((m) => m.name!.replace(/^models\//, ''));
+
+    if (candidates.length === 0) return null;
+
+    // 가장 빠르고 저렴한 flash-lite → flash → 기타 gemini 순으로 최신 버전 우선 선택
+    const score = (name: string): number => {
+      const lower = name.toLowerCase();
+      let s = 0;
+      if (lower.includes('flash-lite')) s += 300;
+      else if (lower.includes('flash')) s += 200;
+      else s += 50;
+      if (lower.includes('latest')) s += 30;
+      if (lower.includes('preview') || lower.includes('exp')) s -= 20;
+      const ver = lower.match(/gemini-(\d+(?:\.\d+)?)/)?.[1];
+      if (ver) s += parseFloat(ver) * 10;
+      return s;
+    };
+
+    candidates.sort((a, b) => score(b) - score(a));
+    return candidates[0] ?? null;
+  } catch {
+    return null;
+  }
+}
 
 const SYSTEM_INSTRUCTION = [
   '당신은 캐나다 알버타주 캘거리 현지에서 공식 스토어 상품을 직접 매입해 한국으로 발송하는 셀렉트 리테일 브랜드 RICKY(스마일리키)의 상담원입니다.',
@@ -190,6 +263,9 @@ function summarizeSizingDecision(decision?: SizingDecision, metrics?: ParsedBody
     if (metrics.heightCm) mParts.push(`키 ${metrics.heightCm}cm`);
     if (metrics.weightKg) mParts.push(`몸무게 ${metrics.weightKg}kg`);
     if (metrics.chestCm) mParts.push(`가슴둘레 ${metrics.chestCm}cm`);
+    if (metrics.waistCm) mParts.push(`허리둘레 ${metrics.waistCm}cm`);
+    if (metrics.hipCm) mParts.push(`엉덩이둘레 ${metrics.hipCm}cm`);
+    if (metrics.underbustCm) mParts.push(`밑가슴둘레 ${metrics.underbustCm}cm`);
     if (metrics.koreanTopSize) mParts.push(`평소 국내 ${metrics.koreanTopSize}`);
     if (metrics.fitPref) mParts.push(`선호 핏 ${metrics.fitPref}`);
     if (metrics.layering) mParts.push(`이너 ${metrics.layering}`);
@@ -292,7 +368,18 @@ export async function enhanceWithGemini(
   }
 
   const inbound = analyzeInbound(input.userMessage);
-  const model = options.model ?? process.env.GEMINI_CS_MODEL ?? DEFAULT_GEMINI_MODEL;
+  const configured = options.model ?? process.env.GEMINI_CS_MODEL;
+  const primaryModel =
+    configured && !RETIRED_GEMINI_MODELS.has(configured) ? configured : DEFAULT_GEMINI_MODEL;
+  const candidateModels = Array.from(
+    new Set(
+      [
+        !options.model && discoveredFlashModel ? discoveredFlashModel : null,
+        primaryModel,
+        ...FALLBACK_GEMINI_MODELS,
+      ].filter((m): m is string => Boolean(m)),
+    ),
+  );
   const defaultTimeoutMs = input.channel === 'kakao_channel' ? 3500 : 7000;
   const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
   const fetchFn = options.fetchImpl ?? fetch;
@@ -311,37 +398,81 @@ export async function enhanceWithGemini(
     },
   ];
 
-  try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    const res = await fetchFn(endpoint, {
+  const requestBody = JSON.stringify({
+    systemInstruction: {
+      parts: [{ text: SYSTEM_INSTRUCTION }],
+    },
+    contents,
+    generationConfig: {
+      // 3.x 는 temperature 를 쓰지 않고, 생각 단계는 기본값이 최소다.
+      // 생각한 만큼도 이 한도에 들 수 있어 답 길이(약 300)보다 넉넉히 둔다.
+      maxOutputTokens: 1000,
+    },
+  });
+
+  const callModel = (modelName: string) => {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+    return fetchFn(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-goog-api-key': apiKey,
       },
       signal: AbortSignal.timeout(timeoutMs),
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: SYSTEM_INSTRUCTION }],
-        },
-        contents,
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 360,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-      }),
+      body: requestBody,
     });
+  };
 
-    if (!res.ok) {
+  try {
+    let res: Response | null = null;
+    let lastStatus = 0;
+    let lastModel = primaryModel;
+    const tried = new Set<string>();
+
+    for (const modelName of candidateModels) {
+      tried.add(modelName);
+      lastModel = modelName;
+      res = await callModel(modelName);
+      if (res.ok) {
+        if (!options.model) discoveredFlashModel = modelName;
+        break;
+      }
+      lastStatus = res.status;
       const errSnippet = (await res.text().catch(() => '')).slice(0, 180);
-      console.warn(`[cs-llm] Gemini HTTP ${res.status} (${model}):`, errSnippet);
-      return { result: input.baseResult, usedLlm: false, fallbackReason: `http_${res.status}` };
+      console.warn(`[cs-llm] Gemini HTTP ${res.status} (${modelName}):`, errSnippet);
+      if (res.status !== 404) {
+        return { result: input.baseResult, usedLlm: false, fallbackReason: `http_${res.status}` };
+      }
+    }
+
+    // 모든 고정 후보가 404면 계정에 실제 활성화된 Flash 모델을 목록 API에서 자동 탐색해 1회 재시도
+    if (!res?.ok && lastStatus === 404) {
+      const autoModel = await discoverActiveFlashModel(apiKey, fetchFn, timeoutMs);
+      if (autoModel && !tried.has(autoModel)) {
+        lastModel = autoModel;
+        res = await callModel(autoModel);
+        if (res.ok) {
+          if (!options.model) discoveredFlashModel = autoModel;
+        } else {
+          lastStatus = res.status;
+          const errSnippet = (await res.text().catch(() => '')).slice(0, 180);
+          console.warn(`[cs-llm] Gemini HTTP ${res.status} (${autoModel}):`, errSnippet);
+        }
+      }
+    }
+
+    if (!res || !res.ok) {
+      return {
+        result: input.baseResult,
+        usedLlm: false,
+        fallbackReason: `http_${lastStatus || 404}_${lastModel}`,
+      };
     }
 
     const json = (await res.json()) as {
       candidates?: {
         content?: { parts?: { text?: string }[] };
+        finishReason?: string;
       }[];
     };
 
@@ -352,6 +483,11 @@ export async function enhanceWithGemini(
 
     if (!rawText) {
       return { result: input.baseResult, usedLlm: false, fallbackReason: 'empty_response' };
+    }
+
+    // 한도에 걸려 문장이 끊긴 답은 보내지 않는다
+    if (json.candidates?.[0]?.finishReason === 'MAX_TOKENS') {
+      return { result: input.baseResult, usedLlm: false, fallbackReason: 'truncated' };
     }
 
     const cleaned = cleanMinorFormatting(rawText);
