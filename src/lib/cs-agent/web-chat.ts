@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import {
   CsAgentCore,
   type PendingFollowUp,
+  type PendingTypoConfirmation,
   type SessionState,
   type SupportActionLink,
 } from './agent-core';
@@ -21,6 +22,7 @@ import {
   type ProductFitProfile,
   type StockStatus,
 } from './sizing-engine';
+import { classifyConfirmationReply } from './typo-matcher';
 
 /**
  * 자사 웹사이트 PDP·고객센터 AI 상담 위젯용 서버 요청·응답 어댑터.
@@ -55,12 +57,22 @@ const historyTurnSchema = z.object({
   text: z.string().max(400),
 });
 
+const pendingTypoSchema = z.object({
+  kind: z.enum(['product', 'metric']),
+  guessedProductSlug: z.string().max(120).optional(),
+  guessedHeightCm: z.number().min(80).max(210).optional(),
+  guessedWeightKg: z.number().min(12).max(160).optional(),
+  summaryLabel: z.string().max(160),
+  originalMessage: z.string().max(500),
+});
+
 export const webChatSessionSchema = z.object({
   turnCount: z.number().int().min(0).max(200).default(0),
   currentProductSlug: z.string().max(120).optional(),
   currentColorKo: z.string().max(60).optional(),
   pendingFollowUp: z.enum(['sizing_preference', 'order_verification', 'product_identification']).nullable().default(null),
   topic: z.enum(['stock']).optional(),
+  pendingTypoConfirmation: pendingTypoSchema.nullable().optional(),
   rememberedMetrics: rememberedMetricsSchema.default({ askedSizes: [], bodyNotes: [] }),
   recentHistory: z.array(historyTurnSchema).max(6).optional(),
 });
@@ -221,6 +233,7 @@ export async function handleWebChatRequest(
       currentColorKo: req.session.currentColorKo,
       pendingFollowUp: req.session.pendingFollowUp as PendingFollowUp,
       topic: req.session.topic,
+      pendingTypoConfirmation: (req.session.pendingTypoConfirmation as PendingTypoConfirmation | null | undefined) ?? null,
       rememberedMetrics: {
         ...req.session.rememberedMetrics,
         askedSizes: [...req.session.rememberedMetrics.askedSizes],
@@ -241,12 +254,18 @@ export async function handleWebChatRequest(
   }
 
   // 3. 메시지에서 대상 상품을 먼저 식별해 해당 1건의 실시간 재고만 DB에서 조회
+  //    (오타 추정 확인 "네" 응답 시에는 추정해 둔 상품 슬러그의 재고를 미리 조회한다)
   const sessionBefore = agent.getOrCreateSession('web_widget', userId);
+  const confirmedProductSlug =
+    sessionBefore.pendingTypoConfirmation?.kind === 'product' &&
+    classifyConfirmationReply(req.message) === 'yes'
+      ? sessionBefore.pendingTypoConfirmation.guessedProductSlug
+      : undefined;
   const parsed = parseBodyMetrics(req.message);
   const resolved = agent.resolveProduct(
     req.message,
     undefined,
-    sessionBefore.currentProductSlug,
+    confirmedProductSlug ?? sessionBefore.currentProductSlug,
     parsed.genderHint ?? sessionBefore.rememberedMetrics.genderHint,
   );
 
@@ -276,7 +295,7 @@ export async function handleWebChatRequest(
   const enhanced = await enhanceWithGemini(
     {
       channel: 'web_widget',
-      userMessage: req.message,
+      userMessage: baseResult.confirmedOriginalMessage ?? req.message,
       baseResult,
       turnCountBefore,
       product: resolvedProductObj,
@@ -308,6 +327,7 @@ export async function handleWebChatRequest(
     currentColorKo: exported?.currentColorKo ?? req.colorKo,
     pendingFollowUp: exported?.pendingFollowUp ?? null,
     topic: exported?.topic,
+    pendingTypoConfirmation: exported?.pendingTypoConfirmation ?? null,
     rememberedMetrics: {
       heightCm: exported?.rememberedMetrics.heightCm,
       weightKg: exported?.rememberedMetrics.weightKg,

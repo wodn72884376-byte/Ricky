@@ -3,10 +3,11 @@ import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { hasSupabaseEnv } from '@/lib/env';
 import { siteUrl } from '@/lib/site';
 import type { Json } from '@/lib/supabase/types';
-import { CsAgentCore, type PendingFollowUp, type SessionState } from './agent-core';
+import { CsAgentCore, type PendingFollowUp, type PendingTypoConfirmation, type SessionState } from './agent-core';
 import { enhanceWithGemini, type ChatHistoryTurn, type GeminiHybridOptions } from './llm-responder';
 import { analyzeInbound } from './policy-guard';
 import { parseBodyMetrics, type ParsedBodyMetrics, type ProductFitProfile, type StockStatus } from './sizing-engine';
+import { classifyConfirmationReply } from './typo-matcher';
 import { loadLiveProductContext, type LiveContextLoader } from './web-chat';
 
 /**
@@ -164,6 +165,7 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
       currentProductSlug?: string;
       turnCount?: number;
       topic?: string;
+      pendingTypoConfirmation?: PendingTypoConfirmation | null;
       rememberedMetrics?: ParsedBodyMetrics;
       recentHistory?: ChatHistoryTurn[];
       recentBotTexts?: string[];
@@ -177,6 +179,7 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
       currentColorKo: data.current_color_ko ?? undefined,
       pendingFollowUp: (data.pending_follow_up as PendingFollowUp) ?? null,
       topic: ctx.topic === 'stock' ? 'stock' : undefined,
+      pendingTypoConfirmation: ctx.pendingTypoConfirmation ?? null,
       rememberedMetrics: {
         ...(ctx.rememberedMetrics ?? {}),
         askedSizes: Array.isArray(ctx.rememberedMetrics?.askedSizes) ? ctx.rememberedMetrics.askedSizes : [],
@@ -202,6 +205,7 @@ async function saveTalkTalkSession(state: StoredTalkTalkSession): Promise<void> 
       currentProductSlug: state.currentProductSlug ?? null,
       turnCount: state.turnCount,
       topic: state.topic ?? null,
+      pendingTypoConfirmation: (state.pendingTypoConfirmation ?? null) as unknown as Json,
       rememberedMetrics: state.rememberedMetrics as unknown as Json,
       recentHistory: (state.recentHistory ?? []).slice(-6) as unknown as Json,
       recentBotTexts: (state.recentBotTexts ?? []).slice(-KEEP_BOT_TEXTS),
@@ -377,11 +381,16 @@ export async function handleTalkTalkWebhook(
   agent.hydrateSession(existing);
 
   // 대상 상품 선식별 → 해당 1건의 실시간 재고만 DB 조회
+  const confirmedProductSlug =
+    existing.pendingTypoConfirmation?.kind === 'product' &&
+    classifyConfirmationReply(text) === 'yes'
+      ? existing.pendingTypoConfirmation.guessedProductSlug
+      : undefined;
   const parsed = parseBodyMetrics(text);
   const resolved = agent.resolveProduct(
     text,
     undefined,
-    existing.currentProductSlug,
+    confirmedProductSlug ?? existing.currentProductSlug,
     parsed.genderHint ?? existing.rememberedMetrics.genderHint,
   );
   if (resolved.product) {
@@ -407,7 +416,7 @@ export async function handleTalkTalkWebhook(
   const enhanced = await enhanceWithGemini(
     {
       channel: 'naver_talktalk',
-      userMessage: text,
+      userMessage: baseResult.confirmedOriginalMessage ?? text,
       baseResult,
       turnCountBefore,
       product: resolvedProductObj,

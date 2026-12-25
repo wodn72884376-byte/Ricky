@@ -3,10 +3,17 @@ import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { hasSupabaseEnv } from '@/lib/env';
 import { siteUrl } from '@/lib/site';
 import type { Json } from '@/lib/supabase/types';
-import { CsAgentCore, type PendingFollowUp, type SessionState, type SupportActionLink } from './agent-core';
+import {
+  CsAgentCore,
+  type PendingFollowUp,
+  type PendingTypoConfirmation,
+  type SessionState,
+  type SupportActionLink,
+} from './agent-core';
 import { enhanceWithGemini, type ChatHistoryTurn, type GeminiHybridOptions } from './llm-responder';
 import { analyzeInbound } from './policy-guard';
 import { parseBodyMetrics, type ParsedBodyMetrics, type ProductFitProfile, type StockStatus } from './sizing-engine';
+import { classifyConfirmationReply } from './typo-matcher';
 import { loadLiveProductContext, type LiveContextLoader } from './web-chat';
 
 /**
@@ -129,6 +136,7 @@ async function loadKakaoSession(userId: string): Promise<StoredKakaoSession | un
       currentProductSlug?: string;
       turnCount?: number;
       topic?: string;
+      pendingTypoConfirmation?: PendingTypoConfirmation | null;
       rememberedMetrics?: ParsedBodyMetrics;
       recentHistory?: ChatHistoryTurn[];
     };
@@ -141,6 +149,7 @@ async function loadKakaoSession(userId: string): Promise<StoredKakaoSession | un
       currentColorKo: data.current_color_ko ?? undefined,
       pendingFollowUp: (data.pending_follow_up as PendingFollowUp) ?? null,
       topic: ctx.topic === 'stock' ? 'stock' : undefined,
+      pendingTypoConfirmation: ctx.pendingTypoConfirmation ?? null,
       rememberedMetrics: {
         ...(ctx.rememberedMetrics ?? {}),
         askedSizes: Array.isArray(ctx.rememberedMetrics?.askedSizes) ? ctx.rememberedMetrics.askedSizes : [],
@@ -165,6 +174,7 @@ async function saveKakaoSession(state: StoredKakaoSession): Promise<void> {
       currentProductSlug: state.currentProductSlug ?? null,
       turnCount: state.turnCount,
       topic: state.topic ?? null,
+      pendingTypoConfirmation: (state.pendingTypoConfirmation ?? null) as unknown as Json,
       rememberedMetrics: state.rememberedMetrics as unknown as Json,
       recentHistory: (state.recentHistory ?? []).slice(-6) as unknown as Json,
     };
@@ -395,11 +405,16 @@ export async function handleKakaoSkill(
 
   // 대상 상품 선식별 → 해당 1건의 실시간 재고만 DB 조회
   const sessionNow = agent.getOrCreateSession('kakao_channel', userId);
+  const confirmedProductSlug =
+    sessionNow.pendingTypoConfirmation?.kind === 'product' &&
+    classifyConfirmationReply(utterance) === 'yes'
+      ? sessionNow.pendingTypoConfirmation.guessedProductSlug
+      : undefined;
   const parsed = parseBodyMetrics(utterance);
   const resolved = agent.resolveProduct(
     utterance,
     undefined,
-    sessionNow.currentProductSlug,
+    confirmedProductSlug ?? sessionNow.currentProductSlug,
     parsed.genderHint ?? sessionNow.rememberedMetrics.genderHint,
   );
   if (resolved.product) {
@@ -425,7 +440,7 @@ export async function handleKakaoSkill(
   const enhanced = await enhanceWithGemini(
     {
       channel: 'kakao_channel',
-      userMessage: utterance,
+      userMessage: baseResult.confirmedOriginalMessage ?? utterance,
       baseResult,
       turnCountBefore,
       product: resolvedProductObj,

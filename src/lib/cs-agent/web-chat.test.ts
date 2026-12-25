@@ -695,3 +695,143 @@ describe('llm-responder — Gemini API 하이브리드 실시간 응대 & 가드
     expect(validateOutbound(llmRes.fullText).ok).toBe(true);
   });
 });
+
+describe('typo-matcher & 확인 질문 플로우 — 오타 컨텍스트 추정 후 고객 확인', () => {
+  it('브랜드·상품명 오타("아크테릭수 바타 재킷") 시 추정 상품명을 먼저 확인받고, "네" 응답 시 즉시 사이즈와 실시간 재고를 안내한다', async () => {
+    // betaJacket이 실제 카탈로그의 남성 아크테릭스 아우터(베타 재킷 계열)이므로 모델명 첫 단어를 1글자 오타로 변형
+    const typoName = betaJacket.name.includes('베타')
+      ? '바타 재킷'
+      : betaJacket.name.includes('알파')
+        ? '얼파 재킷'
+        : `${betaJacket.name.slice(0, 1)}어${betaJacket.name.slice(2)}`;
+
+    const turn1 = await handleWebChatRequest(
+      {
+        message: `아크테릭수 ${typoName} 175에 72 ${primaryColorKo} 맞을까요?`,
+      },
+      { loadProductContext: async () => liveStockContext, timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+
+    expect(turn1.ok).toBe(true);
+    expect(turn1.usedLlm).toBe(false);
+    expect(turn1.fullText).toContain('말씀하신 상품이');
+    expect(turn1.fullText).toContain('맞으신지 확인해 주시겠습니까');
+    expect(turn1.session.pendingTypoConfirmation?.kind).toBe('product');
+    expect(turn1.session.pendingTypoConfirmation?.guessedProductSlug).toBeTruthy();
+    expect(validateOutbound(turn1.fullText).ok).toBe(true);
+
+    // 2턴: 고객이 "네 맞아요"로 확인 → 바로 해당 상품의 실시간 재고와 사이즈 안내
+    const turn2 = await handleWebChatRequest(
+      {
+        message: '네 맞아요',
+        session: turn1.session,
+      },
+      { loadProductContext: async () => liveStockContext, timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+
+    expect(turn2.ok).toBe(true);
+    expect(turn2.stockVerified).toBe(true);
+    expect(turn2.resolvedProduct?.slug).toBe(turn1.session.pendingTypoConfirmation?.guessedProductSlug);
+    expect(turn2.session.pendingTypoConfirmation).toBeNull();
+    expect(turn2.fullText).toContain('175cm');
+    expect(turn2.fullText).toContain('주문 가능합니다');
+    expect(validateOutbound(turn2.fullText).ok).toBe(true);
+  });
+
+  it('오타 추정 확인 질문에 고객이 "아니요"라고 답하면 정중히 사과하고 정확한 상품명을 다시 요청한다', async () => {
+    const turn1 = await handleWebChatRequest(
+      { message: '아크테릭수 바타 재킷 175에 72 추천해 주세요' },
+      { loadProductContext: async () => liveStockContext, timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+    expect(turn1.session.pendingTypoConfirmation?.kind).toBe('product');
+
+    const turn2 = await handleWebChatRequest(
+      { message: '아니요 다른 모델이에요', session: turn1.session },
+      { loadProductContext: async () => liveStockContext, timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+    expect(turn2.session.pendingTypoConfirmation).toBeNull();
+    expect(turn2.fullText).toContain('착오가 있어 죄송합니다');
+    expect(turn2.fullText).toContain('다시 알려 주시면');
+    expect(validateOutbound(turn2.fullText).ok).toBe(true);
+  });
+
+  it('키/몸무게 자릿수 오타("1750에 72") 시 추정 치수를 먼저 확인받고, "네" 응답 시 바로 사이즈를 계산한다', async () => {
+    const turn1 = await handleWebChatRequest(
+      {
+        message: '1750에 72인데 사이즈 추천해 주세요',
+        productSlug: betaJacket.slug,
+        colorKo: primaryColorKo,
+      },
+      { loadProductContext: async () => liveStockContext, timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+
+    expect(turn1.fullText).toContain('키 175cm, 몸무게 72kg 기준이 맞으신지 확인해 주시겠습니까');
+    expect(turn1.session.pendingTypoConfirmation?.kind).toBe('metric');
+    expect(validateOutbound(turn1.fullText).ok).toBe(true);
+
+    const turn2 = await handleWebChatRequest(
+      {
+        message: '네 맞습니다',
+        productSlug: betaJacket.slug,
+        colorKo: primaryColorKo,
+        session: turn1.session,
+      },
+      { loadProductContext: async () => liveStockContext, timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+
+    expect(turn2.session.pendingTypoConfirmation).toBeNull();
+    expect(turn2.session.rememberedMetrics.heightCm).toBe(175);
+    expect(turn2.session.rememberedMetrics.weightKg).toBe(72);
+    expect(turn2.fullText).toContain('175cm에 72kg');
+    expect(validateOutbound(turn2.fullText).ok).toBe(true);
+  });
+
+  it('의도가 명백한 단순 오타("배숑", "반풍")는 되묻지 않고 바로 안내하며 일반 대화에는 오탐하지 않는다', async () => {
+    const ship = await handleWebChatRequest(
+      { message: '배숑 언제 오나요?' },
+      { timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+    expect(ship.session.pendingTypoConfirmation).toBeFalsy();
+    expect(ship.fullText).toContain('7~14일');
+    expect(validateOutbound(ship.fullText).ok).toBe(true);
+
+    const ret = await handleWebChatRequest(
+      { message: '반풍 가능한가요?' },
+      { timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+    expect(ret.session.pendingTypoConfirmation).toBeFalsy();
+    expect(ret.fullText).toContain('7일 이내');
+    expect(validateOutbound(ret.fullText).ok).toBe(true);
+  });
+
+  it('카카오톡 채널에서도 오타 추정 확인("네") 2턴 흐름이 자연스럽게 이어진다', async () => {
+    const userId = `kakao-typo-${Date.now()}`;
+    const turn1 = await handleKakaoSkill(
+      {
+        userRequest: {
+          utterance: '아크테릭수 바타 재킷 175에 72 맞을까요?',
+          user: { id: userId },
+        },
+      },
+      { loadProductContext: async () => liveStockContext, siteBaseUrl: 'https://rickyca.com', gemini: { apiKey: '' } },
+    );
+    const text1 = extractKakaoText(turn1.response.template.outputs);
+    expect(text1).toContain('말씀하신 상품이');
+    expect(text1).toContain('맞으신지 확인해 주시겠습니까');
+    expect(validateOutbound(text1).ok).toBe(true);
+
+    const turn2 = await handleKakaoSkill(
+      {
+        userRequest: {
+          utterance: '네',
+          user: { id: userId },
+        },
+      },
+      { loadProductContext: async () => liveStockContext, siteBaseUrl: 'https://rickyca.com', gemini: { apiKey: '' } },
+    );
+    const text2 = extractKakaoText(turn2.response.template.outputs);
+    expect(turn2.resolvedProductSlug).toBeTruthy();
+    expect(text2).toContain('175cm');
+    expect(validateOutbound(text2).ok).toBe(true);
+  });
+});

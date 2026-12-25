@@ -135,6 +135,7 @@ const SYSTEM_INSTRUCTION = [
   '6. 첫 턴(turn=0)에만 "안녕하세요, 스마일리키입니다."로 시작하고, 이어지는 대화(turn>=1)에서는 인사말을 반복하지 않습니다.',
   '7. 사이즈·숫자·단위는 자료에 적힌 그대로 씁니다. 예: S 사이즈, 6 사이즈, 162cm, 51kg, 1:1 문의. 한글로 풀어 쓰지 않습니다. 세금 이름은 부가세입니다.',
   '8. 고객이 배송 지연, 품절, 가격·배송비·관세 부담, 품질 불만, 답변 지연, 실망·불편·답답함 등 부정적인 질문이나 감정을 표현하면, 변명이나 정책 설명보다 먼저 고객의 입장에 진심으로 공감하고 정중하게 사과하는 한 문장으로 답변을 시작합니다. 예: "오래 기다리시느라 많이 답답하셨을 텐데 불편을 드려 진심으로 죄송합니다.", "원하시는 옵션을 바로 만나보지 못해 아쉬우셨을 텐데 불편을 드려 죄송합니다."',
+  '9. 고객 메시지에 오타나 띄어쓰기 오류, 불명확한 약어가 있으면 대화 맥락과 제공된 카탈로그·정책 자료를 바탕으로 의도를 추정합니다. 상품명·체형 치수처럼 오해 시 안내가 달라질 수 있는 핵심 정보는 추측으로 단정하지 말고 "말씀하신 내용이 ~이(가) 맞으신지 확인해 주시겠습니까."처럼 먼저 정중히 확인을 여쭙습니다. 단순 받침·조사 오타처럼 의도가 명백한 경우는 번거롭게 되묻지 않고 바로 안내합니다.',
   '',
   '[사실 기반 응답 규칙 — 환각 금지]',
   '1. 제공된 [실시간 재고]에 없는 옵션이나 "실시간 재고 미확인" 상태인 상품은 절대 "재고 있습니다" 또는 "주문 가능합니다"라고 말하지 않습니다.',
@@ -354,6 +355,7 @@ function cleanMinorFormatting(raw: string): string {
  */
 export function shouldBypassLlm(userMessage: string, baseResult: AgentReplyResult): boolean {
   if (baseResult.action === 'escalate' || baseResult.action === 'paused_skip') return true;
+  if (baseResult.awaitingTypoConfirmation) return true;
   if (baseResult.isPromptInjection) return true;
   const inbound = analyzeInbound(userMessage);
   if (inbound.isPromptInjection || inbound.isBotIdentityQuestion) return true;
