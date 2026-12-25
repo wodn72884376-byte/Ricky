@@ -18,8 +18,8 @@ export const metadata = { title: '매출·마진' };
  * 매출·순이익 (docs/IA.md `/admin/reports`).
  *
  * **순이익 기준이다** (2026-12-14): 매출에서 판매 수수료·원가·운임·환불과 분쟁 손실을 뺀다.
- * Stripe 정산값·연결된 매입·적은 운임이 있으면 그 값을, 없으면 판매가 공식(`STORE_PRICING`)의
- * 추정을 쓴다. 목표는 판매가 공식의 하한 5% 다 — 모든 브랜드가 시세를 따라 이 바닥까지 내려간다.
+ * Stripe 정산값·연결된 매입·적은 운임이 있으면 그 값을, 없으면 추정을 쓴다
+ * (운임은 LTC 요율, 나머지는 판매가 공식 `STORE_PRICING`). 목표는 판매가 공식의 하한 5% 다 — 모든 브랜드가 시세를 따라 이 바닥까지 내려간다.
  *
  * 테스트 결제(`stripe_livemode = false`)는 전부 뺀다.
  *
@@ -50,13 +50,14 @@ type OrderRow = {
   total_krw: number;
   shipping_krw: number;
   fx_cad_krw: number | string | null;
+  fx_usd_krw_customs: number | string | null;
   shipments: { shipping_cost_cad_cents: number | null }[] | null;
   order_items:
     | {
         qty: number;
         unit_price_krw: number;
         cost_snapshot_cad_cents: number | null;
-        product_variants: One<{ products: One<{ brands: One<{ slug: string }> }> }>;
+        product_variants: One<{ products: One<{ category: string | null; brands: One<{ slug: string }> }> }>;
       }[]
     | null;
 };
@@ -80,6 +81,7 @@ function toReportOrder(o: OrderRow, purchases: PurchaseRow[]): ReportOrder {
     shipping_krw: o.shipping_krw,
     // numeric 은 PostgREST 에서 문자열로 올 수 있다
     fx_cad_krw: o.fx_cad_krw == null ? null : Number(o.fx_cad_krw),
+    fx_usd_krw_customs: o.fx_usd_krw_customs == null ? null : Number(o.fx_usd_krw_customs),
     freight_cad_cents: freights.length ? freights.reduce((a, b) => a + b, 0) : null,
     settled_gross_cad_cents: o.settled_gross_cad_cents,
     stripe_fee_cad_cents: o.stripe_fee_cad_cents,
@@ -94,6 +96,7 @@ function toReportOrder(o: OrderRow, purchases: PurchaseRow[]): ReportOrder {
         unit_price_krw: it.unit_price_krw,
         cost_snapshot_cad_cents: it.cost_snapshot_cad_cents,
         brand_slug: first(product?.brands ?? null)?.slug ?? null,
+        category: product?.category ?? null,
       };
     }),
   };
@@ -122,8 +125,8 @@ export default async function AdminReportsPage() {
       supabase
         .from('orders')
         .select(
-          'id, placed_at, paid_at, status, total_krw, shipping_krw, fx_cad_krw, stripe_payment_intent_id, stripe_livemode, settled_gross_cad_cents, stripe_fee_cad_cents, refunded_krw, refunded_at, refunded_cad_cents, dispute_loss_cad_cents, ' +
-            'shipments(shipping_cost_cad_cents), order_items(qty, unit_price_krw, cost_snapshot_cad_cents, product_variants(products(brands(slug))))',
+          'id, placed_at, paid_at, status, total_krw, shipping_krw, fx_cad_krw, fx_usd_krw_customs, stripe_payment_intent_id, stripe_livemode, settled_gross_cad_cents, stripe_fee_cad_cents, refunded_krw, refunded_at, refunded_cad_cents, dispute_loss_cad_cents, ' +
+            'shipments(shipping_cost_cad_cents), order_items(qty, unit_price_krw, cost_snapshot_cad_cents, product_variants(products(category, brands(slug))))',
         )
         // 오래전 주문이라도 이 기간에 환불했으면 분기 표에 들어간다
         .or(`placed_at.gte.${from},refunded_at.gte.${from}`)
@@ -211,7 +214,7 @@ export default async function AdminReportsPage() {
             />
           </div>
 
-          <AdminTable head={<><Th>월</Th><Th numeric>주문</Th><Th numeric>매출</Th><Th numeric>수수료</Th><Th numeric>원가</Th><Th numeric>운임</Th><Th numeric>환불·분쟁 손실</Th><Th numeric>순이익</Th><Th numeric>순마진율</Th><Th numeric>목표</Th><Th numeric>매입 (CAD)</Th></>}>
+          <AdminTable head={<><Th>월</Th><Th numeric>주문</Th><Th numeric>매출</Th><Th numeric>수수료</Th><Th numeric>원가</Th><Th numeric>운임</Th><Th numeric>배송비 차액</Th><Th numeric>환불·분쟁 손실</Th><Th numeric>순이익</Th><Th numeric>순마진율</Th><Th numeric>목표</Th><Th numeric>매입 (CAD)</Th></>}>
             {allMonths.map((month) => {
               const m = byMonth.get(month);
               const rate = m ? netMarginRate(m) : null;
@@ -233,6 +236,10 @@ export default async function AdminReportsPage() {
                     {formatKrw(m?.freightKrw ?? 0)}
                     {m && m.estimatedFreightOrders > 0 && <div className="text-meta">{m.estimatedFreightOrders}건 추정</div>}
                   </Td>
+                  <Td numeric className="text-muted-text">
+                    {formatKrw((m?.shippingIncomeKrw ?? 0) - (m?.freightKrw ?? 0))}
+                    <div className="text-meta">받은 배송비 {formatKrw(m?.shippingIncomeKrw ?? 0)}</div>
+                  </Td>
                   <Td numeric className="text-muted-text">{formatKrw(m?.lossKrw ?? 0)}</Td>
                   <Td numeric>{m && m.orders + m.refundedOrders > m.uncostedOrders ? formatKrw(m.netKrw) : '—'}</Td>
                   <Td numeric className={cn(below(rate, target) && 'font-bold text-sale')}>{pct(rate)}</Td>
@@ -245,7 +252,9 @@ export default async function AdminReportsPage() {
           <p className="mt-4 max-w-[var(--measure-prose)] text-meta text-muted-text">
             순이익 = 매출 − 판매 수수료 − 원가 − 국제 운임 − 환불·분쟁 손실. 카드 결제 수수료는 Stripe 가 실제로
             뗀 금액이고, 정산 전이면 {feePct}%로 계산합니다. 원가는 주문에 연결한 매입 금액(GST 제외)이며, 연결한
-            매입이 없으면 주문 때 저장한 원가입니다. 운임을 적지 않은 주문은 브랜드별 추정값으로 계산합니다.
+            매입이 없으면 주문 때 저장한 원가입니다. 운임을 적지 않은 주문은 LTC 요율과
+            품목별 예상 무게(상·하의 1.15kg, 아우터 1.5kg, 파카 3.5kg)로 계산하고, 가방·액세서리는 브랜드별 추정값을 씁니다.
+            배송비 차액은 받은 배송비에서 운임을 뺀 것으로, 순이익에 이미 들어 있습니다.
             환율은 카드 결제가 정산된 비율이고, 정산 전이면 주문 때 저장한 값입니다. 시장환율 기록이 없던 주문은 960원으로 계산해 「환율 추정」으로 셉니다. 환불한 금액은 주문한 달의 매출에서 빼며, 전액 환불한 주문도 수수료와 이미
             쓴 돈은 손실로 남습니다. 목표는 판매가 공식의 최저 순마진 5%입니다. 매입 (CAD)는 그달 실제로 쓴
             돈이며 GST를 포함합니다.{testCount > 0 && ` 테스트 결제 ${testCount}건은 뺐습니다.`} 스마트스토어

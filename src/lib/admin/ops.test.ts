@@ -96,6 +96,30 @@ describe('월별 매출·마진', () => {
     refunded_krw: 0, refunded_cad_cents: 0, dispute_loss_cad_cents: 0, purchases: [], items: [item()], ...over,
   });
 
+  it('운임을 안 적었으면 LTC 요율로 추정한다 — 배송비는 매출에 한 번만 들어간다', () => {
+    // 상의 1.15kg → 9.99 + 3.75 × 2 = 17.49, 상품가 200,000원 ≤ 150 × 1,380 = 207,000원이라 통관비 없음
+    const [small] = monthlyReport([order({ freight_cad_cents: null, fx_usd_krw_customs: 1380, items: [item({ category: 'top' })] })]);
+    // 220,000 − 14,586 − 100,000 − 17,490 = 87,924
+    expect(small).toMatchObject({ freightKrw: 17_490, shippingIncomeKrw: 20_000, netKrw: 87_924, estimatedFreightOrders: 1 });
+
+    // 두 점이면 상자도 둘, 합계가 USD 150 을 넘어 상자마다 통관비 $3
+    const [two] = monthlyReport([
+      order({ total_krw: 420_000, freight_cad_cents: null, fx_usd_krw_customs: 1380, items: [item({ category: 'top', qty: 2 })] }),
+    ]);
+    expect(two!.freightKrw).toBe(2 * 20_490);
+
+    // 파카 3.5kg → 9.99 + 3.75 × 6 + 3 = 35.49. 가방은 LTC 자료가 없어 판매가 공식의 추정값
+    const est = (brand_slug: string, category: string) =>
+      monthlyReport([order({ total_krw: 1_020_000, freight_cad_cents: null, items: [item({ unit_price_krw: 1_000_000, brand_slug, category })] })])[0]!.freightKrw;
+    expect(est('canada-goose', 'outerwear')).toBe(35_490);
+    expect(est('coach', 'bag')).toBe(14_000);
+  });
+
+  it('반을 환불하면 받은 배송비도 반으로 센다', () => {
+    const [m] = monthlyReport([order({ refunded_krw: 110_000 })]);
+    expect(m!.shippingIncomeKrw).toBe(10_000);
+  });
+
   it('순이익 = 매출 − 수수료 6.63% − 원가 − 운임', () => {
     const [m] = monthlyReport([order()]);
     // 220,000 − 14,586 − 100,000 − 15,000 = 90,414

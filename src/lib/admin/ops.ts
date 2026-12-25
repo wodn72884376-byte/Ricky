@@ -5,7 +5,9 @@
  * 금액은 전부 정수다 — CAD 는 cent, KRW 는 원 (규칙 2).
  */
 
+import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { STORE_PRICING, targetMarginRate } from '@/lib/pricing';
+import { estimatedFreightCadCents } from './freight-estimate';
 
 // ── 금액 입력 ────────────────────────────────────────────────────────────────
 
@@ -249,6 +251,8 @@ export type ReportOrder = {
   shipping_krw: number;
   /** 주문 시점 환율 스냅샷. 없으면 그 주문의 순이익은 계산하지 않는다 */
   fx_cad_krw: number | null;
+  /** 주문 때 쓴 관세청 고시환율(USD). 운임 추정에서 일반통관(USD 150 초과)인지 가른다 */
+  fx_usd_krw_customs?: number | null;
   /** 이 주문에 기록된 국제 운임 합계(CAD cent). 출고 전이거나 아직 적지 않았으면 null → 추정값을 쓴다 */
   freight_cad_cents: number | null;
   /** Stripe 가 CAD 로 정산한 총액·수수료(cent). 카드 결제가 아니거나 정산 전이면 null */
@@ -267,6 +271,7 @@ export type ReportOrder = {
     cost_snapshot_cad_cents: number | null;
     /** 운임 추정과 목표 마진을 정한다 */
     brand_slug: string | null;
+    category?: string | null;
   }[];
 };
 
@@ -284,8 +289,10 @@ export type MonthReport = {
   feeKrw: number;
   /** 상품 원가 — 연결된 매입이 있으면 그 금액(GST 제외), 없으면 주문 때 원가 */
   costKrw: number;
-  /** 국제 운임 — 기록이 없으면 브랜드별 추정값 */
+  /** 국제 운임 — 기록이 없으면 LTC 요율 추정(`freight-estimate.ts`) */
   freightKrw: number;
+  /** 고객에게 받은 배송비(환불한 비율만큼 뺀 것). 매출에 이미 들어 있다 — 운임과 견줘 보려고 따로 둔다 */
+  shippingIncomeKrw: number;
   /** 환불할 때 환율 차이로 더(덜) 나간 돈 + 분쟁으로 빠진 돈 */
   lossKrw: number;
   /** 매출 − 수수료 − 원가 − 운임 − 손실 */
@@ -313,7 +320,8 @@ export function kstMonth(iso: string): string {
  *
  *   순이익 = (매출 − 환불) − 판매 수수료 − 원가 − 운임 − 환불·분쟁 손실
  *
- * 실제로 일어난 값이 있으면 그것을, 없으면 판매가 공식과 같은 추정(`STORE_PRICING`)을 쓴다.
+ * 매출에 고객이 낸 배송비가 들어 있으므로 배송비에서 남긴 돈(받은 배송비 − 운임)도 순이익에 이미 있다.
+ * 실제로 일어난 값이 있으면 그것을, 없으면 추정을 쓴다 — 운임은 LTC 요율, 나머지는 판매가 공식(`STORE_PRICING`).
  *
  * 전액 환불한 주문은 매출 0 이지만 사라지지 않는다 — 수수료는 돌려받지 못하고, 이미 산 상품값과
  * 운임도 나갔다. 매입을 연결했거나 운임을 적은 만큼만 센다(안 샀으면 원가도 없다).
@@ -332,7 +340,7 @@ export function monthlyReport(orders: ReportOrder[], cfg = STORE_PRICING): Month
     const month = kstMonth(o.placed_at);
     const m = map.get(month) ?? {
       month, orders: 0, refundedOrders: 0, revenueKrw: 0, costedRevenueKrw: 0, feeKrw: 0, costKrw: 0,
-      freightKrw: 0, lossKrw: 0, netKrw: 0, targetNetKrw: 0, uncostedOrders: 0, estimatedFreightOrders: 0, estimatedFxOrders: 0,
+      freightKrw: 0, shippingIncomeKrw: 0, lossKrw: 0, netKrw: 0, targetNetKrw: 0, uncostedOrders: 0, estimatedFreightOrders: 0, estimatedFxOrders: 0,
     };
     map.set(month, m);
     if (fullyRefunded) m.refundedOrders += 1;
@@ -367,7 +375,13 @@ export function monthlyReport(orders: ReportOrder[], cfg = STORE_PRICING): Month
     else if (fullyRefunded) freight = 0;
     else {
       m.estimatedFreightOrders += 1;
-      freight = o.items.reduce((a, it) => a + (cfg.estimatedShipCostKrw[it.brand_slug ?? ''] ?? 0) * it.qty, 0);
+      const goodsKrw = o.items.reduce((a, it) => a + it.unit_price_krw * it.qty, 0);
+      const formal = goodsKrw > 150 * (o.fx_usd_krw_customs ?? CUSTOMS_USD_KRW);
+      freight = o.items.reduce((a, it) => {
+        const cents = estimatedFreightCadCents(it.brand_slug, it.category ?? null, formal);
+        // LTC 자료가 없는 품목(가방·액세서리)은 판매가 공식의 추정값
+        return a + (cents != null ? fromCad(cents) : (cfg.estimatedShipCostKrw[it.brand_slug ?? ''] ?? 0)) * it.qty;
+      }, 0);
     }
 
     const fee = settled && o.stripe_fee_cad_cents != null ? fromCad(o.stripe_fee_cad_cents) : Math.round(o.total_krw * cfg.feeRate);
@@ -393,6 +407,7 @@ export function monthlyReport(orders: ReportOrder[], cfg = STORE_PRICING): Month
     m.feeKrw += fee;
     m.costKrw += cost;
     m.freightKrw += freight;
+    m.shippingIncomeKrw += o.total_krw > 0 ? Math.round((o.shipping_krw * revenue) / o.total_krw) : 0;
     m.lossKrw += loss;
     m.netKrw += revenue - fee - cost - freight - loss;
     m.targetNetKrw += Math.round(target);
