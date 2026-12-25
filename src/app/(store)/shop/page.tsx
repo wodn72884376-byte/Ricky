@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Container } from '@/components/layout/container';
+import { DocumentTitle } from '@/components/store/document-title';
 import { LinkedFilterBar } from '@/components/store/linked-filter-bar';
 import { PagedProductGrid } from '@/components/store/paged-product-grid';
 import type { SortKey } from '@/components/store/product-filter-bar';
@@ -19,10 +20,11 @@ import { cn } from '@/lib/utils/cn';
  */
 
 
+const titleOf = (gender: ReturnType<typeof parseGender>) => (gender ? GENDER_LABEL[gender] : '전체 상품');
+
 export async function generateMetadata({ searchParams }: PageProps<'/shop'>) {
   const sp = await searchParams;
-  const gender = parseGender(sp.gender);
-  return { title: gender ? GENDER_LABEL[gender] : '전체 상품' };
+  return { title: titleOf(parseGender(sp.gender)) };
 }
 
 function sortProducts<T extends { priceKrw: number; compareAtKrw?: number; arrivedAt: string }>(
@@ -69,9 +71,10 @@ export default async function ShopPage({ searchParams }: PageProps<'/shop'>) {
 
   return (
     <Container as="section" className="py-10 lg:py-14">
+      <DocumentTitle title={`${titleOf(gender)} — RICKY`} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-headline font-medium">{gender ? GENDER_LABEL[gender] : '전체 상품'}</h1>
+          <h1 className="text-headline font-medium">{titleOf(gender)}</h1>
           <p className="mt-2 text-body text-muted-text">
             캘거리 현지에서 직접 고른 상품입니다.
           </p>
