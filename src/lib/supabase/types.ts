@@ -305,6 +305,11 @@ export type CustomerRow = {
   phone: string | null;
   /** 환영 메일을 보낸 시각 (20261220000030). null 이면 아직 */
   welcome_email_sent_at: string | null;
+  /** 가입 화면에서 약관에 동의하고 마친 시각 (20261225000042). null 이면 아직 */
+  signup_completed_at: string | null;
+  /** 광고성 정보 수신 동의. true 인 회원에게만 보낸다 */
+  marketing_opt_in: boolean;
+  marketing_changed_at: string | null;
   created_at: string;
   updated_at: string;
 }

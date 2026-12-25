@@ -7,6 +7,8 @@ import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { estimateCustoms } from '@/lib/customs';
 import { hasStripeEnv } from '@/lib/env';
 import { formatKrw } from '@/lib/money';
+import { formatPhone } from '@/lib/signup';
+import { loadMember } from '@/lib/signup.server';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { BuyForm } from './buy-form';
 import { loadBuyTarget } from './load';
@@ -63,6 +65,7 @@ export default async function BuyPage({
   }
 
   const t = load.target;
+  const { row: member } = await loadMember(user.id);
   const total = t.priceKrw + t.shippingKrw;
   const { rate: usdKrwRate } = await loadCustomsRate();
   const customs = estimateCustoms({
@@ -111,6 +114,8 @@ export default async function BuyPage({
           color={String(t.colorIndex)}
           size={t.size}
           defaultEmail={user.email ?? ''}
+          defaultName={member?.name ?? ''}
+          defaultPhone={formatPhone(member?.phone)}
           totalLabel={formatKrw(total)}
         />
       </NarrowShell>

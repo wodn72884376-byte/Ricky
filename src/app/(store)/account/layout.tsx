@@ -1,6 +1,8 @@
 import { Suspense, type ReactNode } from 'react';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { safeNext, signupPath } from '@/lib/signup';
+import { needsSignup } from '@/lib/signup.server';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { AccountSkeleton } from '@/components/store/account-skeleton';
 
@@ -34,10 +36,9 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
 
 async function Gate({ children }: { children: ReactNode }) {
   const user = await getSessionUser();
-  if (user) return children;
+  const pending = user ? await needsSignup(user.id) : false;
+  if (user && !pending) return children;
 
-  const path = (await headers()).get('x-pathname');
-  // 오픈 리다이렉트 방지: 우리 경로만 통과시킨다 (`/login` 의 next 검사와 같은 규칙)
-  const next = path?.startsWith('/') && !path.startsWith('//') ? path : '/account';
-  redirect(`/login?next=${encodeURIComponent(next)}`);
+  const next = safeNext((await headers()).get('x-pathname') ?? '/account');
+  redirect(pending ? signupPath(next) : `/login?next=${encodeURIComponent(next)}`);
 }

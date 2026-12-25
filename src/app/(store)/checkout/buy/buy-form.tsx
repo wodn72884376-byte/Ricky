@@ -21,12 +21,17 @@ export function BuyForm({
   color,
   size,
   defaultEmail,
+  defaultName,
+  defaultPhone,
   totalLabel,
 }: {
   slug: string;
   color: string;
   size: string | null;
   defaultEmail: string;
+  /** 회원 정보에서 채운다. 받는 분이 다르면 고쳐 쓴다 */
+  defaultName: string;
+  defaultPhone: string;
   totalLabel: string;
 }) {
   const [state, action] = useActionState(startCheckout, INITIAL);
@@ -41,11 +46,11 @@ export function BuyForm({
 
       <h2 className="text-util font-semibold text-ink">받는 분</h2>
       <Field label="성함" name="receiverName"
-        defaultValue={v.receiverName} autoComplete="name" required error={errors.receiverName} />
+        defaultValue={v.receiverName ?? defaultName} autoComplete="name" required error={errors.receiverName} />
       <Field
         label="휴대전화"
         name="receiverPhone"
-        defaultValue={v.receiverPhone}
+        defaultValue={v.receiverPhone ?? defaultPhone}
         type="tel"
         inputMode="tel"
         autoComplete="tel"

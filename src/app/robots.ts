@@ -24,6 +24,7 @@ export default function robots(): MetadataRoute.Robots {
         '/checkout',
         '/orders',       // 주문번호가 URL에 있다
         '/login',
+        '/signup',
         '/auth',
         '/search?',      // 질의 조합이 무한히 늘어난다
       ],
