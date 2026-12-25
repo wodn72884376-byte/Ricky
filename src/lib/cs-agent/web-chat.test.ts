@@ -3,7 +3,13 @@ import { allProducts } from '@/lib/catalog';
 import { DEFAULT_KAKAO_BOT_ID, handleKakaoSkill, isAllowedKakaoBot, type KakaoOutput } from './kakao-webhook';
 import { resetDiscoveredGeminiModelForTest } from './llm-responder';
 import { validateOutbound } from './policy-guard';
-import { handleTalkTalkWebhook, inflowProductNo } from './talktalk-webhook';
+import {
+  enqueueTalkTalkMessage,
+  flushTalkTalkBuffer,
+  handleTalkTalkWebhook,
+  inflowProductNo,
+} from './talktalk-webhook';
+import { computeDebouncePlan } from './utterance-debounce';
 import {
   handleWebChatRequest,
   mapStoreVariantsToStock,
@@ -861,5 +867,141 @@ describe('typo-matcher & 확인 질문 플로우 — 오타 컨텍스트 추정 
     expect(turn2.resolvedProduct?.slug).toBe('canada-goose-sterling-puffer-coat-men');
     expect(turn2.fullText).toMatch(/관세|부가세/);
     expect(validateOutbound(turn2.fullText).ok).toBe(true);
+  });
+});
+
+describe('utterance-debounce & TalkTalk 연속 입력 대기·합치기 (12초~최대 60초)', () => {
+  it('인사·말을 이어가는 문맥은 최대 60초 대기하고, 질문이 완성되면 12초(웹 4초)로 단축한다', () => {
+    expect(computeDebouncePlan('안녕하세요', { channel: 'naver_talktalk' })).toMatchObject({
+      continuity: 'continuing',
+      delayMs: 60_000,
+    });
+    expect(computeDebouncePlan('아크테릭스 베타 재킷 때문에요', { channel: 'naver_talktalk' })).toMatchObject({
+      continuity: 'continuing',
+      delayMs: 60_000,
+    });
+    expect(
+      computeDebouncePlan('안녕하세요\n아크테릭스 베타 때문에요\n175에 72인데 M 맞을까요?', {
+        channel: 'naver_talktalk',
+      }),
+    ).toMatchObject({
+      continuity: 'normal',
+      delayMs: 12_000,
+      maxTotalWaitMs: 60_000,
+    });
+    expect(
+      computeDebouncePlan('175에 72인데 안에 맨투맨 입으면 M 맞을까요?', { channel: 'web_widget' }),
+    ).toMatchObject({
+      continuity: 'normal',
+      delayMs: 4_000,
+    });
+    expect(
+      computeDebouncePlan('네', { channel: 'naver_talktalk', awaitingConfirmation: true }),
+    ).toMatchObject({
+      continuity: 'immediate',
+      delayMs: 0,
+    });
+    expect(
+      computeDebouncePlan('받은 상품에 파손이 있습니다', { channel: 'naver_talktalk' }),
+    ).toMatchObject({
+      continuity: 'immediate',
+      delayMs: 0,
+    });
+  });
+
+  it('네이버 톡톡 연속 3건("안녕하세요" → "~때문에요" → 질문)을 버퍼에 합치고 최신 워커 1회만 발송한다', async () => {
+    const userId = `tt-debounce-${Date.now()}`;
+    const baseMs = 1_800_000_000_000;
+    const sentMessages: string[] = [];
+
+    // 1번 (t=0s): 인사만 → 60초 대기
+    const q1 = await enqueueTalkTalkMessage(
+      { event: 'send', user: userId, textContent: { text: '안녕하세요' } },
+      { nowMs: baseMs },
+    );
+    expect(q1.action).toBe('enqueued');
+    if (q1.action !== 'enqueued') throw new Error('expected enqueued');
+    expect(q1.delayMs).toBe(60_000);
+
+    // 2번 (t=5s): "~때문에요" → 계속 말 이어가는 중(첫 메시지 기준 60초 상한 유지)
+    const q2 = await enqueueTalkTalkMessage(
+      { event: 'send', user: userId, textContent: { text: `아크테릭스 ${betaJacket.name} 때문에요` } },
+      { nowMs: baseMs + 5_000 },
+    );
+    expect(q2.action).toBe('enqueued');
+    if (q2.action !== 'enqueued') throw new Error('expected enqueued');
+    expect(q2.messageCount).toBe(2);
+    expect(q2.flushAfterMs).toBe(baseMs + 60_000);
+
+    // 3번 (t=10s): 완성 질문 → 12초 뒤(t=22s) 발송으로 단축!
+    const q3 = await enqueueTalkTalkMessage(
+      { event: 'send', user: userId, textContent: { text: `175에 72인데 ${primaryColorKo} M 맞을까요?` } },
+      { nowMs: baseMs + 10_000 },
+    );
+    expect(q3.action).toBe('enqueued');
+    if (q3.action !== 'enqueued') throw new Error('expected enqueued');
+    expect(q3.messageCount).toBe(3);
+    expect(q3.delayMs).toBe(12_000);
+    expect(q3.flushAfterMs).toBe(baseMs + 22_000);
+
+    // 이전 워커(q1.token)가 깨어나도 superseded 로 중복 발송 차단
+    const staleFlush = await flushTalkTalkBuffer(userId, q1.token, {
+      nowMs: baseMs + 22_000,
+      loadProductContext: async () => liveStockContext,
+      sendReply: async (_u, text) => void sentMessages.push(text),
+      bubbleGapMs: 0,
+      gemini: { apiKey: '' },
+    });
+    expect(staleFlush.status).toBe('superseded');
+    expect(sentMessages).toHaveLength(0);
+
+    // 최신 워커(q3.token)가 일찍(t=15s) 깨어나면 남은 7초를 기다리라고 안내
+    const earlyFlush = await flushTalkTalkBuffer(userId, q3.token, {
+      nowMs: baseMs + 15_000,
+      loadProductContext: async () => liveStockContext,
+      sendReply: async (_u, text) => void sentMessages.push(text),
+      bubbleGapMs: 0,
+      gemini: { apiKey: '' },
+    });
+    expect(earlyFlush.status).toBe('wait');
+    if (earlyFlush.status === 'wait') {
+      expect(earlyFlush.waitMs).toBe(7_000);
+    }
+
+    // t=22s 도달 → 3건 합쳐서 단 한 번만 사이즈·재고 답변 발송!
+    const finalFlush = await flushTalkTalkBuffer(userId, q3.token, {
+      nowMs: baseMs + 22_000,
+      loadProductContext: async () => liveStockContext,
+      sendReply: async (_u, text) => void sentMessages.push(text),
+      bubbleGapMs: 0,
+      gemini: { apiKey: '' },
+    });
+    expect(finalFlush.status).toBe('flushed');
+    expect(sentMessages.length).toBeGreaterThanOrEqual(1);
+    const mergedReply = sentMessages.join(' ');
+    expect(mergedReply).toContain('175cm');
+    expect(mergedReply).toContain(primaryColorKo);
+    expect(validateOutbound(mergedReply).ok).toBe(true);
+  });
+
+  it('카카오톡에서는 "안녕하세요"·"~때문에요" 같은 첫 마디에 LLM 지연 없이 짧고 자연스럽게 받아 준다', async () => {
+    const userId = `kakao-opener-${Date.now()}`;
+    const r1 = await handleKakaoSkill(
+      { userRequest: { utterance: '안녕하세요', user: { id: userId } } },
+      { gemini: { apiKey: 'test-key', fetchImpl: mockGeminiFetch('SHOULD NOT BE CALLED') } },
+    );
+    expect(r1.usedLlm).toBe(false);
+    const t1 = extractKakaoText(r1.response.template.outputs);
+    expect(t1).toContain('편하게 말씀해 주세요');
+    expect(validateOutbound(t1).ok).toBe(true);
+
+    const r2 = await handleKakaoSkill(
+      { userRequest: { utterance: '사이즈 문의 때문에요', user: { id: userId } } },
+      { gemini: { apiKey: 'test-key', fetchImpl: mockGeminiFetch('SHOULD NOT BE CALLED') } },
+    );
+    expect(r2.usedLlm).toBe(false);
+    const t2 = extractKakaoText(r2.response.template.outputs);
+    expect(t2).toContain('이어서 말씀해 주세요');
+    expect(validateOutbound(t2).ok).toBe(true);
   });
 });

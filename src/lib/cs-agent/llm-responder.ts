@@ -360,7 +360,7 @@ function cleanMinorFormatting(raw: string): string {
  */
 export function shouldBypassLlm(userMessage: string, baseResult: AgentReplyResult): boolean {
   if (baseResult.action === 'escalate' || baseResult.action === 'paused_skip') return true;
-  if (baseResult.awaitingTypoConfirmation) return true;
+  if (baseResult.awaitingTypoConfirmation || baseResult.awaitingContinuation) return true;
   if (baseResult.isPromptInjection) return true;
   const inbound = analyzeInbound(userMessage);
   if (inbound.isPromptInjection || inbound.isBotIdentityQuestion) return true;

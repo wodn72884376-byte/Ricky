@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from 'node:crypto';
 import { allProducts, type StoreProduct } from '@/lib/catalog';
 import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { hasSupabaseEnv } from '@/lib/env';
@@ -8,6 +9,7 @@ import { enhanceWithGemini, type ChatHistoryTurn, type GeminiHybridOptions } fro
 import { analyzeInbound } from './policy-guard';
 import { parseBodyMetrics, type ParsedBodyMetrics, type ProductFitProfile, type StockStatus } from './sizing-engine';
 import { classifyConfirmationReply } from './typo-matcher';
+import { computeDebouncePlan } from './utterance-debounce';
 import { loadLiveProductContext, type LiveContextLoader } from './web-chat';
 
 /**
@@ -50,11 +52,29 @@ export type TalkTalkWebhookOutcome = {
   boundProductSlug?: string;
 };
 
+export type PendingTalkTalkBuffer = {
+  token: string;
+  firstAtMs: number;
+  lastAtMs: number;
+  flushAfterMs: number;
+  messages: string[];
+};
+
 type StoredTalkTalkSession = SessionState & {
   recentHistory?: ChatHistoryTurn[];
   /** 봇이 최근 보낸 말풍선. 되돌아온 echo 가 봇 것인지 가리는 데 쓴다 */
   recentBotTexts?: string[];
+  /** 연속 입력(12초~최대 60초) 합치기용 대기 버퍼 */
+  pendingTalkTalkBuffer?: PendingTalkTalkBuffer | null;
 };
+
+/**
+ * Netlify Background Function ↔ `/api/cs-talktalk/flush` 내부 인증 토큰.
+ * 별도 환경변수를 추가하지 않고 이미 설정된 `NAVER_TALKTALK_SEND_TOKEN`에서 결정론적으로 파생한다.
+ */
+export function deriveTalkTalkInternalSecret(sendToken: string): string {
+  return createHash('sha256').update(`ricky-tt-debounce:${sendToken}`).digest('hex');
+}
 
 const KEEP_BOT_TEXTS = 12;
 const echoKey = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -175,6 +195,7 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
       rememberedMetrics?: ParsedBodyMetrics;
       recentHistory?: ChatHistoryTurn[];
       recentBotTexts?: string[];
+      pendingTalkTalkBuffer?: PendingTalkTalkBuffer | null;
     };
 
     if (isStaleContext) {
@@ -187,6 +208,7 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
         rememberedMetrics: { askedSizes: [], bodyNotes: [] },
         recentHistory: [],
         recentBotTexts: Array.isArray(ctx.recentBotTexts) ? ctx.recentBotTexts : [],
+        pendingTalkTalkBuffer: null,
       };
     }
 
@@ -208,6 +230,7 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
       pauseReason: data.pause_reason ?? undefined,
       recentHistory: Array.isArray(ctx.recentHistory) ? ctx.recentHistory.slice(-6) : [],
       recentBotTexts: Array.isArray(ctx.recentBotTexts) ? ctx.recentBotTexts : [],
+      pendingTalkTalkBuffer: ctx.pendingTalkTalkBuffer ?? null,
     };
   } catch {
     return memorySessions.get(userId);
@@ -228,6 +251,7 @@ async function saveTalkTalkSession(state: StoredTalkTalkSession): Promise<void> 
       rememberedMetrics: state.rememberedMetrics as unknown as Json,
       recentHistory: (state.recentHistory ?? []).slice(-6) as unknown as Json,
       recentBotTexts: (state.recentBotTexts ?? []).slice(-KEEP_BOT_TEXTS),
+      pendingTalkTalkBuffer: (state.pendingTalkTalkBuffer ?? null) as unknown as Json,
     };
 
     await db.from('cs_sessions').upsert(
@@ -336,13 +360,14 @@ export async function handleTalkTalkWebhook(
     return { ok: true, event, mode, sent: [] };
   }
 
-  // 2. echo: 대표님이 톡톡 파트너센터에서 직접 답장 → 즉시 6시간 봇 자동 정지
+  // 2. echo: 대표님이 톡톡 파트너센터에서 직접 답장 → 즉시 6시간 봇 자동 정지 + 대기 버퍼 비우기
   if (event === 'echo') {
     if (!isHumanEcho(payload, existing.recentBotTexts ?? [])) {
       return { ok: true, event, mode, skipped: 'own_echo', sent: [] };
     }
     existing.botPausedUntilMs = Date.now() + BOT_PAUSE_DURATION_MS;
     existing.pauseReason = '톡톡 파트너센터 상담원 직접 개입(echo)';
+    existing.pendingTalkTalkBuffer = null;
     await saveTalkTalkSession(existing);
     return { ok: true, event, mode, skipped: 'human_takeover', sent: [] };
   }
@@ -471,7 +496,12 @@ export async function handleTalkTalkWebhook(
       ...(existing.recentBotTexts ?? []),
       ...result.bubbles.map((b) => echoKey(b.text)),
     ].slice(-KEEP_BOT_TEXTS);
-    await saveTalkTalkSession({ ...updated, recentHistory: nextHistory, recentBotTexts });
+    await saveTalkTalkSession({
+      ...updated,
+      recentHistory: nextHistory,
+      recentBotTexts,
+      pendingTalkTalkBuffer: null,
+    });
   }
 
   if (result.action === 'paused_skip') {
@@ -499,5 +529,178 @@ export async function handleTalkTalkWebhook(
     mode,
     sent,
     boundProductSlug: result.resolvedProductSlug,
+  };
+}
+
+export type TalkTalkEnqueueResult =
+  | { action: 'handled'; outcome: TalkTalkWebhookOutcome }
+  | { action: 'immediate'; text: string }
+  | { action: 'enqueued'; userId: string; token: string; delayMs: number; flushAfterMs: number; messageCount: number };
+
+/**
+ * 네이버 톡톡 웹훅 수신 시 연속 메시지를 세션 버퍼에 적재하고 대기 시간(12초~최대 60초)을 계산합니다.
+ * - open / echo / standby / bot_paused / sticker / vphone 은 대기 없이 즉시 처리합니다.
+ * - 긴급 클레임·확인 응답("네/아니요")은 `immediate` 로 바로 응답합니다.
+ */
+export async function enqueueTalkTalkMessage(
+  payload: TalkTalkWebhookPayload,
+  options: { nowMs?: number; onAlert?: (text: string) => Promise<void> | void } = {},
+): Promise<TalkTalkEnqueueResult> {
+  const event = String(payload.event ?? '');
+  const userId = String(payload.user ?? '').trim();
+  const inputType = payload.textContent?.inputType;
+
+  // 일반 텍스트 send 가 아니면 즉시 기존 핸들러로 처리 (open, echo, standby, sticker, vphone, product 등)
+  if (
+    !userId ||
+    event !== 'send' ||
+    payload.standby ||
+    inputType === 'product' ||
+    inputType === 'sticker' ||
+    inputType === 'vphone'
+  ) {
+    const outcome = await handleTalkTalkWebhook(payload, { onAlert: options.onAlert });
+    return { action: 'handled', outcome };
+  }
+
+  const text = payload.textContent?.text?.trim() ?? '';
+  if (!text) {
+    return { action: 'handled', outcome: { ok: true, event, mode: 'live', skipped: 'empty_text', sent: [] } };
+  }
+
+  const existing = (await loadTalkTalkSession(userId)) ?? {
+    channel: 'naver_talktalk' as const,
+    userId,
+    turnCount: 0,
+    pendingFollowUp: null,
+    rememberedMetrics: { askedSizes: [], bodyNotes: [] },
+  };
+
+  if (existing.botPausedUntilMs && Date.now() < existing.botPausedUntilMs) {
+    return { action: 'handled', outcome: { ok: true, event, mode: 'live', skipped: 'bot_paused', sent: [] } };
+  }
+
+  const now = options.nowMs ?? Date.now();
+  const prevBuf = existing.pendingTalkTalkBuffer;
+  const isFreshBuf = Boolean(prevBuf && now - prevBuf.firstAtMs < 90_000 && prevBuf.messages.length < 10);
+  const messages = isFreshBuf ? [...prevBuf!.messages, text] : [text];
+  const firstAtMs = isFreshBuf ? prevBuf!.firstAtMs : now;
+  const combined = messages.join('\n');
+
+  const plan = computeDebouncePlan(combined, {
+    channel: 'naver_talktalk',
+    awaitingConfirmation: Boolean(existing.pendingTypoConfirmation),
+  });
+
+  if (plan.delayMs === 0) {
+    if (existing.pendingTalkTalkBuffer) {
+      existing.pendingTalkTalkBuffer = null;
+      await saveTalkTalkSession(existing);
+    }
+    return { action: 'immediate', text: combined };
+  }
+
+  const token = randomUUID();
+  const maxDeadline = firstAtMs + plan.maxTotalWaitMs;
+  const flushAfterMs = Math.min(maxDeadline, now + plan.delayMs);
+  const actualWaitMs = Math.max(0, flushAfterMs - now);
+
+  existing.pendingTalkTalkBuffer = {
+    token,
+    firstAtMs,
+    lastAtMs: now,
+    flushAfterMs,
+    messages,
+  };
+  await saveTalkTalkSession(existing);
+
+  return {
+    action: 'enqueued',
+    userId,
+    token,
+    delayMs: actualWaitMs,
+    flushAfterMs,
+    messageCount: messages.length,
+  };
+}
+
+export type TalkTalkFlushResult =
+  | { status: 'superseded' | 'paused' | 'empty' }
+  | { status: 'wait'; waitMs: number }
+  | { status: 'flushed'; mergedText: string; sent: string[] };
+
+/**
+ * Netlify Background Function이 깨어났을 때 호출하는 플러시 처리기.
+ * - 그 사이 새 메시지가 와서 token이 바뀌었으면 `superseded` 반환 (중복 발송 원천 차단).
+ * - 아직 대기 시간이 남았으면 남은 `waitMs` 반환.
+ * - 대기 만료 시 버퍼를 비우고 누적 메시지를 하나로 합쳐 Send API로 1회 발송.
+ */
+export async function flushTalkTalkBuffer(
+  userId: string,
+  token: string,
+  options: {
+    nowMs?: number;
+    sendToken?: string;
+    loadProductContext?: LiveContextLoader;
+    sendReply?: (userId: string, text: string) => Promise<void>;
+    onAlert?: (text: string) => Promise<void> | void;
+    bubbleGapMs?: number;
+    usdKrwRate?: number;
+    products?: StoreProduct[];
+    gemini?: GeminiHybridOptions;
+  } = {},
+): Promise<TalkTalkFlushResult> {
+  const existing = await loadTalkTalkSession(userId);
+  if (!existing) return { status: 'empty' };
+
+  const now = options.nowMs ?? Date.now();
+  if (existing.botPausedUntilMs && now < existing.botPausedUntilMs) {
+    if (existing.pendingTalkTalkBuffer) {
+      existing.pendingTalkTalkBuffer = null;
+      await saveTalkTalkSession(existing);
+    }
+    return { status: 'paused' };
+  }
+
+  const buffer = existing.pendingTalkTalkBuffer;
+  if (!buffer || buffer.messages.length === 0) {
+    return { status: 'empty' };
+  }
+
+  if (buffer.token !== token) {
+    return { status: 'superseded' };
+  }
+
+  const remainingMs = buffer.flushAfterMs - now;
+  if (remainingMs > 250) {
+    return { status: 'wait', waitMs: remainingMs };
+  }
+
+  const mergedText = buffer.messages.join('\n').trim();
+  existing.pendingTalkTalkBuffer = null;
+  await saveTalkTalkSession(existing);
+
+  if (!mergedText) return { status: 'empty' };
+
+  const outcome = await handleTalkTalkWebhook(
+    {
+      event: 'send',
+      user: userId,
+      textContent: { text: mergedText },
+    },
+    {
+      ...options,
+      // 비동기 백그라운드 발송이므로 네이버 5초 웹훅 제한 없이 Gemini 응답을 여유 있게 기다린다
+      gemini: {
+        timeoutMs: 6000,
+        ...options.gemini,
+      },
+    },
+  );
+
+  return {
+    status: 'flushed',
+    mergedText,
+    sent: outcome.sent,
   };
 }

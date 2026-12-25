@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Chat, ChevronRight } from '@/components/ui/icons';
 import type { SupportActionLink } from '@/lib/cs-agent/agent-core';
+import { computeDebouncePlan } from '@/lib/cs-agent/utterance-debounce';
 import type { WebChatResponse, WebChatSessionSnapshot } from '@/lib/cs-agent/web-chat';
 import { cn } from '@/lib/utils/cn';
 
@@ -146,6 +147,7 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
   const [session, setSession] = useState<WebChatSessionSnapshot | undefined>(undefined);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(false);
+  const [waitingMore, setWaitingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const headingId = useId();
@@ -155,16 +157,30 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
   const dialogRef = useRef<HTMLDialogElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const timersRef = useRef<number[]>([]);
+  const debounceTimerRef = useRef<number | null>(null);
+  const pendingBufferRef = useRef<string[]>([]);
+  const bufferFirstAtRef = useRef<number | null>(null);
 
   const productSlug = product?.slug;
   const productColorKo = product?.colorKo;
+
+  const clearDebounce = useCallback(() => {
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    pendingBufferRef.current = [];
+    bufferFirstAtRef.current = null;
+    setWaitingMore(false);
+  }, []);
 
   const clearPendingTimers = useCallback(() => {
     for (const t of timersRef.current) {
       window.clearTimeout(t);
     }
     timersRef.current = [];
-  }, []);
+    clearDebounce();
+  }, [clearDebounce]);
 
   // PDP에서 상품이 바뀌면 대화를 새 상품 기준으로 초기화하고,
   // 같은 상품에서 색상만 바뀐 경우 아직 대화가 시작되기 전이면 안내 문구만 최신 색상으로 맞춘다.
@@ -244,26 +260,17 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
     el.scrollTop = el.scrollHeight;
   }, [messages, loading]);
 
-  const sendMessage = useCallback(
-    async (rawText: string) => {
-      const trimmed = rawText.trim();
-      if (!trimmed || loading) return;
+  const dispatchToServer = useCallback(
+    async (combinedText: string) => {
+      const trimmed = combinedText.trim();
+      if (!trimmed) return;
 
-      clearPendingTimers();
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
       setError(null);
-      setDraft('');
       setLoading(true);
-
-      const userEntry: ChatEntry = {
-        id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        role: 'user',
-        text: trimmed,
-      };
-      setMessages((prev) => [...prev, userEntry]);
 
       try {
         const res = await fetch('/api/cs-chat', {
@@ -336,12 +343,91 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
         setLoading(false);
       }
     },
-    [clearPendingTimers, loading, productColorKo, productSlug, session],
+    [productColorKo, productSlug, session],
   );
+
+  const flushBufferedMessages = useCallback(() => {
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    const merged = pendingBufferRef.current.join('\n').trim();
+    pendingBufferRef.current = [];
+    bufferFirstAtRef.current = null;
+    setWaitingMore(false);
+    if (merged) {
+      void dispatchToServer(merged);
+    }
+  }, [dispatchToServer]);
+
+  const scheduleBufferFlush = useCallback(
+    (delayMs: number, maxTotalWaitMs: number) => {
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+      }
+      const now = Date.now();
+      const firstAt = bufferFirstAtRef.current ?? now;
+      bufferFirstAtRef.current = firstAt;
+      const remainingCap = Math.max(0, firstAt + maxTotalWaitMs - now);
+      const effectiveDelay = Math.min(delayMs, remainingCap);
+
+      if (effectiveDelay <= 0) {
+        flushBufferedMessages();
+        return;
+      }
+
+      setWaitingMore(true);
+      debounceTimerRef.current = window.setTimeout(() => {
+        flushBufferedMessages();
+      }, effectiveDelay);
+    },
+    [flushBufferedMessages],
+  );
+
+  const sendMessage = useCallback(
+    (rawText: string, options: { isQuickPrompt?: boolean } = {}) => {
+      const trimmed = rawText.trim();
+      if (!trimmed || loading) return;
+
+      setError(null);
+      setDraft('');
+
+      const userEntry: ChatEntry = {
+        id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        role: 'user',
+        text: trimmed,
+      };
+      setMessages((prev) => [...prev, userEntry]);
+
+      pendingBufferRef.current = [...pendingBufferRef.current, trimmed];
+      const combined = pendingBufferRef.current.join('\n');
+      const plan = computeDebouncePlan(combined, {
+        channel: 'web_widget',
+        awaitingConfirmation: Boolean(session?.pendingTypoConfirmation),
+        isQuickPrompt: options.isQuickPrompt,
+      });
+
+      if (plan.delayMs === 0) {
+        flushBufferedMessages();
+        return;
+      }
+
+      scheduleBufferFlush(plan.delayMs, plan.maxTotalWaitMs);
+    },
+    [flushBufferedMessages, loading, scheduleBufferFlush, session?.pendingTypoConfirmation],
+  );
+
+  function handleDraftChange(nextValue: string) {
+    setDraft(nextValue);
+    // 대기 버퍼가 쌓여 있는 동안 고객이 다음 문장을 입력 중이면 타이머를 부드럽게 연장(최대 60초 한도 내)
+    if (pendingBufferRef.current.length > 0 && nextValue.trim().length > 0) {
+      scheduleBufferFlush(12_000, 60_000);
+    }
+  }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    void sendMessage(draft);
+    sendMessage(draft);
   }
 
   function handleReset() {
@@ -489,7 +575,7 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
                 <button
                   key={qp.label}
                   type="button"
-                  onClick={() => void sendMessage(qp.message)}
+                  onClick={() => sendMessage(qp.message, { isQuickPrompt: true })}
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-ghost border border-outline bg-paper px-3.5 py-2 text-left text-meta font-semibold text-ink transition-colors hover:border-ink"
                 >
                   <span>{qp.label}</span>
@@ -503,6 +589,18 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
 
       {/* 입력 폼 */}
       <form onSubmit={handleSubmit} className="border-t border-outline px-5 py-4">
+        {waitingMore && !loading && (
+          <div className="mb-2 flex items-center justify-between gap-2 text-meta text-muted-text">
+            <span>이어서 말씀하실 내용을 기다리고 있습니다.</span>
+            <button
+              type="button"
+              onClick={flushBufferedMessages}
+              className="flex min-h-11 shrink-0 items-center px-1 font-semibold text-ink underline underline-offset-4 hover:opacity-70"
+            >
+              바로 답변 받기
+            </button>
+          </div>
+        )}
         <label htmlFor={inputId} className="sr-only">
           상담 문의 입력
         </label>
@@ -512,7 +610,7 @@ export function CsChatWidget({ mode, product, className, triggerClassName }: CsC
             id={inputId}
             type="text"
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => handleDraftChange(e.target.value)}
             maxLength={500}
             disabled={loading}
             placeholder={

@@ -19,6 +19,7 @@ import {
   guessProductFromTypos,
   normalizeObviousIntentTypos,
 } from './typo-matcher';
+import { detectOpeningOrContinuingOnly } from './utterance-debounce';
 
 export type OrderCacheRecord = {
   productOrderId: string;
@@ -95,6 +96,8 @@ export type AgentReplyResult = {
   supportAction?: SupportActionLink;
   /** 오타 추정 내용을 고객에게 먼저 확인받는 턴인가 */
   awaitingTypoConfirmation?: boolean;
+  /** 인사·말을 여는 짧은 문장만 들어와 고객의 이어질 말씀을 기다리는 턴인가 */
+  awaitingContinuation?: boolean;
   /** 직전 오타 추정 확인("네")으로 이어받은 원 질문(LLM 컨텍스트용) */
   confirmedOriginalMessage?: string;
   containedPccc: boolean;
@@ -621,6 +624,25 @@ export class CsAgentCore {
         hasCurrentBodyMetrics ||
         askedSizes.length > 0 ||
         hasSizingKeywords);
+
+    // 인사만 보내거나 "~때문에요"처럼 말을 여는 짧은 문장(상품·치수·구체 질문 없음)은
+    // 장황한 안내 대신 짧고 자연스럽게 이어서 말씀해 달라고 받아 준다 (특히 카카오톡 5초 동기 응답)
+    const openingKind =
+      !product && !confirmedOriginalMessage && !hasCurrentBodyMetrics && askedSizes.length === 0
+        ? detectOpeningOrContinuingOnly(normalizedText)
+        : null;
+    if (openingKind) {
+      const shortAck =
+        openingKind === 'greeting'
+          ? isFirstTurn
+            ? `${opening}편하게 말씀해 주세요.`
+            : `${empathyLead}네, 편하게 말씀해 주세요.`
+          : isFirstTurn
+            ? `${opening}어떤 내용이신지 이어서 말씀해 주세요.`
+            : `${empathyLead}네, 어떤 내용이신지 이어서 말씀해 주세요.`;
+      const finalized = this.finalize(session, input.channel, shortAck, 'reply', effectiveInbound);
+      return { ...finalized, awaitingContinuation: true };
+    }
 
     const parts: string[] = [];
     let sizingDecision: SizingDecision | undefined;
