@@ -5,7 +5,8 @@ import { allProducts, findProduct, type CatalogProduct, type StoreProduct } from
 import { hasSupabaseEnv, publicEnv } from '@/lib/env';
 import { fetchAll } from '@/lib/supabase/fetch-all';
 import { buildLivePriceIndex, dropStalePrices, withLivePrice, type LivePriceIndex, type LivePriceRow } from './live-price';
-import { visibleIndexes, withStock } from './stock-visibility';
+import { soldOutLast } from './product-section-view';
+import { visibleIndexes, withStock, type SoldOutMark } from './stock-visibility';
 import { stockIndex } from './stock-visibility.server';
 
 /**
@@ -50,10 +51,10 @@ export async function livePrices(): Promise<LivePriceIndex | null> {
   }
 }
 
-/** 목록 화면용. 재고로 먼저 거른다 — 카드 금액은 남은 첫 색상의 값이다 */
-export async function storeProducts(pool: CatalogProduct[] = allProducts()): Promise<CatalogProduct[]> {
+/** 목록 화면용. 재고로 먼저 거른다 — 카드 금액은 남은 첫 색상의 값이다. 전부 품절인 상품은 맨 뒤에 둔다 */
+export async function storeProducts(pool: CatalogProduct[] = allProducts()): Promise<(CatalogProduct & SoldOutMark)[]> {
   const [stock, prices] = await Promise.all([stockIndex(), livePrices()]);
-  return withStock(pool, stock).map((p) => withLivePrice(p, prices));
+  return soldOutLast(withStock(pool, stock).map((p) => withLivePrice(p, prices)));
 }
 
 /** 재고로 거르지 않은 전체 — 상담 봇은 품절 상품도 답해야 한다. 금액만 살 수 있는 색상의 것이다 */

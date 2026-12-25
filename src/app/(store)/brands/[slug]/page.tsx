@@ -9,6 +9,7 @@ import { ButtonLink } from '@/components/ui/button';
 import { brandLogo } from '@/lib/brand-logos';
 import { brandMetadata } from '@/lib/seo';
 import { BRAND_COLUMNS, GENDER_LABEL, parseGender } from '@/lib/nav';
+import { soldOutLast } from '@/lib/product-section-view';
 import { storeProducts } from '@/lib/store-catalog.server';
 import { byBrand, categoryTabs, filterGender, genderTabs, mixedByGender, toCardProps } from '@/lib/catalog';
 import type { SortKey } from '@/components/store/product-filter-bar';
@@ -64,13 +65,13 @@ export default async function BrandPage({ params, searchParams }: PageProps<'/br
   const gender = parseGender(sp.gender);
 
   const logo = brandLogo(slug);
-  // 공식몰에서 단종·품절인 색상과 상품은 뺀다 — 재입고가 수집되면 다시 나온다 (2026-12-16)
+  // 품절 색상은 빼고, 전부 품절인 상품은 SOLD OUT 으로 맨 뒤에 둔다 (`stock-visibility.ts`)
   const allInBrand = await storeProducts(byBrand(slug));
   // `전체` 에서는 성별을 번갈아 놓는다 — 카탈로그 순서는 성별 덩어리다 (2026-12-15)
   const brandProducts = gender ? filterGender(allInBrand, gender) : mixedByGender(allInBrand);
   const inBrand = brandProducts.map(toCardProps);
   const filtered = category ? inBrand.filter((p) => p.category === category) : inBrand;
-  const visible = sortProducts(filtered, sort);
+  const visible = soldOutLast(sortProducts(filtered, sort));
 
   return (
     <>

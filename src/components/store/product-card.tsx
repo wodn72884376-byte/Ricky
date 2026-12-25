@@ -24,7 +24,7 @@ export type ProductCardAvailability =
   | 'available'
   /** 공급처 재고가 신선도 임계를 넘겼다. 상품은 여전히 존재한다 (§14) */
   | 'checking'
-  /** 공급처 out_of_stock */
+  /** 살 수 있는 옵션이 하나도 없다. 사진 위에 SOLD OUT 을 얹는다 */
   | 'sold_out';
 
 /** 카드에 다는 컬러칩. `hex`가 null이면 색을 지어내지 않고 칩을 그리지 않는다 */
@@ -61,11 +61,6 @@ export type ProductCardProps = {
   className?: string;
 };
 
-const STATUS_CAPTION: Record<Exclude<ProductCardAvailability, 'available'>, string> = {
-  checking: '재고를 확인하고 있습니다',
-  sold_out: '현재 품절로 재입고를 기다리고 있습니다',
-};
-
 const SIZES = '(max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1536px) 25vw, 20vw';
 const LEAD_SIZES = '(max-width: 768px) 100vw, (max-width: 1024px) 66vw, 50vw';
 
@@ -97,7 +92,7 @@ export function ProductCard({
       {/*
         4:5 세로. 비율을 고정해야 열 수가 바뀌어도 그리드 리듬이 유지된다 (§5).
         큰 칸(lead)은 옆 두 줄의 높이를 채운다.
-        품절이어도 이미지를 흐리거나 회색조로 만들지 않는다 — 상품은 여전히 존재한다 (§14).
+        전부 품절이면 딤을 깔고 SOLD OUT 을 얹는다 (운영자 결정 2026-12-25, preferences #41).
       */}
       <div
         className={cn(
@@ -108,6 +103,12 @@ export function ProductCard({
         <Cut src={cut.src} alt={cut.alt} lead={lead} priority={priority} />
         {cut.hoverUrl && (
           <HoverCut key={cut.hoverUrl} src={cut.hoverUrl} sizes={lead ? LEAD_SIZES : SIZES} />
+        )}
+        {/* 딤 60% 는 하한이다 — 흰 사진 위에서도 흰 글자가 4.5:1 을 넘어야 한다 (`check-contrast.mjs`) */}
+        {dimmed && (
+          <p className="absolute inset-0 flex items-center justify-center bg-ink/60 text-editorial font-medium text-paper">
+            SOLD OUT
+          </p>
         )}
       </div>
 
@@ -141,8 +142,8 @@ export function ProductCard({
 
         {colors && colors.length > 0 && <ColorChips colors={colors} />}
 
-        {availability !== 'available' && (
-          <p className="text-meta text-muted-text">{STATUS_CAPTION[availability]}</p>
+        {availability === 'checking' && (
+          <p className="text-meta text-muted-text">재고를 확인하고 있습니다</p>
         )}
       </div>
     </article>

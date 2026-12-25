@@ -15,9 +15,23 @@ type Sortable = {
   priceKrw: number;
   compareAtKrw?: number;
   arrivedAt?: string;
+  availability?: string;
 };
 
+/**
+ * 살 수 있는 상품을 앞에, 품절을 뒤에. 각각의 안에서는 넘겨받은 순서를 지킨다 (2026-12-25).
+ * 정렬을 바꿔도 품절이 첫 줄을 차지하지 않게, 정렬한 **뒤에** 부른다.
+ */
+export function soldOutLast<T extends { availability?: string; soldOut?: boolean }>(items: readonly T[]): T[] {
+  const out = (p: T) => p.soldOut === true || p.availability === 'sold_out';
+  return [...items.filter((p) => !out(p)), ...items.filter(out)];
+}
+
 export function sectionView<T extends Sortable>(products: readonly T[], tab: string | null, sort: SortKey): T[] {
+  return soldOutLast(sorted(products, tab, sort));
+}
+
+function sorted<T extends Sortable>(products: readonly T[], tab: string | null, sort: SortKey): T[] {
   const filtered = tab ? products.filter((p) => p.category === tab) : [...products];
   const rate = (p: T) => (p.compareAtKrw ? 1 - p.priceKrw / p.compareAtKrw : 0);
 

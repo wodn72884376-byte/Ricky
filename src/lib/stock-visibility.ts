@@ -12,7 +12,9 @@
  *     상세는 '재고를 확인하고 있습니다' 로 그리고 팔지 않는다 (규칙 6).
  *   - 확인된 기록이 있다 → 지금 살 수 있는 색상만 남긴다. 단종·품절·연결 안 된 색상은 빠진다.
  *     상세의 판정(`product-main.tsx`: 기록이 있으면 없는 칸은 품절)과 같은 기준이다.
- *   - 남는 색상이 없다 → 상품을 목록에서 뺀다.
+ *   - 판매 중(active)인데 살 수 있는 색상이 하나도 없다 → **SOLD OUT 으로 남긴다** (운영자 결정 2026-12-25).
+ *     단종돼 재고 연결이 꺼진 상품도 여기 든다 — 상세가 이미 품절로 막는 상품이다. 색상은 전부 보여 준다.
+ *   - 게시 전 상품은 남는 색상이 없으면 목록에서 뺀다.
  *
  * 재고 정보를 못 읽으면(`null`) 아무것도 거르지 않는다 — 장애 한 번에 스토어가 비면 안 된다.
  * 거르지 않아도 팔리지는 않는다: 구매 판정은 따로 store_variants 가 한다.
@@ -29,6 +31,8 @@ export type StockStatusRow = {
 export type ProductStock = {
   /** 보관·일시중지 — 화면에서 뺀다 */
   hidden: boolean;
+  /** 판매 중으로 게시한 상품 */
+  active: boolean;
   /** 한 번이라도 확인한 색상이 있다 */
   checked: boolean;
   /** 지금 살 수 있는 색상 */
@@ -42,7 +46,7 @@ const HIDDEN_STATUSES = new Set(['archived', 'paused']);
 export function buildStockIndex(rows: readonly StockStatusRow[]): StockIndex {
   const index: StockIndex = new Map();
   for (const r of rows) {
-    const e = index.get(r.slug) ?? { hidden: HIDDEN_STATUSES.has(r.product_status), checked: false, sellable: new Set<string>() };
+    const e = index.get(r.slug) ?? { hidden: HIDDEN_STATUSES.has(r.product_status), active: r.product_status === 'active', checked: false, sellable: new Set<string>() };
     if (r.color !== null) {
       if (r.checked) e.checked = true;
       if (r.sellable) e.sellable.add(r.color);
@@ -78,10 +82,20 @@ export function visibleIndexes(slug: string, variants: readonly { color: string 
   return variants.flatMap((v, i) => (kept.has(v.color) ? [i] : []));
 }
 
-/** 목록용 — 빠질 상품을 빼고, 남은 상품은 살 수 있는 색상만 남긴다. */
-export function withStock<P extends HasVariants>(products: readonly P[], index: StockIndex | null): P[] {
+/** 판매 중인데 살 수 있는 옵션이 하나도 없다. 재고를 못 읽었으면 모르는 것이지 품절이 아니다 */
+export function isSoldOut(slug: string, index: StockIndex | null): boolean {
+  const s = index?.get(slug);
+  return s !== undefined && s.active && s.sellable.size === 0;
+}
+
+/** 목록 카드가 SOLD OUT 으로 그릴 상품의 표시 */
+export type SoldOutMark = { soldOut?: boolean };
+
+/** 목록용 — 빠질 상품을 빼고, 남은 상품은 살 수 있는 색상만 남긴다. 전부 품절이면 표시만 단다. */
+export function withStock<P extends HasVariants>(products: readonly P[], index: StockIndex | null): (P & SoldOutMark)[] {
   if (!index) return [...products];
-  return products.flatMap((p) => {
+  return products.flatMap((p): (P & SoldOutMark)[] => {
+    if (isSoldOut(p.slug, index)) return [{ ...p, soldOut: true }];
     const variants = visibleVariants(p.slug, p.variants, index);
     if (!variants) return [];
     return variants.length === p.variants.length ? [p] : [{ ...p, variants }];

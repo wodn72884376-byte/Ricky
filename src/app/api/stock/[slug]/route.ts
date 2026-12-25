@@ -27,19 +27,21 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }
   const { slug } = await ctx.params;
   const db = await createClient();
 
-  const { data, error } = await db
-    .from('store_variants')
-    .select('color, size, purchasable, supplier_checked_at, products!inner(slug)')
-    .eq('products.slug', slug);
-
   /*
    * 보여 줄 색상 (운영자 요청 2026-12-16). 공식몰에서 단종·품절인 색상은 고르는 칸에서 뺀다.
    * 목록 화면과 같은 규칙이다 (`stock-visibility.ts`). 못 읽으면 null — 화면은 전부 보여 준다.
    */
-  const { data: status } = await db
-    .from('store_stock_status' as never)
-    .select('slug, product_status, color, sellable, checked')
-    .eq('slug', slug);
+  // 함께 읽는다 — 이 응답이 오기 전까지 고객은 사이즈를 고를 수 없다
+  const [{ data, error }, { data: status }] = await Promise.all([
+    db
+      .from('store_variants')
+      .select('color, size, purchasable, supplier_checked_at, products!inner(slug)')
+      .eq('products.slug', slug),
+    db
+      .from('store_stock_status' as never)
+      .select('slug, product_status, color, sellable, checked')
+      .eq('slug', slug),
+  ]);
   const product = findProduct(slug);
   const kept = status && product
     ? visibleVariants(slug, product.variants, buildStockIndex(status as unknown as StockStatusRow[]))

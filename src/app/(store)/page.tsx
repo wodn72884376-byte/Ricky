@@ -100,11 +100,11 @@ const SECTION = 'pt-20 lg:pt-28';
 export const revalidate = 300;
 
 export default async function Home() {
-  // 공식몰에서 단종·품절인 색상과 상품은 뺀다 — 재입고가 수집되면 다시 나온다 (2026-12-16)
+  // 품절 색상은 빼고, 전부 품절인 상품은 SOLD OUT 으로 맨 뒤에 둔다 (`stock-visibility.ts`)
   const stocked = await storeProducts();
   const tabs = categoryTabs(stocked);
   const brands = brandIndex(stocked);
-  const hero = heroPair(stocked);
+  const hero = heroPair(stocked.filter((p) => !p.soldOut));
   /*
     브랜드를 번갈아 놓고(카탈로그 순서 그대로면 첫 화면이 아크테릭스뿐이다), 탭마다 추천순
     앞부분만 클라이언트로 넘긴다 (2026-12-19). 다른 정렬은 `homeSectionView` 로 받아 온다.

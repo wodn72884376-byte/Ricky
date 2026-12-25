@@ -16,7 +16,7 @@ export const metadata = { title: '검색' };
 export default async function SearchPage({ searchParams }: PageProps<'/search'>) {
   const sp = await searchParams;
   const q = typeof sp.q === 'string' ? sp.q : '';
-  // 공식몰에서 단종·품절인 색상과 상품은 뺀다 (2026-12-16)
+  // 품절 색상은 빼고, 전부 품절인 상품은 SOLD OUT 으로 맨 뒤에 둔다 (`stock-visibility.ts`)
   const results = q ? (await storeProducts(searchProducts(q))).map(toCardProps) : [];
 
   return (

@@ -74,7 +74,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
       : undefined,
   }));
   const related = (await storeProducts(byBrand(product.brandSlug)))
-    .filter((p) => p.slug !== product.slug)
+    .filter((p) => p.slug !== product.slug && !p.soldOut)
     .slice(0, 6)
     .map(toCardProps);
 

@@ -7,6 +7,7 @@ import { PagedProductGrid } from '@/components/store/paged-product-grid';
 import type { SortKey } from '@/components/store/product-filter-bar';
 import { ButtonLink } from '@/components/ui/button';
 import { EmptyResult, EmptyState } from '@/components/ui/states';
+import { soldOutLast } from '@/lib/product-section-view';
 import { storeProducts } from '@/lib/store-catalog.server';
 import { categoryTabs, filterGender, toCardProps } from '@/lib/catalog';
 import { BRAND_COLUMNS, GENDER_LABEL, parseGender } from '@/lib/nav';
@@ -52,11 +53,11 @@ export default async function ShopPage({ searchParams }: PageProps<'/shop'>) {
   const category = typeof sp.category === 'string' ? sp.category : null;
   const sort = (typeof sp.sort === 'string' ? sp.sort : 'recommended') as SortKey;
 
-  // 공식몰에서 단종·품절인 색상과 상품은 뺀다 — 재입고가 수집되면 다시 나온다 (2026-12-16)
+  // 품절 색상은 빼고, 전부 품절인 상품은 SOLD OUT 으로 맨 뒤에 둔다 (`stock-visibility.ts`)
   const scoped = filterGender(await storeProducts(), gender);
   const cards = scoped.map(toCardProps);
   const filtered = category ? cards.filter((p) => p.category === category) : cards;
-  const visible = sortProducts(filtered, sort);
+  const visible = soldOutLast(sortProducts(filtered, sort));
 
   // 이 성별에 상품이 있는 브랜드만 줄에 세운다
   const brandsWithStock = BRAND_COLUMNS.filter((b) => scoped.some((p) => p.brandSlug === b.slug));

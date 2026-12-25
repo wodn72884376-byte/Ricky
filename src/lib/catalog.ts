@@ -15,6 +15,7 @@ import { isPurchasable, sizePriceOf, withLivePrice, type LivePriceIndex } from '
 import { quoteShipping } from './shipping';
 import type { CartLine } from './cart-store';
 import type { ProductCardProps } from '@/components/store/product-card';
+import type { SoldOutMark } from './stock-visibility';
 
 export type { CatalogProduct, CatalogVariant };
 
@@ -92,7 +93,7 @@ export function shippingKrwOf(p: CatalogProduct): number {
  * **상품명에 색상을 붙이지 않는다.** 카드 하나가 색상 하나를 뜻하지 않기 때문이다 —
  * 어떤 색이 있는지는 이름이 아니라 컬러칩이 말한다.
  */
-export function toCardProps(p: CatalogProduct): ProductCardProps & {
+export function toCardProps(p: CatalogProduct & SoldOutMark): ProductCardProps & {
   id: string; category: string; arrivedAt: string; brandSlug: string;
 } {
   /*
@@ -123,6 +124,7 @@ export function toCardProps(p: CatalogProduct): ProductCardProps & {
     // 한국 정발가를 비교가로 보여준다 — 우리가 만든 할인이 아니라 실제 가격 차이다
     compareAtKrw: p.krRetailKrw && p.krRetailKrw > p.priceKrw ? p.krRetailKrw : undefined,
     colors: colorChips(p),
+    availability: p.soldOut ? 'sold_out' : undefined,
     category: p.category,
     // 등록일을 아는 상품만 실제 날짜다. 모르는 상품은 첫 입고일로 둔다 — 신상품순에서 뒤로 간다
     arrivedAt: addedAtOf(p.slug) ?? '2026-08-27',

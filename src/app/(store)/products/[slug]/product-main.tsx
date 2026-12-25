@@ -169,9 +169,12 @@ export function ProductMain({
   const soldOut = (s: string) => sellable !== null && !sellable.has(s);
   /** 이 색상에 팔 수 있는 사이즈가 하나도 없다 */
   const allSoldOut = sellable !== null && sizes.every(soldOut);
-  /** 다 읽었는데 기록이 없다 — 게시 전이거나 아직 확인하지 못했다. 품절로 그리지 않되 고르지도 못하게 한다 */
-  const unknown = stock !== null && sellable === null;
-  /** 살 수 없는 것은 담지도 못한다 (운영자 지적 2026-12-25). 읽는 중에는 담을 수 있고, 장바구니가 다시 확인한다 */
+  /**
+   * 아직 모른다 — 재고를 읽는 중이거나, 읽었는데 기록이 없다. 품절로 그리지 않되 고르지도 못하게 한다.
+   * 읽는 중(운영에서 1~4초)에 열어 두면 없는 사이즈가 골라진다 (운영자 지적 2026-12-25).
+   */
+  const unknown = sellable === null;
+  /** 살 수 없는 것은 담지도, 결제하지도 못한다 (규칙 6) */
   const blocked = unknown || allSoldOut || (size !== null && soldOut(size));
 
   const buyUrl = variant.smartstoreUrl ?? product.smartstoreUrl;
@@ -208,9 +211,8 @@ export function ProductMain({
 
   /*
     카드 결제는 사이즈가 정해져야 한다 — 주문 하나가 옵션 하나다.
-    재고가 확인된 칸만 누를 수 있다. 모르면(`stock === null`) 결제를 열지 않는다 (규칙 6).
+    재고가 확인된 칸만 누를 수 있다(`blocked`). 모르면 결제를 열지 않는다 (규칙 6).
   */
-  const payBlocked = stock === null || blocked;
   function payNow() {
     if (needSize()) return;
     setError(null);
@@ -354,9 +356,11 @@ export function ProductMain({
                 aria-label={soldOut(s) ? `${s} 품절` : unknown ? `${s} 재고 확인 중` : s}
                 className={cn(
                   'flex h-12 items-center -ml-px -mt-px justify-center border px-1 text-product transition-colors',
-                  size === s && !blocked ? 'bg-ink text-paper' : 'text-ink hover:bg-plate',
-                  unknown && 'cursor-default text-[#767676] hover:bg-transparent',
-                  soldOut(s) && 'cursor-default text-[#767676] line-through hover:bg-transparent',
+                  // 글자색은 하나만 준다. 겹쳐 주면 text-ink 가 이겨 품절도 검게 보인다
+                  unknown || soldOut(s)
+                    ? 'cursor-default text-[#767676]'
+                    : size === s ? 'bg-ink text-paper' : 'text-ink hover:bg-plate',
+                  soldOut(s) && 'line-through',
                 )}
               >
                 {s}
@@ -383,7 +387,7 @@ export function ProductMain({
         <div ref={actsRef} className="mt-2 grid grid-cols-2 gap-2">
           {/* 화면당 하나뿐인 반전 블랙 CTA (DESIGN.md §4) */}
           {stripeEnabled && (
-            <Button variant="inverted" onClick={payNow} disabled={payBlocked}>
+            <Button variant="inverted" onClick={payNow} disabled={blocked}>
               결제하기
             </Button>
           )}

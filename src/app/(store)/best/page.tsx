@@ -27,7 +27,7 @@ export default async function BestPage({ searchParams }: PageProps<'/best'>) {
   const sort = (typeof sp.sort === 'string' ? sp.sort : 'recommended') as SortKey;
 
   // 공식몰에서 단종·품절인 색상과 상품은 뺀다 — 재입고가 수집되면 다시 나온다 (2026-12-16)
-  const products = bestSellers(COUNT, await storeProducts());
+  const products = bestSellers(COUNT, (await storeProducts()).filter((p) => !p.soldOut));
   const cards = products.map(toCardProps);
   const filtered = category ? cards.filter((p) => p.category === category) : cards;
   const visible = sortCards(filtered, sort);

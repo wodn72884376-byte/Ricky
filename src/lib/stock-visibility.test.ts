@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildStockIndex, visibleIndexes, visibleVariants, withStock, type StockStatusRow } from './stock-visibility';
+import { soldOutLast } from './product-section-view';
+import { buildStockIndex, isSoldOut, visibleIndexes, visibleVariants, withStock, type StockStatusRow } from './stock-visibility';
 
 const row = (slug: string, color: string | null, sellable: boolean, checked = true, product_status = 'draft'): StockStatusRow =>
   ({ slug, color, sellable, checked, product_status });
@@ -19,7 +20,30 @@ describe('withStock', () => {
     expect(withStock([product('tank', 'Black', 'Red')], after)[0]!.variants).toHaveLength(2);
   });
 
-  it('살 수 있는 색상이 하나도 없으면 상품을 뺀다', () => {
+  it('판매 중인데 살 수 있는 색상이 하나도 없으면 전 색상을 남기고 품절 표시를 단다', () => {
+    const index = buildStockIndex([row('tank', 'Black', false, true, 'active'), row('tank', 'Red', false, true, 'active')]);
+    const [p] = withStock([product('tank', 'Black', 'Red')], index);
+    expect(p).toMatchObject({ soldOut: true, variants: [{ color: 'Black' }, { color: 'Red' }] });
+  });
+
+  it('판매 중인데 단종돼 재고 연결이 꺼진 상품도 품절이다', () => {
+    expect(isSoldOut('parka', buildStockIndex([row('parka', 'Black', false, false, 'active')]))).toBe(true);
+  });
+
+  it('한 색상이라도 살 수 있거나 재고를 못 읽었으면 품절이 아니다', () => {
+    const index = buildStockIndex([row('tank', 'Black', false, true, 'active'), row('tank', 'Red', true, true, 'active')]);
+    expect(isSoldOut('tank', index)).toBe(false);
+    expect(withStock([product('tank', 'Black', 'Red')], index)[0]).not.toHaveProperty('soldOut');
+    expect(isSoldOut('tank', null)).toBe(false);
+    expect(isSoldOut('absent', index)).toBe(false);
+  });
+
+  it('품절은 맨 뒤로, 나머지 순서는 그대로', () => {
+    const items = [{ id: 1, soldOut: true }, { id: 2 }, { id: 3, availability: 'sold_out' }, { id: 4 }];
+    expect(soldOutLast(items).map((x) => x.id)).toEqual([2, 4, 1, 3]);
+  });
+
+  it('게시 전 상품은 살 수 있는 색상이 하나도 없으면 뺀다', () => {
     const index = buildStockIndex([row('tank', 'Black', false), row('tank', 'Red', false)]);
     expect(withStock([product('tank', 'Black', 'Red')], index)).toEqual([]);
   });
