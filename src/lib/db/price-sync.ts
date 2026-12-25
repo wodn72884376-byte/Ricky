@@ -128,18 +128,20 @@ export type CompetitorPriceRow = {
 };
 
 /**
- * 판매가 상한이 될 경쟁사 최저 합계(판매가 + 배송비)의 줄. 없으면 null.
- * 사람이 같은 상품이라고 확인했고(confirmed), 30일 안에 봤고, 관부가세 포함가가 아닌 것만 —
- * 포함가는 우리(관부가세 별도)와 그대로 비교할 수 없다.
+ * 판매가에 쓰는 경쟁가 줄 — 사람이 같은 상품이라고 확인했고(confirmed), 30일 안에 봤고, 관부가세 포함가가
+ * 아닌 것만. 포함가는 우리(관부가세 별도)와 그대로 비교할 수 없다.
  */
-export function competitorLowest<T extends CompetitorPriceRow>(rows: readonly T[], now = new Date()): T | null {
+export function usableCompetitors<T extends CompetitorPriceRow>(rows: readonly T[], now = new Date()): T[] {
   const since = now.getTime() - COMPETITOR_MAX_AGE_DAYS * 86_400_000;
-  let best: T | null = null;
-  for (const r of rows) {
-    if (!r.confirmed || r.tax_included === true || Date.parse(r.checked_at) < since) continue;
-    if (!best || r.price_krw + r.shipping_krw < best.price_krw + best.shipping_krw) best = r;
-  }
-  return best;
+  return rows.filter((r) => r.confirmed && r.tax_included !== true && !(Date.parse(r.checked_at) < since));
+}
+
+/** 판매가 상한이 될 경쟁사 최저 합계(판매가 + 배송비)의 줄. 없으면 null */
+export function competitorLowest<T extends CompetitorPriceRow>(rows: readonly T[], now = new Date()): T | null {
+  return usableCompetitors(rows, now).reduce<T | null>(
+    (best, r) => (!best || r.price_krw + r.shipping_krw < best.price_krw + best.shipping_krw ? r : best),
+    null,
+  );
 }
 
 /** 위 줄의 합계 (원) */

@@ -218,13 +218,24 @@ describe('시세 기준 — 아크테릭스 (2026-12-15)', () => {
     expect(p.basis).toBe('retail');
   });
 
-  it('맞추다가 5% 아래로 가면 5% 에서 멈춘다 — CA$380 상의, 경쟁 합계 400,000', () => {
-    // (364,800 + 9,500) ÷ 0.8837 = 423,560 → 423,600 (경쟁가 −1% 396,000 은 5% 아래)
+  it('경쟁가를 따르다가 10% 아래로 가면 10% 에서 멈춘다 — CA$380 상의, 경쟁 합계 400,000 (2026-12-24)', () => {
+    // (364,800 + 9,500) ÷ 0.8337 = 448,962 → 449,000 (경쟁가 −1% 396,000 은 10% 아래)
     const p = computeStorePrice(38_000, 'top', 'arcteryx', { competitorTotalKrw: 400_000 });
-    expect(p).toEqual({ costKrw: 364_800, marginRate: 0.05, priceKrw: 374_600, shippingKrw: 49_000, basis: 'floor' });
+    expect(p).toEqual({ costKrw: 364_800, marginRate: 0.1, priceKrw: 400_000, shippingKrw: 49_000, basis: 'floor' });
     // 패딩(아톰 후디)은 합계가 같고 배송비만 79,000 이다 (2026-12-24)
     const atom = computeStorePrice(38_000, 'top', 'arcteryx', { competitorTotalKrw: 400_000, productSlug: 'arcteryx-atom-hoody-women' });
-    expect(atom).toMatchObject({ priceKrw: 344_600, shippingKrw: 79_000, basis: 'floor' });
+    expect(atom).toMatchObject({ priceKrw: 370_000, shippingKrw: 79_000, basis: 'floor' });
+  });
+
+  it('정발가보다 비싸지지는 않는다 — 정발가에 맞출 때만 5% 까지 (스쿼미시 후디, 2026-12-24)', () => {
+    // 10% 바닥은 310,800 이라 정발가 310,000 을 넘는다 → 정발가 −3% 300,700, 순마진 7%대
+    const p = computeStorePrice(26_000, 'top', 'arcteryx', { krRetailKrw: 310_000, competitorTotalKrw: 256_900 });
+    expect(p.priceKrw + p.shippingKrw).toBe(300_700);
+    expect(p.basis).toBe('retail');
+    expect(p.marginRate).toBeGreaterThan(0.05);
+    // 정발가가 훨씬 낮으면 5% 에서 멈춘다
+    const q = computeStorePrice(26_000, 'top', 'arcteryx', { krRetailKrw: 250_000, competitorTotalKrw: 200_000 });
+    expect(q).toMatchObject({ marginRate: 0.05, basis: 'floor' });
   });
 
   it('합계가 배송비 구간 틈(250,000~289,000)에 들면 낮은 배송비로 받는다', () => {

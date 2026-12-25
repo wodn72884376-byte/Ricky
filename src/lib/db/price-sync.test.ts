@@ -87,11 +87,11 @@ describe('planPriceSync — 공식몰가로 판매가를 다시 계산한다', (
 
 describe('planPriceSync — 배송비·시세 (2026-12-15)', () => {
   const arc = (over: Partial<PriceSyncRow> = {}) =>
-    row({ brandSlug: 'arcteryx', category: 'top', costCadCents: 38000, observedCadCents: 38000, priceKrw: 374600, productId: 'p1', productShippingKrw: 49000, ...over });
+    row({ brandSlug: 'arcteryx', category: 'top', costCadCents: 38000, observedCadCents: 38000, priceKrw: 400000, productId: 'p1', productShippingKrw: 49000, ...over });
 
-  it('시세를 넘겨받아 판매가를 맞춘다 — 경쟁 합계 400,000 이면 바닥 5%', () => {
+  it('시세를 넘겨받아 판매가를 맞춘다 — 경쟁 합계 400,000 이면 바닥 10%', () => {
     const r = planPriceSync([arc({ priceKrw: 488700, anchors: { krRetailKrw: 480_000, competitorTotalKrw: 400_000 } })]);
-    expect(r.changes[0]!.after.price_krw).toBe(374600);
+    expect(r.changes[0]!.after.price_krw).toBe(400000);
     expect(r.shipping).toEqual([]);
   });
 

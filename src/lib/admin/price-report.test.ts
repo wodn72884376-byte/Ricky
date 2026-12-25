@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeStorePrice } from '@/lib/pricing';
-import { filterReport, priceReportRow, sortByVsRetail, type ReportProductInput } from './price-report';
+import { filterReport, priceReportRow, sortByGap, sortByVsRetail, type ReportProductInput } from './price-report';
 
 const now = new Date('2026-12-16T00:00:00Z');
 
@@ -65,6 +65,29 @@ describe('priceReportRow', () => {
     expect(at([c({ url: '' })]).competitorLow).toMatchObject({ mall: '세레나마켓', url: null });
     expect(at([c({ url: 'javascript:alert(1)' })]).competitorLow!.url).toBeNull();
     expect(at([]).competitorLow).toBeNull();
+  });
+
+  it('가격 차이가 이상하게 큰 상품을 가린다', () => {
+    const at = (totals: number[], own: number, cost = 60000) =>
+      priceReportRow(
+        product({
+          variants: [{ id: 'v1', active: true, priceKrw: own, costCadCents: cost }],
+          shippingKrw: 0,
+          competitors: totals.map((t) => ({ price_krw: t, shipping_krw: 0, tax_included: false, confirmed: true, checked_at: '2026-12-15T00:00:00Z' })),
+        }),
+        now,
+      );
+    expect(at([500_000], 600_000).gap).toBe('low'); // +20% 부터
+    expect(at([501_000], 600_000).gap).toBeNull();
+    expect(at([1_000_000], 800_000).gap).toBe('high'); // −20% 부터
+    expect(at([1_000_000], 801_000).gap).toBeNull();
+    // 따라 내렸는데 그 한 곳만 유독 싸다 — 나머지가 두 곳은 있어야 판단한다
+    expect(at([600_000, 900_000, 950_000], 650_000).gap).toBe('outlier');
+    expect(at([600_000, 900_000], 650_000).gap).toBeNull();
+    expect(at([600_000, 700_000, 750_000], 650_000).gap).toBeNull();
+    expect(at([], 600_000).gap).toBeNull();
+    const rows = [at([501_000], 600_000), at([500_000], 700_000), at([1_000_000], 500_000)];
+    expect(sortByGap(filterReport(rows, { gap: true })).map((r) => r.gap)).toEqual(['high', 'low']);
   });
 
   it('세일 중이면 원가가 세일가여도 정가로 기준을 낸다 — 공식과 같다고 나온다', () => {

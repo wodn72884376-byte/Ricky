@@ -154,7 +154,8 @@ export function computeNetMargin(input: NetMarginInput): NetMargin {
  *      배송비 포함 순마진 15% 로 계산하되, 합계(판매가 + 배송비)가
  *        - 한국 정발가보다 3% 싸고 (관부가세는 고객이 따로 내므로 세금 없이 비교한다)
  *        - 경쟁사 최저 합계보다 1% 싸도록 낮춘다.
- *      낮추다가 순마진이 5% 아래로 가면 5% 에서 멈춘다 — 그 상품은 시세를 못 맞춘다.
+ *      경쟁사를 따라 내리는 것은 순마진 10% 까지다 (2026-12-24 운영자 결정, 5% 에서 올림 — 실제 운임까지 넣으면
+ *      1.5~4.2% 만 남았다). 정발가보다 비싸지면 살 이유가 없으므로 정발가 −3% 에 맞출 때만 5% 까지 내린다.
  *      정발가·경쟁가가 없으면(또는 경쟁가가 오래됐으면 — 호출부가 거른다) 15% 그대로다.
  *    예전엔 상품 마진 10~15% 에 배송비 79,000(실제 운임 약 9,500)을 따로 받아 순마진이 14~25% 였고,
  *    30~60만 원대 후디·자켓이 경쟁사·정발가보다 10~30% 비쌌다.
@@ -162,8 +163,8 @@ export function computeNetMargin(input: NetMarginInput): NetMargin {
  *
  * ## 시세 상한 — 모든 브랜드 (2026-12-16 운영자 결정)
  * 위 1)~3) 으로 낸 합계(판매가 + 배송비)가 정발가 −3% 나 경쟁사 최저 합계 −1% 보다 비싸면 그 값까지
- * 내린다. 순마진이 5% 아래로 가면 5% 에서 멈춘다. 시세를 따라 **올리지는 않는다.**
- * 시세가 없으면 1)~3) 의 가격 그대로다. 아크테릭스는 3) 의 규칙이고 나머지는 marketCap 이다(값은 같다).
+ * 내린다. 순마진이 5%(아크테릭스는 경쟁가를 따를 때 10%) 아래로 가면 거기서 멈춘다. 시세를 따라 **올리지는 않는다.**
+ * 시세가 없으면 1)~3) 의 가격 그대로다. 아크테릭스는 3) 의 규칙이고 나머지는 marketCap 이다.
  * 순마진은 전부 (판매가 + 배송비) 기준이다 — 받은 배송비 − 실제 운임 추정이 이익에 들어간다.
  * 그래서 상품 마진 브랜드(폴로 등)의 15% 는 합계로 다시 재면 약 19~20% 다.
  *
@@ -180,8 +181,10 @@ export function computeNetMargin(input: NetMarginInput): NetMargin {
 export type AnchoredRule = {
   /** 시세가 없을 때의 배송비 포함 순마진 */
   margin: number;
-  /** 시세에 맞추며 내려갈 수 있는 바닥 순마진 */
+  /** 경쟁가에 맞추며 내려갈 수 있는 바닥 순마진 */
   floor: number;
+  /** 정발가에 맞출 때의 바닥 순마진. 없으면 floor 와 같다 */
+  retailFloor?: number;
   /** 정발가보다 이만큼 싸게 (합계 기준) */
   underRetail: number;
   /** 경쟁사 최저 합계보다 이만큼 싸게 */
@@ -200,7 +203,7 @@ export const STORE_PRICING = {
   premiumTier: { 'canada-goose': { fromKrw: 1_800_000, margin: 0.05 } } as Record<string, { fromKrw: number; margin: number }>,
   /** 시세 기준 마진으로 파는 브랜드 — 시세가 없을 때도 배송비 포함 마진으로 계산한다 */
   anchored: {
-    arcteryx: { margin: 0.15, floor: 0.05, underRetail: 0.03, underCompetitor: 0.01 },
+    arcteryx: { margin: 0.15, floor: 0.1, retailFloor: 0.05, underRetail: 0.03, underCompetitor: 0.01 },
   } as Record<string, AnchoredRule>,
   /** 나머지 브랜드의 시세 상한 (2026-12-16 운영자 결정). margin 은 쓰지 않는다 — 기본 가격은 1)·2) 다 */
   marketCap: { floor: 0.05, underRetail: 0.03, underCompetitor: 0.01 } as Omit<AnchoredRule, 'margin'>,
@@ -320,8 +323,8 @@ function splitTotal(total: number, { brandSlug, category, productSlug, cfg }: Pr
 }
 
 /**
- * 시세 상한 — 합계가 정발가 −3% · 경쟁사 최저 합계 −1% 중 낮은 값보다 비싸면 그 값까지 내린다.
- * 내리다가 순마진이 하한 아래로 가면 하한에서 멈춘다(그 상품은 시세를 못 맞춘다).
+ * 시세 상한 — 합계가 정발가 −3% · 경쟁사 최저 합계 −1% 보다 비싸면 그 값까지 내린다.
+ * 시세마다 하한이 따로 있다. 하한 아래로는 그 시세를 따라가지 않고(그 상품은 시세를 못 맞춘다), 둘 중 낮은 합계를 쓴다.
  * 기본 가격이 이미 하한 근처(캐나다구스 5% 구간)면 하한 가격이 더 비쌀 수 있다 — 그때는 기본 가격 그대로다.
  */
 function capToMarket(
@@ -332,26 +335,31 @@ function capToMarket(
 ): StorePrice {
   const { costKrw, cfg } = ctx;
   const baseTotal = base.priceKrw + base.shippingKrw;
-  const caps: Array<['retail' | 'competitor', number]> = [];
-  if (anchors.krRetailKrw && anchors.krRetailKrw > 0)
-    caps.push(['retail', floorTo(anchors.krRetailKrw * (1 - rule.underRetail), cfg.roundToKrw)]);
-  if (anchors.competitorTotalKrw && anchors.competitorTotalKrw > 0)
-    caps.push(['competitor', floorTo(anchors.competitorTotalKrw * (1 - rule.underCompetitor), cfg.roundToKrw)]);
-  const cap = caps.reduce<['retail' | 'competitor', number] | null>((x, y) => (!x || y[1] < x[1] ? y : x), null);
+  type Target = { total: number; rate: number; basis: StorePrice['basis'] };
+  const targets: Target[] = [];
+  const cap = (basis: 'retail' | 'competitor', market: number | null | undefined, under: number, floor: number) => {
+    if (!market || market <= 0) return;
+    const total = floorTo(market * (1 - under), cfg.roundToKrw);
+    if (baseTotal <= total) return;
+    const rate = rateOfTotal(total, ctx);
+    targets.push(rate >= floor ? { total, rate, basis } : { total: totalForMargin(floor, ctx), rate: floor, basis: 'floor' });
+  };
+  cap('retail', anchors.krRetailKrw, rule.underRetail, rule.retailFloor ?? rule.floor);
+  cap('competitor', anchors.competitorTotalKrw, rule.underCompetitor, rule.floor);
 
-  if (!cap || baseTotal <= cap[1]) return { costKrw, marginRate: rateOfTotal(baseTotal, ctx), ...base, basis: 'margin' };
-  if (rateOfTotal(cap[1], ctx) >= rule.floor) return { costKrw, marginRate: rateOfTotal(cap[1], ctx), ...splitTotal(cap[1], ctx), basis: cap[0] };
-  const floorTotal = totalForMargin(rule.floor, ctx);
-  if (floorTotal >= baseTotal) return { costKrw, marginRate: rateOfTotal(baseTotal, ctx), ...base, basis: 'floor' };
-  return { costKrw, marginRate: rule.floor, ...splitTotal(floorTotal, ctx), basis: 'floor' };
+  const best = targets.reduce<Target | null>((x, y) => (!x || y.total < x.total ? y : x), null);
+  if (!best || best.total >= baseTotal)
+    return { costKrw, marginRate: rateOfTotal(baseTotal, ctx), ...base, basis: best ? 'floor' : 'margin' };
+  return { costKrw, marginRate: best.rate, ...splitTotal(best.total, ctx), basis: best.basis };
 }
 
 /**
  * 이 상품의 목표 순마진율 — (판매가 + 배송비) 기준. 모든 브랜드가 시세를 따르므로(2026-12-16)
- * **하한(5%)** 을 목표로 본다 — 그 아래만 경고한다. 시세가 없을 때의 기본 가격은 이보다 높다.
+ * **가장 낮은 하한(5%)** 을 목표로 본다 — 그 아래만 경고한다. 시세가 없을 때의 기본 가격은 이보다 높다.
  */
 export function targetMarginRate(brandSlug: string, cfg = STORE_PRICING): number {
-  return (cfg.anchored[brandSlug] ?? cfg.marketCap).floor;
+  const rule: Omit<AnchoredRule, 'margin'> = cfg.anchored[brandSlug] ?? cfg.marketCap;
+  return Math.min(rule.floor, rule.retailFloor ?? rule.floor);
 }
 
 export type StoreMargin = {

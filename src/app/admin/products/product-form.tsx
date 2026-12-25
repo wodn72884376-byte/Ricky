@@ -126,7 +126,7 @@ const BASIS_LABEL = {
   margin: '기본 마진 (시세보다 쌈)',
   retail: '정발가 −3%',
   competitor: '경쟁사 최저 −1%',
-  floor: '바닥 5% — 시세 못 맞춤',
+  floor: '최소 마진 — 시세 못 맞춤',
 } as const;
 
 const num = (v: string) => {

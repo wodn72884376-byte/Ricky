@@ -10,7 +10,7 @@
  * 그 공식 판매가가 지금 판매가와 다르면 따로 표시한다(직접 정한 가격 · 아직 적재 전 등).
  * 순이익은 **지금 사는 값**(cost_cad_cents, 세일 중이면 세일가)으로 낸다 — 실제로 남는 돈이다.
  */
-import { basisCadCents, competitorLowest, latestObserved, type CompetitorPriceRow } from '@/lib/db/price-sync';
+import { basisCadCents, competitorLowest, usableCompetitors, latestObserved, type CompetitorPriceRow } from '@/lib/db/price-sync';
 import { computeStorePrice, storeMargin, type StorePrice } from '@/lib/pricing';
 
 export type PriceBasis = StorePrice['basis'];
@@ -21,6 +21,32 @@ export const PRICE_BASIS_KO: Record<PriceBasis, string> = {
   competitor: '경쟁가 상한',
   floor: '마진 하한',
 };
+
+/**
+ * 가격 차이가 이상하게 큰 상품 — 사람이 판매처 페이지를 열어 볼 것 (운영자 요청 2026-12-24).
+ * - low:     최저가가 우리보다 많이 싸다 — 다른 상품(아울렛·다른 모델·가품)이 섞였을 수 있다
+ * - outlier: 우리는 이미 따라 내렸는데, 그 판매처만 다른 판매처들보다 유독 싸다 — 잘못 섞였으면 괜히 내린 것이다
+ * - high:    우리가 최저가보다 많이 싸다 — 원가나 짝지은 상품이 틀렸을 수 있고, 맞다면 올릴 여지다
+ */
+export type PriceGap = 'low' | 'outlier' | 'high';
+export const PRICE_GAP_KO: Record<PriceGap, string> = {
+  low: '최저가가 너무 쌈',
+  outlier: '한 곳만 유독 쌈',
+  high: '우리가 너무 쌈',
+};
+/** 우리 합계와 최저 합계의 차이 */
+export const GAP_RATE = 0.2;
+/** 최저 합계가 나머지 판매처 중간값보다 이만큼 싸면 유독 싼 것으로 본다 — 나머지가 두 곳 이상일 때만 */
+export const OUTLIER_RATE = 0.3;
+
+function priceGap(total: number, basis: PriceBasis, sellers: number[]): PriceGap | null {
+  const [low, ...rest] = [...sellers].sort((a, b) => a - b);
+  if (!low) return null;
+  if (total >= Math.round(low * (1 + GAP_RATE))) return 'low';
+  if (total <= Math.round(low * (1 - GAP_RATE))) return 'high';
+  const mid = rest.length >= 2 ? (rest[(rest.length - 1) >> 1]! + rest[rest.length >> 1]!) / 2 : null;
+  return mid && low <= mid * (1 - OUTLIER_RATE) && (basis === 'competitor' || basis === 'floor') ? 'outlier' : null;
+}
 
 export type ReportListing = {
   variant_id: string;
@@ -78,6 +104,8 @@ export type PriceReportRow = {
   basis: PriceBasis | null;
   /** 공식으로 낸 판매가 합계 — 지금 합계와 다르면 화면에 같이 보여 준다 */
   formulaTotalKrw: number | null;
+  /** 가격 차이가 이상하게 크다 — 확인할 것. 아니면 null */
+  gap: PriceGap | null;
   /** 정발가도 경쟁가도 없다 */
   noMarket: boolean;
   belowTarget: boolean;
@@ -132,7 +160,7 @@ export function priceReportRow(p: ReportProductInput, now = new Date()): PriceRe
     return {
       ...base,
       priceKrw: null, shippingKrw: null, totalKrw: null, vsRetail: null, vsCompetitor: null,
-      netKrw: null, marginRate: null, targetRate: null, basis: null, formulaTotalKrw: null, belowTarget: false,
+      netKrw: null, marginRate: null, targetRate: null, basis: null, formulaTotalKrw: null, gap: null, belowTarget: false,
       noLiveListing: !pricedLive.length,
     };
   }
@@ -165,12 +193,13 @@ export function priceReportRow(p: ReportProductInput, now = new Date()): PriceRe
     targetRate: m.targetRate,
     basis: formula.basis,
     formulaTotalKrw: formula.priceKrw + formula.shippingKrw,
+    gap: priceGap(total, formula.basis, usableCompetitors(p.competitors, now).map((c) => c.price_krw + c.shipping_krw)),
     belowTarget: m.rate < m.targetRate,
     noLiveListing: !pricedLive.length,
   };
 }
 
-export type ReportFilter = { brand?: string; basis?: PriceBasis | 'manual'; noMarket?: boolean; belowTarget?: boolean };
+export type ReportFilter = { brand?: string; basis?: PriceBasis | 'manual'; noMarket?: boolean; belowTarget?: boolean; gap?: boolean };
 
 export function filterReport(rows: readonly PriceReportRow[], f: ReportFilter): PriceReportRow[] {
   return rows.filter(
@@ -178,8 +207,14 @@ export function filterReport(rows: readonly PriceReportRow[], f: ReportFilter): 
       (!f.brand || r.brandSlug === f.brand) &&
       (!f.basis || (f.basis === 'manual' ? r.priceManual : r.basis === f.basis)) &&
       (!f.noMarket || r.noMarket) &&
+      (!f.gap || r.gap != null) &&
       (!f.belowTarget || r.belowTarget),
   );
+}
+
+/** 가격 차이가 큰 것부터 — 싼 쪽이든 비싼 쪽이든 */
+export function sortByGap(rows: readonly PriceReportRow[]): PriceReportRow[] {
+  return [...rows].sort((a, b) => Math.abs(b.vsCompetitor ?? 0) - Math.abs(a.vsCompetitor ?? 0) || a.name.localeCompare(b.name));
 }
 
 /** 정발가 대비 % — 비싼 것부터(정발가에 가까운 것이 위). 정발가가 없는 줄은 뒤로, 그 안에서는 브랜드·상품명 순 */
