@@ -7,6 +7,7 @@ import {
   RelatedDocs,
 } from '@/components/store/prose-page';
 import { CANCEL_TOO_LATE } from '@/lib/order-cancel';
+import { DEFECT_AFTER_WINDOW, DEFECT_WINDOW, EXCHANGE_AS_REORDER } from '@/lib/returns-policy';
 
 export const metadata = {
   title: '교환·반품 안내',
@@ -24,20 +25,29 @@ export default function ReturnsPolicyPage() {
         <DocList
           items={[
             <>
-              <strong className="font-semibold">수령일로부터 7일 이내</strong>에 신청하실 수 있습니다. 전자상거래법이 정한
-              청약철회 기간입니다.
+              <strong className="font-semibold">수령일로부터 7일 이내</strong>에 신청하실 수 있습니다. 단순 변심 반품과 사이즈·색상 교환
+              모두 같은 기준입니다.
             </>,
-            <>
-              상품에 하자가 있거나 주문과 다른 상품이 배송된 경우{' '}
-              <strong className="font-semibold">사실을 인지하신 날로부터 30일</strong>, 수령일로부터 3개월 이내에 신청하실 수
-              있습니다.
-            </>,
+            DEFECT_WINDOW,
             '교환·반품 신청은 먼저 고객센터 1:1 문의를 통해 접수해 주시기 바랍니다. 주문 내역을 확인한 뒤 반송 절차를 안내해 드립니다.',
           ]}
         />
+        <DocNote>{DEFECT_AFTER_WINDOW}</DocNote>
         <DocNote>
           사전 접수 없이 상품을 먼저 발송하시면 주문 확인이 어려워 처리가 지연될 수 있습니다. 반드시 반송 안내를 받으신 뒤 발송해 주시기 바랍니다.
         </DocNote>
+      </DocSection>
+
+      <DocSection id="exchange" title="교환은 어떻게 진행되나요">
+        <P>{EXCHANGE_AS_REORDER}</P>
+        <DocList
+          items={[
+            '1:1 문의로 접수하신 뒤 안내에 따라 상품을 반송해 주시면, 확인한 날로부터 3영업일 이내에 환불합니다.',
+            '원하시는 사이즈나 색상은 환불을 기다리지 않고 바로 새로 주문하실 수 있습니다. 새 주문은 먼저 결제하시고, 반품하신 상품의 환불은 따로 진행됩니다.',
+            '새 주문에는 주문하시는 시점의 가격, 배송비, 재고, 예상 관세가 적용됩니다.',
+          ]}
+        />
+        <DocNote>상품 하자나 오배송은 새로 주문하실 필요가 없습니다. 확인한 뒤 교환 또는 환불로 처리해 드립니다.</DocNote>
       </DocSection>
 
       <DocSection id="cost" title="비용은 누가 부담하나요">
@@ -46,21 +56,18 @@ export default function ReturnsPolicyPage() {
           items={[
             <>
               <strong className="font-semibold">RICKY 부담</strong> — 상품 하자, 오배송, 설명과 다른 상품, 배송 중 파손·분실.
-              왕복 배송비를 저희가 부담하고, 교환품은 다음 출고 편에 바로 보내드립니다.
+              왕복 배송비를 저희가 부담하고, 교환품은 다음 출고 편에 바로 보내드립니다. 같은 상품을 구할 수 없으면 전액 환불해 드립니다.
             </>,
             <>
-              <strong className="font-semibold">고객 부담</strong> — 단순 변심, 사이즈 교환, 주소나 개인통관고유부호 오기로
-              인한 반송. 반송 비용과 재발송 비용이 실비로 발생합니다.
+              <strong className="font-semibold">고객 부담</strong> — 단순 변심, 사이즈·색상 교환, 주소나 개인통관고유부호 오기로
+              인한 반송.
             </>,
           ]}
         />
         <P>
-          단순 변심으로 반품하실 때 발생하는 비용은 초기 국제 배송비와 반송 국제 배송비 실비입니다. 상품과 무게에
+          단순 변심이나 사이즈·색상 교환으로 반품하실 때 발생하는 비용은 초기 국제 배송비와 반송 국제 배송비 실비입니다. 상품과 무게에
           따라 달라지므로 접수 시 정확한 금액을 안내해 드리며, 최초 결제하신 배송비는 환불되지 않습니다.
         </P>
-        <DocNote>
-          교환은 같은 상품의 다른 사이즈·색상으로만 가능합니다. 다른 상품으로 변경을 원하시면 반품 후 새로 주문해 주시기 바랍니다.
-        </DocNote>
       </DocSection>
 
       <DocSection id="denied" title="교환·반품이 어려운 경우">
@@ -70,7 +77,7 @@ export default function ReturnsPolicyPage() {
             '택, 라벨, 보증서, 부속품이 없거나 훼손된 경우',
             '향수·담배·반려동물 냄새가 배거나 오염된 경우',
             '고객님의 사용이나 보관 부주의로 상품 가치가 떨어진 경우',
-            '수령일로부터 7일이 지난 경우',
+            '단순 변심이나 사이즈·색상 교환을 수령일로부터 7일이 지난 뒤 신청하신 경우',
             '주문하실 때 개별 주문 제작으로 안내드린 상품',
           ]}
         />

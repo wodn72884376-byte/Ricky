@@ -82,7 +82,7 @@ const AFTER_ORDER = [
     title: '교환·반품',
     lines: [
       '수령 후 7일 이내 교환·반품을 신청하실 수 있습니다.',
-      '하자나 오배송은 RICKY가 배송비를 부담해 처리합니다.',
+      '하자나 오배송은 RICKY가 왕복 배송비를 부담합니다.',
     ],
     href: '/policy/returns',
     link: '상세 안내',

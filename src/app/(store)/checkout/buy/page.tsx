@@ -4,7 +4,7 @@ import { Container, NarrowShell } from '@/components/layout/container';
 import { ButtonLink } from '@/components/ui/button';
 import { buyPath, optionLabel } from '@/lib/checkout-buy';
 import { loadCustomsRate } from '@/lib/customs-rate.server';
-import { estimateCustoms } from '@/lib/customs';
+import { CUSTOMS_ESTIMATE_NOTICE, estimateCustoms } from '@/lib/customs';
 import { hasStripeEnv } from '@/lib/env';
 import { formatKrw } from '@/lib/money';
 import { formatPhone } from '@/lib/signup';
@@ -108,6 +108,7 @@ export default async function BuyPage({
             : `관세·부가세 약 ${formatKrw(customs.totalTaxKrw)} 예상 (결제 금액에 포함되지 않으며, 통관 시 수취인이 납부하셔야 합니다).`}
           {!customs.dutyFree && customs.ckftaApplied && ' 캐나다 원산지 상품으로 CKFTA가 적용되어 관세는 면제되고 부가세 10%만 부과됩니다.'}
         </p>
+        <p className="mt-3 text-meta leading-relaxed text-muted-text">{CUSTOMS_ESTIMATE_NOTICE}</p>
 
         <BuyForm
           slug={t.product.slug}

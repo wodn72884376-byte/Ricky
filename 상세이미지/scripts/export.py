@@ -65,7 +65,13 @@ EXTRACT_JS = r"""() => {
   c.querySelectorAll("[data-off], .slot-empty, .studio-hint, [data-export='skip']").forEach((n) => n.remove());
   c.querySelectorAll('[contenteditable]').forEach((n) => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); });
   const s = window.__studio.st, p = window.__studio.products.find((x) => x.slug === s.slug);
+  // 이미지에 박힌 금액의 범위 — 스마트스토어 엑셀이 지금 판매가와 맞는지 대조한다
+  const span = (xs) => xs.length ? [Math.min(...xs), Math.max(...xs)] : null;
+  const vs = p && p.variants || [];
+  const tax = (c) => c.dutyFree ? 0 : c.totalTaxKrw;
   return { html: c.outerHTML, slug: s.slug, priceKrw: p && p.priceKrw || null,
+           priceSpan: span(vs.map((v) => v.priceKrw).concat(p && p.priceKrw || []).filter(Boolean)),
+           taxSpan: span([p && p.customs].concat(vs.map((v) => v.customs)).filter(Boolean).map(tax)),
            dataDate: window.RICKY_CATALOG_GENERATED_AT || '', audit: document.querySelector('#audit-sum').textContent };
 }"""
 
@@ -159,7 +165,8 @@ def render(ctx_factory, base, job, platforms, max_h, out_root):
         manifest = {
             "slug": job["slug"], "platform": pf, "width": W, "pieces": files,
             "heightPx": round(info["total"] * scale), "exportedAt": datetime.now().isoformat(timespec="seconds"),
-            "priceKrw": job.get("priceKrw"), "catalogDataDate": job.get("dataDate"),
+            "priceKrw": job.get("priceKrw"), "priceSpan": job.get("priceSpan"), "taxSpan": job.get("taxSpan"),
+            "catalogDataDate": job.get("dataDate"),
             "source": job["source"], "studioAudit": job.get("audit"), "brokenImages": broken,
         }
         with open(os.path.join(d, "manifest.json"), "w", encoding="utf-8") as fh:

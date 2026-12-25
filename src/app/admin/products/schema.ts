@@ -66,7 +66,8 @@ const shared = {
   /** BEST 큐레이션 순서. 비우면 BEST가 아니다 */
   featuredRank: optionalNumeric('BEST 순서'),
 
-  weightG: numeric('무게').int().positive('무게를 입력해 주십시오.'),
+  // 비워도 저장된다. 옵션 대부분이 무게 없이 들어와 있어, 필수로 두면 다른 항목도 고칠 수 없다.
+  weightG: z.union([z.literal(''), numeric('무게').int().positive('무게는 0보다 커야 합니다.')]).optional(),
   // 비우면 무게·부피 계산값을 쓴다. 0은 "무료배송"이라는 뜻이므로 빈값과 구분한다.
   shippingKrw: z
     .union([z.literal(''), numeric('배송비').int().nonnegative('배송비는 0 이상이어야 합니다.')])
@@ -88,7 +89,7 @@ const shared = {
   manufacturer: z.string().trim().optional(),
   asContact: z.string().trim().optional(),
 
-  // 결제로 가는 유일한 경로. 형식은 DB check와 같은 규칙이다.
+  // N Pay 구매 버튼의 주소. 게시 조건은 아니다(20260831000015). 형식은 DB check와 같은 규칙이다.
   smartstoreUrl: z
     .union([
       z.literal(''),
@@ -139,7 +140,6 @@ export function missingForPublish(input: {
   care?: string;
   manufacturer?: string;
   asContact?: string;
-  smartstoreUrl?: string;
 }): Record<string, string> {
   const missing: Record<string, string> = {};
   if (!input.originCountry && !originNoteFor(input.brandSlug)) missing.originCountry = '게시하려면 원산지가 필요합니다. 실물 라벨이나 공식몰 상품 페이지를 확인해 주십시오.';
@@ -147,8 +147,6 @@ export function missingForPublish(input: {
   if (!input.care) missing.care = '게시하려면 취급 시 주의사항이 필요합니다.';
   if (!input.manufacturer) missing.manufacturer = '게시하려면 제조자가 필요합니다.';
   if (!input.asContact) missing.asContact = '게시하려면 A/S 책임자와 연락처가 필요합니다.';
-  if (!input.smartstoreUrl)
-    missing.smartstoreUrl = '게시하려면 스마트스토어 상품 주소가 필요합니다. 결제가 거기서 일어납니다.';
   return missing;
 }
 

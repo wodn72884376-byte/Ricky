@@ -8,7 +8,7 @@ import {
   P,
   RelatedDocs,
 } from '@/components/store/prose-page';
-import { DEFAULT_CUSTOMS_CONFIG, PCCC_MATCH_NOTICE } from '@/lib/customs';
+import { CUSTOMS_ESTIMATE_NOTICE, DEFAULT_CUSTOMS_CONFIG, PCCC_MATCH_NOTICE } from '@/lib/customs';
 
 export const metadata = {
   title: '관세 안내',
@@ -84,6 +84,7 @@ export default function CustomsGuidePage() {
           관세는 통관 시점에 세관이 확정합니다. 화면의 숫자는 언제나 예상치이며, RICKY가 대신 납부하거나 청구하지
           않습니다. 통관 시 배송사가 수취인에게 안내해 드립니다.
         </DocNote>
+        <P>{CUSTOMS_ESTIMATE_NOTICE}</P>
       </DocSection>
 
       <DocSection id="ckfta" title="캐나다산은 관세가 0%입니다">

@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Disclosure } from '@/components/store/disclosure';
+import { CUSTOMS_ESTIMATE_NOTICE } from '@/lib/customs';
 import { CANCEL_TOO_LATE } from '@/lib/order-cancel';
+import { DEFECT_WINDOW, EXCHANGE_AS_REORDER } from '@/lib/returns-policy';
 
 /**
  * 자주 묻는 질문. 카테고리 단위 아코디언이다.
@@ -111,6 +113,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
           전체 금액에 세액이 부과되며, 통관 시 수취인께서 별도로 납부하셔야 합니다. 결제 전 단계에서 예상 세액을 미리
           안내해 드립니다.
         </A>
+        <A>{CUSTOMS_ESTIMATE_NOTICE}</A>
         <A>
           개인통관고유부호는 수취인 본인 명의여야 합니다. 이름과 연락처도 발급 정보와 같아야 통관이 진행됩니다.
         </A>
@@ -141,9 +144,11 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
     body: (
       <div className="flex flex-col gap-4">
         <A>
-          상품 수령일로부터 7일 이내에 신청하실 수 있습니다. 상품 하자나 오배송의 경우 왕복 배송비를 저희가 부담하며,
-          단순 변심의 경우 왕복 국제 배송비가 실비로 발생합니다.
+          상품 수령일로부터 7일 이내에 신청하실 수 있습니다. 단순 변심과 사이즈·색상 교환은 왕복 국제 배송비를 고객님이
+          실비로 부담하십니다.
         </A>
+        <A>{EXCHANGE_AS_REORDER}</A>
+        <A>{DEFECT_WINDOW}</A>
         <A>상품을 반송하시기 전에 1:1 문의를 먼저 접수해 주시기 바랍니다. 주문 내역을 확인한 뒤 반송 절차를 안내해 드립니다.</A>
         <More href="/policy/returns" label="교환·반품 안내 자세히 보기" />
       </div>

@@ -7,6 +7,7 @@ import {
   P,
   RelatedDocs,
 } from '@/components/store/prose-page';
+import { CUSTOMS_ESTIMATE_NOTICE } from '@/lib/customs';
 import { formatKrw } from '@/lib/money';
 import { DEFAULT_SHIPPING_CONFIG, quoteShipping } from '@/lib/shipping';
 
@@ -109,7 +110,7 @@ export default function ShippingPolicyPage() {
           주문 시 개인통관고유부호를 정확히 입력해 주시기 바랍니다. 수취인 본인 명의 번호여야 하며, 이름과 연락처도 발급
           정보와 일치해야 정상적으로 통관이 진행됩니다.
         </P>
-        <DocNote>자세한 계산 방식은 관세 안내에 정리해 두었습니다.</DocNote>
+        <DocNote>{CUSTOMS_ESTIMATE_NOTICE} 자세한 계산 방식은 관세 안내에 정리해 두었습니다.</DocNote>
       </DocSection>
 
       <DocSection id="liability" title="파손·분실이 생기면">

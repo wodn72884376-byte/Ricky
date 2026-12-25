@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { refreshStore } from '@/lib/admin/refresh-store';
 import { requireAdmin } from '@/lib/admin/guard';
 import { repriceProducts } from '@/lib/admin/reprice';
 import { createClient } from '@/lib/supabase/server';
@@ -117,5 +118,6 @@ export async function applyMarket(retail: RetailInput[], competitors: Competitor
 
   revalidatePath('/admin/market');
   revalidatePath('/admin/products');
+  refreshStore();
   return { ok: true, retail: retail.length, competitors: uniq.size, repriced, changedVariants, failed, manual };
 }

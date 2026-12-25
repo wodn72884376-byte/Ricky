@@ -8,10 +8,11 @@
  * 순수 함수다. 보내는 일은 `send.ts` 가 한다.
  */
 import { BUSINESS } from '@/lib/business';
-import { maskPccc } from '@/lib/customs';
+import { CUSTOMS_ESTIMATE_NOTICE, maskPccc } from '@/lib/customs';
 import { formatKoDate } from '@/lib/date';
 import { formatKrw } from '@/lib/money';
 import { CANCEL_DECLINED } from '@/lib/order-cancel';
+import { DEFECT_WINDOW } from '@/lib/returns-policy';
 import { FONT, INK, MUTED, OUTLINE, RULE, ctaButton, emailImage, esc, layout } from './layout';
 
 export type EmailContent = { subject: string; html: string; text: string };
@@ -175,9 +176,11 @@ export function invoiceEmail(i: InvoiceInput): EmailContent {
 
   // 국가를 적는다 — 수출 사실이 인보이스에 남는다 (회계 재무 2026-12-20)
   const address = esc(`(${i.postcode}) ${i.address1}${i.address2 ? ` ${i.address2}` : ''}, 대한민국`);
-  const taxLine = i.dutyFree
-    ? '미화 150달러 이하로 관세·부가세 면제가 예상됩니다.'
-    : `관세·부가세 약 ${formatKrw(i.estimatedTaxKrw)} 예상입니다. 결제 금액에 포함되지 않았으며, 통관 시 수취인이 납부하셔야 합니다.`;
+  const taxLine = `${
+    i.dutyFree
+      ? '미화 150달러 이하로 관세·부가세 면제가 예상됩니다.'
+      : `관세·부가세 약 ${formatKrw(i.estimatedTaxKrw)} 예상입니다. 결제 금액에 포함되지 않았으며, 통관 시 수취인이 납부하셔야 합니다.`
+  } ${CUSTOMS_ESTIMATE_NOTICE}`;
 
   const body = `
     <tr><td style="padding:48px 32px 8px 32px;">
@@ -378,7 +381,7 @@ export function deliveredEmail(i: ShippingBase & { deliveredAt: string }): Email
     paragraphs: [
       '주문하신 상품이 도착했습니다.',
       '상품을 받지 못하셨거나 상품에 문제가 있으면 1:1 문의로 알려 주시기 바랍니다.',
-      '교환·반품은 수령일로부터 7일 이내에 신청하실 수 있습니다. 상품에 하자가 있거나 주문과 다른 상품이 배송된 경우는 교환·반품 안내의 별도 기간을 따릅니다.',
+      `교환·반품은 수령일로부터 7일 이내에 신청해 주시기 바랍니다. ${DEFECT_WINDOW}`,
     ],
     rows: [
       ['주문번호', i.orderNo],

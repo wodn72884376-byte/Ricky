@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { refreshStore } from '@/lib/admin/refresh-store';
 import { hasSupabaseEnv } from '@/lib/env';
 import { getSessionUser } from '@/lib/supabase/auth';
 import { originNoteFor } from '@/lib/disclosure';
@@ -175,7 +176,7 @@ export async function updateProduct(
   const existingByKey = new Map(existing.map((v) => [key(v.size, v.color), v]));
 
   const shared = {
-    weight_g: input.weightG,
+    weight_g: input.weightG || null,
     length_mm: input.lengthMm || null,
     width_mm: input.widthMm || null,
     height_mm: input.heightMm || null,
@@ -228,6 +229,7 @@ export async function updateProduct(
   }
 
   revalidatePath('/admin/products');
+  refreshStore();
   revalidatePath(`/products/${input.slug}`);
 
   return {

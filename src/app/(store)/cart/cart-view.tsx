@@ -10,6 +10,7 @@ import { CartPending } from '@/components/store/cart-pending';
 import { remove, setQty } from '@/lib/cart-store';
 import { computeTotals, type CheckoutLine } from '@/lib/checkout';
 import { buyPath } from '@/lib/checkout-buy';
+import { CUSTOMS_ESTIMATE_NOTICE } from '@/lib/customs';
 import { useCheckoutLines } from '@/lib/use-checkout-lines';
 import { formatKrw } from '@/lib/money';
 
@@ -162,6 +163,7 @@ export function CartView({ stripeEnabled = false, usdKrwRate }: { stripeEnabled?
                 ? '관세·부가세 면제 예상입니다.'
                 : `관세·부가세 약 ${formatKrw(totals.customs.totalTaxKrw)} 예상 (통관 시 수취인 납부)`}
             </p>
+            <p className="mt-3 text-meta text-muted-text">{CUSTOMS_ESTIMATE_NOTICE}</p>
 
             {/* 합산과세 — 같은 날 도착분은 합쳐서 과세된다 */}
             {totals.customs.dutyFree ? (

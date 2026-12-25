@@ -169,6 +169,10 @@ export function ProductMain({
   const soldOut = (s: string) => sellable !== null && !sellable.has(s);
   /** 이 색상에 팔 수 있는 사이즈가 하나도 없다 */
   const allSoldOut = sellable !== null && sizes.every(soldOut);
+  /** 다 읽었는데 기록이 없다 — 게시 전이거나 아직 확인하지 못했다. 품절로 그리지 않되 고르지도 못하게 한다 */
+  const unknown = stock !== null && sellable === null;
+  /** 살 수 없는 것은 담지도 못한다 (운영자 지적 2026-12-25). 읽는 중에는 담을 수 있고, 장바구니가 다시 확인한다 */
+  const blocked = unknown || allSoldOut || (size !== null && soldOut(size));
 
   const buyUrl = variant.smartstoreUrl ?? product.smartstoreUrl;
   const colorIsPicked = variant.smartstoreUrl !== null;
@@ -186,7 +190,7 @@ export function ProductMain({
   }
 
   function addToCart() {
-    if (needSize()) return;
+    if (blocked || needSize()) return;
     add(product.slug, size, variant.color, 1);
     setError(null);
     openCart({
@@ -206,7 +210,7 @@ export function ProductMain({
     카드 결제는 사이즈가 정해져야 한다 — 주문 하나가 옵션 하나다.
     재고가 확인된 칸만 누를 수 있다. 모르면(`stock === null`) 결제를 열지 않는다 (규칙 6).
   */
-  const payBlocked = stock === null || allSoldOut || (size !== null && soldOut(size));
+  const payBlocked = stock === null || blocked;
   function payNow() {
     if (needSize()) return;
     setError(null);
@@ -344,13 +348,14 @@ export function ProductMain({
               <button
                 key={s}
                 type="button"
-                disabled={soldOut(s)}
+                disabled={unknown || soldOut(s)}
                 onClick={() => { setSize(s); setError(null); }}
                 aria-pressed={size === s}
-                aria-label={soldOut(s) ? `${s} 품절` : s}
+                aria-label={soldOut(s) ? `${s} 품절` : unknown ? `${s} 재고 확인 중` : s}
                 className={cn(
                   'flex h-12 items-center -ml-px -mt-px justify-center border px-1 text-product transition-colors',
-                  size === s ? 'bg-ink text-paper' : 'text-ink hover:bg-plate',
+                  size === s && !blocked ? 'bg-ink text-paper' : 'text-ink hover:bg-plate',
+                  unknown && 'cursor-default text-[#767676] hover:bg-transparent',
                   soldOut(s) && 'cursor-default text-[#767676] line-through hover:bg-transparent',
                 )}
               >
@@ -365,10 +370,12 @@ export function ProductMain({
           <div className="min-h-7 pt-2 text-meta">
             {error ? (
               <p role="alert" className="text-error">{error}</p>
-            ) : stock === null ? (
+            ) : sellable === null ? (
               <p className="text-muted-text">재고를 확인하고 있습니다</p>
             ) : allSoldOut ? (
               <p className="text-muted-text">현재 품절로 재입고를 기다리고 있습니다</p>
+            ) : size !== null && soldOut(size) ? (
+              <p className="text-muted-text">이 색상은 {size} 사이즈가 품절입니다. 다른 사이즈를 선택해 주시기 바랍니다.</p>
             ) : null}
           </div>
         </fieldset>
@@ -381,8 +388,8 @@ export function ProductMain({
             </Button>
           )}
 
-          {/* 담기는 구매 경로와 무관하다 — 아직 못 사는 상품도 담아 두고 총액을 볼 수 있다 */}
-          <Button onClick={addToCart} className={stripeEnabled ? undefined : 'col-span-2'}>
+          {/* 담기는 결제 경로와 무관하다 — 담아 두고 총액을 볼 수 있다. 재고가 없거나 모르면 담지 못한다 */}
+          <Button onClick={addToCart} disabled={blocked} className={stripeEnabled ? undefined : 'col-span-2'}>
             장바구니 담기
           </Button>
 
@@ -467,7 +474,7 @@ export function ProductMain({
           <span data-numeric className="block text-product font-semibold text-ink">{formatKrw(view.priceKrw)}{from}</span>
           <span className="block text-meta text-muted-text">{size ? `${size} 선택됨` : '사이즈 선택 전'}</span>
         </p>
-        <Button variant="inverted" onClick={addToCart}>장바구니 담기</Button>
+        <Button variant="inverted" onClick={addToCart} disabled={blocked}>장바구니 담기</Button>
       </div>
     </div>
   );

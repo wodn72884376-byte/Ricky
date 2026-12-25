@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/button';
 import { formatKrw } from '@/lib/money';
-import { maskPccc } from '@/lib/customs';
+import { CUSTOMS_ESTIMATE_NOTICE, maskPccc } from '@/lib/customs';
 import { CANCEL_DECLINED, CANCEL_TOO_LATE, type CancelView } from '@/lib/order-cancel';
 import { CUSTOMS_HELD, trackingPage, type StepDates } from '@/lib/order-progress';
 import { ORDER_FLOW, ORDER_TERMINAL } from '@/lib/orders';
@@ -235,6 +235,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
               ? '관세·부가세는 통관 시점에 확정됩니다. 결제 금액에는 포함되어 있지 않습니다.'
               : `관세·부가세 약 ${formatKrw(order.estimatedTaxKrw)}이 통관 시 별도로 부과됩니다. 결제 금액에는 포함되어 있지 않습니다.`}
           </p>
+          <p className="mt-3 text-meta text-muted-text">{CUSTOMS_ESTIMATE_NOTICE}</p>
         </section>
       </div>
 

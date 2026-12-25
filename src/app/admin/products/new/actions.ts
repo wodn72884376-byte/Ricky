@@ -147,7 +147,7 @@ export async function createProduct(_prev: FormState, formData: FormData): Promi
        */
       cost_cad_cents: unitCostCadCents,
       price_krw: priceKrw,
-      weight_g: input.weightG,
+      weight_g: input.weightG || null,
       length_mm: input.lengthMm || null,
       width_mm: input.widthMm || null,
       height_mm: input.heightMm || null,

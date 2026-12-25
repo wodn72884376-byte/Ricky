@@ -599,8 +599,8 @@
         const big = !p.customs ? "" : c.dutyFree
           ? `<div class="bignum"><small>이 상품의 예상 관세·부가세 (참고 금액)</small><strong>${won(0)}</strong><p>물품 가격 미화 150달러 이하로 목록통관(면세) 대상이 예상됩니다. 같은 날 입항하는 다른 해외 주문과 합산되면 과세될 수 있습니다.</p></div>`
           : taxRange(p)
-          ? `<div class="bignum"><small>이 상품의 예상 관세·부가세 (참고 금액)</small><strong style="font-size:38px">${won(taxRange(p)[0])} ~ ${won(taxRange(p)[1])}</strong><p>컬러별 판매가 차이에 따라 예상 세액도 달라집니다.<br>판매가와 국제 배송비 기준, 관세청 고시환율 ${Number(c.usdKrwRate).toLocaleString("ko-KR")}원 적용 (${esc(s.dataDate)} 기준)</p></div>`
-          : `<div class="bignum"><small>이 상품의 예상 관세·부가세 (참고 금액)</small><strong>약 ${won(c.totalTaxKrw)}</strong><p>관세 ${won(c.dutyKrw)}${c.ckftaApplied ? "(한-캐나다 FTA)" : ` (${pct(rate)})`} + 부가세 ${won(c.vatKrw)}<br>판매가와 국제 배송비 기준, 관세청 고시환율 ${Number(c.usdKrwRate).toLocaleString("ko-KR")}원 적용 (${esc(s.dataDate)} 기준)</p></div>`;
+          ? `<div class="bignum"><small>이 상품의 예상 관세·부가세 (참고 금액)</small><strong style="font-size:38px">${won(taxRange(p)[0])} ~ ${won(taxRange(p)[1])}</strong><p>컬러별 판매가 차이에 따라 예상 세액도 달라집니다.<br>판매가와 국제 배송비 기준, 관세청 고시환율 적용</p></div>`
+          : `<div class="bignum"><small>이 상품의 예상 관세·부가세 (참고 금액)</small><strong>약 ${won(c.totalTaxKrw)}</strong><p>관세 ${won(c.dutyKrw)}${c.ckftaApplied ? "(한-캐나다 FTA)" : ` (${pct(rate)})`} + 부가세 ${won(c.vatKrw)}<br>판매가와 국제 배송비 기준, 관세청 고시환율 적용</p></div>`;
         return `
 <section id="sec-customs">
   <div class="eyebrow">Customs Guide</div>

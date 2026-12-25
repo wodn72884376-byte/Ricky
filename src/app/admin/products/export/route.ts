@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
     // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃는다.
     .select('id, name, slug, category, gender, status, featured_rank, shipping_krw, smartstore_url, official_url, origin_country, origin_note, material, care, manufacturer, as_contact, brands(name, official_site_url), product_variants(price_krw, active, smartstore_url)')
     .order('updated_at', { ascending: false })
-    // 화면은 200개까지만 보여주지만 파일은 전부 담는다 — 스프레드시트는 스크롤이 싸다.
+    // 화면은 정해진 수까지만 보여주지만 파일은 전부 담는다 — 스프레드시트는 스크롤이 싸다.
     .limit(5000);
 
   if (q) query = query.ilike('name', `%${escapeLike(q)}%`);

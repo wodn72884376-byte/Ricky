@@ -1,4 +1,5 @@
 import { ProductFilters } from '@/components/admin/product-filters';
+import { PRODUCT_LIST_MAX } from './bulk-state';
 import { BulkStatusBar } from '@/components/admin/bulk-status-bar';
 import { ProductTable, type AdminProductRow } from '@/components/admin/product-table';
 import { ButtonLink } from '@/components/ui/button';
@@ -93,7 +94,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
     // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃고 결과가 통째로 에러 타입이 된다.
     .select('id, name, slug, category, gender, status, featured_rank, shipping_krw, price_manual, smartstore_url, official_url, origin_country, origin_note, material, care, manufacturer, as_contact, brands(name, slug, official_site_url), product_variants(price_krw, cost_cad_cents, color, active, smartstore_url, supplier_listings(active, availability, on_sale, list_price_cad_cents, current_price_cad_cents))')
     .order('updated_at', { ascending: false })
-    .limit(200);
+    .limit(PRODUCT_LIST_MAX);
 
   if (q) query = query.ilike('name', `%${escapeLike(q)}%`);
   if (status) query = query.eq('status', status as ProductStatus);
@@ -141,7 +142,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
         <>
           <p className="mt-8 text-meta text-muted-text">
             <span data-numeric>{rows.length}</span>개
-            {rows.length === 200 && ' (최근 200개까지 보여줍니다)'}
+            {rows.length === PRODUCT_LIST_MAX && ` (최근 ${PRODUCT_LIST_MAX}개까지 보여줍니다)`}
           </p>
           <div className="mt-3">
             <BulkStatusBar total={rows.length} />

@@ -42,8 +42,9 @@ $PY 상세이미지/scripts/export.py --web --slug <slug>    # 한 상품
 - 목록 `src/lib/detail-pages.generated.ts` 가 함께 갱신되고, 상품 상세 설명 아래에 자동으로 붙습니다.
 - 위쪽 갤러리는 공식 사진 그대로입니다. 모델 착용 컷을 새로 넣었으면 `catalog:import` → `build-catalog-data` → `--web` 순서로 다시 만듭니다.
 
-## 카탈로그를 바꾼 뒤
-스토어 카탈로그를 다시 만들었으면(`npm run catalog:import`) 스튜디오 데이터도 다시 만듭니다.
+## 카탈로그나 가격을 바꾼 뒤
+스토어 카탈로그를 다시 만들었거나(`npm run catalog:import`) **판매가·배송비가 바뀌었으면** 스튜디오 데이터부터 다시 만들고 내보냅니다.
+판매가·배송비·정발가·고시환율은 DB 에서 읽습니다. DB 를 못 읽으면 멈춥니다.
 ```bash
 cd ~/스마일리키 && npx tsx 상세이미지/scripts/build-catalog-data.ts
 ```

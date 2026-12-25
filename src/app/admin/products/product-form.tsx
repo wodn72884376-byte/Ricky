@@ -258,7 +258,7 @@ export function ProductForm({
         </dl>
         {c.status !== 'active' && (
           <p className="mt-5 text-body text-muted-text">
-            지금은 스토어에 보이지 않습니다. 고시 항목과 스마트스토어 주소를 채우고 판매 중으로 바꾸면 올라갑니다.
+            지금은 스토어에 보이지 않습니다. 고시 항목을 채우고 판매 중으로 바꾸면 올라갑니다.
           </p>
         )}
         <div className="mt-8 flex flex-wrap gap-3">
@@ -462,8 +462,8 @@ export function ProductForm({
               label="실무게 (g)"
               name="weightG"
               type="number"
-              required
               placeholder="650"
+              hint="모르면 비워 두셔도 됩니다."
               value={calc.weightG}
               onChange={set('weightG')}
               error={err('weightG')}
@@ -501,7 +501,7 @@ export function ProductForm({
 
         <Section
           title="구매 경로"
-          note="결제는 스마트스토어에서 일어납니다. 이 주소가 없으면 살 수 있는 경로가 없어서 게시되지 않습니다."
+          note="스마트스토어 주소를 넣으면 상품 상세에 N Pay 구매 버튼이 생깁니다. 비워 두어도 저장됩니다."
         >
           <Row>
             <Field

@@ -97,7 +97,7 @@ export function BulkStatusBar({ total }: { total: number }) {
       </form>
       {state.status === 'ok' && state.skipped.length > 0 && (
         <ul className="flex flex-col gap-1 text-meta text-muted-text">
-          <li className="font-bold text-ink">판매 중으로 바꾸려면 고시 항목을 채워야 합니다:</li>
+          <li className="font-bold text-ink">판매 중으로 바꾸지 못한 상품입니다:</li>
           {state.skipped.map((s) => <li key={s}>{s}</li>)}
         </ul>
       )}

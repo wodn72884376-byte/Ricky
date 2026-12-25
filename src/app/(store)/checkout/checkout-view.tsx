@@ -4,6 +4,7 @@ import { Container, NarrowShell } from '@/components/layout/container';
 import { ButtonLink } from '@/components/ui/button';
 import { CartPending } from '@/components/store/cart-pending';
 import { computeTotals } from '@/lib/checkout';
+import { CUSTOMS_ESTIMATE_NOTICE } from '@/lib/customs';
 import { useCheckoutLines } from '@/lib/use-checkout-lines';
 import { formatKrw } from '@/lib/money';
 
@@ -141,6 +142,7 @@ export function CheckoutView({ stripeEnabled = false, usdKrwRate }: { stripeEnab
               ? '관세·부가세 면제 예상입니다.'
               : `관세·부가세 약 ${formatKrw(totals.customs.totalTaxKrw)}이 통관 시 별도로 부과되며, 위 금액에는 포함되어 있지 않습니다. 통관 시 수취인께서 납부하셔야 합니다.`}
           </p>
+          <p className="mt-3 text-meta leading-relaxed text-muted-text">{CUSTOMS_ESTIMATE_NOTICE}</p>
         </section>
       </NarrowShell>
     </Container>

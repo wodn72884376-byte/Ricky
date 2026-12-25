@@ -1,7 +1,7 @@
 /**
  * 스마트스토어 상품 일괄등록 엑셀을 만든다.
  *
- *   DB(products · store_variants) + 카탈로그(이미지·한글 색상명) + 상세페이지 목록
+ *   DB(products · store_variants) + 카탈로그(이미지·한글 색상명) + 상세페이지 이미지(상세이미지/export)
  *     → 다운로드/RICKY-스마트스토어/RICKY-스마트스토어-등록-<시각>.xlsx
  *       + 같은 이름의 -옵션맵.json (주문 엑셀의 옵션 문구 → 우리 SKU)
  *
@@ -12,6 +12,11 @@
  * 옵션 구조 (운영자 결정 2026-12-19): 상품 하나 + 옵션 하나 「색상/사이즈」.
  * 엑셀 양식은 재고를 **첫 번째 옵션 값마다** 받으므로, 옵션을 하나로 두어야
  * 「블랙 M」만 품절로 만들 수 있다.
+ *
+ * 상세설명 (운영자 결정 2026-12-25): 스튜디오 이미지와 **검색용 글자**(상품명·소개·특징·사이즈·고시)를 함께 넣는다.
+ * 네이버에는 이미지 주소를 주므로, 엑셀에 들어가는 상품의 이미지를 public/images/smartstore/<slug>/ 로 옮긴다.
+ * **배포된 뒤에 엑셀을 올려야** 이미지가 보인다. 이미지에는 가격·예상 세액이 박혀 있어, 지금 판매가와 다르면
+ * 쓰지 않고 가격 없는 이미지(또는 글+사진)로 대신하며 경고한다. 가격이 바뀌면 build-catalog-data → export → 이 스크립트 순서.
  *
  * 원가·환율·마진은 넣지 않는다 (CLAUDE.md 규칙 1) — 원가 열은 조회하지도 않는다.
  *
@@ -31,6 +36,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import sharp from 'sharp';
 
 import { ROOT, adminClient, dbUnreachable, loadEnv } from './db-env.mjs';
 
@@ -43,7 +49,8 @@ const { originNoteFor } = await import('../src/lib/disclosure.ts');
 const { audienceLabel, catalogSize, categoryFor, cleanText, colourLabel, dedupeOptions, fitWords, listingName, priceOptions } =
   await import('../src/lib/smartstore/listing.ts');
 const { formatCell, sizeChartsFor } = await import('../src/lib/size-charts.ts');
-const { estimateCustoms } = await import('../src/lib/customs/index.ts');
+const { CUSTOMS_ESTIMATE_NOTICE, estimateCustoms } = await import('../src/lib/customs/index.ts');
+const { DEFECT_WINDOW, EXCHANGE_AS_REORDER } = await import('../src/lib/returns-policy.ts');
 const { kstDate, pickCustomsRate } = await import('../src/lib/customs-rate.ts');
 
 /** 상세페이지 스튜디오와 같은 말투 변환(~합니다). 브라우저용 파일이라 window 를 넣어 읽는다 */
@@ -202,15 +209,17 @@ function specByColour(variants, label) {
   return texts.map((t) => `${per.filter(([, x]) => x === t).map(([c]) => c).join(' · ')}: ${t}`).join('\n');
 }
 
+const customsEstimate = (p, goodsValueKrw, shippingKrw) =>
+  estimateCustoms({
+    goodsValueKrw,
+    internationalShippingKrw: shippingKrw ?? 0,
+    usdKrwRate: customsRate.rate,
+    category: p.category,
+    ckftaEligible: p.origin_country === 'CA',
+  }).totalTaxKrw;
+
 function customsHtml(p, prices, shippingKrw) {
-  const est = (goodsValueKrw) =>
-    estimateCustoms({
-      goodsValueKrw,
-      internationalShippingKrw: shippingKrw ?? 0,
-      usdKrwRate: customsRate.rate,
-      category: p.category,
-      ckftaEligible: p.origin_country === 'CA',
-    }).totalTaxKrw;
+  const est = (krw) => customsEstimate(p, krw, shippingKrw);
   const [lo, hi] = [est(Math.min(...prices)), est(Math.max(...prices))];
   const amount =
     hi === 0
@@ -223,6 +232,7 @@ function customsHtml(p, prices, shippingKrw) {
     para(`<b style="font-weight:600">${amount}</b>`) +
     note(
       `${kstDate()} 기준, 1달러 ${customsRate.rate.toLocaleString('ko-KR')}원으로 계산한 예상 금액입니다. 실제 세액은 통관 시점의 환율로 확정됩니다.<br>` +
+        `${CUSTOMS_ESTIMATE_NOTICE}<br>` +
         '물품 가격이 미화 150달러 이하면 관세와 부가세가 면제됩니다. 이 기준에 국제 배송비는 넣지 않습니다.<br>' +
         '같은 날 같은 분께 도착하는 상품은 합산해 과세될 수 있습니다.' +
         (p.origin_country === 'CA' ? '<br>캐나다산이라 한-캐나다 FTA로 관세는 0%가 예상되며, 부가세 10%는 부과됩니다.' : ''),
@@ -244,14 +254,13 @@ function coloursHtml(variants) {
   );
 }
 
-/** 우리 상세페이지 이미지가 없는 상품 — 같은 내용(소개·사진·특징·색상)을 글과 사진으로 채운다 */
-function introHtml(cat, names, variants) {
+/** 검색에 잡히는 글자 — 상품명(한글·영문)과 소개 문단, 특징 표. 이미지가 있든 없든 똑같이 넣는다 */
+function textHtml(cat, names, variants) {
   const d = cat.details;
   const head =
     `<div style="padding:32px 0 24px;text-align:center"><p style="margin:0 0 8px;font-size:14px;color:#5d5d5d">${esc(names.brand)}</p>` +
     `<h2 style="margin:0;font-size:26px;font-weight:500;line-height:1.35">${esc(names.ko)}</h2>` +
     `<p style="margin:8px 0 0;font-size:14px;color:#5d5d5d">${esc(names.en)}</p></div>`;
-  const photos = uniq(variants[0].detailImages?.length ? variants[0].detailImages : [variants[0].cardImage]);
   const story = (d?.description ?? '').split(/\n+/).map((t) => t.trim()).filter(Boolean).map((t) => para(esc(formal(t)))).join('');
   // 영문이 남은 줄은 옮기지 않은 값이다 — 스튜디오와 같이 한글이 있는 것만 싣는다
   const hasKo = (t) => /[가-힣]/.test(t);
@@ -262,24 +271,78 @@ function introHtml(cat, names, variants) {
   const features = groups.length ? groups : variants.length === 1 ? specs : [];
   const fit = d?.fit && hasKo(d.fit.label ?? '') ? `${d.fit.label}${d.fit.text && hasKo(d.fit.text) ? ` — ${formal(d.fit.text)}` : ''}` : '';
   const featureRows = [...(fit ? [['핏', fit]] : []), ...features.map((g) => [g.label, g.values.map(formal).join('\n')])];
+  return { head, story, features: featureRows.length ? section('제품 특징', infoTable(featureRows)) : '' };
+}
+
+/** 우리 상세페이지 이미지가 없는 상품 — 같은 내용(소개·사진·특징·색상)을 글과 사진으로 채운다 */
+function introHtml(cat, names, variants) {
+  const { head, story, features } = textHtml(cat, names, variants);
+  const photos = uniq(variants[0].detailImages?.length ? variants[0].detailImages : [variants[0].cardImage]);
   return (
     head +
-    image(photos[0], names.ko) +
+    image(photos[0], altOf(names, `${colourOf(variants[0])} 상품 사진`)) +
     (story ? `<div style="padding:32px 0 0">${story}</div>` : '') +
-    photos.slice(1, 8).map((src) => `<div style="padding:8px 0 0">${image(src, names.ko)}</div>`).join('') +
-    (featureRows.length ? section('제품 특징', infoTable(featureRows)) : '') +
+    photos.slice(1, 8).map((src, i) => `<div style="padding:8px 0 0">${image(src, altOf(names, `${colourOf(variants[0])} 상품 사진 ${i + 2}`))}</div>`).join('') +
+    features +
     (variants.length > 1 ? coloursHtml(variants) : '')
   );
 }
 
-function detailHtml(p, cat, { names, variants, sizes, prices, originText, material, care, shippingKrw, asGuide }) {
+const altOf = (names, what) => `${names.brand} ${names.ko} ${what}`;
+
+/**
+ * 스튜디오가 뽑은 상세 이미지(상세이미지/export/<slug>)를 사이트 폴더로 옮기고 주소를 돌려준다.
+ * 이미지에 박힌 판매가·예상 세액이 지금 값과 다르면 null — 틀린 가격을 올리지 않는다.
+ */
+async function studioPages(p, cat, prices, shippingKrw) {
+  const dir = join(ROOT, '상세이미지', 'export', p.slug, 'smartstore_860');
+  let m;
+  try {
+    m = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8'));
+  } catch {
+    warn(p.slug, '스튜디오 상세 이미지가 없다 — 상세이미지/scripts/export.py 로 뽑아야 한다');
+    return null;
+  }
+  const span = (xs) => [Math.min(...xs), Math.max(...xs)];
+  const now = span(prices);
+  const tax = span(prices.map((krw) => customsEstimate(p, krw, shippingKrw)));
+  if (`${m.priceSpan}` !== `${now}` || `${m.taxSpan}` !== `${tax}`) {
+    warn(p.slug, `상세 이미지의 금액이 지금과 다르다(이미지 ${m.priceSpan} · 세액 ${m.taxSpan} / 지금 ${now} · ${tax}) — 이미지를 쓰지 않았다. 다시 뽑을 것`);
+    return null;
+  }
+  if (m.brokenImages?.length) {
+    warn(p.slug, '상세 이미지에 깨진 사진이 있다 — 쓰지 않았다');
+    return null;
+  }
+  const out = join(ROOT, 'public', 'images', 'smartstore', p.slug);
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  return Promise.all(
+    m.pieces.map(async (name) => {
+      const file = name.replace(/\.jpg$/, '.webp');
+      await sharp(join(dir, name)).webp({ quality: 85, effort: 5 }).toFile(join(out, file));
+      return `/images/smartstore/${p.slug}/${file}`;
+    }),
+  );
+}
+
+async function detailHtml(p, cat, { names, variants, sizes, prices, originText, material, care, shippingKrw, asGuide }) {
   const pages = DETAIL_PAGES[p.slug]?.map((x) => x.src) ?? [];
   // 상세페이지 이미지의 컬러 칸은 앞의 8색까지만 그린다. 엑셀의 색상과 다르면 전체 목록을 이어 붙인다
   const drawn = cat.variants.slice(0, 8).map((v) => v.color);
   const sameColours = drawn.length === variants.length && variants.every((v) => drawn.includes(v.color));
-  const intro = pages.length
-    ? pages.map((src) => image(src, names.ko)).join('') + (sameColours ? '' : coloursHtml(variants))
-    : introHtml(cat, names, variants);
+  const text = textHtml(cat, names, variants);
+  const studio = await studioPages(p, cat, prices, shippingKrw);
+  const withText = (srcs) =>
+    text.head +
+    (text.story ? `<div style="padding:0 0 32px">${text.story}</div>` : '') +
+    srcs.map((src, i) => image(src, altOf(names, `상세 이미지 ${i + 1}`))).join('') +
+    text.features;
+  const intro = studio
+    ? withText(studio)
+    : pages.length
+      ? withText(pages) + (sameColours ? '' : coloursHtml(variants))
+      : introHtml(cat, names, variants);
   const chart = sizeChartHtml(cat);
   const measures = specByColour(variants, '치수');
   const facts = [
@@ -307,9 +370,9 @@ function detailHtml(p, cat, { names, variants, sizes, prices, originText, materi
       '교환·반품',
       infoTable([
         ['신청 기간', '수령일로부터 7일 이내'],
-        ['상품 하자·오배송', '왕복 배송비를 RICKY가 부담합니다.'],
-        ['단순 변심', '국제 배송비와 반송비를 고객님이 부담하십니다. 금액은 이 페이지의 반품·교환 안내에 적혀 있습니다.'],
-        ['교환 범위', '같은 상품의 다른 사이즈·색상으로 교환하실 수 있습니다.'],
+        ['상품 하자·오배송', DEFECT_WINDOW],
+        ['단순 변심·사이즈·색상 교환', '국제 배송비와 반송비를 고객님이 부담하십니다. 금액은 이 페이지의 반품·교환 안내에 적혀 있습니다.'],
+        ['교환 방법', EXCHANGE_AS_REORDER],
       ]) +
         note(
           'RICKY는 캐나다 공식 스토어에서 상품을 직접 구매해 판매하는 독립 사업자입니다. 각 브랜드의 공식 수입사·총판·대리점이 아니며, 브랜드와 직접적인 제휴 관계는 없습니다. 국제 배송 중 발생한 파손·분실에 대한 1차 책임은 RICKY가 집니다.',
@@ -465,7 +528,7 @@ for (const p of products) {
       Q: stock.join(','),
       W: jpg(cards[0], 1000),
       X: extra.map((c) => jpg(c, 1000)).join('\n'),
-      Y: detailHtml(p, cat, {
+      Y: await detailHtml(p, cat, {
         names: { brand: brandKo, ko: nameKo, en: nameEn },
         variants, sizes, originText, material, care, shippingKrw, asGuide,
         prices: buyable.map((o) => o.priceKrw),

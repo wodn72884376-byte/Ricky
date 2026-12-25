@@ -19,7 +19,7 @@ import { allProducts, byBrand, priceOf, shippingKrwOf, toCardProps, type Catalog
 import type { PricedVariant } from '@/lib/live-price';
 import { storeProduct, storeProducts, visibleColours } from '@/lib/store-catalog.server';
 import { loadCustomsRate } from '@/lib/customs-rate.server';
-import { estimateCustoms } from '@/lib/customs';
+import { CUSTOMS_ESTIMATE_NOTICE, estimateCustoms } from '@/lib/customs';
 import { formatKrw } from '@/lib/money';
 
 /**
@@ -158,8 +158,9 @@ function taxNote(product: CatalogProduct, priceKrw: number, shippingKrw: number,
     category: product.category,
     ckftaEligible: product.originCountry === 'CA',
   });
-  if (customs.dutyFree) return '한 점 기준 면제 예상';
+  if (customs.dutyFree) return `한 점 기준 면제 예상. ${CUSTOMS_ESTIMATE_NOTICE}`;
   const amount = `약 ${formatKrw(customs.totalTaxKrw)} 예상, 통관 시 별도 납부`;
   // 관세만 0%이고 부가세 10%는 부과된다 — "완전 면세"로 읽히지 않게 쓴다
-  return customs.ckftaApplied ? `${amount} (캐나다 원산지로 관세 면제, 부가세만 부과)` : amount;
+  const note = customs.ckftaApplied ? `${amount} (캐나다 원산지로 관세 면제, 부가세만 부과)` : amount;
+  return `${note}. ${CUSTOMS_ESTIMATE_NOTICE}`;
 }

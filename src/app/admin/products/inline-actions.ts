@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { refreshStore } from '@/lib/admin/refresh-store';
 import { requireAdmin } from '@/lib/admin/guard';
 import { liveVariants } from '@/lib/admin/product-row';
 import { repriceProduct } from '@/lib/admin/reprice';
@@ -44,6 +45,7 @@ export async function updateProductInline(
     const { error } = await supabase.from('products').update({ name: text }).eq('id', id);
     if (error) return { ok: false, message: '저장하지 못했습니다.' };
     revalidatePath('/admin/products');
+    refreshStore();
     return { ok: true, value: text };
   }
 
@@ -54,6 +56,7 @@ export async function updateProductInline(
     const { error } = await supabase.from('products').update({ shipping_krw: shipping }).eq('id', id);
     if (error) return { ok: false, message: '저장하지 못했습니다.' };
     revalidatePath('/admin/products');
+    refreshStore();
     return { ok: true, value: shipping === null ? '' : String(shipping) };
   }
 
@@ -91,6 +94,7 @@ export async function updateProductInline(
     const { error } = await supabase.from('product_variants').update({ cost_cad_cents: cents }).in('id', live.map((x) => x.id));
     if (error) return { ok: false, message: '저장하지 못했습니다.' };
     revalidatePath('/admin/products');
+    refreshStore();
     return { ok: true, value: String(cents / 100) };
   }
 
@@ -104,6 +108,7 @@ export async function updateProductInline(
     const r = await repriceProduct(supabase, id, { force: true });
     if (!r.ok) return { ok: false, message: r.message };
     revalidatePath('/admin/products');
+    refreshStore();
     return { ok: true, value: r.prices.length === 1 ? String(r.prices[0]) : '' };
   }
   if (!/^\d{1,9}$/.test(v)) return { ok: false, message: '판매가는 원 단위 정수입니다.' };
@@ -114,5 +119,6 @@ export async function updateProductInline(
   const { error: mErr } = await supabase.from('products').update({ price_manual: true }).eq('id', id);
   if (mErr) return { ok: false, message: '판매가는 저장했지만 직접 정함 표시를 못 남겼습니다. 다음 재고 적재 때 공식 값으로 돌아갈 수 있습니다.' };
   revalidatePath('/admin/products');
+  refreshStore();
   return { ok: true, value: String(price) };
 }
