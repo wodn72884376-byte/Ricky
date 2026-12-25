@@ -106,6 +106,7 @@ type StoredKakaoSession = SessionState & {
 };
 
 const AI_NOTICE_KAKAO = '실시간 재고와 사이즈 확인을 위해 스마일리키 AI 상담 도우미가 먼저 응대합니다.';
+const SESSION_CONTEXT_TTL_MS = 3 * 60 * 60 * 1000;
 const memoryKakaoSessions = new Map<string, StoredKakaoSession>();
 
 function hasServiceRoleEnv(): boolean {
@@ -125,12 +126,29 @@ async function loadKakaoSession(userId: string): Promise<StoredKakaoSession | un
     const db = await getAdminClient();
     const { data } = await db
       .from('cs_sessions')
-      .select('current_color_ko, pending_follow_up, bot_paused_until, pause_reason, customer_profile')
+      .select('current_color_ko, pending_follow_up, bot_paused_until, pause_reason, customer_profile, updated_at')
       .eq('channel', 'kakao_channel')
       .eq('external_user_id', userId)
       .maybeSingle();
 
     if (!data) return memoryKakaoSessions.get(userId);
+
+    const botPausedUntilMs = data.bot_paused_until ? Date.parse(data.bot_paused_until) : undefined;
+    const isPaused = Boolean(botPausedUntilMs && Date.now() < botPausedUntilMs);
+    const updatedAtMs = data.updated_at ? Date.parse(data.updated_at) : 0;
+    const isStaleContext = !isPaused && updatedAtMs > 0 && Date.now() - updatedAtMs > SESSION_CONTEXT_TTL_MS;
+
+    if (isStaleContext) {
+      return {
+        channel: 'kakao_channel',
+        userId,
+        turnCount: 0,
+        pendingFollowUp: null,
+        pendingTypoConfirmation: null,
+        rememberedMetrics: { askedSizes: [], bodyNotes: [] },
+        recentHistory: [],
+      };
+    }
 
     const ctx = (data.customer_profile ?? {}) as {
       currentProductSlug?: string;
@@ -155,7 +173,7 @@ async function loadKakaoSession(userId: string): Promise<StoredKakaoSession | un
         askedSizes: Array.isArray(ctx.rememberedMetrics?.askedSizes) ? ctx.rememberedMetrics.askedSizes : [],
         bodyNotes: Array.isArray(ctx.rememberedMetrics?.bodyNotes) ? ctx.rememberedMetrics.bodyNotes : [],
       },
-      botPausedUntilMs: data.bot_paused_until ? Date.parse(data.bot_paused_until) : undefined,
+      botPausedUntilMs,
       pauseReason: data.pause_reason ?? undefined,
       recentHistory: Array.isArray(ctx.recentHistory) ? ctx.recentHistory.slice(-6) : [],
     };
@@ -308,9 +326,12 @@ export async function handleKakaoSkill(
     usdKrwRate?: number;
     /** DB 판매가를 입힌 카탈로그. 없으면 카탈로그 파일 값으로 답한다 */
     products?: StoreProduct[];
+    /** 요청 시작 시각(ms) — 카카오 5초 제한 안에 안전하게 마치기 위해 남은 시간으로 LLM 타임아웃을 계산한다 */
+    startedAt?: number;
     gemini?: GeminiHybridOptions;
   } = {},
 ): Promise<{ response: KakaoSkillResponse; escalated: boolean; resolvedProductSlug?: string; usedLlm?: boolean }> {
+  const startedAt = options.startedAt ?? Date.now();
   const userId = String(payload.userRequest?.user?.id ?? 'kakao-anonymous').trim() || 'kakao-anonymous';
   const utterance = String(payload.userRequest?.utterance ?? '').trim();
   const baseUrl = (options.siteBaseUrl ?? siteUrl()).replace(/\/+$/, '');
@@ -440,6 +461,10 @@ export async function handleKakaoSkill(
     ? agent.findProduct(baseResult.resolvedProductSlug)
     : resolved.product;
 
+  // 카카오 오픈빌더 5초 제한 엄수: DB 저장·네트워크 왕복 여유(1.4초)를 남기고 남은 예산만큼만 Gemini 대기
+  const elapsedMs = Date.now() - startedAt;
+  const geminiBudgetMs = Math.max(800, Math.min(2200, 3600 - elapsedMs));
+
   const enhanced = await enhanceWithGemini(
     {
       channel: 'kakao_channel',
@@ -455,7 +480,7 @@ export async function handleKakaoSkill(
       products: options.products,
     },
     {
-      timeoutMs: 3500,
+      timeoutMs: geminiBudgetMs,
       ...options.gemini,
     },
   );

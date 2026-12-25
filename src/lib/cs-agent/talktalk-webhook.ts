@@ -87,6 +87,7 @@ export function inflowProductNo(options: TalkTalkWebhookPayload['options']): str
 }
 
 const BOT_PAUSE_DURATION_MS = 6 * 60 * 60 * 1000;
+const SESSION_CONTEXT_TTL_MS = 3 * 60 * 60 * 1000;
 const memorySessions = new Map<string, StoredTalkTalkSession>();
 
 function hasServiceRoleEnv(): boolean {
@@ -154,12 +155,17 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
     const db = await getAdminClient();
     const { data } = await db
       .from('cs_sessions')
-      .select('current_color_ko, pending_follow_up, bot_paused_until, pause_reason, customer_profile')
+      .select('current_color_ko, pending_follow_up, bot_paused_until, pause_reason, customer_profile, updated_at')
       .eq('channel', 'naver_talktalk')
       .eq('external_user_id', userId)
       .maybeSingle();
 
     if (!data) return memorySessions.get(userId);
+
+    const botPausedUntilMs = data.bot_paused_until ? Date.parse(data.bot_paused_until) : undefined;
+    const isPaused = Boolean(botPausedUntilMs && Date.now() < botPausedUntilMs);
+    const updatedAtMs = data.updated_at ? Date.parse(data.updated_at) : 0;
+    const isStaleContext = !isPaused && updatedAtMs > 0 && Date.now() - updatedAtMs > SESSION_CONTEXT_TTL_MS;
 
     const ctx = (data.customer_profile ?? {}) as {
       currentProductSlug?: string;
@@ -170,6 +176,19 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
       recentHistory?: ChatHistoryTurn[];
       recentBotTexts?: string[];
     };
+
+    if (isStaleContext) {
+      return {
+        channel: 'naver_talktalk',
+        userId,
+        turnCount: 0,
+        pendingFollowUp: null,
+        pendingTypoConfirmation: null,
+        rememberedMetrics: { askedSizes: [], bodyNotes: [] },
+        recentHistory: [],
+        recentBotTexts: Array.isArray(ctx.recentBotTexts) ? ctx.recentBotTexts : [],
+      };
+    }
 
     return {
       channel: 'naver_talktalk',
@@ -185,7 +204,7 @@ async function loadTalkTalkSession(userId: string): Promise<StoredTalkTalkSessio
         askedSizes: Array.isArray(ctx.rememberedMetrics?.askedSizes) ? ctx.rememberedMetrics.askedSizes : [],
         bodyNotes: Array.isArray(ctx.rememberedMetrics?.bodyNotes) ? ctx.rememberedMetrics.bodyNotes : [],
       },
-      botPausedUntilMs: data.bot_paused_until ? Date.parse(data.bot_paused_until) : undefined,
+      botPausedUntilMs,
       pauseReason: data.pause_reason ?? undefined,
       recentHistory: Array.isArray(ctx.recentHistory) ? ctx.recentHistory.slice(-6) : [],
       recentBotTexts: Array.isArray(ctx.recentBotTexts) ? ctx.recentBotTexts : [],
@@ -282,9 +301,11 @@ export async function handleTalkTalkWebhook(
     usdKrwRate?: number;
     /** DB 판매가를 입힌 카탈로그. 없으면 카탈로그 파일 값으로 답한다 */
     products?: StoreProduct[];
+    startedAt?: number;
     gemini?: GeminiHybridOptions;
   } = {},
 ): Promise<TalkTalkWebhookOutcome> {
+  const startedAt = options.startedAt ?? Date.now();
   const event = String(payload.event ?? '');
   const userId = String(payload.user ?? '').trim();
   const sendToken = options.sendToken ?? process.env.NAVER_TALKTALK_SEND_TOKEN;
@@ -413,6 +434,9 @@ export async function handleTalkTalkWebhook(
     ? agent.findProduct(baseResult.resolvedProductSlug)
     : resolved.product;
 
+  const elapsedMs = Date.now() - startedAt;
+  const geminiBudgetMs = Math.max(800, Math.min(2200, 3400 - elapsedMs));
+
   const enhanced = await enhanceWithGemini(
     {
       channel: 'naver_talktalk',
@@ -428,7 +452,7 @@ export async function handleTalkTalkWebhook(
       products: options.products,
     },
     {
-      timeoutMs: 3000, // 네이버가 5초까지만 기다린다. 넘으면 규칙 기반 답으로 보낸다
+      timeoutMs: geminiBudgetMs, // 네이버가 5초까지만 기다린다. 넘으면 규칙 기반 답으로 보낸다
       ...options.gemini,
     },
   );

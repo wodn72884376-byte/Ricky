@@ -40,8 +40,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'Invalid JSON' }, { status: 400 });
   }
 
+  const startedAt = Date.now();
   try {
-    await handleTalkTalkWebhook(body, { usdKrwRate: (await loadCustomsRate()).rate, products: await pricedCatalog() });
+    const [{ rate }, products] = await Promise.all([loadCustomsRate(), pricedCatalog()]);
+    await handleTalkTalkWebhook(body, { usdKrwRate: rate, products, startedAt });
     // 본문을 비운다. 네이버는 응답 JSON 을 고객에게 보낼 답장으로 읽는다 — 답은 보내기 API 로 이미 보냈다
     return new Response(null, { status: 200, headers: { 'cache-control': 'no-store' } });
   } catch (err) {

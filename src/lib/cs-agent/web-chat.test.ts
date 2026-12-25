@@ -834,4 +834,32 @@ describe('typo-matcher & 확인 질문 플로우 — 오타 컨텍스트 추정 
     expect(text2).toContain('175cm');
     expect(validateOutbound(text2).ok).toBe(true);
   });
+
+  it('이전 대화에 아크테릭스 상품이 남아 있어도 다른 브랜드 상품 오타("스털링 퍼피코트 관세")를 감지해 전환 확인 후 관세를 계산한다', async () => {
+    const turn1 = await handleWebChatRequest(
+      {
+        message: '스털링 퍼피코트 관세가 얼마정도 나올까요?',
+        productSlug: betaJacket.slug,
+      },
+      { loadProductContext: async () => liveStockContext, timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+
+    expect(turn1.fullText).toContain('Canada Goose');
+    expect(turn1.fullText).toContain('스털링');
+    expect(turn1.fullText).toContain('맞으실까요?');
+    expect(turn1.session.pendingTypoConfirmation?.kind).toBe('product');
+    expect(validateOutbound(turn1.fullText).ok).toBe(true);
+
+    const turn2 = await handleWebChatRequest(
+      {
+        message: '네',
+        session: turn1.session,
+      },
+      { loadProductContext: async () => liveStockContext, timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+
+    expect(turn2.resolvedProduct?.slug).toBe('canada-goose-sterling-puffer-coat-men');
+    expect(turn2.fullText).toMatch(/관세|부가세/);
+    expect(validateOutbound(turn2.fullText).ok).toBe(true);
+  });
 });

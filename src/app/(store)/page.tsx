@@ -121,13 +121,14 @@ export default async function Home() {
           className="order-last col-span-2 flex flex-col justify-end px-[var(--gutter-mobile)] pt-6 md:px-[var(--gutter-tablet)]
                      lg:order-first lg:col-span-1 lg:px-[var(--gutter-desktop)] lg:py-10"
         >
-          <h1 className="text-display font-medium text-ink">
-            캐나다에서 사서,
+          <h1 className="text-display font-medium text-ink break-keep">
+            캐나다 현지 공식 스토어,
             <br />
-            한국으로 보냅니다
+            RICKY가 직접 전합니다
           </h1>
-          <p className="mt-3 max-w-[30ch] text-body text-muted-text lg:mt-5">
-            아크테릭스, 캐나다구스, 룰루레몬을 비롯한 {brands.length}개{'\u00a0'}브랜드를 캘거리에서 직접 구매합니다.
+          <p className="mt-3 max-w-[34ch] text-body text-muted-text break-keep lg:mt-5">
+            아크테릭스, 캐나다구스, 룰루레몬 등 {brands.length}개{'\u00a0'}브랜드.
+            <span className="block">실물 검수 사진과 구매 인보이스를 함께 드립니다.</span>
           </p>
           <div className="mt-5 flex gap-2 lg:mt-8 lg:gap-3">
             <ButtonLink href="/shop?gender=women" className="flex-1 lg:flex-none">

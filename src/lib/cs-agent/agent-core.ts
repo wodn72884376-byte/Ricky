@@ -263,14 +263,14 @@ export class CsAgentCore {
     explicitNaverNo?: string,
     fallbackSlug?: string,
     genderHint?: 'men' | 'women' | 'kids',
-  ): { product?: CatalogProduct; colorKo?: string } {
+  ): { product?: CatalogProduct; colorKo?: string; matchedExplicitly?: boolean } {
     const urlNoMatch = text.match(/smartstore\.naver\.com\/[^/\s]+\/products\/(\d+)/);
     const naverNo = explicitNaverNo ?? urlNoMatch?.[1];
     if (naverNo) {
       const mapped = this.deps.naverProductMap.get(naverNo);
       if (mapped) {
         const found = this.products.find((p) => p.slug === mapped.slug);
-        if (found) return { product: found, colorKo: mapped.colorKo };
+        if (found) return { product: found, colorKo: mapped.colorKo, matchedExplicitly: true };
       }
     }
 
@@ -303,7 +303,9 @@ export class CsAgentCore {
       // `아톰이랑 베타 중에 뭐가 따뜻해요` — 견주는 말에는 보고 있던 상품을 그대로 둔다
       if (current && /(이랑|랑\s|하고\s|보다|차이|비교|\bvs\b)/.test(lower)) {
         const hay = haystack(current);
-        if (tokens.some((t) => isDistinctive(t) && hay.includes(t))) return { product: current };
+        if (tokens.some((t) => isDistinctive(t) && hay.includes(t))) {
+          return { product: current, matchedExplicitly: true };
+        }
       }
 
       let bestScore = 0;
@@ -331,11 +333,11 @@ export class CsAgentCore {
         }
       }
 
-      if (bestScore >= 4 && bestProduct) return { product: bestProduct };
+      if (bestScore >= 4 && bestProduct) return { product: bestProduct, matchedExplicitly: true };
     }
 
     if (fallbackSlug) {
-      return { product: this.products.find((p) => p.slug === fallbackSlug) };
+      return { product: this.products.find((p) => p.slug === fallbackSlug), matchedExplicitly: false };
     }
 
     return {};
@@ -553,9 +555,10 @@ export class CsAgentCore {
     const product = resolved.product;
 
     // 상품명/브랜드명 오타로 정확 일치가 실패한 경우 → 자모 유사도로 추정 후 고객 확인 먼저 받기
-    if (!product && confirmedKind !== 'product') {
+    // (이전 대화 상품이 남아 있더라도, 새 메시지가 다른 상품 오타를 명확히 가리키면 전환을 확인한다)
+    if (!resolved.matchedExplicitly && confirmedKind !== 'product') {
       const fuzzy = guessProductFromTypos(normalizedText, this.products, mergedMetrics.genderHint);
-      if (fuzzy) {
+      if (fuzzy && fuzzy.product.slug !== session.currentProductSlug) {
         const label = `${fuzzy.product.brand} ${fuzzy.product.name}`;
         session.pendingTypoConfirmation = {
           kind: 'product',
@@ -563,7 +566,10 @@ export class CsAgentCore {
           summaryLabel: label,
           originalMessage: effectiveInbound.sanitizedText,
         };
-        const confirmReply = `${opening}말씀하신 상품이 ${label} 맞으실까요? 맞으시면 바로 사이즈와 재고를 확인해 드리겠습니다.`;
+        const nextStep = /(관세|부가세|세금|배송|가격|얼마)/.test(normalizedText)
+          ? '맞으시면 바로 확인해 드리겠습니다.'
+          : '맞으시면 바로 사이즈와 재고를 확인해 드리겠습니다.';
+        const confirmReply = `${opening}말씀하신 상품이 ${label} 맞으실까요? ${nextStep}`;
         const res = this.finalize(session, input.channel, confirmReply, 'reply', effectiveInbound, undefined);
         return { ...res, awaitingTypoConfirmation: true };
       }

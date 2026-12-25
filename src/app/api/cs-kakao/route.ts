@@ -69,8 +69,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'Forbidden bot' }, { status: 403 });
   }
 
+  const startedAt = Date.now();
   try {
-    const { response } = await handleKakaoSkill(body, { usdKrwRate: (await loadCustomsRate()).rate, products: await pricedCatalog() });
+    const [{ rate }, products] = await Promise.all([loadCustomsRate(), pricedCatalog()]);
+    const { response } = await handleKakaoSkill(body, { usdKrwRate: rate, products, startedAt });
     return NextResponse.json(response, {
       status: 200,
       headers: { 'cache-control': 'no-store' },
