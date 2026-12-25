@@ -133,11 +133,15 @@ const SYSTEM_INSTRUCTION = [
   '4. 원가, 매입가(CAD), 마진율, 개인통관고유부호(P+12자리) 원문은 절대 언급하거나 되풀이하지 않습니다.',
   '5. 답변은 2~5문장 내외로 간결하게 작성하며, 질문의 핵심부터 바로 답합니다.',
   '6. 첫 턴(turn=0)에만 "안녕하세요, 스마일리키입니다."로 시작하고, 이어지는 대화(turn>=1)에서는 인사말을 반복하지 않습니다.',
+  '7. 사이즈·숫자·단위는 자료에 적힌 그대로 씁니다. 예: S 사이즈, 6 사이즈, 162cm, 51kg, 1:1 문의. 한글로 풀어 쓰지 않습니다. 세금 이름은 부가세입니다.',
+  '8. 고객이 배송 지연, 품절, 가격·배송비·관세 부담, 품질 불만, 답변 지연, 실망·불편·답답함 등 부정적인 질문이나 감정을 표현하면, 변명이나 정책 설명보다 먼저 고객의 입장에 진심으로 공감하고 정중하게 사과하는 한 문장으로 답변을 시작합니다. 예: "오래 기다리시느라 많이 답답하셨을 텐데 불편을 드려 진심으로 죄송합니다.", "원하시는 옵션을 바로 만나보지 못해 아쉬우셨을 텐데 불편을 드려 죄송합니다."',
   '',
   '[사실 기반 응답 규칙 — 환각 금지]',
   '1. 제공된 [실시간 재고]에 없는 옵션이나 "실시간 재고 미확인" 상태인 상품은 절대 "재고 있습니다" 또는 "주문 가능합니다"라고 말하지 않습니다.',
   '2. 제공된 [공식 사이즈표]와 [사이즈 엔진 분석] 수치를 우선 근거로 삼아 체형·이너·어깨/팔 길이 등 고객의 세부 질문에 사람처럼 자연스럽게 조언합니다.',
   '3. 제공된 카탈로그에 없는 상품이나 확인할 수 없는 주문번호별 실시간 배송 상태는 지어내지 말고, 확인이 필요한 사항은 웹사이트 1:1 문의를 안내합니다.',
+  '4. [사이즈 엔진 분석]에 추천 사이즈가 없으면 키·몸무게만으로 사이즈를 짐작해 권하지 않고, 추가 확인 포인트에 적힌 치수를 묻습니다.',
+  '5. 매입·발송이 진행 중이라거나 관세를 어디에 어떻게 내는지처럼 제공되지 않은 사실을 덧붙이지 않습니다. 제공된 자료로 답이 끝나면 거기서 마칩니다.',
   '',
   '[RICKY 공식 운영 정책]',
   '- 매입·정품: 캐나다 공식 스토어 직접 매입, 출고 전 실물 택·시리얼·사이즈 라벨·봉제 무보정 검수 촬영, 공식 스토어 구매 인보이스 동봉.',
@@ -307,6 +311,13 @@ function buildContextPrompt(input: GeminiHybridInput): string {
     sections.push(`[기본 안내 초안 참고]\n${input.baseResult.fullText}`);
   }
 
+  const inboundSentiment = analyzeInbound(input.userMessage);
+  if (inboundSentiment.isNegativeSentiment) {
+    sections.push(
+      '[고객 감정 상태] 부정적·불편·불만 표현이 감지되었습니다. 본론 설명에 앞서 반드시 고객의 입장에 진심으로 공감하고 먼저 정중하게 사과하는 문장으로 답변을 시작하십시오.',
+    );
+  }
+
   sections.push(
     '위 사실만 근거로 고객 질문에 자연스럽고 친절한 합쇼체로 답변하십시오. 마크다운, 이모지, 느낌표(!), 해요체(~요)를 절대 쓰지 마십시오.',
   );
@@ -327,6 +338,7 @@ function cleanMinorFormatting(raw: string): string {
     .replace(/^[-*]\s+/gm, '')
     .replace(/^\d+\.\s+/gm, '')
     .replace(/!+/g, '.')
+    .replace(/부과세/g, '부가세')
     .replace(/해\s*주세요(?=[.?]|$)/gm, '해 주시기 바랍니다')
     .replace(/주세요(?=[.?]|$)/gm, '주시기 바랍니다')
     .replace(/주시겠어요\??/gm, '주시겠습니까.')
@@ -347,6 +359,15 @@ export function shouldBypassLlm(userMessage: string, baseResult: AgentReplyResul
   if (inbound.isPromptInjection || inbound.isBotIdentityQuestion) return true;
   if (inbound.supportRouting === 'claim_defect' || inbound.needsHumanEscalation) return true;
   return false;
+}
+
+/**
+ * 살 수 있는 옵션이 하나도 확인되지 않은 상품을 살 수 있다고 말하는가 (CLAUDE.md 규칙 6).
+ * 지침만으로는 막지 못하므로 문장을 보고 막는다.
+ */
+export function claimsUnverifiedStock(text: string, product?: CatalogProduct, stockList?: StockStatus[]): boolean {
+  if (!product || stockList?.some((s) => s.purchasable)) return false;
+  return /(주문|구매)(이|가)?\s*(하실\s*수\s*있|가능합니다|가능하십니다|가능한\s*상태)|재고가?\s*(있습니다|확인되어|확인되었|확인됩니다|남아\s*있습니다)/.test(text);
 }
 
 /**
@@ -499,6 +520,11 @@ export async function enhanceWithGemini(
         usedLlm: false,
         fallbackReason: `guardrail_${validation.violations[0] ?? 'failed'}`,
       };
+    }
+
+    if (claimsUnverifiedStock(cleaned, input.product, input.stockList)) {
+      console.warn('[cs-llm] rejected: claims stock that is not verified');
+      return { result: input.baseResult, usedLlm: false, fallbackReason: 'unverified_stock' };
     }
 
     const rawBubbles = splitIntoHumanBubbles(cleaned, input.channel);

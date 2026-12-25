@@ -5,6 +5,7 @@ import { allProducts, type CatalogProduct } from '@/lib/catalog';
 import { sizeChartFor } from '@/lib/size-charts';
 import { CsAgentCore, type OrderCacheRecord } from './agent-core';
 import { splitIntoHumanBubbles } from './humanizer';
+import { claimsUnverifiedStock } from './llm-responder';
 import { analyzeInbound, validateOutbound } from './policy-guard';
 import { createCsWebhookServer, NaverQnaPoller, RateLimitedNaverClient, type NaverQnaItem, type SentTalkTalkMessage } from './server-adapters';
 import { estimateChestCm, parseBodyMetrics, recommendSize, type StockStatus } from './sizing-engine';
@@ -22,10 +23,15 @@ const CANADA_GOOSE_MEN = findByBrand('canada-goose', (p) => p.gender === 'men');
 const CANADA_GOOSE_KIDS = findByBrand('canada-goose', (p) => p.gender === 'kids' && p.sizes.includes('4-5'));
 const POLO_MEN_KNIT = findByBrand('polo', (p) => p.slug === 'polo-cable-knit-cotton-cardigan-men');
 const ALO_APPAREL = findByBrand('alo', (p) => p.category === 'top' || p.category === 'outerwear');
-// 카탈로그에 공식 표가 없는 상품(예: 신규 입점 브랜드/가방 등)을 결정론적으로 확보
-const UNCOVERED_PRODUCT =
-  PRODUCTS.find((p) => !sizeChartFor(p)) ??
-  ({ ...ALO_APPAREL, brandSlug: 'unlisted-brand', slug: 'unlisted-jacket' } as (typeof PRODUCTS)[number]);
+// 공식 표가 없는 옷 (단일 사이즈 가방은 표가 없어도 답할 수 있어 여기 해당하지 않는다)
+const UNCOVERED_PRODUCT = {
+  ...ALO_APPAREL,
+  brandSlug: 'unlisted-brand',
+  slug: 'unlisted-jacket',
+} as (typeof PRODUCTS)[number];
+const ALIGN_PANT = findByBrand('lululemon', (p) => p.slug === 'lululemon-lululemon-align-no-line-high-rise-pant-25');
+const BRA = findByBrand('lululemon', (p) => sizeChartFor(p)?.columns.includes('밑가슴둘레') ?? false);
+const ONE_SIZE_BAG = findByBrand('coach', (p) => p.category === 'bag' && p.sizes[0] === 'ONE SIZE');
 
 function buildStock(product: CatalogProduct, unavailableSizes: string[] = [], stale = false): StockStatus[] {
   const colorKo = product.variants[0]?.colorKo ?? '블랙';
@@ -70,6 +76,7 @@ function createTestAgent(overrides: Partial<ConstructorParameters<typeof CsAgent
     fitProfiles: new Map(),
     stockProvider: (p) => buildStock(p),
     orderCache,
+    products: [...PRODUCTS, UNCOVERED_PRODUCT],
     usdKrwRate: 1400,
     timeScale: 0.001,
     onOperatorAlert: (a) => alerts.push(a),
@@ -660,5 +667,165 @@ describe('5. 반품 안내 · 클레임 웹사이트 1:1 문의 접수 유도 �
     for (const b of res.bubbles) {
       expect(b.text.length).toBeLessThanOrEqual(450);
     }
+  });
+});
+
+describe('재고를 묻던 대화가 이어질 때 (2026-12-24 톡톡 첫 시험)', () => {
+  const USER = 'tt-stock';
+  const talk = (agent: CsAgentCore, text: string) => agent.handleMessage({ channel: 'naver_talktalk', userId: USER, text });
+
+  it('상품명과 S 를 이어 보내면 담당자에게 넘기지 않고, 그 상품의 숫자 사이즈로 재고를 답한다', () => {
+    const { agent, alerts } = createTestAgent();
+    talk(agent, '재고있나요?');
+    const res = talk(agent, `룰루레몬 ${ALIGN_PANT.name} Align No Line™ High-Rise Pant 25 여성 / S사이즈요]`);
+
+    expect(res.resolvedProductSlug).toBe(ALIGN_PANT.slug);
+    expect(res.action).toBe('reply');
+    expect(res.fullText).toContain('S 사이즈는 이 모델에서 6 사이즈에 해당합니다');
+    expect(res.fullText).toContain('6 사이즈는');
+    expect(res.fullText).toContain('주문 가능');
+    expect(alerts).toHaveLength(0);
+    expect(agent.isBotPaused('naver_talktalk', USER)).toBe(false);
+  });
+
+  it('첫 질문에서 말한 사이즈를 상품명을 받은 뒤에도 기억한다', () => {
+    const { agent } = createTestAgent({ stockProvider: (p) => buildStock(p, ['6']) });
+    talk(agent, 'S 재고 있나요?');
+    const res = talk(agent, `룰루레몬 ${ALIGN_PANT.name}`);
+    expect(res.fullText).toContain('6 사이즈는 현재 현지 재고가 확인되지 않습니다');
+  });
+
+  it('재고를 답한 뒤 `4요` 는 재고로, `162에 51인데 맞을까요` 는 사이즈로 읽는다', () => {
+    const { agent } = createTestAgent();
+    talk(agent, `룰루레몬 ${ALIGN_PANT.name} 재고 있나요`);
+    expect(talk(agent, '4요').fullText).toContain('4 사이즈는');
+    expect(talk(agent, '162에 51인데 S 맞을까요?').fullText).toContain('허리둘레와 엉덩이둘레를 cm로');
+  });
+
+  it('재고 대화 중이어도 관세·배송 질문은 재고 답으로 덮이지 않는다', () => {
+    const { agent } = createTestAgent();
+    talk(agent, `룰루레몬 ${ALIGN_PANT.name} 재고 있나요`);
+    const res = talk(agent, 'S로 주문하면 배송은 얼마나 걸려요?');
+    expect(res.fullText).toContain('영업일 7~14일');
+  });
+
+  it('없는 사이즈는 품절이 아니라 없는 사이즈라고 답한다', () => {
+    const { agent } = createTestAgent();
+    const res = talk(agent, `룰루레몬 ${ALIGN_PANT.name} XXXL 재고 있나요`);
+    expect(res.fullText).toContain('XXXL 사이즈는 없습니다');
+    expect(res.fullText).not.toContain('재입고');
+  });
+
+  it('재고가 확인되지 않은 상품은 주문 가능이라고 하지 않는다', () => {
+    const { agent } = createTestAgent({ stockProvider: () => [] });
+    talk(agent, '재고있나요?');
+    const res = talk(agent, `룰루레몬 ${ALIGN_PANT.name} S사이즈요`);
+    expect(res.fullText).toContain('6 사이즈에 해당합니다');
+    expect(res.fullText).not.toContain('주문 가능합니다');
+  });
+
+  it('색상을 말하지 않으면 재고가 있는 색을 모두 본다', () => {
+    const { agent } = createTestAgent({
+      stockProvider: () => [
+        { size: 'M', colorKo: '블랙', purchasable: false },
+        { size: 'M', colorKo: '네이비', purchasable: true },
+      ],
+    });
+    const res = talk(agent, `아크테릭스 ${ARCTERYX_MEN_JACKET.name} M 재고 있나요`);
+    expect(res.fullText).toContain('M 사이즈는 네이비 색상의 현지 재고가 확인되어');
+  });
+});
+
+describe('가슴둘레가 없는 공식 표 · 단일 사이즈', () => {
+  const size = (p: (typeof PRODUCTS)[number], text: string) => recommendSize(p, parseBodyMetrics(text), buildStock(p));
+
+  it('하의는 허리·엉덩이둘레를 묻고, 받으면 그 표로 고른다', () => {
+    expect(size(ALIGN_PANT, 'S 맞을까요')).toMatchObject({ escalate: false, confidence: 'none' });
+    expect(size(ALIGN_PANT, '허리 67 엉덩이 93')).toMatchObject({ recommendedSize: '6', confidence: 'medium' });
+    // 허리는 6, 엉덩이는 8 → 큰 쪽을 권하고 경계로 알린다
+    expect(size(ALIGN_PANT, '허리 67 엉덩이 98')).toMatchObject({ recommendedSize: '8', alternativeSize: '6', confidence: 'borderline' });
+  });
+
+  it('인치로 말한 허리도 읽는다', () => {
+    expect(parseBodyMetrics('허리 26인치').waistCm).toBe(66);
+    expect(parseBodyMetrics('허리 26이에요').waistCm).toBe(66);
+    expect(parseBodyMetrics('허리둘레는 68.5cm').waistCm).toBe(68.5);
+  });
+
+  it('표 범위를 크게 벗어나면 끝 사이즈를 권하지 않는다', () => {
+    const d = size(ALIGN_PANT, '허리 110');
+    expect(d.recommendedSize).toBeUndefined();
+    expect(d.directAnswer).toContain('범위를 벗어납니다');
+  });
+
+  it('밑가슴둘레를 가슴둘레로 읽지 않는다', () => {
+    const m = parseBodyMetrics('밑가슴둘레 74');
+    expect(m.chestCm).toBeUndefined();
+    expect(m.underbustCm).toBe(74);
+    expect(recommendSize(BRA, m, buildStock(BRA)).recommendedSize).toBeDefined();
+  });
+
+  it('단일 사이즈 가방은 담당자에게 넘기지 않는다', () => {
+    const { agent } = createTestAgent();
+    const res = agent.handleMessage({ channel: 'naver_talktalk', userId: 'bag', text: `코치 ${ONE_SIZE_BAG.name} 사이즈 어떻게 되나요` });
+    expect(res.action).toBe('reply');
+    expect(res.fullText).toContain('단일 사이즈');
+  });
+
+  it('카탈로그의 어떤 상품도 사이즈를 물었다고 봇이 멈추지 않으며, 모든 답이 문구 규칙을 지킨다', () => {
+    for (const p of PRODUCTS) {
+      for (const text of ['S 사이즈요', '165에 55인데 맞을까요', '허리 70 엉덩이 95 밑가슴 75인데 사이즈 추천해 주세요', 'S 재고 있나요']) {
+        const { agent } = createTestAgent({ products: [p] });
+        agent.bindProductSlug('naver_talktalk', 'all', p.slug);
+        const res = agent.handleMessage({ channel: 'naver_talktalk', userId: 'all', text });
+        expect(`${p.slug} / ${text} / ${res.action} / ${res.validation.violations.join(',')}`).toBe(`${p.slug} / ${text} / reply / `);
+      }
+    }
+  });
+});
+
+describe('상담 중인 상품을 바꾸는 말과 아닌 말 (2026-12-24)', () => {
+  const ATOM_W = findByBrand('arcteryx', (p) => p.slug === 'arcteryx-atom-hoody-women');
+  const ask = (text: string, gender?: 'men' | 'women') =>
+    createTestAgent().agent.resolveProduct(text, undefined, ATOM_W.slug, gender).product;
+
+  it.each(['162에 51인데 안에 니트 입으면요?', '플리스 자켓 위에 입어도 되나요', '블랙 코트 같은 색도 있나요', '여성 패딩 안에 입을 거예요'])(
+    '%s → 그대로',
+    (text) => {
+      expect(ask(text, 'women')?.slug).toBe(ATOM_W.slug);
+    },
+  );
+
+  it('두 상품을 견주면 보고 있던 상품을 유지한다', () => {
+    expect(ask('아톰이랑 베타 자켓이랑 뭐가 더 따뜻해요?', 'women')?.slug).toBe(ATOM_W.slug);
+  });
+
+  it('다른 상품을 이름으로 부르면 바꾼다', () => {
+    expect(ask('베타 자켓은 재고 있나요')?.name).toContain('베타');
+    expect(ask(`룰루레몬 ${ALIGN_PANT.name}은요`)?.brandSlug).toBe('lululemon');
+    expect(ask('폴로 니트도 있나요')?.brandSlug).toBe('polo');
+  });
+
+  it('남녀 이름이 같은 상품은 보고 있던 쪽이고, 성별을 말하면 그쪽이다', () => {
+    expect(ask('아톰 후디 S 재고 있나요')?.slug).toBe(ATOM_W.slug);
+    expect(ask('아톰 후디 남성은요', 'men')?.gender).toBe('men');
+  });
+
+  it('물어본 색에 재고가 없으면 다른 색을 답하기 전에 그 사실을 먼저 말한다', () => {
+    const { agent } = createTestAgent({ stockProvider: () => [{ size: 'S', colorKo: '알파인 로즈', purchasable: true }] });
+    const res = agent.handleMessage({ channel: 'naver_talktalk', userId: 'c', text: '아톰 후디 여성 블랙 S 재고 있나요?' });
+    expect(res.fullText).toMatch(/블랙 색상은 현재 현지 재고가 확인되지 않습니다.*S 사이즈는 알파인 로즈/);
+  });
+});
+
+describe('AI 가 확인되지 않은 재고를 있다고 말하면 막는다', () => {
+  const none: StockStatus[] = [{ size: 'S', colorKo: '블랙', purchasable: false }];
+  it.each(['블랙 S 사이즈는 주문 가능합니다.', '지금 주문하실 수 있습니다.', '현지 재고가 확인되어 안내드립니다.', '바로 구매가 가능합니다.'])('%s', (t) => {
+    expect(claimsUnverifiedStock(t, ALIGN_PANT, none)).toBe(true);
+    expect(claimsUnverifiedStock(t, ALIGN_PANT, [])).toBe(true);
+    expect(claimsUnverifiedStock(t, ALIGN_PANT, [{ ...none[0]!, purchasable: true }])).toBe(false);
+  });
+  it.each(['현재 현지 재고가 확인되지 않습니다.', '즉시 주문 가능 여부를 안내해 드리기 어렵습니다.', '매입 전에는 전액 취소가 가능합니다.'])('막지 않음: %s', (t) => {
+    expect(claimsUnverifiedStock(t, ALIGN_PANT, none)).toBe(false);
   });
 });

@@ -128,6 +128,7 @@ async function loadKakaoSession(userId: string): Promise<StoredKakaoSession | un
     const ctx = (data.customer_profile ?? {}) as {
       currentProductSlug?: string;
       turnCount?: number;
+      topic?: string;
       rememberedMetrics?: ParsedBodyMetrics;
       recentHistory?: ChatHistoryTurn[];
     };
@@ -139,6 +140,7 @@ async function loadKakaoSession(userId: string): Promise<StoredKakaoSession | un
       currentProductSlug: ctx.currentProductSlug ?? undefined,
       currentColorKo: data.current_color_ko ?? undefined,
       pendingFollowUp: (data.pending_follow_up as PendingFollowUp) ?? null,
+      topic: ctx.topic === 'stock' ? 'stock' : undefined,
       rememberedMetrics: {
         ...(ctx.rememberedMetrics ?? {}),
         askedSizes: Array.isArray(ctx.rememberedMetrics?.askedSizes) ? ctx.rememberedMetrics.askedSizes : [],
@@ -162,6 +164,7 @@ async function saveKakaoSession(state: StoredKakaoSession): Promise<void> {
     const profileJson: Json = {
       currentProductSlug: state.currentProductSlug ?? null,
       turnCount: state.turnCount,
+      topic: state.topic ?? null,
       rememberedMetrics: state.rememberedMetrics as unknown as Json,
       recentHistory: (state.recentHistory ?? []).slice(-6) as unknown as Json,
     };

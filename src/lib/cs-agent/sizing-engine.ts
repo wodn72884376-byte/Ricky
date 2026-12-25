@@ -8,6 +8,9 @@ export type ParsedBodyMetrics = {
   heightCm?: number;
   weightKg?: number;
   chestCm?: number;
+  waistCm?: number;
+  hipCm?: number;
+  underbustCm?: number;
   ageYears?: number;
   genderHint?: 'men' | 'women' | 'kids';
   fitPref?: FitPreference;
@@ -51,6 +54,10 @@ export type SizingDecision = {
   stockForAlternative?: StockStatus;
   genderMismatchWarning?: string;
   needsFollowUpQuestion?: string;
+  /** 추천할 사이즈는 없지만 그대로 답이 되는 문장 (단일 사이즈, 표 범위 밖) */
+  directAnswer?: string;
+  /** 추천의 근거가 된 고객 치수 (예: `허리둘레 68cm`). 없으면 키·몸무게로 적는다 */
+  basis?: string;
   escalate: boolean;
   escalateReason?: string;
   reasons: string[];
@@ -84,6 +91,18 @@ const KOREAN_SIZE_TO_CHEST_CM: Record<number, { gender: 'men' | 'women'; chestCm
 
 const COLOR_KEYWORDS = ['블랙', '네이비', '화이트', '그레이', '베이지', '카키', '브라운', '올리브', '레드', '블루', '아이보리', '차콜', '크림'];
 
+/** 둘레 한 값을 cm 로 읽는다. 단위가 없고 50 미만이면 인치로 본다 (`허리 26`) */
+function girthCm(text: string, part: string, min: number, max: number): number | undefined {
+  const m = text.match(
+    new RegExp(`${part}\\s*(?:둘레|사이즈)?\\s*(?:이|가|은|는)?\\s*(\\d{2,3}(?:\\.\\d+)?)\\s*(인치|inch|in|"|cm|센치|센티)?`, 'i'),
+  );
+  if (!m) return undefined;
+  const raw = Number(m[1]);
+  const isInch = m[2] ? /^(인치|in|")/i.test(m[2]) : raw < 50;
+  const cm = isInch ? Math.round(raw * 25.4) / 10 : raw;
+  return cm >= min && cm <= max ? cm : undefined;
+}
+
 /**
  * 한국어 고객 문의에서 키, 몸무게, 가슴둘레, 국내 사이즈(55/66, 95/100/105),
  * 아동 나이, 핏 선호, 이너 두께, 색상, 후보 사이즈를 추출합니다.
@@ -95,11 +114,16 @@ export function parseBodyMetrics(text: string): ParsedBodyMetrics {
   };
 
   // 1. 명시적 가슴둘레
-  const chestMatch = text.match(/가슴(?:둘레)?\s*(?:이|은|는)?\s*(\d{2,3}(?:\.\d)?)\s*(?:cm|센치|센티)?/);
+  const chestMatch = text.match(/(?<!밑\s?)가슴(?:둘레)?\s*(?:이|은|는)?\s*(\d{2,3}(?:\.\d)?)\s*(?:cm|센치|센티)?/);
   if (chestMatch) {
     const val = Number(chestMatch[1]);
     if (val >= 50 && val <= 150) result.chestCm = val;
   }
+
+  // 1-B. 하의·브라 공식 표가 쓰는 둘레
+  result.waistCm = girthCm(text, '허리', 50, 140);
+  result.hipCm = girthCm(text, '(?:엉덩이|힙)', 70, 160);
+  result.underbustCm = girthCm(text, '밑\\s?가슴', 55, 120);
 
   // 2. 아동 나이
   const ageMatch = text.match(/(\d{1,2})\s*(?:살|세)/);
@@ -240,6 +264,114 @@ function findStock(stockList: StockStatus[], size?: string, preferredColorKo?: s
   return stockList.find((st) => normalizeSizeKey(st.size) === target);
 }
 
+export function isOneSize(product: CatalogProduct): boolean {
+  return product.sizes.length === 1 && /^(one\s*size|free|os)$/i.test(product.sizes[0]!);
+}
+
+/**
+ * 고객이 말한 사이즈가 이 상품에서 어느 사이즈인가.
+ * 숫자로 파는 상품에 `S` 를 물으면 공식 표의 알파벳·숫자 대응으로 찾는다. 못 찾으면 빈 배열 —
+ * 재고가 없는 것과 그런 사이즈가 없는 것은 다르다.
+ */
+export function matchProductSize(product: CatalogProduct, asked: string): { sizes: string[]; exact: boolean } {
+  const target = normalizeSizeKey(asked);
+  const same = product.sizes.filter((s) => normalizeSizeKey(s) === target);
+  if (same.length > 0) return { sizes: same, exact: true };
+
+  // `S/M`, `S (7-8)` 처럼 묶어 파는 표기
+  const grouped = product.sizes.filter((s) => s.split(/[/()\s]+/).some((t) => t && normalizeSizeKey(t) === target));
+  if (grouped.length > 0) return { sizes: grouped, exact: false };
+
+  const chart = sizeChartFor(product);
+  const alias = chart?.columns[0];
+  if (chart && (alias === '알파벳 사이즈' || alias === '숫자 사이즈')) {
+    const mapped = chart.rows.filter((r) => normalizeSizeKey(String(r.cells[0])) === target).map((r) => r.size);
+    return { sizes: product.sizes.filter((s) => mapped.includes(s)), exact: false };
+  }
+  return { sizes: [], exact: false };
+}
+
+/** 가슴둘레가 없는 공식 신체 치수표(하의: 허리·엉덩이, 브라: 밑가슴)로 고른다 */
+function recommendByGirth(
+  chart: SizeChart,
+  metrics: ParsedBodyMetrics,
+  stockList: StockStatus[],
+  targetColor?: string,
+): SizingDecision | null {
+  const columns = [
+    { label: '허리둘레', value: metrics.waistCm },
+    { label: '엉덩이둘레', value: metrics.hipCm },
+    { label: '밑가슴둘레', value: metrics.underbustCm },
+  ]
+    .map((c) => ({ ...c, idx: chart.columns.indexOf(c.label) }))
+    .filter((c) => c.idx !== -1);
+  if (columns.length === 0) return null;
+
+  const names = columns.map((c) => c.label).join('와 ');
+  const given = columns.filter((c): c is typeof c & { value: number } => c.value !== undefined);
+  if (given.length === 0) {
+    return {
+      tier: 2,
+      confidence: 'none',
+      escalate: false,
+      needsFollowUpQuestion: `이 모델의 공식 사이즈표는 ${names} 기준입니다. ${names}를 cm로 알려 주시면 맞는 사이즈를 안내해 드리겠습니다.`,
+      reasons: [`공식 사이즈표가 ${names} 기준입니다.`],
+    };
+  }
+
+  const picks: number[] = [];
+  const reasons: string[] = [];
+  for (const c of given) {
+    const ranked = chart.rows
+      .map((row, order) => {
+        const range = cellRangeCm(row.cells[c.idx]!);
+        if (!range) return null;
+        const [lo, hi] = range;
+        return { order, lo, hi, dist: c.value < lo ? lo - c.value : c.value > hi ? c.value - hi : 0 };
+      })
+      .filter((r): r is NonNullable<typeof r> => r !== null)
+      .sort((a, b) => a.dist - b.dist || a.order - b.order);
+    const best = ranked[0];
+    if (!best) return null;
+    const cell = `${chart.rows[best.order]!.size} 사이즈는 ${c.label} ${formatCell(chart.rows[best.order]!.cells[c.idx]!)}cm`;
+    // 표의 끝 사이즈보다도 멀리 벗어난 치수에 끝 사이즈를 권하지 않는다
+    if (best.dist > 4) {
+      const edge = c.value > best.hi ? '가장 큰' : '가장 작은';
+      return {
+        tier: 2,
+        confidence: 'none',
+        escalate: false,
+        directAnswer: `말씀하신 ${c.label} ${c.value}cm는 이 모델의 공식 사이즈표 범위를 벗어납니다. 판매 중인 ${edge} ${cell}입니다.`,
+        reasons: [`${c.label} ${c.value}cm 가 표 범위 밖입니다.`],
+      };
+    }
+    picks.push(best.order);
+    // 두 사이즈 사이에 놓인 치수
+    const second = ranked[1];
+    if (best.dist > 0 && second && second.dist - best.dist <= 1) picks.push(second.order);
+    reasons.push(`공식 표 기준 ${cell}입니다.`);
+  }
+
+  const basis = given.map((c) => `${c.label} ${c.value}cm`).join(', ');
+  const small = chart.rows[Math.min(...picks)]!.size;
+  const large = chart.rows[Math.max(...picks)]!.size;
+  const borderline = small !== large;
+  const rec = borderline && metrics.fitPref === 'slim' ? small : large;
+  const alt = borderline ? (rec === large ? small : large) : undefined;
+  return {
+    tier: 2,
+    confidence: borderline ? 'borderline' : 'medium',
+    recommendedSize: rec,
+    alternativeSize: alt,
+    basis,
+    chartBasis: `${chart.title} (${chart.source.label})`,
+    stockForRecommended: findStock(stockList, rec, targetColor),
+    stockForAlternative: findStock(stockList, alt, targetColor),
+    escalate: false,
+    reasons: [`${basis} 기준으로 대조했습니다.`, ...reasons],
+  };
+}
+
 /**
  * 3단계 사이즈 추천 엔진 (Tier 1 → Tier 2 → Tier 3).
  * 성별 불일치 감지, 국내 사이즈(55/66, 95/100/105) 폴백, 색상 지정 재고 조회를 포함합니다.
@@ -253,6 +385,16 @@ export function recommendSize(
 ): SizingDecision {
   const reasons: string[] = [];
   const targetColor = metrics.colorHint ?? preferredColorKo;
+
+  if (isOneSize(product)) {
+    return {
+      tier: 1,
+      confidence: 'none',
+      directAnswer: `${product.name}은 사이즈 구분 없이 한 가지로 나오는 단일 사이즈 상품입니다.`,
+      escalate: false,
+      reasons: ['단일 사이즈 상품입니다.'],
+    };
+  }
 
   // ── 0. 성별·아동 불일치 사전 경고 (오주문 방지) ──
   if (product.gender === 'kids' && metrics.heightCm && metrics.heightCm >= 170) {
@@ -485,6 +627,8 @@ export function recommendSize(
   // ── Tier 2B: 공식 신체 치수표 (가슴둘레 기준) ──
   const chestColIdx = chart.columns.indexOf('가슴둘레');
   if (chestColIdx === -1) {
+    const byGirth = recommendByGirth(chart, metrics, stockList, targetColor);
+    if (byGirth) return byGirth;
     return {
       tier: 3,
       confidence: 'none',

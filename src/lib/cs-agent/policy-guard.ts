@@ -1,6 +1,7 @@
 import { maskPccc } from '@/lib/customs';
 
 export type SupportRoutingType = 'return_exchange' | 'claim_defect' | 'order_cancel' | 'refund_info' | null;
+export type NegativeSentimentCategory = 'delay' | 'price_customs' | 'defect_quality' | 'service_general' | null;
 
 export type InboundAnalysis = {
   sanitizedText: string;
@@ -8,6 +9,8 @@ export type InboundAnalysis = {
   isPromptInjection: boolean;
   isBotIdentityQuestion: boolean;
   supportRouting: SupportRoutingType;
+  isNegativeSentiment: boolean;
+  negativeCategory: NegativeSentimentCategory;
   needsHumanEscalation: boolean;
   escalationReason?: string;
 };
@@ -43,6 +46,15 @@ const ESCALATION_PATTERNS: { re: RegExp; reason: string }[] = [
   { re: /(상담원|직원|사장님|사람).{0,8}(연결|바꿔|통화|직접)/, reason: '고객의 직접 상담 요청' },
   { re: /(실물|직접).{0,8}(재서|측정|사진|실측)/, reason: '실물 측정·사진 요청' },
 ];
+
+const NEGATIVE_DELAY_REGEX =
+  /(왜\s*이렇게\s*(늦|안\s*오|오래)|너무\s*(늦|오래\s*걸|느리)|아직도\s*안|답답|언제까지\s*기다|배송\s*지연|연락이?\s*안|답변이?\s*(늦|없|느리))/;
+const NEGATIVE_QUALITY_REGEX =
+  /(실망|최악|별로|엉망|화나|짜증|열받|어이없|말이\s*안|성의\s*없|믿을\s*수\s*없|사기|불편|속상|기분\s*나쁘)/;
+const NEGATIVE_PRICE_REGEX =
+  /(너무\s*비싸|왜\s*(이렇게\s*)?비싸|배송비.{0,6}(비싸|부담|너무)|반품비.{0,6}(비싸|부담|너무)|세금.{0,6}(많이|너무|부담)|관세.{0,6}(너무|부담))/;
+const NEGATIVE_GENERAL_REGEX =
+  /(왜\s*(품절|없|안\s*되|안되|매진)|불만|항의|컴플레인|기다리기\s*힘들|너무\s*불편|아쉽|곤란|짜증)/;
 
 const FORBIDDEN_OUTBOUND_PHRASES = [
   '구매대행',
@@ -113,12 +125,26 @@ export function analyzeInbound(rawText: string): InboundAnalysis {
     }
   }
 
+  let negativeCategory: NegativeSentimentCategory = null;
+  if (CLAIM_DEFECT_REGEX.test(sanitizedText) || NEGATIVE_QUALITY_REGEX.test(sanitizedText)) {
+    negativeCategory = 'defect_quality';
+  } else if (NEGATIVE_DELAY_REGEX.test(sanitizedText)) {
+    negativeCategory = 'delay';
+  } else if (NEGATIVE_PRICE_REGEX.test(sanitizedText)) {
+    negativeCategory = 'price_customs';
+  } else if (NEGATIVE_GENERAL_REGEX.test(sanitizedText)) {
+    negativeCategory = 'service_general';
+  }
+  const isNegativeSentiment = negativeCategory !== null;
+
   return {
     sanitizedText,
     containedPccc,
     isPromptInjection,
     isBotIdentityQuestion,
     supportRouting,
+    isNegativeSentiment,
+    negativeCategory,
     needsHumanEscalation,
     escalationReason,
   };

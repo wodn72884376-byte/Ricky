@@ -3,6 +3,8 @@ import { estimateCustoms } from '@/lib/customs';
 import { scheduleHumanBubbles, splitIntoHumanBubbles, type CsChannel, type ScheduledBubble } from './humanizer';
 import { analyzeInbound, validateOutbound, type OutboundValidation } from './policy-guard';
 import {
+  isOneSize,
+  matchProductSize,
   parseBodyMetrics,
   recommendSize,
   type ParsedBodyMetrics,
@@ -33,6 +35,8 @@ export type SessionState = {
   currentProductSlug?: string;
   currentColorKo?: string;
   pendingFollowUp: PendingFollowUp;
+  /** 재고를 묻던 대화인가. 이어서 온 `S사이즈요`·`블랙은요` 를 사이즈 추천으로 읽지 않게 한다 */
+  topic?: 'stock';
   rememberedMetrics: ParsedBodyMetrics;
   botPausedUntilMs?: number;
   pauseReason?: string;
@@ -94,6 +98,50 @@ const BRAND_ALIASES: Record<string, string[]> = {
   coach: ['코치', 'coach'],
   tumi: ['투미', 'tumi'],
 };
+
+/**
+ * 어느 상품에나 붙는 말 — 옷 종류·소재·색·수식어. 상담 중인 상품이 있을 때 이 말만으로 상품을 바꾸지 않는다.
+ * `안에 니트 입으면요` 에 아톰 후디가 폴로 니트로 바뀌었다 (2026-12-24).
+ */
+const GENERIC_PRODUCT_WORDS = new Set(
+  (
+    '재킷 자켓 자킷 니트 스웨터 스웨트셔츠 맨투맨 후디 후드 후드티 후디드 파카 패딩 다운 카디건 가디건 팬츠 바지 스웨트팬츠 레깅스 브라 브라렛 탱크 ' +
+    '코트 베스트 조끼 셔츠 티셔츠 반팔 긴팔 풀오버 집업 풀집 하프집 쿼터집 봄버 스커트 수트 조거 트라우저 백팩 숄더 크로스바디 브리프 가방 지갑 ' +
+    '플리스 코튼 케이블 캐시미어 알파카 레더 가죽 시어링 테리 코듀로이 플란넬 와플 메시 트윌 옥스퍼드 헤링본 스트라이프 퀼티드 퀼팅 ' +
+    '하이라이즈 미드라이즈 로우라이즈 하이웨이스트 레귤러 와이드 스트레이트 플레어 부츠컷 크롭 롱라인 라인 렝스 오버사이즈 오버 타이트 슬림핏 릴렉스핏 ' +
+    '브이넥 크루넥 크루 스쿱넥 폴라 모크 칼라 포켓 슬리브 레이어 웨이스트 스트레치 립드 미니 미디엄 라지 엑스트라 라이트 라이트웨이트 소프트 클래식 ' +
+    '스포츠 요가 러닝 댄스 트레인 트랙 서포트 스튜디오 프리 테크 울트라 디자인 에너지 위켄드 스테이트 웨더 워터 유스 키즈 헤어 클립 아울렛 ' +
+    '블랙 네이비 화이트 그레이 베이지 카키 브라운 올리브 레드 블루 아이보리 차콜 크림 여성 남성 여자 남자 아동 ' +
+    'jacket hoody hoodie knit sweater cardigan parka down coat vest shirt pant pants legging tight bra bag men women kids black white navy fit pro light mini'
+  ).split(' '),
+);
+
+/** 상품명에 들어 있는 낱말을 뺀 나머지 — 고객이 실제로 물은 말 */
+function withoutProductName(text: string, product: CatalogProduct): string {
+  const words = product.name.split(/\s+/);
+  return text
+    .split(/\s+/)
+    .filter((w) => !words.includes(w))
+    .join(' ');
+}
+
+/** 숫자 사이즈로 파는 상품에 온 `4 사이즈요` · `4요`. 상품에 있는 숫자만 읽는다 */
+function askedNumericSizes(text: string, product: CatalogProduct): string[] {
+  return product.sizes.filter(
+    (s) =>
+      /^\d+$/.test(s) &&
+      (text.trim() === s || new RegExp(`(?<![\\d.,-])${s}\\s*(?:사이즈|호|요|이요|은|는)`).test(text)),
+  );
+}
+
+/** 고객이 말한 사이즈가 이 상품의 표기와 다를 때의 한 문장. 그대로 있으면 빈 문자열 */
+function sizeNote(product: CatalogProduct, asked: string): string {
+  const { sizes, exact } = matchProductSize(product, asked);
+  if (exact || isOneSize(product)) return '';
+  return sizes.length > 0
+    ? `${asked} 사이즈는 이 모델에서 ${sizes.join(', ')} 사이즈에 해당합니다.`
+    : `${product.name}은 ${product.sizes.join(', ')} 사이즈로 나오며 ${asked} 사이즈는 없습니다.`;
+}
 
 function formatKrw(amount: number): string {
   return `${Math.round(amount).toLocaleString('ko-KR')}원`;
@@ -216,6 +264,9 @@ export class CsAgentCore {
     const tokens = lower
       .replace(/[^a-z0-9가-힣\s]/g, ' ')
       .split(/\s+/)
+      .map((t) => (t.length >= 3 ? t.replace(/(이랑|랑|하고|보다|은요|는요|도요|은|는|도)$/, '') : t))
+      // 카탈로그 표기는 `재킷` 이다
+      .map((t) => t.replace(/자켓|자킷/, '재킷'))
       .filter(
         (t) =>
           t.length >= 2 &&
@@ -223,19 +274,35 @@ export class CsAgentCore {
       );
 
     if (tokens.length > 0) {
+      const current = fallbackSlug ? this.products.find((p) => p.slug === fallbackSlug) : undefined;
+      const isDistinctive = (tok: string) => !/^\d/.test(tok) && !GENERIC_PRODUCT_WORDS.has(tok);
+      const haystack = (p: StoreProduct) => `${p.name} ${p.nameEn} ${p.slug.replace(/-/g, ' ')} ${p.brand}`.toLowerCase();
+
+      // `아톰이랑 베타 중에 뭐가 따뜻해요` — 견주는 말에는 보고 있던 상품을 그대로 둔다
+      if (current && /(이랑|랑\s|하고\s|보다|차이|비교|\bvs\b)/.test(lower)) {
+        const hay = haystack(current);
+        if (tokens.some((t) => isDistinctive(t) && hay.includes(t))) return { product: current };
+      }
+
       let bestScore = 0;
       let bestProduct: CatalogProduct | undefined;
 
       for (const p of this.products) {
         if (matchedBrand && p.brandSlug !== matchedBrand) continue;
-        const hay = `${p.name} ${p.nameEn} ${p.slug.replace(/-/g, ' ')} ${p.brand}`.toLowerCase();
+        const hay = haystack(p);
         let score = 0;
+        // 상담 중인 상품이 있으면, 그 상품을 가리키는 말이나 다른 브랜드 이름이 있어야 바꾼다
+        let named = !current || (matchedBrand !== undefined && matchedBrand !== current.brandSlug);
         for (const tok of tokens) {
           if (hay.includes(tok)) {
             score += tok.length >= 3 ? 3 : 2;
+            named ||= isDistinctive(tok);
           }
         }
+        if (!named || score === 0) continue;
         if (genderHint && p.gender === genderHint) score += 2;
+        // 이름이 같은 남녀 상품은 보고 있던 쪽을 고른다
+        if (p === current) score += 1;
         if (score > bestScore) {
           bestScore = score;
           bestProduct = p;
@@ -275,6 +342,8 @@ export class CsAgentCore {
 
     const isFirstTurn = session.turnCount === 0;
     const greeting = isFirstTurn ? '안녕하세요, 스마일리키입니다. ' : '';
+    const empathyLead = this.composeEmpathyLead(inbound);
+    const opening = `${greeting}${empathyLead}`;
 
     if (inbound.isPromptInjection) {
       const reply = `${greeting}죄송합니다만 해당 요청은 안내드리기 어렵습니다. 상품 사이즈나 재고, 배송 관련 문의가 있으시면 말씀해 주십시오.`;
@@ -292,10 +361,10 @@ export class CsAgentCore {
     const orderInquiryUrl = `${siteBase}/support?category=order#inquiry`;
     const isWebWidget = input.channel === 'web_widget';
 
-    // 3-A. 하자·파손·오배송 클레임 → 정책 요약 + 웹사이트 1:1 문의 접수 유도 + 긴급 알림 + 봇 잠금
+    // 3-A. 하자·파손·오배송 클레임 → 공감·사과 우선 + 정책 요약 + 웹사이트 1:1 문의 접수 유도 + 긴급 알림 + 봇 잠금
     if (inbound.supportRouting === 'claim_defect') {
       const inquiryRef = isWebWidget ? '아래 1:1 문의에서' : `웹사이트 1:1 문의(${returnInquiryUrl})에서`;
-      const reply = `${greeting}상품 수령 과정에서 불편을 드려 죄송합니다. 상품 하자나 오배송, 배송 중 파손은 확인 시 왕복 배송비를 스마일리키에서 부담하며, 사실을 인지하신 날로부터 30일 이내에 접수하실 수 있습니다. 정확한 확인을 위해 ${inquiryRef} 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 하자 부위·송장 사진을 함께 남겨 주십시오. 담당자가 우선 확인하여 안내해 드리겠습니다.`;
+      const reply = `${greeting}기대하고 기다리셨을 텐데 상품 수령 과정에서 큰 불편을 드려 진심으로 죄송합니다. 상품 하자나 오배송, 배송 중 파손은 확인 시 왕복 배송비를 스마일리키에서 부담하며, 사실을 인지하신 날로부터 30일 이내에 접수하실 수 있습니다. 정확한 확인을 위해 ${inquiryRef} 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 하자 부위·송장 사진을 함께 남겨 주십시오. 담당자가 우선 확인하여 안내해 드리겠습니다.`;
       this.pauseBotForSession(input.channel, input.userId, inbound.escalationReason ?? '상품 클레임');
       this.deps.onOperatorAlert?.({
         channel: input.channel,
@@ -321,7 +390,7 @@ export class CsAgentCore {
     // 3-B. 단순 변심 · 사이즈 교환/반품 → 핵심 조건 대략 안내 + 웹사이트 1:1 문의 유도 (후속 질문 가능하도록 봇 유지)
     if (inbound.supportRouting === 'return_exchange') {
       const inquiryRef = isWebWidget ? '아래 1:1 문의에' : `웹사이트 1:1 문의(${returnInquiryUrl})에`;
-      const reply = `${greeting}단순 변심이나 사이즈 교환·반품은 상품 수령일로부터 7일 이내에 신청하실 수 있습니다. 택과 브랜드 박스가 훼손되지 않은 미착용 상태여야 하며, 왕복 국제 배송비는 고객님 부담으로 실비 산정됩니다. 안내를 받으시기 전에 먼저 반송하시면 확인이 지연되므로, ${inquiryRef} 로그인 후 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 사유를 남겨 주십시오. 확인 후 반송 절차와 정확한 비용을 안내해 드리겠습니다.`;
+      const reply = `${opening}단순 변심이나 사이즈 교환·반품은 상품 수령일로부터 7일 이내에 신청하실 수 있습니다. 택과 브랜드 박스가 훼손되지 않은 미착용 상태여야 하며, 왕복 국제 배송비는 고객님 부담으로 실비 산정됩니다. 안내를 받으시기 전에 먼저 반송하시면 확인이 지연되므로, ${inquiryRef} 로그인 후 유형을 교환·반품으로 선택해 스마트스토어 주문번호와 사유를 남겨 주십시오. 확인 후 반송 절차와 정확한 비용을 안내해 드리겠습니다.`;
       return this.finalize(
         session,
         input.channel,
@@ -338,7 +407,7 @@ export class CsAgentCore {
     // 3-C. 주문 취소 → 매입 전/후 기준 안내 + 웹사이트 1:1 문의 유도
     if (inbound.supportRouting === 'order_cancel') {
       const inquiryRef = isWebWidget ? '아래 1:1 문의에' : `웹사이트 1:1 문의(${orderInquiryUrl})에`;
-      const reply = `${greeting}결제 후 캘거리 현지 매입이 시작되기 전까지는 전액 취소가 가능합니다. 이미 매입이 완료된 뒤에는 취소 대신 반품 절차로 진행됩니다. 빠른 확인을 위해 ${inquiryRef} 스마트스토어 주문번호와 취소 요청 내용을 남겨 주시면 매입 진행 여부를 확인해 안내해 드리겠습니다.`;
+      const reply = `${opening}결제 후 캘거리 현지 매입이 시작되기 전까지는 전액 취소가 가능합니다. 이미 매입이 완료된 뒤에는 취소 대신 반품 절차로 진행됩니다. 빠른 확인을 위해 ${inquiryRef} 스마트스토어 주문번호와 취소 요청 내용을 남겨 주시면 매입 진행 여부를 확인해 안내해 드리겠습니다.`;
       return this.finalize(
         session,
         input.channel,
@@ -354,7 +423,7 @@ export class CsAgentCore {
 
     // 3-D. 환불 기간 및 관세 환급 문의
     if (inbound.supportRouting === 'refund_info') {
-      const reply = `${greeting}반송된 상품을 확인한 날로부터 3영업일 이내에 환불을 진행합니다. 카드 결제는 승인 취소로 처리되며 카드사 사정에 따라 명세서 반영까지 3~5영업일이 더 걸릴 수 있습니다. 통관 시 납부하신 관세와 부가세는 수출 신고 자료를 제공해 드리면 관세청을 통해 환급 신청하실 수 있습니다.`;
+      const reply = `${opening}반송된 상품을 확인한 날로부터 3영업일 이내에 환불을 진행합니다. 카드 결제는 승인 취소로 처리되며 카드사 사정에 따라 명세서 반영까지 3~5영업일이 더 걸릴 수 있습니다. 통관 시 납부하신 관세와 부가세는 수출 신고 자료를 제공해 드리면 관세청을 통해 환급 신청하실 수 있습니다.`;
       return this.finalize(session, input.channel, reply, 'reply', inbound, session.currentProductSlug);
     }
 
@@ -362,8 +431,8 @@ export class CsAgentCore {
     if (inbound.needsHumanEscalation) {
       const reply =
         inbound.escalationReason === '실물 측정·사진 요청'
-          ? `${greeting}실물 치수는 직접 확인해 드려야 정확합니다. 담당자가 확인 후 다시 안내해 드리겠습니다.`
-          : `${greeting}말씀하신 내용은 담당자가 직접 확인하여 안내해 드리는 편이 정확합니다. 확인되는 대로 이어서 답변드리겠습니다.`;
+          ? `${opening}실물 치수는 직접 확인해 드려야 정확합니다. 담당자가 확인 후 다시 안내해 드리겠습니다.`
+          : `${opening}말씀하신 내용은 담당자가 직접 확인하여 안내해 드리는 편이 정확합니다. 확인되는 대로 이어서 답변드리겠습니다.`;
       this.pauseBotForSession(input.channel, input.userId, inbound.escalationReason ?? '에스컬레이션');
       this.deps.onOperatorAlert?.({
         channel: input.channel,
@@ -392,6 +461,9 @@ export class CsAgentCore {
       heightCm: parsed.heightCm ?? session.rememberedMetrics.heightCm,
       weightKg: parsed.weightKg ?? session.rememberedMetrics.weightKg,
       chestCm: parsed.chestCm ?? session.rememberedMetrics.chestCm,
+      waistCm: parsed.waistCm ?? session.rememberedMetrics.waistCm,
+      hipCm: parsed.hipCm ?? session.rememberedMetrics.hipCm,
+      underbustCm: parsed.underbustCm ?? session.rememberedMetrics.underbustCm,
       ageYears: parsed.ageYears ?? session.rememberedMetrics.ageYears,
       genderHint: parsed.genderHint ?? session.rememberedMetrics.genderHint,
       fitPref: parsed.fitPref ?? session.rememberedMetrics.fitPref,
@@ -410,19 +482,25 @@ export class CsAgentCore {
       mergedMetrics.genderHint,
     );
     const product = resolved.product;
+    const isNewProduct = Boolean(product) && product!.slug !== session.currentProductSlug;
     if (product) {
       session.currentProductSlug = product.slug;
     }
+    // 상품명에 든 말(`릴랙스드 핏`)을 질문으로 읽지 않는다
+    const question = product ? withoutProductName(inbound.sanitizedText, product) : inbound.sanitizedText;
+    const askedSizes =
+      parsed.askedSizes.length > 0 || !product ? parsed.askedSizes : askedNumericSizes(inbound.sanitizedText, product);
     if (resolved.colorKo) {
       session.currentColorKo = resolved.colorKo;
     }
 
     // 멀티턴 후속 응답(pendingFollowUp) 이어받기
+    const hasGirth = Boolean(parsed.waistCm || parsed.hipCm || parsed.underbustCm);
     const continuedOrder =
       session.pendingFollowUp === 'order_verification' && /\d{4}/.test(inbound.sanitizedText);
     const continuedSizing =
       session.pendingFollowUp === 'sizing_preference' &&
-      Boolean(parsed.fitPref || parsed.layering || parsed.heightCm || parsed.weightKg || parsed.chestCm || parsed.koreanTopSize || parsed.bodyNotes.length > 0);
+      Boolean(parsed.fitPref || parsed.layering || parsed.heightCm || parsed.weightKg || parsed.chestCm || hasGirth || parsed.koreanTopSize || parsed.bodyNotes.length > 0);
     const continuedProduct = session.pendingFollowUp === 'product_identification' && Boolean(product);
 
     const isOrderIntent =
@@ -430,17 +508,25 @@ export class CsAgentCore {
     const isCustomsIntent = /(관세|부가세|세금|면세|fta|ckfta|통관\s*비용|관부가세)/i.test(inbound.sanitizedText);
     const isStockIntent = /(재고|품절|구매\s*가능|살\s*수\s*있|재입고|주문\s*가능|남아\s*있)/.test(inbound.sanitizedText);
     const hasCurrentBodyMetrics = Boolean(
-      parsed.heightCm || parsed.weightKg || parsed.chestCm || parsed.koreanTopSize || parsed.ageYears,
+      parsed.heightCm || parsed.weightKg || parsed.chestCm || hasGirth || parsed.koreanTopSize || parsed.ageYears,
     );
     const hasSizingKeywords = /(사이즈|맞을까요|클까요|작을까요|핏|치수|몇\s*입)/.test(inbound.sanitizedText);
+    // 재고를 묻던 고객이 상품명·사이즈·색상만 이어서 보낸 경우
+    const continuedStock =
+      session.topic === 'stock' &&
+      !isOrderIntent &&
+      !isCustomsIntent &&
+      (isNewProduct || askedSizes.length > 0 || Boolean(parsed.colorHint));
     const isStockOnlyIntent =
-      isStockIntent && !hasCurrentBodyMetrics && !/(맞을까요|클까요|작을까요|핏|치수|몇\s*입|추천)/.test(inbound.sanitizedText);
+      (isStockIntent || continuedStock) &&
+      !hasCurrentBodyMetrics &&
+      !/(맞을까요|맞나요|클까요|작을까요|핏|치수|몇\s*입|추천)/.test(question);
     const isSizingIntent =
       !isStockOnlyIntent &&
       (continuedSizing ||
         continuedProduct ||
         hasCurrentBodyMetrics ||
-        parsed.askedSizes.length > 0 ||
+        askedSizes.length > 0 ||
         hasSizingKeywords);
 
     const parts: string[] = [];
@@ -450,19 +536,22 @@ export class CsAgentCore {
     let supportAction: SupportActionLink | undefined;
 
     if (isStockOnlyIntent) {
+      session.topic = 'stock';
+      session.pendingFollowUp = null;
       if (!product) {
         session.pendingFollowUp = 'product_identification';
         parts.push(
-          `${greeting}재고를 확인해 드리겠습니다. 보고 계신 상품명이나 색상·사이즈를 알려 주시면 현지 재고 여부를 바로 안내해 드리겠습니다.`,
+          `${opening}재고를 확인해 드리겠습니다. 보고 계신 상품명이나 색상·사이즈를 알려 주시면 현지 재고 여부를 바로 안내해 드리겠습니다.`,
         );
       } else {
         const stockList = this.deps.stockProvider(product);
         const stockReply = this.composeStockReply(
-          greeting,
+          opening,
           product,
           stockList,
-          parsed.colorHint ?? session.currentColorKo,
-          parsed.askedSizes,
+          parsed.colorHint ?? session.currentColorKo ?? (continuedStock ? mergedMetrics.colorHint : undefined),
+          // 상품을 되물은 뒤라면 첫 질문에서 말한 사이즈를 이어 쓴다
+          askedSizes.length > 0 || !(continuedStock && isNewProduct) ? askedSizes : mergedMetrics.askedSizes,
           isWebWidget,
         );
         parts.push(stockReply.text);
@@ -473,10 +562,11 @@ export class CsAgentCore {
     }
 
     if (isSizingIntent) {
+      session.topic = undefined;
       if (!product) {
         session.pendingFollowUp = 'product_identification';
         parts.push(
-          `${greeting}확인해 드리겠습니다. 보고 계신 상품명이나 상품 링크를 알려 주시면 체형에 맞는 사이즈와 현재 재고를 바로 확인해 드리겠습니다.`,
+          `${opening}확인해 드리겠습니다. 보고 계신 상품명이나 상품 링크를 알려 주시면 체형에 맞는 사이즈와 현재 재고를 바로 확인해 드리겠습니다.`,
         );
       } else {
         const stockList = this.deps.stockProvider(product);
@@ -485,7 +575,7 @@ export class CsAgentCore {
 
         if (sizingDecision.genderMismatchWarning) {
           session.pendingFollowUp = 'product_identification';
-          parts.push(`${greeting}${sizingDecision.genderMismatchWarning}`);
+          parts.push(`${opening}${sizingDecision.genderMismatchWarning}`);
         } else if (sizingDecision.escalate) {
           session.pendingFollowUp = null;
           action = 'escalate';
@@ -502,20 +592,24 @@ export class CsAgentCore {
             productSlug: product.slug,
           });
           parts.push(
-            `${greeting}${product.name} 모델은 상세 실측을 직접 확인해 드리는 편이 정확합니다. 담당자가 확인 후 다시 안내해 드리겠습니다.`,
+            `${opening}${product.name} 모델은 상세 실측을 직접 확인해 드리는 편이 정확합니다. 담당자가 확인 후 다시 안내해 드리겠습니다.`,
           );
+        } else if (sizingDecision.directAnswer) {
+          session.pendingFollowUp = null;
+          parts.push(`${opening}${sizingDecision.directAnswer}`);
         } else if (sizingDecision.needsFollowUpQuestion && !sizingDecision.recommendedSize) {
           session.pendingFollowUp = 'sizing_preference';
-          parts.push(`${greeting}${sizingDecision.needsFollowUpQuestion}`);
+          const notes = askedSizes.map((s) => sizeNote(product, s)).filter(Boolean);
+          parts.push([`${opening}${notes[0] ?? ''}`, ...notes.slice(1), sizingDecision.needsFollowUpQuestion].join(' '));
         } else {
           session.pendingFollowUp = sizingDecision.needsFollowUpQuestion ? 'sizing_preference' : null;
-          parts.push(this.composeSizingReply(greeting, product, mergedMetrics, sizingDecision));
+          parts.push(this.composeSizingReply(opening, product, mergedMetrics, sizingDecision));
         }
       }
     }
 
     if (isOrderIntent && action !== 'escalate') {
-      const shipRes = this.composeShippingReply(parts.length === 0 ? greeting : '', inbound.sanitizedText, input.explicitOrderId);
+      const shipRes = this.composeShippingReply(parts.length === 0 ? opening : '', inbound.sanitizedText, input.explicitOrderId);
       parts.push(shipRes.text);
       if (shipRes.needsVerification) {
         session.pendingFollowUp = 'order_verification';
@@ -525,12 +619,12 @@ export class CsAgentCore {
     }
 
     if (isCustomsIntent && action !== 'escalate') {
-      parts.push(this.composeCustomsReply(parts.length === 0 ? greeting : '', product));
+      parts.push(this.composeCustomsReply(parts.length === 0 ? opening : '', product));
     }
 
     if (parts.length === 0) {
       parts.push(
-        `${greeting}문의 주셔서 감사합니다. 보고 계신 상품명과 궁금하신 내용(사이즈, 재고, 배송 등)을 알려 주시면 확인 후 안내해 드리겠습니다.`,
+        `${opening}문의 주셔서 감사합니다. 보고 계신 상품명과 궁금하신 내용(사이즈, 재고, 배송 등)을 알려 주시면 확인 후 안내해 드리겠습니다.`,
       );
     }
 
@@ -546,6 +640,21 @@ export class CsAgentCore {
       escalationReason,
       supportAction,
     );
+  }
+
+  private composeEmpathyLead(inbound: ReturnType<typeof analyzeInbound>): string {
+    if (!inbound.isNegativeSentiment) return '';
+    switch (inbound.negativeCategory) {
+      case 'delay':
+        return '오래 기다리시느라 많이 답답하셨을 텐데 불편을 드려 진심으로 죄송합니다. ';
+      case 'price_customs':
+        return '비용 부분으로 부담을 느끼셨을 텐데 충분히 안내드리지 못해 죄송합니다. ';
+      case 'defect_quality':
+        return '기대하고 기다리셨을 텐데 불편과 심려를 끼쳐 드려 진심으로 죄송합니다. ';
+      case 'service_general':
+      default:
+        return '이용하시는 과정에서 불편하고 아쉬우셨을 텐데 진심으로 죄송합니다. ';
+    }
   }
 
   private composeSizingReply(
@@ -566,8 +675,9 @@ export class CsAgentCore {
     const rec = decision.recommendedSize!;
     const alt = decision.alternativeSize;
 
-    const specPrefix =
-      metrics.heightCm && metrics.weightKg
+    const specPrefix = decision.basis
+      ? `${decision.basis} 기준으로는`
+      : metrics.heightCm && metrics.weightKg
         ? `${metrics.heightCm}cm에 ${metrics.weightKg}kg 기준으로는`
         : metrics.heightCm
           ? `키 ${metrics.heightCm}cm 기준으로는`
@@ -694,12 +804,21 @@ export class CsAgentCore {
     askedSizes: string[] = [],
     isWebWidget = false,
   ): { text: string; suggestSupport: boolean } {
+    const notes = isOneSize(product) ? [] : askedSizes.map((s) => sizeNote(product, s)).filter(Boolean);
+    // 이 상품의 표기로 바꾼 사이즈. 상품에 없는 사이즈는 빠진다
+    const wanted = isOneSize(product)
+      ? []
+      : Array.from(new Set(askedSizes.flatMap((s) => matchProductSize(product, s).sizes)));
+    let lead = notes.length > 0 ? `${greeting}${notes.join(' ')} ` : greeting;
+
     if (stockList.length === 0) {
       const tail = isWebWidget
         ? '별도 확인이 필요하신 경우 아래 1:1 문의를 이용해 주시기 바랍니다.'
-        : '별도 확인이 필요하신 경우 상품명과 원하시는 옵션을 남겨 주시기 바랍니다.';
+        : askedSizes.length > 0
+          ? ''
+          : '별도 확인이 필요하신 경우 상품명과 원하시는 옵션을 남겨 주시기 바랍니다.';
       return {
-        text: `${greeting}${product.name}의 현지 실시간 재고를 확인하고 있습니다. 공식 스토어 재고 확인이 완료되지 않은 상태에서는 구매 가능 여부를 단정해 안내드리기 어렵습니다. ${tail}`,
+        text: `${lead}${product.name}의 현지 실시간 재고를 확인하고 있습니다. 공식 스토어 재고 확인이 완료되지 않은 상태에서는 구매 가능 여부를 단정해 안내드리기 어렵습니다. ${tail}`.trim(),
         suggestSupport: true,
       };
     }
@@ -708,26 +827,43 @@ export class CsAgentCore {
       ? stockList.filter((s) => s.colorKo.includes(preferredColorKo))
       : stockList;
     const pool = colorFiltered.length > 0 ? colorFiltered : stockList;
+    if (preferredColorKo && colorFiltered.length === 0) {
+      lead = `${lead}${product.name} ${preferredColorKo} 색상은 현재 현지 재고가 확인되지 않습니다. `;
+    }
     const colorLabel = preferredColorKo && colorFiltered.length > 0 ? `${preferredColorKo} 색상 ` : '';
 
-    if (askedSizes.length > 0) {
-      const normalize = (s: string) => s.toUpperCase().replace(/^3XL$/, 'XXXL').replace(/^2XL$/, 'XXL').trim();
-      const avail: string[] = [];
+    if (askedSizes.length > 0 && wanted.length === 0 && notes.length > 0) {
+      return {
+        text: `${lead}원하시는 사이즈를 알려 주시면 현지 재고를 확인해 드리겠습니다.`,
+        suggestSupport: false,
+      };
+    }
+
+    if (wanted.length > 0) {
+      const sentences: string[] = [];
       const unavail: string[] = [];
-      for (const reqSize of askedSizes) {
-        const match = pool.find((s) => normalize(s.size) === normalize(reqSize));
-        if (match?.purchasable) {
-          avail.push(match.size);
-        } else {
-          unavail.push(reqSize);
+      const colorsBySize = wanted.map((size) => ({
+        size,
+        colors: Array.from(new Set(pool.filter((s) => s.size === size && s.purchasable).map((s) => s.colorKo))),
+      }));
+      const avail = colorsBySize.filter((s) => s.colors.length > 0);
+      for (const s of colorsBySize) if (s.colors.length === 0) unavail.push(s.size);
+
+      if (avail.length > 0 && colorLabel) {
+        sentences.push(
+          `${lead}현재 ${product.name} ${colorLabel}${avail.map((s) => s.size).join(', ')} 사이즈는 현지 재고가 확인되어 주문 가능합니다.`,
+        );
+      } else {
+        // 색상을 말하지 않았으면 어느 색이 있는지까지 답한다
+        for (const { size, colors } of avail) {
+          const more = colors.length > 5 ? ` 외 ${colors.length - 5}개` : '';
+          sentences.push(
+            `${sentences.length === 0 ? lead : ''}현재 ${product.name} ${size} 사이즈는 ${colors.slice(0, 5).join(', ')}${more} 색상의 현지 재고가 확인되어 주문 가능합니다.`,
+          );
         }
       }
-      const sentences: string[] = [];
-      if (avail.length > 0) {
-        sentences.push(`${greeting}현재 ${product.name} ${colorLabel}${avail.join(', ')} 사이즈는 현지 재고가 확인되어 주문 가능합니다.`);
-      }
       if (unavail.length > 0) {
-        const prefix = sentences.length === 0 ? greeting : '다만 ';
+        const prefix = sentences.length === 0 ? lead : '다만 ';
         sentences.push(
           `${prefix}${product.name} ${colorLabel}${unavail.join(', ')} 사이즈는 현재 현지 재고가 확인되지 않습니다. 다른 색상이나 재입고 여부는 확인 후 안내해 드리겠습니다.`,
         );
@@ -738,7 +874,7 @@ export class CsAgentCore {
     const purchasable = pool.filter((s) => s.purchasable);
     if (purchasable.length === 0) {
       return {
-        text: `${greeting}현재 ${product.name} ${colorLabel}옵션은 주문 가능한 현지 재고가 확인되지 않습니다. 다른 색상을 확인하시거나 재입고 문의가 필요하시면 말씀해 주십시오.`,
+        text: `${lead}현재 ${product.name} ${colorLabel}옵션은 주문 가능한 현지 재고가 확인되지 않습니다. 다른 색상을 확인하시거나 재입고 문의가 필요하시면 말씀해 주십시오.`,
         suggestSupport: true,
       };
     }
@@ -746,7 +882,7 @@ export class CsAgentCore {
     if (preferredColorKo && colorFiltered.length > 0) {
       const sizeList = Array.from(new Set(purchasable.map((s) => s.size))).join(', ');
       return {
-        text: `${greeting}현재 ${product.name} ${preferredColorKo} 색상은 ${sizeList} 사이즈가 현지 재고 확인되어 주문 가능합니다. 키와 몸무게를 알려 주시면 맞는 사이즈도 함께 추천해 드리겠습니다.`,
+        text: `${lead}현재 ${product.name} ${preferredColorKo} 색상은 ${sizeList} 사이즈가 현지 재고 확인되어 주문 가능합니다. 키와 몸무게를 알려 주시면 맞는 사이즈도 함께 추천해 드리겠습니다.`,
         suggestSupport: false,
       };
     }
@@ -762,7 +898,7 @@ export class CsAgentCore {
       .map(([color, sizes]) => `${color}(${sizes.join(', ')})`);
     const more = byColor.size > 3 ? ` 외 ${byColor.size - 3}개 색상` : '';
     return {
-      text: `${greeting}현재 ${product.name}은 ${summaries.join(', ')}${more} 옵션이 현지 재고 확인되어 주문 가능합니다. 원하시는 색상이나 키·몸무게를 알려 주시면 더 정확히 안내해 드리겠습니다.`,
+      text: `${lead}현재 ${product.name}은 ${summaries.join(', ')}${more} 옵션이 현지 재고 확인되어 주문 가능합니다. 원하시는 색상이나 키·몸무게를 알려 주시면 더 정확히 안내해 드리겠습니다.`,
       suggestSupport: false,
     };
   }

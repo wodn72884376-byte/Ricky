@@ -652,4 +652,46 @@ describe('llm-responder — Gemini API 하이브리드 실시간 응대 & 가드
     expect(validateOutbound(res.fullText).ok).toBe(true);
     resetDiscoveredGeminiModelForTest();
   });
+
+  it('부정적·불만 문의 시 규칙 엔진과 Gemini 프롬프트 모두 공감과 사과로 먼저 시작한다', async () => {
+    // 1) 규칙 엔진(API 키 미설정 시) — 배송 지연 불만
+    const delayRes = await handleWebChatRequest(
+      { message: '배송이 왜 이렇게 늦나요? 너무 답답합니다' },
+      { timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+    expect(delayRes.fullText).toContain('답답하셨을 텐데');
+    expect(delayRes.fullText).toContain('죄송합니다');
+    expect(validateOutbound(delayRes.fullText).ok).toBe(true);
+
+    // 2) 규칙 엔진 — 비용/반품비 불만
+    const priceRes = await handleWebChatRequest(
+      { message: '반품비가 왜 이렇게 비싸요? 너무 부담스럽습니다' },
+      { timeScale: 0.001, gemini: { apiKey: '' } },
+    );
+    expect(priceRes.fullText).toContain('부담을 느끼셨을 텐데');
+    expect(priceRes.fullText).toContain('죄송합니다');
+    expect(validateOutbound(priceRes.fullText).ok).toBe(true);
+
+    // 3) Gemini 호출 시 부정 감정 공감·사과 지침이 프롬프트에 주입됨
+    const capture: { body?: string } = {};
+    const llmRes = await handleWebChatRequest(
+      { message: '원하는 사이즈가 왜 매번 품절인가요? 정말 실망입니다', productSlug: betaJacket.slug },
+      {
+        loadProductContext: async () => liveStockContext,
+        timeScale: 0.001,
+        gemini: {
+          apiKey: 'test-key',
+          fetchImpl: mockGeminiFetch(
+            '안녕하세요, 스마일리키입니다. 원하시는 사이즈를 바로 만나보지 못해 실망하셨을 텐데 불편을 드려 진심으로 죄송합니다. 현재 블랙 색상은 S, M 사이즈가 현지 재고 확인되어 주문 가능합니다.',
+            capture,
+          ),
+        },
+      },
+    );
+    expect(llmRes.usedLlm).toBe(true);
+    expect(capture.body).toContain('부정적·불편·불만 표현이 감지되었습니다');
+    expect(capture.body).toContain('먼저 고객의 입장에 진심으로 공감하고 정중하게 사과');
+    expect(llmRes.fullText).toContain('죄송합니다');
+    expect(validateOutbound(llmRes.fullText).ok).toBe(true);
+  });
 });
