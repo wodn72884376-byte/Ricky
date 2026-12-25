@@ -86,7 +86,8 @@ export function styleCodes(p: CatalogProduct): string[] {
 export type MatchIndex = {
   arcteryx: Map<number, CatalogProduct>;
   codes: { code: string; re: RegExp; product: CatalogProduct }[];
-  names: { key: string; label: string; product: CatalogProduct }[];
+  /** key 는 비교용 이름(한글·영문 한 줄씩), ko 는 그 상품의 한글 이름 — 옷 종류·디테일은 늘 한글로 견준다 */
+  names: { key: string; label: string; ko: string; product: CatalogProduct }[];
 };
 
 /** 이름 비교용: 공백·기호를 빼고, 판매처마다 다른 표기를 한쪽으로 모은다. */
@@ -95,6 +96,11 @@ export function normName(s: string): string {
     .toLowerCase()
     .replace(/자켓/g, '재킷')
     .replace(/후드(?!티)/g, '후디')
+    .replace(/가디건/g, '카디건')
+    .replace(/퀼팅/g, '퀼티드')
+    .replace(/옥스포드/g, '옥스퍼드')
+    .replace(/카라/g, '칼라')
+    .replace(/\bv\s*-?\s*넥/g, '브이넥')
     // `스웨터 & 스커트`(우리) = `스웨터 앤 스커트`(랄프로렌 코리아) — 기호가 지워지기 전에 맞춘다
     .replace(/\s*&\s*|\s+앤\s+|\s+and\s+/g, '앤')
     .replace(/[^0-9a-z가-힣]/g, '');
@@ -103,7 +109,7 @@ export function normName(s: string): string {
 export function genderOfText(text: string): 'men' | 'women' | null {
   const up = text.toUpperCase();
   const m = /남성|남자|맨즈|\bMEN'?S?\b|\bMAN\b/.test(up);
-  const w = /여성|여자|우먼스|\bWOMEN'?S?\b|\bWOMAN\b/.test(up);
+  const w = /여성|여자|우먼|\bWOMEN'?S?\b|\bWOMAN\b/.test(up);
   return m === w ? null : m ? 'men' : 'women';
 }
 
@@ -114,14 +120,14 @@ export function genderOfText(text: string): 'men' | 'women' | null {
  */
 export function kidsLineOfText(text: string): 'boys' | 'girls' | 'baby' | null {
   if (/베이비|\bBABY\b|\d+\s*(?:M|개월)\b/i.test(text)) return 'baby';
-  const b = /남아|\bBOYS?\b/i.test(text);
-  const g = /여아|\bGIRLS?\b/i.test(text);
+  const b = /남아|보이즈|\bBOYS?\b/i.test(text);
+  const g = /여아|걸즈|걸스|\bGIRLS?\b/i.test(text);
   return b === g ? null : b ? 'boys' : 'girls';
 }
 
 /** 아동 상품 표기. 성인 남성 목록이 아동 상품에 붙지 않게(캐나다구스 크로프톤 후디 키즈 ≠ 남성 크로프톤). */
 export const isKidsText = (text: string) =>
-  /키즈|아동|주니어|유아|베이비|남아|여아|\bKIDS?\b|\bYOUTH\b|\bJUNIOR\b|\bBOYS?\b|\bGIRLS?\b|\bBABY\b/i.test(text);
+  /키즈|아동|주니어|유아|베이비|남아|여아|보이즈|걸즈|걸스|\bKIDS?\b|\bYOUTH\b|\bJUNIOR\b|\bBOYS?\b|\bGIRLS?\b|\bBABY\b/i.test(text);
 
 const kidsLineOfSlug = (slug: string) => (slug.match(/-kids-(boys|girls|baby)$/)?.[1] ?? null) as 'boys' | 'girls' | 'baby' | null;
 
@@ -132,9 +138,10 @@ export function buildIndex(products: CatalogProduct[]): MatchIndex {
   const codes: MatchIndex['codes'] = [];
   const names: MatchIndex['names'] = [];
   for (const p of products) {
+    const ko = normName(koProductName(p.name));
     for (const label of new Set([koProductName(p.name), p.name])) {
       const key = normName(label);
-      if (key.length >= 4) names.push({ key, label, product: p });
+      if (key.length >= 4) names.push({ key, label, ko, product: p });
     }
     if (p.brand === 'arcteryx') {
       for (const sku of p.skus) {
@@ -172,19 +179,81 @@ export function matchOffer(o: Offer, idx: MatchIndex): Match | null {
 }
 
 /**
+ * 폴로 랄프로렌 상품인가. `폴로 셔츠`·`폴로 칼라` 는 옷 모양이지 브랜드가 아니고, `로렌 랄프로렌`(Lauren)과
+ * U.S. 폴로는 다른 브랜드다 — 여성 케이블 니트 폴로 셔츠에 로렌 랄프로렌 목록이 붙어 반값이 됐다(2026-12-24).
+ */
+export function isPoloRalphLauren(title: string): boolean {
+  if (/u\.?\s*s\.?\s*polo/i.test(title)) return false;
+  if (/(?<!랄프\s*)로렌\s*랄프\s*로렌|(?<!ralph\s*)lauren\s+ralph\s+lauren/i.test(title) && !/폴로\s*랄프|polo\s+ralph/i.test(title)) return false;
+  if (/토미\s*힐피거|타미\s*힐피거|아디다스|띠어리/.test(title)) return false;
+  // `랄프` 가 없으면 이름이 폴로로 시작할 때만 — `남성 쿼터집 스웨터 … 폴로 풀오버` 는 이름 없는 옷이다
+  return /랄프|ralph/i.test(title) || /^(?:\[[^\]]*\]\s*)*폴로(?!\s*(?:셔츠|칼라|카라|넥|티))/.test(title);
+}
+
+/** 상품명에 없는데 판매처 이름에 있으면 다른 옷이다 (normName 을 거친 글자로 본다). */
+const OTHER_GARMENT = [/조끼|베스트(?!셀러|상품|아이템)/, /원피스|드레스/, /스커트/];
+/** 폴로 — 상품명에 없는데 판매처 이름에 있으면 다른 상품인 것. 목 모양 · 여밈 · 소재. (`겨울` 의 울은 소재가 아니다) */
+const OTHER_DETAIL = [
+  /풀집/, /쿼터집|하프집|반집업/, /브이넥/, /터틀넥/, /숄/, /칼라|폴로셔츠|폴로스웨터/, /베어/, /미니/, /플래그/,
+  /캐시미어/, /(?<![겨서])울(?!트라)/, /알파카/, /리넨|린넨/, /아란/,
+];
+/** 이름이 통째로 맞으면 덧붙인 말로 봐주지만(공식몰도 `스트라이프` 를 붙여 쓴다), 낱말로만 맞췄을 때는 다른 상품으로 본다. */
+const LOOSE_DETAIL = [/크루넥/, /헨리/, /후디/, /케이블/, /메쉬|메시/, /스트라이프/, /코듀로이/, /세트/, /다운/, /패커블/, /릴렉스핏/, /반팔|숏슬리브/];
+const extra = (title: string, name: string, res: RegExp[]) => res.some((re) => re.test(title) && !re.test(name));
+
+/** 폴로 이름을 낱말로: `더 비튼 퀼티드 재킷` → 비튼 · 퀼티드 · 재킷. 앞의 `더` 와 `니트` 는 판매처가 자주 뺀다. */
+function poloWords(label: string): string[] {
+  return label.split(/[\s-]+/).map(normName).filter((w) => w && w !== '더' && w !== '니트' && w !== '앤');
+}
+
+/**
+ * 폴로만 — 이름이 통째로 이어져 있지 않아도 낱말이 다 있으면 붙인다(`브이넥 코튼 가디건` = 코튼 브이넥 카디건).
+ * 폴로 상품명은 모델명이 아니라 옷 설명이라 판매처마다 순서가 다르다. 아크테릭스처럼 등급(SL·SV)이 이름인 브랜드에는
+ * 쓰지 않는다. 아동은 판매처가 남아·여아·베이비를 밝힌 것만 붙인다.
+ */
+function matchPoloWords(o: Offer, idx: MatchIndex): MatchIndex['names'] {
+  // 브랜드 이름을 뗀다 — 남겨 두면 `폴로 스웨터` 의 폴로가 브랜드의 폴로로 맞아 버린다
+  const title = normName(o.title).replace(/폴로랄프로렌|랄프로렌|^폴로/g, '').replace(/꽈배기/g, '케이블');
+  const kids = isKidsText(o.title);
+  const g = genderOfText(o.title);
+  const line = kidsLineOfText(o.title);
+  let best: MatchIndex['names'] = [];
+  let size = 0;
+  for (const n of idx.names) {
+    const p = n.product;
+    if (p.brand !== 'polo' || !/[가-힣]/.test(n.label)) continue;
+    const pl = kidsLineOfSlug(p.slug);
+    if (pl ? pl !== line : kids || genderOf(p) !== g) continue;
+    const words = poloWords(n.label);
+    if (!words.every((w) => title.includes(w)) || extra(title, n.ko, [...OTHER_GARMENT, ...OTHER_DETAIL, ...LOOSE_DETAIL])) continue;
+    if (words.length > size) {
+      best = [n];
+      size = words.length;
+    } else if (words.length === size && !best.some((b) => b.product.id === p.id)) best.push(n);
+  }
+  return best;
+}
+
+/**
  * 해외 판매처 카드 → 이름이 가장 길게 맞는 우리 상품. 성별이 있는 상품은 카드에도 같은 성별이 있어야 한다.
  * 가장 긴 이름이 둘 이상 맞으면(남녀 구분 없는 카드 등) 붙이지 않는다.
  */
 export function matchByName(o: Offer, idx: MatchIndex): Match | null {
   const title = normName(o.title);
   const g = genderOfText(o.title);
+  const kids = isKidsText(o.title);
+  const polo = isPoloRalphLauren(o.title);
   let best: MatchIndex['names'] = [];
   for (const n of idx.names) {
+    if (n.product.brand === 'polo' && !polo) continue;
+    if (extra(title, n.ko, OTHER_GARMENT)) continue;
+    if (n.product.brand === 'polo' && extra(title, n.ko, OTHER_DETAIL)) continue;
     if (!title.includes(n.key) || !mentions(o.text, n.product.brand)) continue;
     const pg = genderOf(n.product);
-    if ((pg === 'men' || pg === 'women') && pg !== g) continue;
+    // `보이즈 여성` 은 성인 여성이 입는 아동복이다 — 성인 상품이 아니다
+    if ((pg === 'men' || pg === 'women') && (pg !== g || kids)) continue;
     // 아동 상품은 판매처가 성인(남성·여성)으로 적고 아동 표기가 없으면 다른 상품이다
-    if (pg === 'kids' && g && !isKidsText(o.title)) continue;
+    if (pg === 'kids' && !kids && (g || polo)) continue;
     // 아동 갈래가 다르면 다른 상품이다(남아 8-18세 숄 카디건 ≠ 베이비 숄 카디건). 판매처가 갈래를 안 적었으면 넘긴다.
     const pl = kidsLineOfSlug(n.product.slug);
     const tl = pl ? kidsLineOfText(o.title) : null;
@@ -192,6 +261,7 @@ export function matchByName(o: Offer, idx: MatchIndex): Match | null {
     if (!best.length || n.key.length > best[0].key.length) best = [n];
     else if (n.key.length === best[0].key.length && !best.some((b) => b.product.id === n.product.id)) best.push(n);
   }
+  if (!best.length && polo) best = matchPoloWords(o, idx);
   if (best.length !== 1) return null;
   return { product: best[0].product, how: `이름 ${best[0].label}${g ? ` · ${g === 'men' ? '남성' : '여성'}` : ''}`, byName: true };
 }

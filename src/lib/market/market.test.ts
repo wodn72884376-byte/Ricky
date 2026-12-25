@@ -539,3 +539,47 @@ describe('정발가 자동 체크 — 판매처 한 곳·리셀러 브랜드', (
     expect(planRetail([{ offer: offer('A', 1_900_000), match: m(cg) }, { offer: offer('B', 1_900_000), match: m(cg) }])[0].confident).toBe(false);
   });
 });
+
+describe('폴로 이름 매칭 — 판매처 표기 차이 (2026-12-24 캡처)', () => {
+  const p = (slug: string, name: string, gender: string): CatalogProduct => ({ id: slug, slug, brand: 'polo', name, krRetailKrw: null, skus: [], gender });
+  const nidx = buildIndex([
+    p('beaton-men', 'The Beaton Quilted Jacket', 'men'),
+    p('biswing-men', 'Bi-Swing Jacket', 'men'),
+    p('sweater-men', 'Cable-Knit Wool-Cashmere Sweater', 'men'),
+    p('polo-shirt-women', 'Cable-Knit Polo Shirt', 'women'),
+    p('polo-sweater-women', 'Cable-Knit Wool-Cashmere Polo Sweater', 'women'),
+    p('vcard-kids-boys', 'Cable-Knit Cotton V-Neck Cardigan', 'kids'),
+    p('sweater-kids-boys', 'Cable-Knit Cotton Sweater', 'kids'),
+    p('sweater-kids-baby', 'Cable-Knit Cotton Sweater', 'kids'),
+    p('minipolo-kids-girls', 'Mini-Cable Cotton Polo Sweater', 'kids'),
+    p('hoodie-kids-girls', 'Fleece Full-Zip Hoodie', 'kids'),
+    p('colden-kids-boys', 'The Colden Packable Quilted Jacket', 'kids'),
+    p('colden-kids-baby', 'The Colden Packable Quilted Jacket', 'kids'),
+    p('twin1-kids-girls', 'Mini-Cable Cotton Cardigan', 'kids'),
+    p('twin2-kids-girls', 'Mini-Cable Cotton Cardigan', 'kids'),
+  ]);
+  const name = (t: string) => matchByName(parseCard(card(`해외 ${t}\n250,000원\n배송비 19,000원`, { hints: { title: [t] } }))!, nidx)?.product.slug ?? null;
+
+  it.each([
+    ['[백화점] 폴로 랄프로렌 남성 비튼 퀼팅 자켓 2컬러', 'beaton-men'],
+    ['폴로 랄프로렌 남성 울 캐시미어 케이블 니트 스웨터 PARK AVE RED', 'sweater-men'],
+    ['폴로 랄프로렌 빅 보이즈 케이블 니트 브이넥 코튼 가디건 4 컬러', 'vcard-kids-boys'],
+    ['폴로 랄프로렌 보이즈 여성 콜든 패커블 퀼팅 경량 패딩 자켓', 'colden-kids-boys'],
+    ['폴로 랄프로렌 베이비보이 콜든 패커블 퀼팅 자켓 남아 아기 경량 패딩', 'colden-kids-baby'],
+    ['폴로 랄프로렌 26FW 여성 걸즈 플리스 풀집 후드집업 핑크', 'hoodie-kids-girls'],
+    ['폴로 랄프로렌 키즈 여아 미니 케이블 코튼 폴로스웨터 반팔 (2T~6X)', 'minipolo-kids-girls'], // 우리 상품도 반팔인데 이름에는 없다
+  ])('붙는다: %s', (t, slug) => expect(name(t)).toBe(slug));
+
+  it.each([
+    ['로렌랄프로렌 여성 케이블 니트 폴로 셔츠'], // 다른 브랜드
+    ['아디다스 여성 케이블니트 폴로셔츠 카라 니트티 네이비'],
+    ['폴로 랄프로렌 베이비 조끼 아기 니트 케이블 니트 코튼 스웨터 조끼'],
+    ['폴로 랄프로렌 걸즈 걸스 케이블니트 코튼 스웨터 원피스'],
+    ['폴로 랄프로렌 빅보이즈 폴로 베어 케이블 니트 코튼 스웨터 레드'],
+    ['폴로 랄프로렌 보이즈 플리스 풀집 후디 주니어'], // 남아 ≠ 여아
+    ['폴로꽈배기 여자 울 캐시미어 혼방 니트 긴팔 라운드넥 스웨터 5컬러'], // 브랜드의 폴로 ≠ 폴로 스웨터
+    ['폴로 랄프로렌 케이블 니트 코튼 스웨터'], // 아동 표기 없음
+    ['폴로 랄프로렌 남성 바이스윙 덕다운 필드 재킷 자켓 네이비'],
+    ['폴로 랄프로렌 걸즈 미니 케이블 코튼 가디건'], // 우리 상품 둘의 이름이 같다
+  ])('붙이지 않는다: %s', (t) => expect(name(t)).toBeNull());
+});
