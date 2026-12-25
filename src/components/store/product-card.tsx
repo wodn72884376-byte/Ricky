@@ -183,12 +183,10 @@ function Cut({
  * 유일한 목적이므로 굵게 하거나 색을 넣지 않는다.
  */
 function ColorChips({ colors }: { colors: ColorChip[] }) {
-  const drawn = colors.filter((c) => c.hex !== null);
-  if (drawn.length === 0) return null;
-
   // 여섯 개를 넘으면 줄이 접혀 카드 높이가 흔들린다. 나머지는 숫자로 알린다.
-  const shown = drawn.slice(0, 6);
-  const rest = drawn.length - shown.length;
+  const shown = colors.filter((c) => c.hex !== null).slice(0, 6);
+  // 칩 색을 모르는 색상도 센다 — 빼면 상세보다 색이 적은 상품으로 보인다 (2026-12-25)
+  const rest = colors.length - shown.length;
 
   return (
     <ul className="flex items-center gap-1.5">
@@ -205,7 +203,7 @@ function ColorChips({ colors }: { colors: ColorChip[] }) {
       ))}
       {rest > 0 && (
         <li data-numeric className="text-meta text-muted-text">
-          +{rest}
+          {shown.length > 0 ? `+${rest}` : `${rest}가지 색상`}
         </li>
       )}
     </ul>

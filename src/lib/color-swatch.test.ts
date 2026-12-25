@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CATALOG } from './catalog.generated';
 import { swatchHex } from './color-swatch';
 
 describe('swatchHex — 캐나다구스 디스크 접두사', () => {
@@ -10,5 +11,12 @@ describe('swatchHex — 캐나다구스 디스크 접두사', () => {
   });
   it('디스크가 없는 두 색 표기는 그대로 앞의 것', () => {
     expect(swatchHex('Black / White')).toBe(swatchHex('Black'));
+  });
+});
+
+describe('swatchHex — 카탈로그 전체', () => {
+  it('칩 색을 모르는 색상이 없다 (있으면 SWATCHES 에 상품 사진의 색을 더한다)', () => {
+    const missing = new Set(CATALOG.flatMap((p) => p.variants.filter((v) => swatchHex(v.color) === null).map((v) => `${p.brandSlug} ${v.color}`)));
+    expect([...missing]).toEqual([]);
   });
 });
