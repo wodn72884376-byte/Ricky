@@ -130,3 +130,7 @@ export function maskPccc(raw: string): string {
   if (!PCCC_PATTERN.test(v)) return '********';
   return `${v.slice(0, 5)}****${v.slice(9)}`;
 }
+
+/** 주문서의 개인통관고유부호 도움말과 관세 안내(#pccc)가 같이 쓰는 문구 (운영자 요청 2026-12-24) */
+export const PCCC_MATCH_NOTICE =
+  '받는 분의 이름과 연락처는 개인통관고유부호를 발급받으실 때 등록한 이름·연락처와 같아야 합니다. 다르면 통관이 보류되어 배송이 늦어질 수 있습니다.';

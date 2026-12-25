@@ -8,7 +8,7 @@ import {
   P,
   RelatedDocs,
 } from '@/components/store/prose-page';
-import { DEFAULT_CUSTOMS_CONFIG } from '@/lib/customs';
+import { DEFAULT_CUSTOMS_CONFIG, PCCC_MATCH_NOTICE } from '@/lib/customs';
 
 export const metadata = {
   title: '관세 안내',
@@ -126,7 +126,7 @@ export default function CustomsGuidePage() {
               다른 경우 반드시 수취인 명의의 번호를 입력해 주시기 바랍니다.
             </>,
             '발급하실 때는 본인 명의 휴대폰이나 공동인증서가 필요합니다.',
-            '이름·연락처가 발급 정보와 다르면 통관이 보류될 수 있습니다.',
+            <strong key="match" className="font-semibold">{PCCC_MATCH_NOTICE}</strong>,
           ]}
         />
         <div className="pt-2">

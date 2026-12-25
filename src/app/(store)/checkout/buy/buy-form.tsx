@@ -5,6 +5,8 @@ import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { InfoTip } from '@/components/ui/info-tip';
+import { PCCC_MATCH_NOTICE } from '@/lib/customs';
 import { startCheckout, type BuyState } from './actions';
 import { AddressSearch } from './address-search';
 
@@ -57,6 +59,7 @@ export function BuyForm({
       />
       <Field
         label="개인통관고유부호"
+        help={<InfoTip label="개인통관고유부호 입력 안내">{PCCC_MATCH_NOTICE}</InfoTip>}
         name="pccc"
         defaultValue={v.pccc}
         autoComplete="off"

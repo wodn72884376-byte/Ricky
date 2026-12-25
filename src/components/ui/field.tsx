@@ -17,13 +17,15 @@ type FieldProps = {
   label: string;
   /** 형식 안내 등. 에러가 아닌 상시 도움말 */
   hint?: ReactNode;
+  /** 라벨 옆에 놓는 도움말 버튼 (`InfoTip`) */
+  help?: ReactNode;
   /** 한 문장. `개인통관고유부호는 P로 시작하는 13자리예요` (§14 Error 인라인) */
   error?: string;
   required?: boolean;
   className?: string;
 } & Omit<ComponentProps<'input'>, 'className' | 'required'>;
 
-export function Field({ label, hint, error, required, className, ...props }: FieldProps) {
+export function Field({ label, hint, help, error, required, className, ...props }: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -31,16 +33,20 @@ export function Field({ label, hint, error, required, className, ...props }: Fie
 
   return (
     <div className={cn('flex max-w-full flex-col gap-2', className)}>
-      <label htmlFor={id} className="text-meta font-semibold text-ink">
-        {label}
-        {required && (
-          <>
-            {' '}
-            {/* 별표만으로 필수를 표시하지 않는다 — 스크린리더가 읽을 단어를 준다 */}
-            <span className="font-normal text-muted-text">(필수)</span>
-          </>
-        )}
-      </label>
+      {/* 도움말은 label 밖에 둔다 — 안에 있으면 이름에 섞여 읽힌다 */}
+      <div className="relative flex items-center">
+        <label htmlFor={id} className="text-meta font-semibold text-ink">
+          {label}
+          {required && (
+            <>
+              {' '}
+              {/* 별표만으로 필수를 표시하지 않는다 — 스크린리더가 읽을 단어를 준다 */}
+              <span className="font-normal text-muted-text">(필수)</span>
+            </>
+          )}
+        </label>
+        {help}
+      </div>
 
       {hint && (
         <p id={hintId} className="text-meta text-muted-text">

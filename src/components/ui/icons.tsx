@@ -264,3 +264,26 @@ export function Globe({ className, size = 20 }: IconProps) {
     </svg>
   );
 }
+
+/** 입력칸 도움말 트리거 (2026-12-24). 원 안의 물음표 — `InfoTip` 에서만 쓴다. */
+export function Help({ className, size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      <circle cx="10" cy="10" r="7.25" />
+      <path d="M7.9 8a2.15 2.15 0 1 1 3.2 1.9c-.7.4-1.1.8-1.1 1.6" />
+      <path d="M10 13.9v.01" />
+    </svg>
+  );
+}
