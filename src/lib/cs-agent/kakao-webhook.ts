@@ -105,7 +105,8 @@ type StoredKakaoSession = SessionState & {
   recentHistory?: ChatHistoryTurn[];
 };
 
-const AI_NOTICE_KAKAO = '실시간 재고와 사이즈 확인을 위해 스마일리키 AI 상담 도우미가 먼저 응대합니다.';
+const AI_NOTICE_KAKAO =
+  'AI 비서 리키가 먼저 응대합니다.\n대부분의 문의에 바로 답변드릴 수 있으며, 상담원 연결을 원하시면 언제든 "상담원"이라고 입력해 주세요.\n다만 캐나다 현지와의 시차로 상담원 답변은 다소 늦어질 수 있습니다.';
 const SESSION_CONTEXT_TTL_MS = 3 * 60 * 60 * 1000;
 const memoryKakaoSessions = new Map<string, StoredKakaoSession>();
 
@@ -353,7 +354,7 @@ export async function handleKakaoSkill(
           outputs: [
             {
               simpleText: {
-                text: `${AI_NOTICE_KAKAO}\n\n안녕하세요, 스마일리키입니다.\n\n상품명과 키·몸무게, 재고, 배송·관세, 교환·반품 문의를 남겨 주시면\n바로 확인해 드리겠습니다.`,
+                text: `안녕하세요, 스마일리키 AI 비서 리키입니다.\n\n사이즈·재고·배송·관세 등 대부분의 문의에 바로 답변드릴 수 있습니다.\n언제든 "상담원"이라고 입력하시면 담당자에게 연결해 드리며, 캐나다 현지와의 시차로 상담원 답변은 다소 늦어질 수 있습니다.`,
               },
             },
           ],
@@ -375,7 +376,7 @@ export async function handleKakaoSkill(
               textCard: {
                 title: '담당자 확인 접수',
                 description:
-                  '담당자 확인이 접수된 상담입니다. 평일 10시~15시 사이에 순차적으로 안내드리며, 사진 첨부는 1:1 문의를 이용해 주시기 바랍니다.',
+                  '담당 상담원 확인이 접수된 상담입니다. 캐나다 현지와의 시차로 답변이 다소 늦어질 수 있으며, 사진 첨부는 1:1 문의를 이용해 주시기 바랍니다.',
                 buttons: [
                   {
                     action: 'webLink',

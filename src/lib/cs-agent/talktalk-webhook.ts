@@ -108,6 +108,8 @@ export function inflowProductNo(options: TalkTalkWebhookPayload['options']): str
 
 const BOT_PAUSE_DURATION_MS = 6 * 60 * 60 * 1000;
 const SESSION_CONTEXT_TTL_MS = 3 * 60 * 60 * 1000;
+const AI_NOTICE_TALKTALK =
+  'AI 비서 리키가 먼저 응대합니다.\n대부분의 문의에 바로 답변드릴 수 있으며, 상담원 연결을 원하시면 언제든 "상담원"이라고 입력해 주세요.\n다만 캐나다 현지와의 시차로 상담원 답변은 다소 늦어질 수 있습니다.';
 const memorySessions = new Map<string, StoredTalkTalkSession>();
 
 function hasServiceRoleEnv(): boolean {
@@ -491,10 +493,16 @@ export async function handleTalkTalkWebhook(
       { role: 'user' as const, text: sanitizedUserMsg },
       { role: 'assistant' as const, text: result.fullText.slice(0, 350) },
     ].slice(-6);
+    const bubblesToSend = result.bubbles.map((b, idx) =>
+      turnCountBefore === 0 && idx === 0 && result.action !== 'escalate'
+        ? `${AI_NOTICE_TALKTALK}\n\n${b.text}`
+        : b.text,
+    );
+
     // 보내기 전에 저장한다 — echo 가 이 요청이 끝나기 전에 돌아온다
     const recentBotTexts = [
       ...(existing.recentBotTexts ?? []),
-      ...result.bubbles.map((b) => echoKey(b.text)),
+      ...bubblesToSend.map((t) => echoKey(t)),
     ].slice(-KEEP_BOT_TEXTS);
     await saveTalkTalkSession({
       ...updated,
@@ -502,6 +510,33 @@ export async function handleTalkTalkWebhook(
       recentBotTexts,
       pendingTalkTalkBuffer: null,
     });
+
+    if (result.action === 'paused_skip') {
+      return { ok: true, event, mode, skipped: 'bot_paused', sent: [] };
+    }
+
+    const sent: string[] = [];
+    const gapMs = options.bubbleGapMs ?? 350;
+    for (let i = 0; i < bubblesToSend.length; i++) {
+      const bubbleText = bubblesToSend[i]!;
+      if (i > 0 && gapMs > 0) {
+        await sleep(gapMs);
+      }
+      if (options.sendReply) {
+        await options.sendReply(userId, bubbleText);
+      } else if (sendToken) {
+        await sendTalkTalkApi(userId, bubbleText, sendToken);
+      }
+      sent.push(bubbleText);
+    }
+
+    return {
+      ok: true,
+      event,
+      mode,
+      sent,
+      boundProductSlug: result.resolvedProductSlug,
+    };
   }
 
   if (result.action === 'paused_skip') {

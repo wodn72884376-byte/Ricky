@@ -227,7 +227,7 @@ describe('2. 합쇼체(~습니다/입니다) 말투 · 정책 · 보안 가드�
     expect(res.fullText).not.toMatch(/cad|원가|마진|시스템/i);
   });
 
-  it('고객이 "혹시 봇인가요?"라고 물으면 2026 AI 기본법 취지에 맞게 정직하게 합쇼체로 안내한다', () => {
+  it('고객이 "혹시 봇인가요?"라고 물으면 2026 AI 기본법 취지에 맞게 AI 비서 리키임을 정직하게 안내한다', () => {
     const { agent } = createTestAgent();
     const res = agent.handleMessage({
       channel: 'naver_talktalk',
@@ -235,8 +235,9 @@ describe('2. 합쇼체(~습니다/입니다) 말투 · 정책 · 보안 가드�
       text: '혹시 지금 봇인가요?',
     });
     expect(res.validation.ok).toBe(true);
-    expect(res.fullText).toContain('AI 상담 도우미');
-    expect(res.fullText).toContain('직접 상담');
+    expect(res.fullText).toContain('AI 비서 리키');
+    expect(res.fullText).toContain('상담원');
+    expect(res.fullText).toContain('시차');
   });
 
   it('관세 문의: 캐나다 원산지(CKFTA) 상품도 "완전 면세" 금지 및 부가세 10%를 명시한다', () => {
@@ -615,6 +616,7 @@ describe('5. 반품 안내 · 클레임 웹사이트 1:1 문의 접수 유도 �
     expect(res.action).toBe('reply');
     expect(res.validation.ok).toBe(true);
     expect(res.fullText).toContain('7일 이내');
+    expect(res.fullText).toContain('새로 주문');
     expect(res.fullText).toContain('https://smilericky.com/support?category=return#inquiry');
     expect(agent.isBotPaused('naver_talktalk', 'u-return-1')).toBe(false);
 
@@ -630,7 +632,7 @@ describe('5. 반품 안내 · 클레임 웹사이트 1:1 문의 접수 유도 �
     expect(followUp.fullText).toContain('관세청');
   });
 
-  it('하자·파손·오배송 클레임: RICKY 비용 부담 + 30일 기한 + 웹사이트 1:1 문의 접수 유도 + 긴급 알림 + 봇 6시간 잠금', () => {
+  it('하자·파손·오배송 클레임: RICKY 비용 부담 + 7일 접수 + 웹사이트 1:1 문의 접수 유도 + 긴급 알림 + 봇 6시간 잠금', () => {
     const { agent, alerts } = createTestAgent({ siteBaseUrl: 'https://smilericky.com' });
     const res = agent.handleMessage({
       channel: 'naver_talktalk',
@@ -640,7 +642,7 @@ describe('5. 반품 안내 · 클레임 웹사이트 1:1 문의 접수 유도 �
     expect(res.action).toBe('escalate');
     expect(res.validation.ok).toBe(true);
     expect(res.fullText).toContain('스마일리키에서 부담');
-    expect(res.fullText).toContain('30일 이내');
+    expect(res.fullText).toContain('7일 이내');
     expect(res.fullText).toContain('https://smilericky.com/support?category=return#inquiry');
     expect(res.fullText).toContain('사진');
     expect(alerts.length).toBe(1);

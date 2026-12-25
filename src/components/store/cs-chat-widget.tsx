@@ -48,7 +48,8 @@ type CsChatWidgetProps = {
   triggerClassName?: string;
 };
 
-const AI_DISCLOSURE_NOTICE = '실시간 재고와 사이즈 확인을 위해 AI 상담 도우미가 먼저 응대합니다.';
+const AI_DISCLOSURE_NOTICE =
+  'AI 비서 리키가 대부분의 문의에 바로 답변드립니다. 상담원 연결을 원하시면 언제든 "상담원"이라고 입력해 주세요. (캐나다 현지와의 시차로 상담원 답변은 다소 늦어질 수 있습니다.)';
 const PRIVACY_NOTE = '개인통관고유부호(P로 시작하는 13자리)나 카드번호는 입력하지 않도록 주의해 주시기 바랍니다.';
 
 function quickPromptsFor(product?: CsChatProductContext): { label: string; message: string }[] {
@@ -102,13 +103,13 @@ function welcomeEntry(product?: CsChatProductContext): ChatEntry {
     return {
       id: 'welcome',
       role: 'assistant',
-      text: `${product.brand} ${product.name}(${product.colorKo})을 보고 계십니다. 키와 몸무게, 선호하시는 핏이나 궁금하신 재고·관세를 입력해 주시면 바로 확인해 드리겠습니다.`,
+      text: `안녕하세요, AI 비서 리키입니다. ${product.brand} ${product.name}(${product.colorKo})을 보고 계십니다. 키와 몸무게, 선호하시는 핏이나 궁금하신 재고·관세를 입력해 주시면 바로 확인해 드리겠습니다.`,
     };
   }
   return {
     id: 'welcome',
     role: 'assistant',
-    text: '안녕하세요, 스마일리키입니다. 궁금하신 상품명과 키·몸무게, 재고, 배송·관세, 교환·반품 문의를 입력해 주시면 확인 후 안내해 드리겠습니다.',
+    text: '안녕하세요, 스마일리키 AI 비서 리키입니다. 상품명과 키·몸무게, 재고, 배송·관세, 교환·반품 등 대부분의 문의에 바로 답변드릴 수 있습니다. 상담원 연결을 원하시면 언제든 "상담원"이라고 입력해 주세요.',
   };
 }
 

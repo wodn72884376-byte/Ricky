@@ -420,7 +420,7 @@ export class CsAgentCore {
 
     if (inbound.isBotIdentityQuestion) {
       const reply =
-        '빠른 재고와 사이즈 확인을 위해 AI 상담 도우미가 먼저 응대하고 있습니다. 직접 상담이 필요하시면 말씀해 주십시오. 담당자가 확인 후 이어서 안내해 드리겠습니다.';
+        '빠른 재고와 사이즈 확인을 위해 AI 비서 리키가 먼저 응대하고 있습니다. 대부분의 문의에 바로 답변드릴 수 있으며, 상담원 연결을 원하시면 언제든 "상담원"이라고 입력해 주세요. 다만 캐나다 현지와의 시차로 상담원 답변은 다소 늦어질 수 있습니다.';
       return this.finalize(session, input.channel, reply, 'reply', inbound);
     }
 
@@ -492,12 +492,12 @@ export class CsAgentCore {
       return this.finalize(session, input.channel, reply, 'reply', effectiveInbound, session.currentProductSlug);
     }
 
-    // 3-E. 실측 재측정 요청 / 직접 상담 요청 → 에스컬레이션 + 봇 잠금
+    // 3-E. 실측 재측정 요청 / 직접 상담 요청("상담원") → 에스컬레이션 + 봇 잠금
     if (inbound.needsHumanEscalation) {
       const reply =
         inbound.escalationReason === '실물 측정·사진 요청'
-          ? `${opening}실물 치수는 직접 확인해 드려야 정확합니다. 담당자가 확인 후 다시 안내해 드리겠습니다.`
-          : `${opening}말씀하신 내용은 담당자가 직접 확인하여 안내해 드리는 편이 정확합니다. 확인되는 대로 이어서 답변드리겠습니다.`;
+          ? `${opening}실물 치수는 직접 확인해 드려야 정확합니다. 담당자가 확인 후 다시 안내해 드리겠습니다. 캐나다 현지와의 시차로 답변이 다소 늦어질 수 있는 점 양해 부탁드립니다.`
+          : `${opening}담당 상담원에게 연결 요청을 전달해 드렸습니다. 캐나다 현지와의 시차로 인해 답변이 다소 늦어질 수 있는 점 양해 부탁드립니다. 확인되는 대로 순차적으로 안내해 드리겠습니다.`;
       this.pauseBotForSession(input.channel, input.userId, inbound.escalationReason ?? '에스컬레이션');
       this.deps.onOperatorAlert?.({
         channel: input.channel,

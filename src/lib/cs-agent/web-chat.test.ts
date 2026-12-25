@@ -343,7 +343,9 @@ describe('kakao-webhook — 카카오톡 채널(오픈빌더) /api/cs-kakao 스�
     expect(turn1.response.template.outputs.length).toBeLessThanOrEqual(3);
 
     const text1 = extractKakaoText(turn1.response.template.outputs);
-    expect(text1).toContain('AI 상담 도우미');
+    expect(text1).toContain('AI 비서 리키');
+    expect(text1).toContain('"상담원"');
+    expect(text1).toContain('시차');
     expect(text1).toContain('안녕하세요, 스마일리키입니다.\n\n');
     expect(text1).toContain(primaryColorKo);
     expect(validateOutbound(text1).ok).toBe(true);
@@ -369,7 +371,7 @@ describe('kakao-webhook — 카카오톡 채널(오픈빌더) /api/cs-kakao 스�
     );
 
     const text2 = extractKakaoText(turn2.response.template.outputs);
-    expect(text2).not.toContain('AI 상담 도우미');
+    expect(text2).not.toContain('AI 비서 리키');
     expect(text2).toContain('주문 가능합니다');
     expect(validateOutbound(text2).ok).toBe(true);
   });
@@ -415,8 +417,24 @@ describe('kakao-webhook — 카카오톡 채널(오픈빌더) /api/cs-kakao 스�
     );
     expect(followUp.escalated).toBe(true);
     const followText = extractKakaoText(followUp.response.template.outputs);
-    expect(followText).toContain('담당자 확인');
+    expect(followText).toContain('담당 상담원');
+    expect(followText).toContain('시차');
     expect(validateOutbound(followText).ok).toBe(true);
+  });
+
+  it('고객이 "상담원" 한 단어만 입력해도 즉시 담당자에게 연결하고 캐나다 시차를 안내한다', async () => {
+    const userId = `kakao-agent-word-${Date.now()}`;
+    const alerts: string[] = [];
+    const res = await handleKakaoSkill(
+      { userRequest: { utterance: '상담원', user: { id: userId } } },
+      { siteBaseUrl: 'https://rickyca.com', onAlert: (msg) => void alerts.push(msg) },
+    );
+    expect(res.escalated).toBe(true);
+    expect(alerts).toHaveLength(1);
+    const text = extractKakaoText(res.response.template.outputs);
+    expect(text).toContain('상담원');
+    expect(text).toContain('시차');
+    expect(validateOutbound(text).ok).toBe(true);
   });
 
   it('빈 발화(웰컴 블록)에도 합쇼체 환영 메시지와 빠른 응답 버튼을 반환한다', async () => {
