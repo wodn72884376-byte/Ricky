@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { CUSTOMS_USD_KRW } from '@/lib/checkout';
 import { pricedCatalog } from '@/lib/store-catalog.server';
 import { loadCustomsRate } from '@/lib/customs-rate.server';
 import {
@@ -19,6 +20,21 @@ import {
  * `x-kakao-skill-secret` 헤더로 호출 출처를 검증합니다.
  */
 export const dynamic = 'force-dynamic';
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise
+      .then((val) => {
+        clearTimeout(timer);
+        resolve(val);
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        resolve(fallback);
+      });
+  });
+}
 
 export async function GET() {
   return NextResponse.json(
@@ -71,7 +87,16 @@ export async function POST(req: Request) {
 
   const startedAt = Date.now();
   try {
-    const [{ rate }, products] = await Promise.all([loadCustomsRate(), pricedCatalog()]);
+    // 카카오 5초 제한 엄수: 5분 캐시 만료·콜드스타트 시 전체 store_variants 조회가 길어져
+    // 타임아웃으로 응답이 버려지지 않도록 최대 900ms만 대기하고 초과 시 즉시 인메모리 카탈로그로 폴백
+    const [rate, products] = await Promise.all([
+      withTimeout(
+        loadCustomsRate().then((r) => r.rate),
+        700,
+        CUSTOMS_USD_KRW,
+      ),
+      withTimeout(pricedCatalog(), 900, undefined),
+    ]);
     const { response } = await handleKakaoSkill(body, { usdKrwRate: rate, products, startedAt });
     return NextResponse.json(response, {
       status: 200,

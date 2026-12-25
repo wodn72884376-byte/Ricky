@@ -461,9 +461,12 @@ export async function handleKakaoSkill(
     ? agent.findProduct(baseResult.resolvedProductSlug)
     : resolved.product;
 
-  // 카카오 오픈빌더 5초 제한 엄수: DB 저장·네트워크 왕복 여유(1.4초)를 남기고 남은 예산만큼만 Gemini 대기
+  // 카카오 오픈빌더 5초 제한 엄수: DB 저장·네트워크 왕복 여유(1.6초)를 남기고 남은 예산만큼만 Gemini 대기
+  // 콜드스타트 등으로 이미 2.5초 이상 썼으면 Gemini 호출을 생략하고 즉시 규칙 기반 응답으로 반환
   const elapsedMs = Date.now() - startedAt;
-  const geminiBudgetMs = Math.max(800, Math.min(2200, 3600 - elapsedMs));
+  const remainingForLlm = 3400 - elapsedMs;
+  const skipLlmDueToBudget = remainingForLlm < 900 && !options.gemini?.fetchImpl;
+  const geminiBudgetMs = Math.min(2200, Math.max(900, remainingForLlm));
 
   const enhanced = await enhanceWithGemini(
     {
@@ -479,10 +482,12 @@ export async function handleKakaoSkill(
       usdKrwRate: options.usdKrwRate ?? CUSTOMS_USD_KRW,
       products: options.products,
     },
-    {
-      timeoutMs: geminiBudgetMs,
-      ...options.gemini,
-    },
+    skipLlmDueToBudget
+      ? { apiKey: '' }
+      : {
+          timeoutMs: geminiBudgetMs,
+          ...options.gemini,
+        },
   );
   const result = enhanced.result;
 
