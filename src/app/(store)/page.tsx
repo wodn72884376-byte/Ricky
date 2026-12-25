@@ -44,33 +44,48 @@ function heroPair(stocked: CatalogProduct[]): CatalogProduct[] {
 const AFTER_ORDER = [
   {
     title: '직접 구매',
-    body: '캐나다 공식 온라인 및 오프라인 스토어에서 RICKY 이름으로 삽니다. 구매 인보이스를 함께 보내 드립니다.',
+    lines: [
+      '캐나다 공식 온라인·오프라인 스토어에서 직접 구매합니다.',
+      '모든 상품은 공식 구매 인보이스를 함께 보내 드립니다.',
+    ],
     href: '/guide/inspection#sourcing',
     link: '구매 경로',
   },
   {
-    title: '사진 기록',
-    body: '택, 시리얼, 사이즈 라벨, 봉제를 출고 전에 촬영합니다. 보정하지 않습니다.',
+    title: '실물 검수',
+    lines: [
+      '출고 전 택·시리얼·사이즈 라벨과 봉제 상태를 확인합니다.',
+      '보정 없는 실물 검수 사진을 그대로 기록해 드립니다.',
+    ],
     href: '/guide/inspection#photos',
     link: '검수 기준',
   },
   {
     title: '영업일 7~14일',
-    body: '주 3회 캘거리에서 출고해 밴쿠버와 인천을 거칩니다. 배송 중 파손과 분실은 RICKY가 책임집니다.',
+    lines: [
+      '캘거리에서 주 3회 출고해 영업일 기준 7~14일 걸립니다.',
+      '배송 중 파손이나 분실은 RICKY가 전액 책임집니다.',
+    ],
     href: '/policy/shipping',
     link: '배송 안내',
   },
   {
     title: 'US$150 이하 면세',
-    body: '넘으면 관세와 부가세를 통관할 때 내시게 됩니다. 예상 금액은 결제 전에 보여 드립니다.',
+    lines: [
+      '미화 150달러를 넘으면 통관 시 관세·부가세가 부과됩니다.',
+      '예상 세액은 결제 전 화면에서 미리 확인하실 수 있습니다.',
+    ],
     href: '/guide/customs',
     link: '관세 계산',
   },
   {
-    title: '교환과 반품',
-    body: '조건과 비용을 주문 전에 확인하실 수 있습니다.',
+    title: '교환·반품',
+    lines: [
+      '수령 후 7일 이내 교환·반품을 신청하실 수 있습니다.',
+      '하자나 오배송은 RICKY가 배송비를 부담해 처리합니다.',
+    ],
     href: '/policy/returns',
-    link: '교환·반품',
+    link: '상세 안내',
   },
 ];
 
@@ -187,12 +202,16 @@ export default async function Home() {
             {AFTER_ORDER.map((row) => (
               <div
                 key={row.title}
-                className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 border-t border-outline py-5
-                           lg:grid-cols-[240px_1fr_auto] lg:gap-x-6"
+                className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2 border-t border-outline py-5
+                           lg:grid-cols-[200px_1fr_auto] lg:gap-x-8"
               >
                 <dt className="text-editorial text-ink">{row.title}</dt>
-                <dd className="col-span-2 row-start-2 max-w-[44ch] text-body text-ink lg:col-span-1 lg:row-start-auto">
-                  {row.body}
+                <dd className="col-span-2 row-start-2 text-body text-ink break-keep lg:col-span-1 lg:row-start-auto">
+                  {row.lines.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
                 </dd>
                 <dd className="col-start-2 row-start-1 text-label lg:col-start-auto lg:row-start-auto">
                   <Link href={row.href} className={TEXT_LINK}>
