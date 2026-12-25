@@ -10,6 +10,7 @@ import {
   type SessionState,
   type SupportActionLink,
 } from './agent-core';
+import { formatFirstTurnWithAiNotice } from './humanizer';
 import { enhanceWithGemini, type ChatHistoryTurn, type GeminiHybridOptions } from './llm-responder';
 import { analyzeInbound } from './policy-guard';
 import { parseBodyMetrics, type ParsedBodyMetrics, type ProductFitProfile, type StockStatus } from './sizing-engine';
@@ -265,7 +266,7 @@ function buildOutputs(
   }
 
   if (options.includeAiNotice) {
-    texts[0] = `${AI_NOTICE_KAKAO}\n\n${texts[0]}`;
+    texts[0] = formatFirstTurnWithAiNotice(texts[0]!, AI_NOTICE_KAKAO);
   }
 
   const buttons: KakaoWebLinkButton[] = [];
@@ -354,7 +355,7 @@ export async function handleKakaoSkill(
           outputs: [
             {
               simpleText: {
-                text: `안녕하세요, 스마일리키 AI 비서 리키입니다.\n\n사이즈·재고·배송·관세 등 대부분의 문의에 바로 답변드릴 수 있습니다.\n언제든 "상담원"이라고 입력하시면 담당자에게 연결해 드리며, 캐나다 현지와의 시차로 상담원 답변은 다소 늦어질 수 있습니다.`,
+                text: `안녕하세요, 스마일리키입니다.\n\n${AI_NOTICE_KAKAO}\n\n상품명과 키·몸무게, 재고, 배송·관세, 교환·반품 문의를 편하게 남겨 주세요.`,
               },
             },
           ],

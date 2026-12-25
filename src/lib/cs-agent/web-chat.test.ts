@@ -8,6 +8,7 @@ import {
   flushTalkTalkBuffer,
   handleTalkTalkWebhook,
   inflowProductNo,
+  matchCatalogProductByTitle,
 } from './talktalk-webhook';
 import { computeDebouncePlan } from './utterance-debounce';
 import {
@@ -343,10 +344,11 @@ describe('kakao-webhook — 카카오톡 채널(오픈빌더) /api/cs-kakao 스�
     expect(turn1.response.template.outputs.length).toBeLessThanOrEqual(3);
 
     const text1 = extractKakaoText(turn1.response.template.outputs);
+    expect(text1.startsWith('안녕하세요, 스마일리키입니다.\n\n')).toBe(true);
     expect(text1).toContain('AI 비서 리키');
     expect(text1).toContain('"상담원"');
     expect(text1).toContain('시차');
-    expect(text1).toContain('안녕하세요, 스마일리키입니다.\n\n');
+    expect(text1.indexOf('안녕하세요, 스마일리키입니다.')).toBeLessThan(text1.indexOf('AI 비서 리키'));
     expect(text1).toContain(primaryColorKo);
     expect(validateOutbound(text1).ok).toBe(true);
 
@@ -1021,5 +1023,56 @@ describe('utterance-debounce & TalkTalk 연속 입력 대기·합치기 (12초~�
     const t2 = extractKakaoText(r2.response.template.outputs);
     expect(t2).toContain('이어서 말씀해 주세요');
     expect(validateOutbound(t2).ok).toBe(true);
+  });
+
+  it('네이버 톡톡 상품 문의 카드("폴로 랄프로렌 워터 레...") 유입 시 상품명을 다시 묻지 않고 즉시 사이즈를 답하며 첫 줄에 인사말이 온다', async () => {
+    const matched = matchCatalogProductByTitle('폴로 랄프로렌 워터 레지스턴트 패커블 후디드 재킷 여성', undefined, 458300);
+    expect(matched?.slug).toBe('polo-water-resistant-packable-hooded-jacket-women');
+    const matchedTruncated = matchCatalogProductByTitle('폴로 랄프로렌 워터 레...', undefined, 458300);
+    expect(matchedTruncated?.slug).toBe('polo-water-resistant-packable-hooded-jacket-women');
+
+    const userId = `tt-card-bind-${Date.now()}`;
+    const sent: string[] = [];
+
+    // 1) 고객이 스마트스토어 상품 페이지에서 톡톡 상품문의 카드 전송 (smartstoreUrl 미등록 상태)
+    const prodCard = await handleTalkTalkWebhook(
+      {
+        event: 'send',
+        user: userId,
+        textContent: { text: '이 상품을 문의합니다.', inputType: 'product' },
+        options: {
+          product: {
+            no: '999888777',
+            name: '폴로 랄프로렌 워터 레지스턴트 패커블 후디드 재킷 여성',
+            price: 458300,
+          },
+        },
+      },
+      { sendReply: async (_u, t) => void sent.push(t), bubbleGapMs: 0 },
+    );
+    expect(prodCard.boundProductSlug).toBe('polo-water-resistant-packable-hooded-jacket-women');
+    expect(sent).toHaveLength(0);
+
+    // 2) 고객이 상품명 없이 바로 "일반 55사이즈면 평균적으로 어느정도 사이즈인지 아시나요?" 문의
+    const reply = await handleTalkTalkWebhook(
+      {
+        event: 'send',
+        user: userId,
+        textContent: { text: '일반 55사이즈면 평균적으로 어느정도 사이즈인지 아시나요?' },
+      },
+      {
+        loadProductContext: async () => liveStockContext,
+        sendReply: async (_u, t) => void sent.push(t),
+        bubbleGapMs: 0,
+        gemini: { apiKey: '' },
+      },
+    );
+
+    expect(reply.boundProductSlug).toBe('polo-water-resistant-packable-hooded-jacket-women');
+    const firstBubble = sent[0] ?? '';
+    expect(firstBubble.startsWith('안녕하세요, 스마일리키입니다.\n\n')).toBe(true);
+    expect(firstBubble.indexOf('안녕하세요, 스마일리키입니다.')).toBeLessThan(firstBubble.indexOf('AI 비서 리키'));
+    expect(firstBubble).not.toContain('구체적인 상품명이나 상품 링크를 알려 주시면');
+    expect(validateOutbound(sent.join(' '))).toMatchObject({ ok: true });
   });
 });

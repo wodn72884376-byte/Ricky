@@ -42,6 +42,20 @@ export function formatReadableKorean(sentences: string[]): string {
   return out;
 }
 
+const LEADING_GREETING_RE = /^안녕하세요,\s*스마일리키입니다\.?\s*/;
+
+/**
+ * 첫 응대(turn 0) 말풍선에서 "안녕하세요, 스마일리키입니다."가 항상 제일 첫 줄에 오고,
+ * 그 아래 AI 비서 고지, 그 아래 본문이 이어지도록 정리합니다.
+ */
+export function formatFirstTurnWithAiNotice(firstBubbleText: string, aiNotice: string): string {
+  const trimmed = firstBubbleText.trim();
+  const body = LEADING_GREETING_RE.test(trimmed) ? trimmed.replace(LEADING_GREETING_RE, '').trim() : trimmed;
+  return body
+    ? `안녕하세요, 스마일리키입니다.\n\n${aiNotice}\n\n${body}`
+    : `안녕하세요, 스마일리키입니다.\n\n${aiNotice}`;
+}
+
 /**
  * 채널 특성에 맞게 자연스러운 말풍선으로 분할합니다.
  * - Q&A / 고객문의: 단정한 문단 줄바꿈

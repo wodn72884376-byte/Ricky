@@ -5,10 +5,11 @@ import { hasSupabaseEnv } from '@/lib/env';
 import { siteUrl } from '@/lib/site';
 import type { Json } from '@/lib/supabase/types';
 import { CsAgentCore, type PendingFollowUp, type PendingTypoConfirmation, type SessionState } from './agent-core';
+import { formatFirstTurnWithAiNotice } from './humanizer';
 import { enhanceWithGemini, type ChatHistoryTurn, type GeminiHybridOptions } from './llm-responder';
 import { analyzeInbound } from './policy-guard';
 import { parseBodyMetrics, type ParsedBodyMetrics, type ProductFitProfile, type StockStatus } from './sizing-engine';
-import { classifyConfirmationReply } from './typo-matcher';
+import { classifyConfirmationReply, guessProductFromTypos } from './typo-matcher';
 import { computeDebouncePlan } from './utterance-debounce';
 import { loadLiveProductContext, type LiveContextLoader } from './web-chat';
 
@@ -32,11 +33,23 @@ export type TalkTalkWebhookPayload = {
   /** 핸드오버로 상담원이 대화를 맡고 있으면 true — 봇은 답하지 않는다 */
   standby?: boolean;
   textContent?: { text?: string; inputType?: string };
+  compositeContent?: {
+    compositeList?: { title?: string; description?: string; elementList?: { type?: string; data?: { title?: string; url?: string } }[] }[];
+  };
   options?: {
     inflow?: string;
     referer?: string;
     from?: string;
-    product?: { no?: string | number; url?: string; mobileUrl?: string };
+    product?: {
+      id?: string | number;
+      no?: string | number;
+      name?: string;
+      title?: string;
+      productName?: string;
+      price?: number | string;
+      url?: string;
+      mobileUrl?: string;
+    };
     /** 핸드오버를 켰을 때만 온다. 1 = 상담원, 그 밖의 값 = 챗봇 */
     sourceId?: number;
     managerNickname?: string;
@@ -60,12 +73,23 @@ export type PendingTalkTalkBuffer = {
   messages: string[];
 };
 
+export type TalkTalkInflowMeta = {
+  event: string;
+  inputType?: string;
+  productNo?: string;
+  title?: string;
+  matchedSlug?: string;
+  at: string;
+};
+
 type StoredTalkTalkSession = SessionState & {
   recentHistory?: ChatHistoryTurn[];
   /** 봇이 최근 보낸 말풍선. 되돌아온 echo 가 봇 것인지 가리는 데 쓴다 */
   recentBotTexts?: string[];
   /** 연속 입력(12초~최대 60초) 합치기용 대기 버퍼 */
   pendingTalkTalkBuffer?: PendingTalkTalkBuffer | null;
+  /** 최근 유입 상품 카드 식별 기록(디버깅·추적용, 개인정보 없음) */
+  lastInflow?: TalkTalkInflowMeta | null;
 };
 
 /**
@@ -86,10 +110,12 @@ const echoKey = (text: string) => text.replace(/\s+/g, ' ').trim();
 export function isHumanEcho(payload: TalkTalkWebhookPayload, recentBotTexts: readonly string[]): boolean {
   // 입력 중 표시(action) 같은 것은 답장이 아니다
   if (payload.echoedEvent && payload.echoedEvent !== 'send') return false;
+  // 네이버 스마트스토어 상품 문의 자동 안내 문구는 상담원 직접 답장이 아니다
+  const text = payload.textContent?.text;
+  if (text && /상품을\s*문의\s*주셨습니다/.test(text)) return false;
   const sourceId = payload.options?.sourceId;
   if (sourceId !== undefined) return sourceId === 1;
   if (payload.options?.managerNickname) return true;
-  const text = payload.textContent?.text;
   return !(text && recentBotTexts.includes(echoKey(text)));
 }
 
@@ -99,11 +125,216 @@ export function isHumanEcho(payload: TalkTalkWebhookPayload, recentBotTexts: rea
  */
 export function inflowProductNo(options: TalkTalkWebhookPayload['options']): string | undefined {
   if (options?.product?.no) return String(options.product.no);
+  if (options?.product?.id) return String(options.product.id);
   for (const url of [options?.product?.url, options?.product?.mobileUrl, options?.referer]) {
     const m = url?.match(/\/products\/(\d+)/) ?? url?.match(/[?&]p=(\d+)/);
     if (m?.[1]) return m[1];
   }
   return options?.from && /^\d+$/.test(options.from) ? options.from : undefined;
+}
+
+/**
+ * 톡톡 상품 문의 카드(`options.product.name`, `compositeContent`, `textContent`)에서 상품명 후보를 추출합니다.
+ */
+export function inflowProductTitle(payload: TalkTalkWebhookPayload): string | undefined {
+  const candidates = [
+    payload.options?.product?.name,
+    payload.options?.product?.title,
+    payload.options?.product?.productName,
+    payload.compositeContent?.compositeList?.[0]?.title,
+    payload.textContent?.inputType === 'product' ? payload.textContent.text : undefined,
+  ];
+  for (const raw of candidates) {
+    const cleaned = String(raw ?? '')
+      .replace(/이\s*상품을\s*문의합니다\.?/g, '')
+      .replace(/\s*:\s*(?:스마일리키|네이버\s*스마트스토어).*$/i, '')
+      .trim();
+    if (cleaned.length >= 4) return cleaned;
+  }
+  return undefined;
+}
+
+const BRAND_TITLE_HINTS: { slug: string; re: RegExp }[] = [
+  { slug: 'arcteryx', re: /(아크테릭스|arc'?teryx)/i },
+  { slug: 'canada-goose', re: /(캐나다구스|canada\s*goose)/i },
+  { slug: 'nobis', re: /(노비스|nobis)/i },
+  { slug: 'polo', re: /(폴로|랄프로렌|polo|ralph\s*lauren)/i },
+  { slug: 'lululemon', re: /(룰루레몬|lululemon)/i },
+  { slug: 'alo', re: /(알로|\balo\b)/i },
+  { slug: 'coach', re: /(코치|\bcoach\b)/i },
+  { slug: 'tumi', re: /(투미|\btumi\b)/i },
+];
+
+/**
+ * 스마트스토어 상품명(예: "폴로 랄프로렌 워터 레지스턴트 패커블 후디드 재킷 여성" 또는
+ * 말줄임 "폴로 랄프로렌 워터 레...")을 우리 카탈로그 상품과 자동 매칭합니다.
+ * `smartstoreUrl` / `cs_naver_product_map` 이 비어 있어도 상품 문의 카드만으로 즉시 바인딩합니다.
+ */
+export function matchCatalogProductByTitle(
+  title: string,
+  products: readonly StoreProduct[] = allProducts(),
+  priceHint?: number,
+): StoreProduct | undefined {
+  const cleaned = title
+    .replace(/\.{2,}|…/g, ' ')
+    .replace(/[™®©]/g, '')
+    .trim();
+  if (cleaned.length < 3) return undefined;
+
+  const brandSlug = BRAND_TITLE_HINTS.find((b) => b.re.test(cleaned))?.slug;
+  const genderHint: 'men' | 'women' | 'kids' | undefined =
+    /(남아|여아|베이비|아동|키즈|kids)/i.test(cleaned)
+      ? 'kids'
+      : /(여성|여자|우먼|women)/i.test(cleaned)
+        ? 'women'
+        : /(남성|남자|맨즈|\bmen\b)/i.test(cleaned)
+          ? 'men'
+          : undefined;
+
+  const tokens = cleaned
+    .toLowerCase()
+    .replace(/[^a-z0-9가-힣\s]/g, ' ')
+    .split(/\s+/)
+    .map((t) => t.replace(/자켓|자킷/, '재킷'))
+    .filter(
+      (t) =>
+        t.length >= 2 &&
+        !['폴로', '랄프로렌', '아크테릭스', '캐나다구스', '룰루레몬', '노비스', '알로', '코치', '투미', '스마일리키', '남성', '여성', '아동', '남아', '여아', '베이비', '정품', '직배송', '캐나다'].includes(t),
+    );
+
+  // 잘린 끝단어(예: "워터 레...")도 1글자 접두어로 살려 둔다
+  const rawWords = cleaned
+    .toLowerCase()
+    .replace(/[^a-z0-9가-힣\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const lastWord = rawWords[rawWords.length - 1];
+
+  const pool = brandSlug ? products.filter((p) => p.brandSlug === brandSlug) : products;
+  let best: StoreProduct | undefined;
+  let bestScore = 0;
+
+  for (const p of pool) {
+    const hay = `${p.name} ${p.nameEn} ${p.slug.replace(/-/g, ' ')}`.toLowerCase();
+    const hayWords = hay.replace(/[^a-z0-9가-힣\s]/g, ' ').split(/\s+/).filter(Boolean);
+    let score = 0;
+    let matchedCount = 0;
+
+    for (const tok of tokens) {
+      if (hay.includes(tok)) {
+        score += tok.length >= 3 ? 4 : 2.5;
+        matchedCount += 1;
+      } else if (hayWords.some((w) => w.startsWith(tok))) {
+        score += 2;
+        matchedCount += 1;
+      }
+    }
+
+    // 말줄임으로 잘린 1글자 꼬리("워터 레...") 보너스
+    if (lastWord && lastWord.length === 1 && hayWords.some((w) => w.startsWith(lastWord))) {
+      score += 1.5;
+    }
+
+    if (matchedCount === 0) continue;
+    if (brandSlug && p.brandSlug === brandSlug) score += 2;
+    if (genderHint && p.gender === genderHint) score += 2.5;
+    if (priceHint && priceHint > 0 && Math.abs(p.priceKrw - priceHint) <= 15_000) {
+      score += 3;
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = p;
+    }
+  }
+
+  if (best && bestScore >= 4.5) return best;
+
+  // 정확한 토큰이 부족하면 자모 유사도(오타·표기 차이)로 한 번 더 추정
+  const fuzzy = guessProductFromTypos(cleaned, pool, genderHint);
+  return fuzzy ? (products.find((p) => p.slug === fuzzy.product.slug) ?? undefined) : undefined;
+}
+
+const autoLearnedNaverMap = new Map<string, { slug: string; colorKo?: string }>();
+
+async function fetchSmartStorePageTitle(url: string): Promise<string | undefined> {
+  if (!/^https?:\/\/(?:m\.)?(?:smartstore|brand)\.naver\.com\//i.test(url)) return undefined;
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'user-agent': 'Mozilla/5.0 (compatible; RICKY-CS-Bot/1.0)',
+        accept: 'text/html',
+      },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!res.ok) return undefined;
+    const html = (await res.text()).slice(0, 60_000);
+    const og =
+      html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i)?.[1] ??
+      html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1];
+    if (!og) return undefined;
+    return og
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s*:\s*(?:스마일리키|네이버\s*스마트스토어).*$/i, '')
+      .trim();
+  } catch {
+    return undefined;
+  }
+}
+
+async function resolveInflowProduct(
+  payload: TalkTalkWebhookPayload,
+  products: readonly StoreProduct[] = allProducts(),
+): Promise<{ slug: string; colorKo?: string; title?: string; productNo?: string } | undefined> {
+  const productNo = inflowProductNo(payload.options);
+  const directTitle = inflowProductTitle(payload);
+  const rawPrice = payload.options?.product?.price;
+  const priceHint = typeof rawPrice === 'number' ? rawPrice : Number(String(rawPrice ?? '').replace(/[^0-9]/g, '')) || undefined;
+
+  // 1. 기존 매핑(DB cs_naver_product_map · catalog smartstoreUrl · 자동 학습 캐시)
+  if (productNo) {
+    const learned = autoLearnedNaverMap.get(productNo);
+    if (learned) return { ...learned, title: directTitle, productNo };
+    const mapped = await resolveNaverProductMapping(productNo);
+    if (mapped) {
+      autoLearnedNaverMap.set(productNo, mapped);
+      return { ...mapped, title: directTitle, productNo };
+    }
+  }
+
+  // 2. 페이로드 상품명(`options.product.name` · `compositeContent` · `textContent`)으로 즉시 매칭
+  if (directTitle) {
+    const byTitle = matchCatalogProductByTitle(directTitle, products, priceHint);
+    if (byTitle) {
+      if (productNo) autoLearnedNaverMap.set(productNo, { slug: byTitle.slug });
+      return { slug: byTitle.slug, title: directTitle, productNo };
+    }
+  }
+
+  // 3. 페이로드에 상품명이 없고 URL/상품번호만 온 경우 스마트스토어 페이지 제목에서 추정(1.5초 제한)
+  const candidateUrl =
+    payload.options?.product?.url ??
+    payload.options?.product?.mobileUrl ??
+    payload.options?.referer ??
+    (productNo ? `https://smartstore.naver.com/smilericky/products/${productNo}` : undefined);
+
+  if (candidateUrl) {
+    const fetchedTitle = await fetchSmartStorePageTitle(candidateUrl);
+    if (fetchedTitle) {
+      const byFetched = matchCatalogProductByTitle(fetchedTitle, products, priceHint);
+      if (byFetched) {
+        if (productNo) autoLearnedNaverMap.set(productNo, { slug: byFetched.slug });
+        return { slug: byFetched.slug, title: fetchedTitle, productNo };
+      }
+    }
+  }
+
+  return undefined;
 }
 
 const BOT_PAUSE_DURATION_MS = 6 * 60 * 60 * 1000;
@@ -254,6 +485,7 @@ async function saveTalkTalkSession(state: StoredTalkTalkSession): Promise<void> 
       recentHistory: (state.recentHistory ?? []).slice(-6) as unknown as Json,
       recentBotTexts: (state.recentBotTexts ?? []).slice(-KEEP_BOT_TEXTS),
       pendingTalkTalkBuffer: (state.pendingTalkTalkBuffer ?? null) as unknown as Json,
+      lastInflow: (state.lastInflow ?? null) as unknown as Json,
     };
 
     await db.from('cs_sessions').upsert(
@@ -349,22 +581,47 @@ export async function handleTalkTalkWebhook(
     rememberedMetrics: { askedSizes: [], bodyNotes: [] },
   };
 
-  // 1. 상품 유입 → 상품 자동 바인딩. 상품 문의 메시지(product)는 고객이 쓴 글과 함께 오므로 답하지 않는다
+  // 1. 상품 유입 → 상품 자동 바인딩 (상품번호 매핑 + 카드 상품명 매칭 + 페이지 제목 폴백).
+  // 상품 문의 메시지(product)는 고객이 쓴 글과 함께 오므로 답하지 않는다.
   if (event === 'open' || (event === 'send' && payload.textContent?.inputType === 'product')) {
-    const productNo = inflowProductNo(payload.options);
-    const mapped = productNo ? await resolveNaverProductMapping(productNo) : undefined;
-    if (mapped) {
-      existing.currentProductSlug = mapped.slug;
-      existing.currentColorKo = mapped.colorKo;
+    const bound = await resolveInflowProduct(payload, options.products ?? allProducts());
+    existing.lastInflow = {
+      event,
+      inputType: payload.textContent?.inputType,
+      productNo: inflowProductNo(payload.options),
+      title: bound?.title ?? inflowProductTitle(payload),
+      matchedSlug: bound?.slug,
+      at: new Date().toISOString(),
+    };
+    if (bound) {
+      existing.currentProductSlug = bound.slug;
+      existing.currentColorKo = bound.colorKo;
       await saveTalkTalkSession(existing);
-      return { ok: true, event, mode, sent: [], boundProductSlug: mapped.slug };
+      return { ok: true, event, mode, sent: [], boundProductSlug: bound.slug };
     }
+    await saveTalkTalkSession(existing);
     return { ok: true, event, mode, sent: [] };
   }
 
   // 2. echo: 대표님이 톡톡 파트너센터에서 직접 답장 → 즉시 6시간 봇 자동 정지 + 대기 버퍼 비우기
   if (event === 'echo') {
     if (!isHumanEcho(payload, existing.recentBotTexts ?? [])) {
+      // 스마트스토어 상품 문의 자동 카드가 echo 로 전달되는 경우에도 상품을 자동 바인딩한다
+      const boundFromEcho = await resolveInflowProduct(payload, options.products ?? allProducts());
+      if (boundFromEcho) {
+        existing.currentProductSlug = boundFromEcho.slug;
+        existing.currentColorKo = boundFromEcho.colorKo;
+        existing.lastInflow = {
+          event: 'echo',
+          inputType: payload.textContent?.inputType,
+          productNo: boundFromEcho.productNo,
+          title: boundFromEcho.title,
+          matchedSlug: boundFromEcho.slug,
+          at: new Date().toISOString(),
+        };
+        await saveTalkTalkSession(existing);
+        return { ok: true, event, mode, skipped: 'own_echo', sent: [], boundProductSlug: boundFromEcho.slug };
+      }
       return { ok: true, event, mode, skipped: 'own_echo', sent: [] };
     }
     existing.botPausedUntilMs = Date.now() + BOT_PAUSE_DURATION_MS;
@@ -401,6 +658,15 @@ export async function handleTalkTalkWebhook(
     const msg = `[스마일리키 상담원 확인] 안심번호 상담 요청\n채널: 네이버 톡톡 / 고객: ${userId}\n번호는 톡톡 파트너센터에서 확인해 주십시오.`;
     await (options.onAlert ?? notifyOperatorTelegram)(msg);
     return { ok: true, event, mode, skipped: 'vphone', sent: [] };
+  }
+
+  // 일반 텍스트 send 이벤트에 options.product / referer 가 함께 실려 온 경우에도 선바인딩
+  if (payload.options?.product || payload.options?.referer) {
+    const inlineBound = await resolveInflowProduct(payload, options.products ?? allProducts());
+    if (inlineBound) {
+      existing.currentProductSlug = inlineBound.slug;
+      existing.currentColorKo = inlineBound.colorKo ?? existing.currentColorKo;
+    }
   }
 
   const stockBySlug = new Map<string, StockStatus[]>();
@@ -495,7 +761,7 @@ export async function handleTalkTalkWebhook(
     ].slice(-6);
     const bubblesToSend = result.bubbles.map((b, idx) =>
       turnCountBefore === 0 && idx === 0 && result.action !== 'escalate'
-        ? `${AI_NOTICE_TALKTALK}\n\n${b.text}`
+        ? formatFirstTurnWithAiNotice(b.text, AI_NOTICE_TALKTALK)
         : b.text,
     );
 
@@ -613,6 +879,15 @@ export async function enqueueTalkTalkMessage(
 
   if (existing.botPausedUntilMs && Date.now() < existing.botPausedUntilMs) {
     return { action: 'handled', outcome: { ok: true, event, mode: 'live', skipped: 'bot_paused', sent: [] } };
+  }
+
+  // 일반 send 이벤트에 상품 카드 정보(options.product / referer)가 함께 실려 온 경우 버퍼 적재 전 바인딩
+  if (payload.options?.product || payload.options?.referer) {
+    const inlineBound = await resolveInflowProduct(payload);
+    if (inlineBound) {
+      existing.currentProductSlug = inlineBound.slug;
+      existing.currentColorKo = inlineBound.colorKo ?? existing.currentColorKo;
+    }
   }
 
   const now = options.nowMs ?? Date.now();
