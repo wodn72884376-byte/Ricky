@@ -540,7 +540,7 @@ export class CsAgentCore {
           summaryLabel: metricTypo.summaryText,
           originalMessage: effectiveInbound.sanitizedText,
         };
-        const confirmReply = `${opening}말씀하신 내용이 ${metricTypo.summaryText} 기준이 맞으신지 확인해 주시겠습니까. 맞으시면 바로 적합한 사이즈를 안내해 드리겠습니다.`;
+        const confirmReply = `${opening}${metricTypo.summaryText} 맞으실까요? 맞으시면 바로 적합한 사이즈를 안내해 드리겠습니다.`;
         const res = this.finalize(session, input.channel, confirmReply, 'reply', effectiveInbound, session.currentProductSlug);
         return { ...res, awaitingTypoConfirmation: true };
       }
@@ -565,7 +565,7 @@ export class CsAgentCore {
           summaryLabel: label,
           originalMessage: effectiveInbound.sanitizedText,
         };
-        const confirmReply = `${opening}말씀하신 상품이 ${label} 모델이 맞으신지 확인해 주시겠습니까. 맞으시면 바로 사이즈와 재고를 확인해 드리겠습니다.`;
+        const confirmReply = `${opening}말씀하신 상품이 ${label} 맞으실까요? 맞으시면 바로 사이즈와 재고를 확인해 드리겠습니다.`;
         const res = this.finalize(session, input.channel, confirmReply, 'reply', effectiveInbound, undefined);
         return { ...res, awaitingTypoConfirmation: true };
       }
@@ -848,7 +848,7 @@ export class CsAgentCore {
     const asksSpecificOrder = /(주문했는데|제\s*주문|내\s*주문|어디쯤|송장|언제\s*출고)/.test(text);
     if (asksSpecificOrder) {
       return {
-        text: `${greeting}주문 조회를 위해 주문자 성함과 연락처 뒷 4자리를 알려 주시겠습니까. 일반 출고 기준으로는 캘거리에서 주 3회 정기 출고되며, 출고 후 영업일 기준 7~14일 정도 소요됩니다.`,
+        text: `${greeting}주문 조회를 위해 주문자 성함과 연락처 뒷 4자리를 알려 주실까요? 일반 출고 기준으로는 캘거리에서 주 3회 정기 출고되며, 출고 후 영업일 기준 7~14일 정도 소요됩니다.`,
         needsVerification: true,
       };
     }

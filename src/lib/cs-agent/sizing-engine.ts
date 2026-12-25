@@ -417,7 +417,7 @@ export function recommendSize(
     return {
       tier: 2,
       confidence: 'none',
-      genderMismatchWarning: `보고 계신 ${product.name}은 ${prodLabel} 모델입니다. ${userLabel} 체형 기준으로 찾으시는 것이라면 같은 브랜드의 ${userLabel}용 모델로 안내해 드릴지 말씀해 주십시오.`,
+      genderMismatchWarning: `보고 계신 ${product.name}은 ${prodLabel} 모델입니다. ${userLabel} 체형 기준으로 찾으시는 것이라면 같은 브랜드의 ${userLabel}용 모델로 안내해 드릴까요?`,
       escalate: false,
       reasons: [`상품 성별(${prodLabel})과 고객 성별(${userLabel}) 불일치`],
     };
@@ -488,7 +488,7 @@ export function recommendSize(
         tier: 1,
         confidence: 'none',
         escalate: false,
-        needsFollowUpQuestion: '아동 제품은 키 기준으로 사이즈를 맞추는 것이 정확합니다. 아이의 현재 키(cm)를 알려 주시겠습니까.',
+        needsFollowUpQuestion: '아동 제품은 키 기준으로 사이즈를 맞추는 것이 정확합니다. 아이의 현재 키(cm)를 알려 주실까요?',
         reasons: ['아동 공식 사이즈표는 키(cm) 기준입니다.'],
       };
     }
@@ -566,7 +566,7 @@ export function recommendSize(
         tier: 2,
         confidence: 'none',
         escalate: false,
-        needsFollowUpQuestion: '정확한 안내를 위해 키와 몸무게, 평소 착용하시는 국내 상의 사이즈를 알려 주시겠습니까.',
+        needsFollowUpQuestion: '정확한 안내를 위해 키와 몸무게, 평소 입으시는 국내 상의 사이즈를 알려 주실까요?',
         reasons: ['체형 정보가 부족합니다.'],
       };
     }
@@ -643,7 +643,7 @@ export function recommendSize(
       tier: 2,
       confidence: 'none',
       escalate: false,
-      needsFollowUpQuestion: '정확한 사이즈 안내를 위해 키와 몸무게, 주로 안에 입으실 이너 두께를 알려 주시겠습니까.',
+      needsFollowUpQuestion: '정확한 사이즈 안내를 위해 키와 몸무게, 주로 안에 입으실 이너 두께를 알려 주실까요?',
       reasons: ['키·몸무게 또는 가슴둘레 정보가 필요합니다.'],
     };
   }
@@ -727,7 +727,7 @@ export function recommendSize(
     stockForAlternative: secondary ? findStock(stockList, secondary.size, targetColor) : undefined,
     needsFollowUpQuestion:
       isBorderline && !metrics.fitPref && !metrics.layering
-        ? '안에 두꺼운 니트나 후드를 자주 입으시는 편인지, 몸에 딱 맞게 입으시는 편인지 알려 주시겠습니까.'
+        ? '안에 두꺼운 니트나 후드를 자주 입으시는 편인지, 딱 맞게 입으시는 편인지 알려 주실까요?'
         : undefined,
     escalate: false,
     reasons,

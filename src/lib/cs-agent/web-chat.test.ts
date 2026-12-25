@@ -715,7 +715,7 @@ describe('typo-matcher & 확인 질문 플로우 — 오타 컨텍스트 추정 
     expect(turn1.ok).toBe(true);
     expect(turn1.usedLlm).toBe(false);
     expect(turn1.fullText).toContain('말씀하신 상품이');
-    expect(turn1.fullText).toContain('맞으신지 확인해 주시겠습니까');
+    expect(turn1.fullText).toContain('맞으실까요?');
     expect(turn1.session.pendingTypoConfirmation?.kind).toBe('product');
     expect(turn1.session.pendingTypoConfirmation?.guessedProductSlug).toBeTruthy();
     expect(validateOutbound(turn1.fullText).ok).toBe(true);
@@ -765,7 +765,7 @@ describe('typo-matcher & 확인 질문 플로우 — 오타 컨텍스트 추정 
       { loadProductContext: async () => liveStockContext, timeScale: 0.001, gemini: { apiKey: '' } },
     );
 
-    expect(turn1.fullText).toContain('키 175cm, 몸무게 72kg 기준이 맞으신지 확인해 주시겠습니까');
+    expect(turn1.fullText).toContain('키 175cm, 몸무게 72kg 맞으실까요?');
     expect(turn1.session.pendingTypoConfirmation?.kind).toBe('metric');
     expect(validateOutbound(turn1.fullText).ok).toBe(true);
 
@@ -817,7 +817,7 @@ describe('typo-matcher & 확인 질문 플로우 — 오타 컨텍스트 추정 
     );
     const text1 = extractKakaoText(turn1.response.template.outputs);
     expect(text1).toContain('말씀하신 상품이');
-    expect(text1).toContain('맞으신지 확인해 주시겠습니까');
+    expect(text1).toContain('맞으실까요?');
     expect(validateOutbound(text1).ok).toBe(true);
 
     const turn2 = await handleKakaoSkill(

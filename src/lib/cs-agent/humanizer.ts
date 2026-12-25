@@ -24,7 +24,7 @@ export function formatReadableKorean(sentences: string[]): string {
 
   const GREETING_RE = /^안녕하세요/;
   const SECTION_BREAK_RE = /^(?:현재\s|다만\s|참고로\s|추가로\s|반송|통관|교환|결제\s*후|정확한\s*확인)/;
-  const CLOSING_RE = /(?:알려\s*주시겠습니까|말씀해\s*주십시오|남겨\s*주십시오|남겨\s*주시기\s*바랍니다|이용해\s*주시기\s*바랍니다|확인해\s*보시기\s*바랍니다)\.?$/;
+  const CLOSING_RE = /(?:알려\s*주시겠습니까|알려\s*주실까요|맞으실까요|안내해\s*드릴까요|말씀해\s*주십시오|말씀해\s*주세요|남겨\s*주십시오|남겨\s*주시기\s*바랍니다|이용해\s*주시기\s*바랍니다|확인해\s*보시기\s*바랍니다)[.?]?$/;
 
   let out = sentences[0]!;
   for (let i = 1; i < sentences.length; i++) {

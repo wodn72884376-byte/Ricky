@@ -562,11 +562,16 @@ describe('4. 재검증(Audit)에서 발견·보완한 7대 엣지케이스 회�
     expect(res.fullText).toContain('네이비 M 사이즈는 현지 재고가 확인되지 않습니다');
   });
 
-  it('[재검증 #6] 강화된 합쇼체 가드레일: ~드려요 / ~돼요 / ~까요 등 우회 해요체까지 차단한다', () => {
+  it('[재검증 #6] 기본 합쇼체 + 자연스러운 확인·질문 ~요 예외 허용 가드레일', () => {
+    // 순수 해요체·가벼운 구어체·해요체 비중 과다는 차단
     expect(validateOutbound('확인 후 안내해 드려요.').ok).toBe(false);
     expect(validateOutbound('주문 가능해요.').ok).toBe(false);
-    expect(validateOutbound('남성용 모델로 안내해 드릴까요?').ok).toBe(false);
+    expect(validateOutbound('원래 그렇게 나와요. 어쩔 수 없거든요.').ok).toBe(false);
+    expect(validateOutbound('안녕하세요, 스마일리키입니다. M 사이즈가 잘 맞아요. 재고도 있어요.').ok).toBe(false);
+    // 기본 합쇼체 + 짧고 자연스러운 확인·제안 질문(~실까요? / ~드릴까요?)은 허용
     expect(validateOutbound('확인 후 안내해 드리겠습니다.').ok).toBe(true);
+    expect(validateOutbound('남성용 모델로 안내해 드릴까요?').ok).toBe(true);
+    expect(validateOutbound('말씀하신 상품이 베타 재킷 맞으실까요? 맞으시면 바로 사이즈와 재고를 확인해 드리겠습니다.').ok).toBe(true);
   });
 
   it('[재검증 #7] 네이버 커머스 API 래퍼: 3시간 토큰 캐싱, 401 자동 재발급 재시도, 2 RPS 속도 제한 검증', async () => {

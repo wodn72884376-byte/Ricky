@@ -76,8 +76,27 @@ const FORBIDDEN_OUTBOUND_PHRASES = [
   '순마진',
 ];
 
-// 해요체 종결 탐지 (합쇼체 ~습니다/입니다/습니까/주십시오 통일 규칙 검증 — 문장 끝 ~요 / ~죠 전면 차단)
-const HAEYO_ENDING_REGEX = /(?:[가-힣](?:요|죠)(?=[.?]|$)|(?:해요|예요|이에요|네요|어요|아요|려요|셔요|여요|돼요|줘요|봐요|와요|커요|세요|까요|거든요|잖아요|할게요|볼게요|드릴게요|거예요|있죠|맞죠)(?:[.?\s]|$))/;
+// 과도하게 가벼운 구어체 종결 (브랜드 톤 위반 — 항상 차단)
+const CASUAL_HAEYO_REGEX =
+  /(?:거든요|잖아요|할게요|볼게요|드릴게요|있죠|맞죠|네요|줘요|봐요)(?:[.?\s]|$)/;
+
+// 문장 끝 합쇼체 종결 판별 (~습니다 / ~ㅂ니다 / ~습니까 / ~ㅂ니까 / ~십시오)
+function isHapshoSentence(sentence: string): boolean {
+  if (/(?:습니다|습니까|십니까|십시오)$/.test(sentence)) return true;
+  if (sentence.length >= 3 && (sentence.endsWith('니다') || sentence.endsWith('니까'))) {
+    const prevCode = sentence.charCodeAt(sentence.length - 3);
+    if (prevCode >= 0xac00 && prevCode <= 0xd7a3 && (prevCode - 0xac00) % 28 === 17) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// 문장 끝 해요체 종결 판별
+const HAEYO_SENTENCE_RE = /[가-힣](?:요|죠)$/;
+
+// 짧고 자연스러운 확인·요청형 존댓말(~실까요? / ~나요? / ~인가요? / ~드릴까요?)
+const POLITE_QUESTION_HAEYO_RE = /(?:까요|나요|인가요|신가요|세요)$/;
 
 // 이모지 탐지 (Extended Pictographic)
 const EMOJI_REGEX = /\p{Extended_Pictographic}/u;
@@ -178,8 +197,30 @@ export function validateOutbound(text: string): OutboundValidation {
     violations.push('마크다운 서식(볼드/목록/헤더) 사용 금지 위반');
   }
 
-  if (HAEYO_ENDING_REGEX.test(text)) {
-    violations.push('합쇼체(~습니다/입니다) 위반 — 해요체 종결 감지');
+  if (CASUAL_HAEYO_REGEX.test(text)) {
+    violations.push('기본 합쇼체 위반 — 가벼운 구어체 종결 감지');
+  } else {
+    // 기본은 합쇼체 유지, 확인 질문이나 길어지는 문장에서만 자연스러운 존댓말(~요) 예외 허용
+    const sentences = text
+      .split(/(?<=[.?])\s+|\n+/)
+      .map((s) => s.trim().replace(/[.?\s]+$/, ''))
+      .filter(Boolean);
+
+    let hapshoCount = 0;
+    let haeyoCount = 0;
+    let politeQuestionCount = 0;
+    for (const s of sentences) {
+      if (isHapshoSentence(s)) hapshoCount += 1;
+      else if (HAEYO_SENTENCE_RE.test(s)) {
+        haeyoCount += 1;
+        if (POLITE_QUESTION_HAEYO_RE.test(s)) politeQuestionCount += 1;
+      }
+    }
+
+    const isSinglePoliteQuestion = sentences.length === 1 && haeyoCount === 1 && politeQuestionCount === 1;
+    if (haeyoCount > 0 && !isSinglePoliteQuestion && (hapshoCount === 0 || haeyoCount > hapshoCount)) {
+      violations.push('기본 합쇼체 위반 — 해요체 비중 과다');
+    }
   }
 
   if (PCCC_REGEX.test(text)) {
