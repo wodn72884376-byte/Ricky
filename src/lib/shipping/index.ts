@@ -69,26 +69,73 @@ export function quoteShipping(
   };
 }
 
-// ── 경쟁사식 배송비 (2026-11-16 운영자 결정 — 실제 운임이 정해지기 전까지) ───────
+// ── 경쟁사식 배송비 (2026-12-24 운영자 결정 — 찰스월드·세레나마켓에 맞춘다) ───────
 /*
- * 찰스월드·세레나마켓 스마트스토어 화면(2026-11-16)에서 읽은 배송비 체계를 따른다.
- * 둘 다 관부가세는 별도이고, 배송비가 상품 가격대·종류에 따라 갈린다.
+ * 두 곳 스토어에서 읽은 상품 2,800개(세레나마켓 전체 2,560 + 찰스월드 240, 2026-12-24)의 배송비를
+ * 브랜드·품목·가격대로 나눠 중간값으로 정했다. 둘 다 관부가세는 별도다.
  *
- *   캐나다구스 (플리스 72만~파카 175만)          99,000   두 곳 모두 전 상품 동일
- *   셔츠·니트·레깅스 등 20만 원 이하             15,000~20,000
- *   Polo 니트·블레이저 등 20만~40만              29,000~30,000
- *   Coach 가방·패딩 베스트 20만~40만             49,000
- *   아크테릭스 부츠 40만 · Burberry 72만          79,000
+ *   캐나다구스 아우터    99,000        230개 중 224개
+ *   아크테릭스 아우터    30만 원 넘으면 69,000 (세레나 69,000~99,000 · 찰스월드 49,000), 그 아래 49,000
+ *   코치 가방           35,000 → 49,000 → 59,000 → 69,000 (판매가 20만 · 30만 · 40만 경계)
+ *   폴로 상의           15,000 → 19,000 → 25,000,  아우터 25,000~30,000
+ *   룰루레몬 상·하의     15,000~20,000,  아우터 20,000~25,000, 원더 퍼프(30만 원 넘는 것) 69,000
+ *   알로 상·하의         15,000~20,000,  아우터 25,000~49,000
+ *   투미 가방           49,000 → 59,000 → 69,000
  *
- * 노비스는 화면에 없었다 — 같은 다운 파카라 캐나다구스와 같게 둔다.
- * 40만 원 넘는 구간은 근거가 두 건뿐이다. 실제 운임표가 나오면 이 표를 바꾼다.
+ * 자료가 없거나 적은 칸은 2026-11-16 표(DEFAULT_BANDS)를 그대로 쓴다. 폴로 40만 원 넘는 아우터는
+ * 두 곳이 25,000~30,000 을 받지만(4개) 실제 운임이 그보다 클 수 있어 79,000 그대로 둔다 (운영자 결정).
  *
  * 배송비는 면세 한도(USD 150) 판정에서는 빠지지만, 과세되면 과세가격에 들어간다(관부가세 대상).
- * 상품 마진을 배송비로 옮겨 한도를 맞추지 않는다 — 신고가를 낮춘 것으로 볼 수 있다.
+ * 상품 마진을 배송비로 옮겨 한도를 맞추지 않는다 — 신고가를 낮춘 것으로 볼 수 있다. 그래서
+ * 아크테릭스의 49,000 이상은 판매가가 220,000 원(한도보다 조금 위)을 넘을 때만 받는다.
  */
+/** [이 판매가 이하까지, 배송비]. 판매가가 오르면 배송비도 오르거나 같다 */
+type FeeBands = ReadonlyArray<readonly [maxPriceKrw: number, feeKrw: number]>;
+
+const TOP = Number.MAX_SAFE_INTEGER;
+const FLAT_99: FeeBands = [[TOP, 99_000]];
+const DEFAULT_BANDS: Record<string, FeeBands> = {
+  accessory: [[200_000, 15_000], [400_000, 30_000], [TOP, 79_000]],
+  bag: [[200_000, 19_000], [400_000, 49_000], [TOP, 79_000]],
+  other: [[200_000, 19_000], [400_000, 30_000], [TOP, 79_000]],
+};
+const BRAND_BANDS: Record<string, Record<string, FeeBands>> = {
+  'canada-goose': { other: FLAT_99 },
+  nobis: { other: FLAT_99 },
+  arcteryx: { other: [[200_000, 19_000], [220_000, 30_000], [300_000, 49_000], [TOP, 69_000]] },
+  coach: { bag: [[200_000, 35_000], [300_000, 49_000], [400_000, 59_000], [TOP, 69_000]] },
+  tumi: { bag: [[400_000, 49_000], [700_000, 59_000], [TOP, 69_000]] },
+  polo: {
+    top: [[100_000, 15_000], [300_000, 19_000], [TOP, 25_000]],
+    outerwear: [[150_000, 25_000], [400_000, 30_000], [TOP, 79_000]],
+  },
+  lululemon: {
+    top: [[150_000, 15_000], [TOP, 20_000]],
+    bottom: [[200_000, 15_000], [TOP, 30_000]],
+    outerwear: [[250_000, 20_000], [300_000, 25_000], [TOP, 69_000]],
+  },
+  alo: {
+    top: [[150_000, 15_000], [TOP, 20_000]],
+    bottom: [[150_000, 15_000], [TOP, 19_000]],
+    outerwear: [[200_000, 25_000], [TOP, 49_000]],
+  },
+};
+
+const feeBands = (brandSlug: string, category: string): FeeBands => {
+  const brand = BRAND_BANDS[brandSlug];
+  return brand?.[category] ?? brand?.other ?? DEFAULT_BANDS[category] ?? DEFAULT_BANDS.other;
+};
+
 export function competitorShippingKrw(brandSlug: string, category: string, priceKrw: number): number {
-  if (brandSlug === 'canada-goose' || brandSlug === 'nobis') return 99_000;
-  if (priceKrw <= 200_000) return category === 'accessory' ? 15_000 : 19_000;
-  if (priceKrw <= 400_000) return category === 'bag' ? 49_000 : 30_000;
-  return 79_000;
+  return feeBands(brandSlug, category).find(([max]) => priceKrw <= max)![1];
+}
+
+/** 배송비가 바뀌는 판매가 구간 [하한, 상한] — 판매가를 푸는 쪽(src/lib/pricing)이 쓴다 */
+export function shippingPriceBands(brandSlug: string, category: string): Array<[number, number]> {
+  let lo = 0;
+  return feeBands(brandSlug, category).map(([max]) => {
+    const band: [number, number] = [lo, max];
+    lo = max + 100;
+    return band;
+  });
 }

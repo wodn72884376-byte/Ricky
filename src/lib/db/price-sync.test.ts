@@ -87,26 +87,26 @@ describe('planPriceSync — 공식몰가로 판매가를 다시 계산한다', (
 
 describe('planPriceSync — 배송비·시세 (2026-12-15)', () => {
   const arc = (over: Partial<PriceSyncRow> = {}) =>
-    row({ brandSlug: 'arcteryx', category: 'top', costCadCents: 38000, observedCadCents: 38000, priceKrw: 393600, productId: 'p1', productShippingKrw: 30000, ...over });
+    row({ brandSlug: 'arcteryx', category: 'top', costCadCents: 38000, observedCadCents: 38000, priceKrw: 354600, productId: 'p1', productShippingKrw: 69000, ...over });
 
   it('시세를 넘겨받아 판매가를 맞춘다 — 경쟁 합계 400,000 이면 바닥 5%', () => {
     const r = planPriceSync([arc({ priceKrw: 488700, anchors: { krRetailKrw: 480_000, competitorTotalKrw: 400_000 } })]);
-    expect(r.changes[0]!.after.price_krw).toBe(393600);
+    expect(r.changes[0]!.after.price_krw).toBe(354600);
     expect(r.shipping).toEqual([]);
   });
 
   it('공식 배송비가 DB 와 다르면 상품 배송비를 고친다', () => {
     const r = planPriceSync([arc({ productShippingKrw: 79000, anchors: { competitorTotalKrw: 400_000 } })]);
-    expect(r.shipping).toEqual([{ productId: 'p1', before: 79000, after: 30000 }]);
+    expect(r.shipping).toEqual([{ productId: 'p1', before: 79000, after: 69000 }]);
   });
 
   it('옵션마다 다르면 가장 많은 값', () => {
     const r = planPriceSync([
-      arc({ variantId: 'a', productShippingKrw: null, observedCadCents: 90000, costCadCents: 90000 }), // 79,000 구간
+      arc({ variantId: 'a', productShippingKrw: null, observedCadCents: 90000, costCadCents: 90000 }), // 69,000 구간
       arc({ variantId: 'b', productShippingKrw: null, observedCadCents: 90000, costCadCents: 90000 }),
-      arc({ variantId: 'c', productShippingKrw: null, observedCadCents: 26000, costCadCents: 26000 }), // 30,000 구간
+      arc({ variantId: 'c', productShippingKrw: null, observedCadCents: 20000, costCadCents: 20000 }), // 30,000 구간
     ]);
-    expect(r.shipping).toEqual([{ productId: 'p1', before: null, after: 79000 }]);
+    expect(r.shipping).toEqual([{ productId: 'p1', before: null, after: 69000 }]);
   });
 
   it('사람이 정한 판매가면 배송비도 둔다', () => {

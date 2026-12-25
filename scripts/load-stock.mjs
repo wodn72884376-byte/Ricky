@@ -352,8 +352,17 @@ const competitorTotal = new Map();
 }
 
 const observed = latestObserved(listings);
+/*
+ * 배송비는 상품 단위로 바뀌는데 판매가는 옵션 단위다. 이번에 읽힌 옵션만 옮기면 안 읽힌 옵션은
+ * 옛 판매가 + 새 배송비가 된다(2026-12-24 배송비표 변경 때 아톰 후디 단종 색상이 39,000원 비싸게 남았다).
+ * 그래서 읽힌 상품의 나머지 옵션도 지금 원가 그대로 다시 계산한다.
+ */
+const readProducts = new Set([...observed.keys()].map((id) => dbVariantById.get(id)?.products?.id).filter(Boolean));
+const siblings = dbVariants
+  .filter((v) => v.active && v.cost_cad_cents != null && !observed.has(v.id) && readProducts.has(v.products.id))
+  .map((v) => ({ variant_id: v.id, product_url: '', current_price_cad_cents: v.cost_cad_cents }));
 const { changes: priceChanges, skipped: priceSkipped, shipping: shippingChanges } = planPriceSync(
-  [...observed.values()].map((l) => {
+  [...observed.values(), ...siblings].map((l) => {
     const v = dbVariantById.get(l.variant_id);
     return {
       variantId: l.variant_id,

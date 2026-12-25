@@ -7,6 +7,10 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   const text = msg.cards > 0 ? (msg.cards > 999 ? '999+' : String(msg.cards)) : '0';
   chrome.action.setBadgeBackgroundColor({ tabId, color: msg.cards > 0 ? '#000000' : '#949494' });
   chrome.action.setBadgeText({ tabId, text });
+  if (msg.store) { // 세레나마켓 · 찰스월드 (store.js) — 배송비까지 읽은 상품 수
+    chrome.action.setTitle({ tabId, title: `RICKY 시세수집 — 상품 ${msg.seen}개 중 배송비까지 읽은 것 ${msg.cards}개` });
+    return;
+  }
   chrome.action.setTitle({
     tabId,
     title: msg.cards > 0
@@ -28,22 +32,26 @@ const nameFor = (d) => `${FOLDER}/RICKY-시세-${stampOf(d)}.json`;
 
 async function saveCapture() {
   const items = await chrome.storage.local.get(null);
-  const cards = [], pages = [], snapshots = [];
+  const cards = [], pages = [], snapshots = [], store = [];
   for (const [k, v] of Object.entries(items)) {
     if (k.startsWith('c:')) cards.push(v);
     else if (k.startsWith('p:')) pages.push(v);
     else if (k.startsWith('h:')) snapshots.push(v);
+    else if (k.startsWith('s:')) store.push(v); // 세레나마켓 · 찰스월드 목록 (store.js)
   }
-  const body = JSON.stringify({ kind: 'ricky-market-capture', version: 1, savedAt: new Date().toISOString(), pages, cards, snapshots });
+  const body = JSON.stringify({ kind: 'ricky-market-capture', version: 1, savedAt: new Date().toISOString(), pages, cards, snapshots, store });
   const url = 'data:application/json;charset=utf-8,' + encodeURIComponent(body);
   const id = await chrome.downloads.download({ url, filename: nameFor(new Date()), saveAs: false, conflictAction: 'uniquify' });
   // 파일 쓰기가 끝난 것을 크롬이 확인해 준 뒤에만 비운다 — 저장에 실패했는데 비우면 모은 것을 잃는다.
   const state = await downloadFinished(id);
   if (state !== 'complete') return { ok: false, error: '저장이 끝나지 않았습니다 (' + state + ')', cards: cards.length };
-  const keys = Object.keys(items).filter((k) => /^[cph]:/.test(k));
+  const keys = Object.keys(items).filter((k) => /^[cphs]:/.test(k));
   await chrome.storage.local.remove(keys);
-  return { ok: true, id, cards: cards.length, cleared: true };
+  return { ok: true, id, cards: cards.length, store: storeCount(store), cleared: true };
 }
+
+/** 한 상품이 화면 글자·데이터 두 줄로 들어 있어 상품 번호로 센다 */
+const storeCount = (rows) => new Set(rows.map((r) => r.store + r.id)).size;
 
 /** 다운로드가 끝나거나 실패할 때까지 기다린다. 'complete' · 'interrupted' · 'timeout' */
 function downloadFinished(id) {

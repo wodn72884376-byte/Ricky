@@ -58,13 +58,45 @@ describe('경쟁사식 배송비', () => {
     expect(competitorShippingKrw('nobis', 'outerwear', 1_500_000)).toBe(99_000);
   });
 
-  it('가격대 경계 — 20만·40만 원은 아래 구간에 든다', async () => {
+  it('브랜드·품목·가격대로 갈린다 — 경계 금액은 아래 구간에 든다', async () => {
     const { competitorShippingKrw } = await import('@/lib/shipping');
-    expect(competitorShippingKrw('polo', 'top', 200_000)).toBe(19_000);
-    expect(competitorShippingKrw('polo', 'top', 200_100)).toBe(30_000);
+    expect(competitorShippingKrw('polo', 'top', 100_000)).toBe(15_000);
+    expect(competitorShippingKrw('polo', 'top', 100_100)).toBe(19_000);
+    expect(competitorShippingKrw('polo', 'top', 498_000)).toBe(25_000);
+    expect(competitorShippingKrw('polo', 'outerwear', 185_000)).toBe(30_000);
+    expect(competitorShippingKrw('lululemon', 'bottom', 158_000)).toBe(15_000);
+    expect(competitorShippingKrw('lululemon', 'outerwear', 339_000)).toBe(69_000);
+    expect(competitorShippingKrw('alo', 'top', 176_000)).toBe(20_000);
     expect(competitorShippingKrw('lululemon', 'accessory', 55_000)).toBe(15_000);
-    expect(competitorShippingKrw('coach', 'bag', 400_000)).toBe(49_000);
-    expect(competitorShippingKrw('coach', 'bag', 400_100)).toBe(79_000);
-    expect(competitorShippingKrw('arcteryx', 'outerwear', 1_078_600)).toBe(79_000);
+    expect(competitorShippingKrw('coach', 'bag', 200_000)).toBe(35_000);
+    expect(competitorShippingKrw('coach', 'bag', 300_000)).toBe(49_000);
+    expect(competitorShippingKrw('coach', 'bag', 300_100)).toBe(59_000);
+    expect(competitorShippingKrw('coach', 'bag', 400_100)).toBe(69_000);
+    expect(competitorShippingKrw('tumi', 'bag', 817_800)).toBe(69_000);
+    expect(competitorShippingKrw('arcteryx', 'outerwear', 280_000)).toBe(49_000);
+    expect(competitorShippingKrw('arcteryx', 'outerwear', 1_078_600)).toBe(69_000);
+    expect(competitorShippingKrw('arcteryx', 'top', 354_600)).toBe(69_000);
+  });
+
+  it('자료가 없는 브랜드·품목은 2026-11-16 표 그대로다', async () => {
+    const { competitorShippingKrw } = await import('@/lib/shipping');
+    expect(competitorShippingKrw('', 'bag', 400_000)).toBe(49_000);
+    expect(competitorShippingKrw('', 'bag', 400_100)).toBe(79_000);
+    expect(competitorShippingKrw('polo', 'outerwear', 458_300)).toBe(79_000);
+  });
+
+  it('구간이 빈틈없이 이어지고, 판매가가 오르면 배송비가 내려가지 않는다', async () => {
+    const { competitorShippingKrw, shippingPriceBands } = await import('@/lib/shipping');
+    for (const b of ['arcteryx', 'canada-goose', 'coach', 'polo', 'lululemon', 'alo', 'nobis', 'tumi']) {
+      for (const c of ['top', 'bottom', 'outerwear', 'bag', 'accessory']) {
+        const bands = shippingPriceBands(b, c);
+        expect(bands[0]![0]).toBe(0);
+        expect(bands.at(-1)![1]).toBe(Number.MAX_SAFE_INTEGER);
+        bands.slice(1).forEach(([lo], i) => {
+          expect(lo).toBe(bands[i]![1] + 100);
+          expect(competitorShippingKrw(b, c, lo)).toBeGreaterThan(competitorShippingKrw(b, c, bands[i]![1]));
+        });
+      }
+    }
   });
 });

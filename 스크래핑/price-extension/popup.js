@@ -1,18 +1,20 @@
 async function all() {
   const items = await chrome.storage.local.get(null);
-  const cards = [], pages = [], snapshots = [];
+  const cards = [], pages = [], snapshots = [], store = new Set();
   for (const [k, v] of Object.entries(items)) {
     if (k.startsWith('c:')) cards.push(v);
     else if (k.startsWith('p:')) pages.push(v);
     else if (k.startsWith('h:')) snapshots.push(v);
+    else if (k.startsWith('s:')) store.add(v.store + v.id);
   }
-  return { cards, pages, snapshots };
+  return { cards, pages, snapshots, store };
 }
 
 async function refresh() {
-  const { cards, snapshots } = await all();
+  const { cards, snapshots, store } = await all();
   document.getElementById('cards').textContent = cards.length.toLocaleString();
   document.getElementById('pages').textContent = snapshots.length.toLocaleString();
+  document.getElementById('store').textContent = store.size.toLocaleString();
 }
 
 document.getElementById('save').addEventListener('click', async () => {
@@ -22,7 +24,7 @@ document.getElementById('save').addEventListener('click', async () => {
   try {
     const r = await chrome.runtime.sendMessage({ type: 'save' });
     btn.textContent = r && r.ok
-      ? `저장하고 비웠습니다 (카드 ${r.cards.toLocaleString()}개)`
+      ? `저장하고 비웠습니다 (카드 ${r.cards.toLocaleString()}개 · 스토어 상품 ${r.store.toLocaleString()}개)`
       : '저장 실패 — 비우지 않았습니다. 다시 눌러 주십시오';
   } finally {
     btn.disabled = false;

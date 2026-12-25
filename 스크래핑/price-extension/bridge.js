@@ -32,7 +32,9 @@
     if (e.data.type === T.hello) announce();
     if (e.data.type === T.request) window.postMessage({ type: T.capture, capture: await collect() }, location.origin);
     if (e.data.type === T.clear) {
-      await chrome.storage.local.clear();
+      // 스토어 목록(s:)은 이 화면이 읽지 않는다 — 파일로 저장하기 전에 같이 지우지 않는다
+      const keys = Object.keys(await chrome.storage.local.get(null)).filter((k) => /^[cph]:/.test(k));
+      await chrome.storage.local.remove(keys);
       announce();
     }
   });

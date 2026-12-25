@@ -9,7 +9,7 @@
  * 원가·마진율·환율은 관리자 전용 데이터이며 고객 응답에 절대 포함하지 않는다.
  */
 import { ceilTo, floorTo } from '@/lib/money';
-import { competitorShippingKrw } from '@/lib/shipping';
+import { competitorShippingKrw, shippingPriceBands } from '@/lib/shipping';
 
 export type PricingConfig = {
   defaultMarginRate: number;
@@ -238,13 +238,6 @@ export type StorePrice = {
   basis: 'margin' | 'retail' | 'competitor' | 'floor';
 };
 
-/** 배송비 구간 경계 — competitorShippingKrw 와 같아야 한다 */
-const SHIPPING_BANDS: Array<[number, number]> = [
-  [0, 200_000],
-  [200_100, 400_000],
-  [400_100, Number.MAX_SAFE_INTEGER],
-];
-
 /**
  * @param cadCents  공식몰 표시가(세전, CAD cent)
  * @param brandSlug 카탈로그 브랜드 슬러그(`canada-goose` · `coach` …)
@@ -276,11 +269,11 @@ export function computeStorePrice(
   /*
    * 배송비가 판매가 구간에 따라 바뀌므로 구간마다 풀고, 그 구간 안에 드는 가장 낮은 판매가를 고른다.
    * 구간 아래로 떨어지면 배송비도 떨어져 마진이 깨지므로 그때는 구간의 바닥값을 쓴다
-   * (예: 코치 CAD 199 가방 → 200,100원 · 배송비 49,000).
+   * (예: 판매가가 구간 하한 바로 아래로 풀리면 하한값에 선다).
    */
   const solve = (margin: number) => {
     let best: { priceKrw: number; shippingKrw: number } | null = null;
-    for (const [lo, hi] of SHIPPING_BANDS) {
+    for (const [lo, hi] of shippingPriceBands(brandSlug, category)) {
       const ship = competitorShippingKrw(brandSlug, category, lo);
       const raw = (costKrw + freight) / (keep - margin) - ship;
       let price = ceilTo(raw, cfg.roundToKrw);
@@ -309,13 +302,13 @@ const rateOfTotal = (total: number, { costKrw, freight, keep }: PriceCtx) =>
 
 /**
  * 합계를 판매가와 배송비로 나눈다.
- * 배송비 구간이 판매가 40만 원에서 30,000 → 79,000 으로 뛰어서, 판매가로 풀면 합계 430,000~479,100 이
+ * 배송비가 구간 경계에서 뛰어서(예: 40만 원에서 30,000 → 79,000), 판매가로 풀면 합계 430,000~479,100 이
  * 만들어지지 않는다 — 시세가 그 사이에 있으면 47.9만 원으로 밀려 올라간다(Atom Hoody 실측). 그래서
  * **가장 높은 배송비 구간부터 맞춰 보고, 판매가가 그 구간 아래로 떨어지면 한 단계 낮은 배송비로 받는다**
  * (예: 410,800 + 30,000). 캐나다구스·노비스처럼 배송비가 고정이면 어느 구간이든 같다.
  */
 function splitTotal(total: number, { brandSlug, category, cfg }: PriceCtx): { priceKrw: number; shippingKrw: number } {
-  for (const [lo] of [...SHIPPING_BANDS].reverse()) {
+  for (const [lo] of shippingPriceBands(brandSlug, category).reverse()) {
     const ship = competitorShippingKrw(brandSlug, category, lo);
     if (total - ship >= lo) return { priceKrw: total - ship, shippingKrw: ship };
   }
