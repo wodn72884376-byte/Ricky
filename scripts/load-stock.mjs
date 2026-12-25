@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { mergePayloads, toLoadInput } from '../src/lib/db/stock-load.ts';
 import { canonicalSize, listingRows } from '../src/lib/db/seed-rows.ts';
 import { latestReportTag, reportsToPrune, summarizeReport } from '../src/lib/db/stock-report.ts';
-import { COMPETITOR_MAX_AGE_DAYS, competitorTotalKrw, latestObserved, planPriceSync } from '../src/lib/db/price-sync.ts';
+import { COMPETITOR_MAX_AGE_DAYS, competitorTotalKrw, holdUnpriced, latestObserved, planPriceSync } from '../src/lib/db/price-sync.ts';
 import { planListingCleanup } from '../src/lib/db/stock-retire.ts';
 import { colourCandidates, colourKey, goneColourListings } from '../src/lib/db/colour-sync.ts';
 
@@ -512,16 +512,99 @@ if (deduped.length < listings.length) {
   console.log(`  같은 (variant, 주소) 중복 ${listings.length - deduped.length}행 → 최근 것만 남김`);
 }
 
+// ── 판매가 연동 ──────────────────────────────────────────────────
+/*
+ * **판매가 → 배송비 → 재고 순서로 쓴다** (2026-12-24). 재고를 먼저 쓰면 단종됐다가 돌아온 색상이
+ * 판매가를 고치기 전까지 옛 가격으로 열리고, 그 사이 오류로 멈추면 다음 회차까지 그대로 팔린다.
+ * 판매가·배송비를 못 쓴 옵션은 `unpriced` 에 모아 재고를 '모름' 으로 적는다(holdUnpriced).
+ *
+ * 같은 (원가, 판매가) 로 가는 옵션은 한 번에 고친다 — 한 상품의 사이즈들이 대개 그렇다.
+ */
+const unpriced = new Set();
+const pricedChanges = [];
+if (priceChanges.length > 0) {
+  const groups = new Map();
+  for (const c of priceChanges) {
+    const k = `${c.after.cost_cad_cents}|${c.after.price_krw}`;
+    groups.set(k, [...(groups.get(k) ?? []), c]);
+  }
+  // 100개씩 — id 가 많으면 요청 URL 이 길어져 실패한다(아래 관측 로그와 같은 이유). 실패하면 판매가 닫힌다
+  const batches = [...groups.values()].flatMap((g) =>
+    Array.from({ length: Math.ceil(g.length / 100) }, (_, i) => g.slice(i * 100, (i + 1) * 100)),
+  );
+  for (const cs of batches) {
+    const { error } = await db
+      .from('product_variants')
+      .update({ cost_cad_cents: cs[0].after.cost_cad_cents, price_krw: cs[0].after.price_krw })
+      .in('id', cs.map((c) => c.variantId));
+    if (error) {
+      for (const c of cs) unpriced.add(c.variantId);
+      console.error(`  판매가 갱신 실패: ${error.message}`);
+      continue;
+    }
+    pricedChanges.push(...cs);
+  }
+  console.log(`판매가 ${pricedChanges.length}개 옵션 갱신${unpriced.size ? ` · 실패 ${unpriced.size}` : ''}`);
+}
+// ── 배송비 연동 ──────────────────────────────────────────────────
+// 판매가와 같은 공식이 정한 배송비. 스마트스토어 배송비도 따로 바꿔야 한다.
+if (shippingChanges.length > 0) {
+  const groups = new Map();
+  for (const c of shippingChanges) groups.set(c.after, [...(groups.get(c.after) ?? []), c.productId]);
+  let done = 0;
+  for (const [after, ids] of groups) {
+    const { error } = await db.from('products').update({ shipping_krw: after }).in('id', ids);
+    if (error) {
+      // 판매가와 한 쌍이다 — 새 판매가 + 옛 배송비로 팔지 않는다
+      for (const v of dbVariants) if (ids.includes(v.products.id)) unpriced.add(v.id);
+      console.error(`  배송비 갱신 실패: ${error.message}`);
+    } else done += ids.length;
+  }
+  console.log(`배송비 ${done}개 상품 갱신 — 스마트스토어 배송비도 바꿔야 한다`);
+}
+
+/*
+ * 결제는 스마트스토어에서도 하므로 거기 가격은 따로 바꿔야 한다. 그래서 변동마다
+ * 확인 대기(needs_review) 이벤트를 남긴다 — /admin/monitoring/events?review=1 에 쌓인다.
+ * 리스팅 id 가 있어야 적을 수 있어 재고를 쓴 뒤에 부른다. 재고 쓰기가 실패하면 이미 있던 id 로라도 남긴다 —
+ * 판매가는 이미 바뀌었고, 다음 회차에는 바뀐 것이 없어 다시 알려 주지 않는다.
+ */
+async function recordPriceEvents(rowsWithId) {
+  const listingIdOf = new Map(rowsWithId.map((w) => [`${w.variant_id}|${w.product_url}`, w.id]));
+  const events = pricedChanges.flatMap((c) => {
+    const listingId = listingIdOf.get(`${c.variantId}|${c.listingId}`);
+    return listingId
+      ? [{
+          listing_id: listingId,
+          type: c.type,
+          before: c.before,
+          after: c.after,
+          action_taken: '판매가를 자동 조정했습니다. 스마트스토어 가격도 바꿔 주십시오.',
+          needs_review: true,
+        }]
+      : [];
+  });
+  if (events.length === 0) return;
+  const { error } = await db.from('listing_events').insert(events);
+  if (error) console.error(`  가격 변동 기록 실패: ${error.message}`);
+  else console.log(`스마트스토어 가격 확인 대기 ${events.length}건`);
+}
+
+const toWrite = holdUnpriced(deduped, unpriced);
+const heldCount = toWrite.filter((l, i) => l !== deduped[i]).length;
+if (heldCount > 0) console.log(`  판매가를 못 쓴 ${heldCount}행은 이번 회차에 팔지 않는다 — 다음 회차에 다시 쓴다`);
 
 const { data: written, error: upsertErr } = await db
   .from('supplier_listings')
-  .upsert(deduped, { onConflict: 'variant_id,product_url' })
+  .upsert(toWrite, { onConflict: 'variant_id,product_url' })
   .select('id, variant_id, product_url, availability, current_price_cad_cents, on_sale, last_checked_at');
 if (upsertErr) {
   console.error('supplier_listings 적재 실패:', upsertErr.message);
+  await recordPriceEvents(activeListings);
   process.exit(1);
 }
 console.log(`supplier_listings ${written.length}행 적재`);
+await recordPriceEvents(written);
 
 /*
  * 관측 로그를 남긴다. supplier_listings 는 현재 상태만 들고 있어서,
@@ -671,65 +754,5 @@ const STOCK_CHECKS_RETENTION_DAYS = 30;
   if (added.length) await db.from('colour_candidates').update({ status: 'added' }).in('id', added);
   console.log(`새 색상 후보: 새로 ${inserts.length}건 · 갱신 ${refreshed}건 · 카탈로그에 생김 ${added.length}건`);
   }
-}
-
-// ── 판매가 연동 ──────────────────────────────────────────────────
-/*
- * 같은 (원가, 판매가) 로 가는 옵션은 한 번에 고친다 — 한 상품의 사이즈들이 대개 그렇다.
- * 결제는 스마트스토어에서 하므로 거기 가격은 따로 바꿔야 한다. 그래서 변동마다
- * 확인 대기(needs_review) 이벤트를 남긴다 — /admin/monitoring/events?review=1 에 쌓인다.
- */
-if (priceChanges.length > 0) {
-  const listingIdOf = new Map(written.map((w) => [`${w.variant_id}|${w.product_url}`, w.id]));
-  const groups = new Map();
-  for (const c of priceChanges) {
-    const k = `${c.after.cost_cad_cents}|${c.after.price_krw}`;
-    groups.set(k, [...(groups.get(k) ?? []), c]);
-  }
-  let updated = 0;
-  let failed = 0;
-  const events = [];
-  for (const cs of groups.values()) {
-    const { error } = await db
-      .from('product_variants')
-      .update({ cost_cad_cents: cs[0].after.cost_cad_cents, price_krw: cs[0].after.price_krw })
-      .in('id', cs.map((c) => c.variantId));
-    if (error) {
-      failed += cs.length;
-      console.error(`  판매가 갱신 실패: ${error.message}`);
-      continue;
-    }
-    updated += cs.length;
-    for (const c of cs) {
-      const listingId = listingIdOf.get(`${c.variantId}|${c.listingId}`);
-      if (!listingId) continue;
-      events.push({
-        listing_id: listingId,
-        type: c.type,
-        before: c.before,
-        after: c.after,
-        action_taken: '판매가를 자동 조정했습니다. 스마트스토어 가격도 바꿔 주십시오.',
-        needs_review: true,
-      });
-    }
-  }
-  if (events.length > 0) {
-    const { error } = await db.from('listing_events').insert(events);
-    if (error) console.error(`  가격 변동 기록 실패: ${error.message}`);
-  }
-  console.log(`판매가 ${updated}개 옵션 갱신${failed ? ` · 실패 ${failed}` : ''} — 스마트스토어 가격 확인 대기 ${events.length}건`);
-}
-// ── 배송비 연동 ──────────────────────────────────────────────────
-// 판매가와 같은 공식이 정한 배송비. 스마트스토어 배송비도 따로 바꿔야 한다.
-if (shippingChanges.length > 0) {
-  const groups = new Map();
-  for (const c of shippingChanges) groups.set(c.after, [...(groups.get(c.after) ?? []), c.productId]);
-  let done = 0;
-  for (const [after, ids] of groups) {
-    const { error } = await db.from('products').update({ shipping_krw: after }).in('id', ids);
-    if (error) console.error(`  배송비 갱신 실패: ${error.message}`);
-    else done += ids.length;
-  }
-  console.log(`배송비 ${done}개 상품 갱신 — 스마트스토어 배송비도 바꿔야 한다`);
 }
 console.log('\n완료. 스토어 노출 여부는 store_variants 뷰가 요청 시점에 판정한다.');

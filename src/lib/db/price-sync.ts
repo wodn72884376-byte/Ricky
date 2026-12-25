@@ -148,6 +148,22 @@ export function competitorTotalKrw(rows: readonly CompetitorPriceRow[], now = ne
   return low && low.price_krw + low.shipping_krw;
 }
 
+/**
+ * 새 판매가를 못 쓴 옵션은 이번 회차에 팔지 않는다 — '재고 있음' 을 '모름' 으로 바꿔 적는다.
+ * 재고만 열리면 단종됐다가 돌아온 색상이 멈춰 있던 옛 판매가로 팔린다 (2026-12-24). 품절·단종은 그대로 둔다.
+ * 다음 회차에 판매가가 써지면 다시 열린다.
+ */
+export function holdUnpriced<T extends { variant_id: string; availability: string }>(
+  listings: readonly T[],
+  unpriced: ReadonlySet<string>,
+): T[] {
+  return listings.map((l) =>
+    unpriced.has(l.variant_id) && (l.availability === 'in_stock' || l.availability === 'low_stock')
+      ? { ...l, availability: 'unknown' }
+      : l,
+  );
+}
+
 /** 판매가의 기준이 되는 공식몰가 — 세일 중이면 정가, 아니면 표시가 */
 export function basisCadCents(r: Pick<PriceSyncRow, 'observedCadCents' | 'onSale' | 'listCadCents'>): number | null {
   const shown = r.observedCadCents;

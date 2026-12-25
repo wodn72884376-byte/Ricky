@@ -4,7 +4,10 @@ vi.mock('server-only', () => ({}));
 import { computeStorePrice } from '@/lib/pricing';
 import { repriceProducts } from './reprice';
 
-type V = { id: string; active: boolean; price_krw: number | null; cost_cad_cents: number | null };
+type V = {
+  id: string; active: boolean; price_krw: number | null; cost_cad_cents: number | null;
+  supplier_listings?: { active: boolean; availability: string | null }[];
+};
 type P = { category: string; kr_retail_krw: number | null; price_manual: boolean; brands: { slug: string }; product_variants: V[] };
 
 /** 필요한 호출만 흉내 낸 DB. 쓰기 요청을 기록한다. */
@@ -60,5 +63,13 @@ describe('repriceProducts', () => {
     expect(r.map((x) => x.ok)).toEqual([false, false, true, true]);
     expect(r[2]).toMatchObject({ skipped: 'manual' });
     expect(writes.flatMap((w) => w.ids)).toEqual(['g', 'good']);
+  });
+
+  it('단종 옵션도 다시 내지만, 돌려주는 값은 단종이 아닌 옵션의 판매가다', async () => {
+    const on = (availability: string) => ({ supplier_listings: [{ active: true, availability }] });
+    const { db, writes } = fakeDb({ a: product([{ ...v('x', 4_900), ...on('in_stock') }, { ...v('dead', 10_800), ...on('discontinued') }]) });
+    const [r] = await repriceProducts(db, ['a']);
+    expect(writes.filter((w) => w.table === 'product_variants').flatMap((w) => w.ids)).toEqual(['x', 'dead']);
+    expect(r).toMatchObject({ ok: true, prices: [computeStorePrice(4_900, 'tops', 'lululemon').priceKrw] });
   });
 });

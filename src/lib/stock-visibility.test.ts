@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStockIndex, visibleVariants, withStock, type StockStatusRow } from './stock-visibility';
+import { buildStockIndex, visibleIndexes, visibleVariants, withStock, type StockStatusRow } from './stock-visibility';
 
 const row = (slug: string, color: string | null, sellable: boolean, checked = true, product_status = 'draft'): StockStatusRow =>
   ({ slug, color, sellable, checked, product_status });
@@ -43,5 +43,22 @@ describe('withStock', () => {
   it('색상이 다 남으면 같은 객체를 돌려준다', () => {
     const p = product('tank', 'Black');
     expect(withStock([p], buildStockIndex([row('tank', 'Black', true)]))[0]).toBe(p);
+  });
+});
+
+describe('visibleIndexes — 상세가 여는 색과 보여 줄 색', () => {
+  const { variants } = product('atom', 'Alpine Rose', 'Black', 'Red', 'Blue');
+
+  it('첫 색이 단종이면 살 수 있는 첫 색부터, 번호는 카탈로그 그대로', () => {
+    const index = buildStockIndex([row('atom', 'Alpine Rose', false), row('atom', 'Black', false), row('atom', 'Red', true), row('atom', 'Blue', true)]);
+    expect(visibleIndexes('atom', variants, index)).toEqual([2, 3]);
+  });
+
+  it('전 색상 품절, 보관, 모르는 상품, 재고를 못 읽음 — 전부 보여 준다', () => {
+    const soldOut = buildStockIndex(variants.map((v) => row('atom', v.color, false)));
+    const archived = buildStockIndex([row('atom', 'Black', true, true, 'archived')]);
+    for (const index of [soldOut, archived, buildStockIndex([]), null]) {
+      expect(visibleIndexes('atom', variants, index)).toEqual([0, 1, 2, 3]);
+    }
   });
 });

@@ -15,8 +15,15 @@ import type { CatalogVariant } from '@/lib/catalog.generated';
  * 고시 표(`ProductDisclosureTable`)와 역할이 다르다. 저쪽은 전자상거래법이 요구하는
  * 항목이고 여기는 상품 자체의 사양이다. 둘을 합치면 법정 고지가 마케팅 정보에 묻힌다.
  */
-export function ProductSpecs({ specs: all }: { specs: NonNullable<CatalogVariant['specs']>[] }) {
-  const specs = all[useColorIndex(all.length)] ?? [];
+export function ProductSpecs({
+  specs: all,
+  firstColor,
+}: {
+  specs: NonNullable<CatalogVariant['specs']>[];
+  /** 주소에 색이 없을 때의 색 — 구매 패널과 같은 값이어야 한다 */
+  firstColor: number;
+}) {
+  const specs = all[useColorIndex(all.length, firstColor)] ?? [];
   if (specs.length === 0) return null;
 
   return (

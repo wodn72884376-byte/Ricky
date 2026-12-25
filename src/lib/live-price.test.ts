@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogProduct } from './catalog.generated';
-import { buildLivePriceIndex, isPurchasable, priceRange, sizePriceOf, withLivePrice, type LivePriceRow } from './live-price';
+import { buildLivePriceIndex, dropStalePrices, isPurchasable, priceRange, sizePriceOf, withLivePrice, type LivePriceRow } from './live-price';
 
 const product = {
   slug: 'atom', priceKrw: 435_600, krRetailKrw: 500_000, shippingKrw: 30_000, sizes: ['S', 'M'],
@@ -43,5 +43,20 @@ describe('isPurchasable', () => {
     expect(isPurchasable(index, 'atom', 'Cloud', null)).toBe(true);
     expect(isPurchasable(index, 'draft', 'Black', 'S')).toBe(false);
     expect(isPurchasable(null, 'atom', 'Black', 'S')).toBeNull();
+  });
+});
+
+describe('dropStalePrices — 상담 봇은 살 수 있는 색상의 금액만 말한다', () => {
+  const live = withLivePrice(product, buildLivePriceIndex([row('Black', 'S', 354_600, false), row('Black', 'M', 300_000, false), row('Cloud', 'S', 393_600)]));
+
+  it('단종된 첫 색의 옛 값이 대표가와 범위에서 빠지고 색상 이름은 남는다', () => {
+    const p = dropStalePrices(live, [1]);
+    expect(p.priceKrw).toBe(393_600);
+    expect(priceRange(p)).toEqual({ min: 393_600, max: 393_600 });
+    expect(p.variants.map((v) => v.color)).toEqual(['Black', 'Cloud']);
+  });
+
+  it('전부 보이는 상품(전 색상 품절·모름)은 그대로다', () => {
+    expect(priceRange(dropStalePrices(live, [0, 1]))).toEqual({ min: 300_000, max: 393_600 });
   });
 });

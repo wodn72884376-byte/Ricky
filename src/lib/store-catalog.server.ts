@@ -4,8 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 import { allProducts, findProduct, type CatalogProduct, type StoreProduct } from '@/lib/catalog';
 import { hasSupabaseEnv, publicEnv } from '@/lib/env';
 import { fetchAll } from '@/lib/supabase/fetch-all';
-import { buildLivePriceIndex, withLivePrice, type LivePriceIndex, type LivePriceRow } from './live-price';
-import { withStock } from './stock-visibility';
+import { buildLivePriceIndex, dropStalePrices, withLivePrice, type LivePriceIndex, type LivePriceRow } from './live-price';
+import { visibleIndexes, withStock } from './stock-visibility';
 import { stockIndex } from './stock-visibility.server';
 
 /**
@@ -56,13 +56,18 @@ export async function storeProducts(pool: CatalogProduct[] = allProducts()): Pro
   return withStock(pool, stock).map((p) => withLivePrice(p, prices));
 }
 
-/** 재고로 거르지 않은 전체 — 상담 봇은 품절 상품도 답해야 한다 */
+/** 재고로 거르지 않은 전체 — 상담 봇은 품절 상품도 답해야 한다. 금액만 살 수 있는 색상의 것이다 */
 export async function pricedCatalog(): Promise<StoreProduct[]> {
-  const prices = await livePrices();
-  return allProducts().map((p) => withLivePrice(p, prices));
+  const [stock, prices] = await Promise.all([stockIndex(), livePrices()]);
+  return allProducts().map((p) => dropStalePrices(withLivePrice(p, prices), visibleIndexes(p.slug, p.variants, stock)));
 }
 
 export async function storeProduct(slug: string): Promise<CatalogProduct | undefined> {
   const p = findProduct(slug);
   return p && withLivePrice(p, await livePrices());
+}
+
+/** 상세에서 보여 줄 색상 번호 — 첫 번째가 처음 열리는 색이다 (2026-12-24, 단종된 첫 색으로 열리던 문제) */
+export async function visibleColours(product: CatalogProduct): Promise<number[]> {
+  return visibleIndexes(product.slug, product.variants, await stockIndex());
 }

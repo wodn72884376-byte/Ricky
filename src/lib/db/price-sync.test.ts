@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { latestObserved, planPriceSync, type PriceSyncRow } from './price-sync';
+import { holdUnpriced, latestObserved, planPriceSync, type PriceSyncRow } from './price-sync';
 
 const row = (over: Partial<PriceSyncRow> = {}): PriceSyncRow => ({
   variantId: 'v1',
@@ -122,5 +122,14 @@ describe('latestObserved', () => {
       { variant_id: 'a', last_checked_at: '2026-10-10T01:00:00Z', current_price_cad_cents: null },
     ]);
     expect(m.get('a')!.current_price_cad_cents).toBe(200);
+  });
+});
+
+describe('holdUnpriced — 판매가를 못 쓴 옵션은 팔지 않는다', () => {
+  const l = (variant_id: string, availability: string) => ({ variant_id, availability });
+  it('재고 있음만 모름으로 바꾸고, 품절과 다른 옵션은 그대로 둔다', () => {
+    const rows = [l('a', 'in_stock'), l('a', 'low_stock'), l('a', 'out_of_stock'), l('b', 'in_stock')];
+    expect(holdUnpriced(rows, new Set(['a'])).map((r) => r.availability)).toEqual(['unknown', 'unknown', 'out_of_stock', 'in_stock']);
+    expect(holdUnpriced(rows, new Set())).toEqual(rows);
   });
 });

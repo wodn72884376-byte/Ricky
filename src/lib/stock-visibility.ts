@@ -69,6 +69,15 @@ export function visibleVariants<V extends { color: string }>(
   return kept.length > 0 ? kept : null;
 }
 
+/**
+ * 상세용 — 보여 줄 색상의 번호. 번호는 카탈로그 전체 기준이다(`?color=i`·주문서 주소가 그 번호를 쓴다).
+ * 상세는 상품을 빼지 않는다: 전 색상 품절·보관·모름이면 전부 보여 준다. 비어 있는 일은 없다.
+ */
+export function visibleIndexes(slug: string, variants: readonly { color: string }[], index: StockIndex | null): number[] {
+  const kept = new Set((visibleVariants(slug, variants, index) ?? variants).map((v) => v.color));
+  return variants.flatMap((v, i) => (kept.has(v.color) ? [i] : []));
+}
+
 /** 목록용 — 빠질 상품을 빼고, 남은 상품은 살 수 있는 색상만 남긴다. */
 export function withStock<P extends HasVariants>(products: readonly P[], index: StockIndex | null): P[] {
   if (!index) return [...products];

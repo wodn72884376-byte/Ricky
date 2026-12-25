@@ -15,9 +15,9 @@ import { aloFabricOf, aloShowsFit } from '@/lib/alo-guide';
 import { ProductMain, type ColorView } from './product-main';
 import { loadWishedKeys } from './wished';
 import { productMetadata } from '@/lib/seo';
-import { allProducts, byBrand, hasVariantPricing, priceOf, shippingKrwOf, toCardProps, type CatalogProduct } from '@/lib/catalog';
+import { allProducts, byBrand, priceOf, shippingKrwOf, toCardProps, type CatalogProduct } from '@/lib/catalog';
 import type { PricedVariant } from '@/lib/live-price';
-import { storeProduct, storeProducts } from '@/lib/store-catalog.server';
+import { storeProduct, storeProducts, visibleColours } from '@/lib/store-catalog.server';
 import { loadCustomsRate } from '@/lib/customs-rate.server';
 import { estimateCustoms } from '@/lib/customs';
 import { formatKrw } from '@/lib/money';
@@ -35,8 +35,9 @@ export async function generateMetadata({ params }: PageProps<'/products/[slug]'>
   const { slug } = await params;
   const p = await storeProduct(slug);
   // 없는 상품이면 페이지가 notFound() 를 부르지만 메타데이터는 그 전에 만들어진다
-  // 검색·공유용 제목·설명·대표 주소·공유 사진 (src/lib/seo.ts)
-  return p ? productMetadata(p, undefined) : { title: '상품을 찾을 수 없습니다' };
+  if (!p) return { title: '상품을 찾을 수 없습니다' };
+  // 검색·공유용 제목·설명·대표 주소·공유 사진 (src/lib/seo.ts). 단종 색상의 옛 가격이 `부터` 로 나가지 않게 보이는 색만 넘긴다
+  return productMetadata({ ...p, variants: (await visibleColours(p)).map((i) => p.variants[i]!) }, undefined);
 }
 
 export default async function ProductPage({ params }: PageProps<'/products/[slug]'>) {
@@ -46,6 +47,8 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
   // 결제 키 유무·찜·`?color=` 가 요청마다 다르다
   await connection();
   const sizeCharts = sizeChartsFor(product);
+  // 공식몰에서 살 수 있는 색상. 첫 번째로 연다 — 브라우저에서 고르면 가격이 바뀌며 깜빡인다
+  const visible = await visibleColours(product);
 
   /*
     이미 찜한 조합. **기다리지 않는다** (2026-12-19) — 로그인 상태에서 Supabase 를 서너 번
@@ -81,7 +84,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
         product={product}
         colors={colors}
         shippingKrw={shippingKrw}
-        variantPricing={hasVariantPricing(product)}
+        initialVisible={visible}
         wishedKeys={wishedKeys}
         hasSizeChart={sizeCharts.length > 0}
         stripeEnabled={hasStripeEnv()}
@@ -95,7 +98,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
           {/* TODO(content): 상품 설명은 아직 없다. 지어내지 않고 사실만 둔다. */}
           <p>
             캐나다 공식 스토어에서 직접 매입한 {product.brand} {product.name}입니다.
-            {product.variants.length > 1 && ` 색상은 ${product.variants.map((v) => v.colorKo).join(', ')} 중에서 선택하실 수 있습니다.`}
+            {visible.length > 1 && ` 색상은 ${visible.map((i) => product.variants[i]!.colorKo).join(', ')} 중에서 선택하실 수 있습니다.`}
           </p>
           <p className="mt-4">
             출고 전 실물 택과 시리얼, 사이즈 라벨, 봉제 상태를 빠짐없이 촬영해 기록하며,
@@ -121,7 +124,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
       })()}
 
       {/* 상품 사양 — 선택한 색상 기준 (코치). 법정 고시 표보다 위에 둔다 */}
-      <ProductSpecs specs={product.variants.map((v) => v.specs ?? [])} />
+      <ProductSpecs specs={product.variants.map((v) => v.specs ?? [])} firstColor={visible[0] ?? 0} />
 
       <ProductDisclosureTable product={product} />
 

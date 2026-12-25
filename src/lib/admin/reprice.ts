@@ -2,10 +2,12 @@ import 'server-only';
 
 import type { createClient } from '@/lib/supabase/server';
 import { priceAnchorsFor } from '@/lib/admin/price-anchors';
+import { liveVariants } from '@/lib/admin/product-row';
 import { computeStorePrice } from '@/lib/pricing';
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
+/** `prices` 는 목록에 보일 값 — 단종이 아닌 옵션의 판매가다 */
 export type RepriceResult =
   | { ok: true; changed: number; prices: number[]; skipped?: 'manual' }
   | { ok: false; message: string };
@@ -23,7 +25,7 @@ export async function repriceProduct(
 ): Promise<RepriceResult> {
   const { data, error } = await supabase
     .from('products')
-    .select('slug, category, kr_retail_krw, price_manual, brands(slug), product_variants(id, active, price_krw, cost_cad_cents)')
+    .select('slug, category, kr_retail_krw, price_manual, brands(slug), product_variants(id, active, price_krw, cost_cad_cents, supplier_listings(active, availability))')
     .eq('id', id)
     .single();
   if (error || !data) return { ok: false, message: '상품을 불러오지 못했습니다.' };
@@ -33,7 +35,13 @@ export async function repriceProduct(
     kr_retail_krw: number | null;
     price_manual: boolean;
     brands: { slug: string } | { slug: string }[] | null;
-    product_variants: { id: string; active: boolean; price_krw: number | null; cost_cad_cents: number | null }[];
+    product_variants: {
+      id: string;
+      active: boolean;
+      price_krw: number | null;
+      cost_cad_cents: number | null;
+      supplier_listings?: { active: boolean; availability: string | null }[];
+    }[];
   };
   const brandSlug = (Array.isArray(row.brands) ? row.brands[0]?.slug : row.brands?.slug) ?? '';
   if (row.price_manual && !opts.force) return { ok: true, changed: 0, prices: [], skipped: 'manual' };
@@ -66,7 +74,8 @@ export async function repriceProduct(
     .update(opts.force ? { price_manual: false, shipping_krw: shipping } : { shipping_krw: shipping })
     .eq('id', id);
   if (pe) return { ok: false, message: '판매가는 저장했지만 배송비를 맞추지 못했습니다.' };
-  return { ok: true, changed, prices: [...new Set(formula.map((f) => f.priceKrw))] };
+  const live = new Set(liveVariants(known).map((v) => v.id));
+  return { ok: true, changed, prices: [...new Set(formula.filter((f) => live.has(f.id)).map((f) => f.priceKrw))] };
 }
 
 /** 여러 상품을 다시 낸다 — 몇 개씩 동시에. 한 상품이 실패해도 나머지는 계속한다. 결과 순서는 ids 와 같다. */

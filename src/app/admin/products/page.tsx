@@ -91,7 +91,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<'/ad
   let query = supabase
     .from('products')
     // 셀렉트 문자열은 한 줄이어야 한다. 이어 붙이면 타입 추론이 리터럴을 잃고 결과가 통째로 에러 타입이 된다.
-    .select('id, name, slug, category, gender, status, featured_rank, shipping_krw, price_manual, smartstore_url, official_url, origin_country, origin_note, material, care, manufacturer, as_contact, brands(name, slug, official_site_url), product_variants(price_krw, cost_cad_cents, color, active, smartstore_url, supplier_listings(active, on_sale, list_price_cad_cents, current_price_cad_cents))')
+    .select('id, name, slug, category, gender, status, featured_rank, shipping_krw, price_manual, smartstore_url, official_url, origin_country, origin_note, material, care, manufacturer, as_contact, brands(name, slug, official_site_url), product_variants(price_krw, cost_cad_cents, color, active, smartstore_url, supplier_listings(active, availability, on_sale, list_price_cad_cents, current_price_cad_cents))')
     .order('updated_at', { ascending: false })
     .limit(200);
 

@@ -57,7 +57,7 @@ export function ProductMain({
   product,
   colors,
   shippingKrw,
-  variantPricing,
+  initialVisible,
   wishedKeys = NO_WISHES,
   hasSizeChart = false,
   stripeEnabled = false,
@@ -68,15 +68,15 @@ export function ProductMain({
   /** 색상 순서대로 */
   colors: ColorView[];
   shippingKrw: number;
-  /** 색상마다 금액이 다른 상품 */
-  variantPricing: boolean;
+  /** 서버가 아는, 보여 줄 색상 번호 (`visibleColours`). 첫 번째로 연다 */
+  initialVisible: number[];
   /** 상세 아래에 사이즈표(`#size-guide`)가 있으면 사이즈 옆에 바로가기를 단다 */
   hasSizeChart?: boolean;
   /** 서버가 읽는 "이미 찜한" 색상·사이즈 조합(약속). 비로그인이면 빈 배열로 풀린다 */
   wishedKeys?: Promise<string[]>;
 }) {
   const router = useRouter();
-  const colorIndex = useColorIndex(product.variants.length);
+  const colorIndex = useColorIndex(product.variants.length, initialVisible[0] ?? 0);
   const sizeRef = useRef<HTMLFieldSetElement>(null);
   const actsRef = useRef<HTMLDivElement>(null);
   const [barOn, setBarOn] = useState(false);
@@ -110,8 +110,8 @@ export function ProductMain({
    * `null` 은 **아직 모른다**는 뜻이다. 모를 때 팔 수 있다고 하지 않는다.
    */
   const [stock, setStock] = useState<StockCell[] | null>(null);
-  /** 공식몰에서 살 수 있는 색상 (2026-12-16). null 이면 모르는 것이므로 전부 보여 준다 */
-  const [visibleColors, setVisibleColors] = useState<string[] | null>(null);
+  /** 공식몰에서 살 수 있는 색상 (2026-12-16). 서버 값은 5분 캐시라 재고와 함께 새로 받는다 */
+  const [visible, setVisible] = useState(initialVisible);
   useEffect(() => {
     let alive = true;
     fetch(`/api/stock/${product.slug}`)
@@ -119,13 +119,20 @@ export function ProductMain({
       .then((j) => {
         if (!alive) return;
         setStock(j.cells ?? []);
-        setVisibleColors(Array.isArray(j.visibleColors) ? j.visibleColors : null);
+        // 빈 목록은 전 색상 품절, null 은 못 읽은 것 — 둘 다 서버가 정한 대로 둔다
+        const names: string[] = j.visibleColors ?? [];
+        if (names.length > 0) {
+          setVisible(product.variants.flatMap((v, i) => (names.includes(v.color) ? [i] : [])));
+        }
       })
       .catch(() => { if (alive) setStock([]); });
     return () => { alive = false; };
-  }, [product.slug]);
+  }, [product.slug, product.variants]);
 
   const variant = product.variants[colorIndex] ?? product.variants[0]!;
+  /** 색상 칸에 그릴 번호. 보고 있는 색은 남긴다 — 단종된 색의 주소(`?color=`)로 들어온 경우다 */
+  const shown = product.variants.flatMap((_, i) => (i === colorIndex || visible.includes(i) ? [i] : []));
+  const variantPricing = new Set(shown.map((i) => colors[i]!.priceKrw)).size > 1;
 
   /*
     구매 경로. **색상 전용 주소가 있으면 그것이 이긴다** — 스마트스토어에 색상마다 상품을
@@ -283,8 +290,9 @@ export function ProductMain({
               <span className="font-medium">{variant.colorKo}</span>
             </p>
             <ul className="mt-2.5 flex flex-wrap gap-1.5">
-              {product.variants.map((v, i) =>
-                visibleColors && visibleColors.length > 0 && i !== colorIndex && !visibleColors.includes(v.color) ? null : (
+              {shown.map((i) => {
+                const v = product.variants[i]!;
+                return (
                   <li key={v.sku}>
                     <a
                       href={`/products/${product.slug}?color=${i}`}
@@ -307,8 +315,8 @@ export function ProductMain({
                       <Image src={v.cardImage} alt="" fill sizes="56px" className="object-cover mix-blend-multiply" />
                     </a>
                   </li>
-                ),
-              )}
+                );
+              })}
             </ul>
           </div>
         )}

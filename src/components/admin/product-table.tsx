@@ -5,7 +5,7 @@ import { InvertedChip } from '@/components/ui/states';
 import { STATUS_LABEL } from '@/app/admin/products/state';
 import { BULK_FORM_ID } from '@/app/admin/products/bulk-state';
 import { cn } from '@/lib/utils/cn';
-import { publishBlockers, rangeCause, saleSummary, uniformOrRange, type AdminProductRow, type BrandRef } from '@/lib/admin/product-row';
+import { liveVariants, publishBlockers, rangeCause, saleSummary, uniformOrRange, type AdminProductRow, type BrandRef } from '@/lib/admin/product-row';
 
 /**
  * 관리자 상품 표 (DESIGN.md §9 "대시보드 상품 테이블").
@@ -81,7 +81,7 @@ export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
         </thead>
         <tbody>
           {rows.map((row) => {
-            const variants = (row.product_variants ?? []).filter((v) => v.active);
+            const variants = liveVariants((row.product_variants ?? []).filter((v) => v.active));
             const missing = publishBlockers(row);
             const brand = brandOf(row.brands);
             const official = officialLink(row, brand);

@@ -57,11 +57,6 @@ export function priceOf(p: CatalogProduct, variant?: CatalogVariant): number {
   return variant?.priceKrw ?? p.priceKrw;
 }
 
-/** 한 상품 안에서 색상마다 값이 다른가 */
-export function hasVariantPricing(p: CatalogProduct): boolean {
-  return new Set(p.variants.map((v) => v.priceKrw ?? p.priceKrw)).size > 1;
-}
-
 /**
  * 공식몰 표기 무게가 없는 상품의 대체값. 카테고리 평균이라 어디까지나 추정이다.
  * TODO(data): 남은 브랜드도 실측값으로 교체 (생성 파일 주석 참조)

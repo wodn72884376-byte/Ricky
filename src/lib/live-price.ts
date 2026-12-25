@@ -96,3 +96,19 @@ export function priceRange(p: CatalogProduct): { min: number; max: number } {
   );
   return all.length > 0 ? { min: Math.min(...all), max: Math.max(...all) } : { min: p.priceKrw, max: p.priceKrw };
 }
+
+/**
+ * 살 수 없는 색상의 값을 지운다 — 색상 이름은 남는다. 상담 봇용이다.
+ * 단종 색상은 옛 판매가가 남아 있어, 화면은 393,600원인데 봇이 "354,600원부터" 라고 답했다 (2026-12-24).
+ * 지운 색상은 대표가(살 수 있는 첫 색)로 읽힌다. `visible` 은 `visibleIndexes` 의 번호다.
+ */
+export function dropStalePrices<P extends CatalogProduct>(product: P, visible: readonly number[]): P {
+  const first = product.variants[visible[0] ?? 0];
+  return {
+    ...product,
+    priceKrw: first?.priceKrw ?? product.priceKrw,
+    variants: product.variants.map((v, i) =>
+      visible.includes(i) ? v : { ...v, priceKrw: undefined, sizePricesKrw: undefined },
+    ),
+  };
+}

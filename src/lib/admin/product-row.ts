@@ -38,6 +38,7 @@ export type AdminProductRow = {
         /** 공식몰 관측. 목록 화면만 싣는다 — 세일 표시에 쓴다 */
         supplier_listings?: {
           active: boolean;
+          availability?: string | null;
           on_sale: boolean;
           list_price_cad_cents: number | null;
           current_price_cad_cents: number | null;
@@ -65,6 +66,21 @@ export function publishBlockers(row: AdminProductRow): string[] {
 }
 
 type VariantLike = NonNullable<AdminProductRow['product_variants']>[number];
+
+/**
+ * 가격을 볼 때 쓰는 옵션 — 공식몰 주소가 살아 있고 단종이 아닌 것. 하나도 없으면 전부.
+ *
+ * 단종 색상은 공식몰가가 더 갱신되지 않아 옛 원가·판매가가 남는다. 팔 수 없는 그 값 때문에 목록이
+ * 범위로 보였다(2026-12-24, 아톰 후디 여: 팔리는 4색은 같은 값). 가격 리포트의 대표가와 같은 기준이다.
+ */
+export function liveVariants<T extends { supplier_listings?: { active: boolean; availability?: string | null }[] | null }>(
+  variants: readonly T[],
+): T[] {
+  const live = variants.filter((v) =>
+    (v.supplier_listings ?? []).some((l) => l.active && l.availability !== 'discontinued'),
+  );
+  return live.length > 0 ? live : [...variants];
+}
 
 export type SaleSummary = { colours: number; total: number; maxPct: number; listCad: number | null };
 
