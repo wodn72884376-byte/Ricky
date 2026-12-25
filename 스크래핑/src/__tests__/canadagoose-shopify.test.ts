@@ -63,6 +63,54 @@ describe('optionsFromName — Shopify variant 이름', () => {
   });
 });
 
+describe('아동 사이즈 — 2-3 · 4-5 · 6-7 (실측 2026-12-25)', () => {
+  it('나이 범위도 사이즈다', () => {
+    expect(optionsFromName('Kids Vanier Vest - Northstar White 433 / 2-3', 'Kids Vanier Vest')).toEqual({
+      color: 'Northstar White',
+      size: '2-3',
+      colourCode: '433',
+    });
+  });
+
+  it('색상·사이즈별로 카탈로그에 붙는다', () => {
+    const name = 'Crofton Hoodie';
+    const kid = (option: string, oos: boolean) => ({ ...variant('', '', oos), name: `${name} - ${option}` });
+    const rows = captureToStock({
+      v: CAPTURE_VERSION,
+      url: 'https://www.canadagoose.com/en-ca/products/crofton-hoodie-5460k?variant=1',
+      title: name,
+      capturedAt: '2026-12-25T03:08:31.132Z',
+      jsonld: [
+        JSON.stringify({
+          ...shopifyGroup([
+            kid('Black 9061 / 2-3', false),
+            kid('Pink Lemonade 9454 / 2-3', true),
+            kid('Pink Lemonade 9454 / 6-7', false),
+          ]),
+          name,
+        }),
+      ],
+    }).rows;
+    const r = linkStock(rows, [
+      {
+        slug: 'canada-goose-crofton-hoodie-kids',
+        name,
+        brandSlug: 'canada-goose',
+        officialUrl: null,
+        variants: [
+          { sku: '5460K-BLACK', color: 'Black' },
+          { sku: '5460K-PINK-LEMONADE', color: 'Pink Lemonade' },
+        ],
+      },
+    ]);
+    expect(r.unlinked).toHaveLength(0);
+    expect(r.linked.map((v) => [v.color, v.sizes.map((z) => `${z.label}:${z.availability}`)])).toEqual([
+      ['Black', ['2-3:in_stock']],
+      ['Pink Lemonade', ['2-3:out_of_stock', '6-7:in_stock']],
+    ]);
+  });
+});
+
 describe('Shopify ProductGroup → 재고 행', () => {
   it('사이트가 적은 품절이 그 칸에 그대로 남는다', () => {
     const p = extractProductFromNodes(
@@ -175,6 +223,16 @@ describe('줄인 색상 이름 대조', () => {
       catalog('Black Disc / North Star White', '4159MB-BLACK-DISC-NORTH-STAR-WHITE'),
     );
     expect(r.linked).toHaveLength(1);
+    expect(r.linked[0]!.sizes[0]!.availability).toBe('in_stock');
+  });
+
+  it('두 색 배색은 슬래시까지 통째로 맞춘다 — Stone/Marine Cobalt', () => {
+    const r = linkStock(row('Stone/Marine Cobalt'), catalog('Stone Marine Cobalt', '4159MB-STONE-MARINE-COBALT'));
+    expect(r.linked[0]!.sizes[0]!.availability).toBe('in_stock');
+  });
+
+  it('두 언어 표기는 여전히 앞쪽으로 붙는다', () => {
+    const r = linkStock(row('Granite Grey/ Gris granit'), catalog('Granite Grey', '4159MB-GRANITE-GREY'));
     expect(r.linked[0]!.sizes[0]!.availability).toBe('in_stock');
   });
 

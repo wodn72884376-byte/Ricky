@@ -964,7 +964,7 @@ function ldNodes(list){
  */
 function ldHasSizes(list){
   var ns=ldNodes(list);
-  var SHOPIFY=/ - .+ \\/ (XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL|\\d{1,2}(\\.5)?)$/i;
+  var SHOPIFY=/ - .+ \\/ (XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL|\\d{1,2}-\\d{1,2}|\\d{1,2}(\\.5)?)$/i;
   for(var i=0;i<ns.length;i++){
     var hv=ns[i].hasVariant;
     if(!hv||!hv.length)continue;

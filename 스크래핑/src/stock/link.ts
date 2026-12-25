@@ -47,14 +47,21 @@ const skeleton = (s: unknown) => key(s).replace(/[AEIOU]/g, '');
  */
 const firstLocale = (s: string | null) => (s ?? '').split('/')[0]!.trim();
 
-/** 캐나다구스 색상 대조. 정확히 맞지 않으면 뼈대로, 그래도 안 되면 단어별 줄임으로 본다. */
+/**
+ * 캐나다구스 색상 대조. 정확히 맞지 않으면 뼈대로, 그래도 안 되면 단어별 줄임으로 본다.
+ *
+ * 슬래시는 두 가지로 쓰인다 — 두 언어(`Granite Grey/ Gris granit`)와 두 색 배색(`Stone/Marine Cobalt`).
+ * 전체를 먼저 대 보고, 안 맞을 때만 앞쪽만 본다. 앞쪽만 보던 때는 배색 상품이 영영 안 붙었다
+ * (실측 2026-12-25: Matawin 니트).
+ */
 function canadaGooseColourMatches(catalogTail: string, rowColour: string | null): boolean {
-  const site = firstLocale(rowColour);
-  if (!site) return false;
-  if (key(catalogTail).endsWith(key(site))) return true;
-  const sk = skeleton(site);
-  if (sk.length >= 4 && skeleton(catalogTail).endsWith(sk)) return true;
-  return abbreviates(site, catalogTail);
+  return [rowColour ?? '', firstLocale(rowColour)].some((site) => {
+    if (!key(site)) return false;
+    if (key(catalogTail).endsWith(key(site))) return true;
+    const sk = skeleton(site);
+    if (sk.length >= 4 && skeleton(catalogTail).endsWith(sk)) return true;
+    return abbreviates(site, catalogTail);
+  });
 }
 
 /**

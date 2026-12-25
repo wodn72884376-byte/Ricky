@@ -201,9 +201,14 @@ function readVariants(node: Json, expected: 'CAD' | 'KRW'): Variant[] {
   return out;
 }
 
-/** 옵션 값 가운데 사이즈로 보이는 것. 의류·신발·허리 치수와 단일 사이즈 표기. */
+/**
+ * 옵션 값 가운데 사이즈로 보이는 것. 의류·신발·허리 치수와 단일 사이즈 표기.
+ *
+ * `2-3` · `4-5` · `6-7` 은 캐나다구스 아동(2~7세) 사이즈다. 빠져 있어서 이름 전체를 못 믿고
+ * 색상까지 비웠다 — 아동 3개 상품이 매번 읽히면서도 재고에 한 번도 안 붙었다 (실측 2026-12-25).
+ */
 const SIZE_PART =
-  /^(?:XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL|[2-4]XS|\d{1,2}(?:\.5)?|\d{2}[RSLT]|O\/S|OS|ONE ?SIZE)$/i;
+  /^(?:XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL|[2-4]XS|\d{1,2}-\d{1,2}|\d{1,2}(?:\.5)?|\d{2}[RSLT]|O\/S|OS|ONE ?SIZE)$/i;
 
 /**
  * Shopify 식 variant 이름 `"<상품명> - <옵션1> / <옵션2>"` 을 색상·사이즈로 가른다.
