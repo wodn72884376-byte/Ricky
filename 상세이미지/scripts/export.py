@@ -44,7 +44,7 @@ CUT_JS = r"""() => {
   const top0 = page.getBoundingClientRect().top + scrollY;
   const y = (el) => Math.round(el.getBoundingClientRect().top + scrollY - top0);
   const sec = new Set(), inner = new Set();
-  const re = /qlist|facts|rows|grid2|colors|steps|faq|rule-list|spec|checks|sum|desc|stats/;
+  const re = /qlist|facts|rows|grid2|colors|steps|faq|rule-list|spec|checks|sum|desc|stats|kakao-list/;
   page.querySelectorAll(':scope > section').forEach((s) => {
     sec.add(y(s));
     Array.from(s.children).forEach((ch) => {

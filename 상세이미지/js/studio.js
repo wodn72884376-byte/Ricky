@@ -85,11 +85,12 @@
   // 캔버스
   // ------------------------------------------------------------------
   const EDITABLE = [
-    ".wordmark", ".kicker", ".h1", ".name-ko", ".hook-sub", ".chip", ".eyebrow", ".h2", ".lead", ".note",
-    ".q p", ".answer-line", ".stat strong", ".stat span", ".fact h4", ".fact p", ".desc p", ".tipbox",
+    ".brand-wordmark", ".brand-blurb", ".kicker", ".h1", ".name-ko", ".hook-sub", ".chip", ".eyebrow", ".h2", ".lead", ".note",
+    ".q p", ".answer-line", ".stat strong", ".stat > span:last-child", ".fact h4", ".fact p", ".desc p", ".tipbox span",
     ".row h4", ".row li", "figcaption b", "figcaption span", "figcaption", ".fit-label", ".measure li",
     ".spec .th", ".spec .td", ".checks li span", ".bignum small", ".bignum strong", ".bignum p",
     ".step h4", ".step p", ".rule h4", ".rule p", ".qq", ".aa", ".cmp th", ".cmp td", ".legal p",
+    ".kakao-search b", ".kakao-item h4", ".kakao-item p",
     ".sum li b", ".sum li span", ".cta", ".cta-note",
   ].join(",");
 
@@ -152,7 +153,7 @@
     if (k) k.textContent = h.kicker;
     if (s) s.innerHTML = h.sub;
     const row = $("#sec-hero .chip-row", page);
-    if (row) { row.innerHTML = PB.heroChips(id, current()).map((c) => `<span class="chip">${c}</span>`).join(""); markEditable(); }
+    if (row) { row.innerHTML = PB.heroChipsHtml(id, current()); markEditable(); }
     renderHooks();
     runAudit();
   }
@@ -402,7 +403,7 @@
       secTops.add(y(sec));
       Array.from(sec.children).forEach((ch) => {
         innerTops.add(y(ch));
-        if (ch.children.length > 1 && /qlist|facts|rows|grid2|colors|steps|faq|rule-list|spec|checks|sum|desc|stats/.test(ch.className)) {
+        if (ch.children.length > 1 && /qlist|facts|rows|grid2|colors|steps|faq|rule-list|spec|checks|sum|desc|stats|kakao-list/.test(ch.className)) {
           Array.from(ch.children).forEach((g) => innerTops.add(y(g)));
         }
       });

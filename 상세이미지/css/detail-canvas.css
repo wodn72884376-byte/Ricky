@@ -1,10 +1,11 @@
 /* ==========================================================================
-   RICKY 상세페이지 캔버스 (v2)
+   RICKY 상세페이지 캔버스 (v4)
 
    - 480px 로 디자인하고 내보낼 때 860px(스마트스토어)·780px(쿠팡)로 키운다.
-     글꼴 크기는 detail-page-maker typography 표(480 기준)를 따른다.
-   - 색은 RICKY 의 흑·백 두 가지뿐이다 (DESIGN.md §2). 그라데이션·틴트 배경·장식 아이콘 없음.
-     리듬은 반전 블랙 섹션으로 만든다. 강조는 굵기로만 (§3).
+   - 흑·백 모노크롬 에디토리얼 톤 + 하단 카카오톡 채널 섹션(#FEE500) 강조.
+   - 최상단 매거진 커버는 하단 oklab 그라데이션 스크림으로 가독성을 확보하고
+     사진 상·중앙은 원본 밝기를 유지한다.
+   - 아이콘은 RICKY Standard 4칸과 카카오톡 섹션 등 핵심 지점에만 절제해 사용한다.
    - 구조는 .page > section 이다. 내보내기 자르기가 이 구조에 의존한다.
    ========================================================================== */
 
@@ -15,13 +16,23 @@
   font-display: block;
 }
 
+:root {
+  --in-oklab: ;
+}
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
 .page {
   --ink: #000000;
   --paper: #ffffff;
   --muted: #5d5d5d;
   --line: #c4c4c4;
-  --hair: #e3e3e3;
+  --hair: #e5e5e5;
   --inv-muted: #b5b5b5;
+  --kakao: #FEE500;
 
   width: 480px;
   background: var(--paper);
@@ -39,167 +50,362 @@
 .page img { display: block; width: 100%; height: auto; }
 .page ul, .page ol { list-style: none; }
 
+/* ---------- 아이콘 공통 (모던 굵은 선화, 절제된 사용) ---------- */
+.page .ic { width: 22px; height: 22px; flex: none; display: block; }
+.page .ic-sm { width: 16px; height: 16px; flex: none; display: inline-block; }
+
 /* ---------- 섹션 공통 ---------- */
-.page > section { position: relative; padding: 64px 24px; background: var(--paper); }
+.page > section { position: relative; padding: 60px 24px; background: var(--paper); }
 .page > section.inv { background: var(--ink); color: var(--paper); }
 .page > section.flush { padding-left: 0; padding-right: 0; }
-.page > section + section:not(.inv) { border-top: 1px solid var(--hair); }
-.page > section.inv + section { border-top: 0; }
+.page > section + section:not(.inv):not(.kakao-sec) { border-top: 1px solid var(--hair); }
+.page > section.inv + section,
+.page > section.kakao-sec + section { border-top: 0; }
 
-.eyebrow { font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--muted); letter-spacing: 0; margin-bottom: 12px; }
+.eyebrow { font-size: 12.5px; font-weight: 700; line-height: 1.4; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px; }
 .inv .eyebrow { color: var(--inv-muted); }
 
-.h2 { font-size: 30px; line-height: 1.3; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
-.lead { margin-top: 16px; font-size: 17px; line-height: 1.65; color: var(--ink); }
+.h2 { font-size: 28px; line-height: 1.32; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+.lead { margin-top: 14px; font-size: 16px; line-height: 1.68; color: #1c1c1c; }
 .lead + .lead { margin-top: 12px; }
-.inv .lead { color: #e9e9e9; }
+.inv .lead { color: #e6e6e6; }
 .note { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--muted); }
 .inv .note { color: var(--inv-muted); }
 .center { text-align: center; }
-.mt-l { margin-top: 32px; }
+.mt-l { margin-top: 28px; }
 .mt-m { margin-top: 20px; }
 
-/* ---------- 01 첫 화면 ---------- */
-.hero { padding: 40px 24px 0 !important; text-align: center; }
-.hero .wordmark { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
-.hero .kicker { display: inline-block; margin-top: 28px; padding: 7px 14px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; line-height: 1.4; border-radius: 2px; }
-.hero .h1 { margin-top: 18px; font-size: 38px; line-height: 1.22; font-weight: 800; letter-spacing: -0.04em; text-wrap: balance; }
-.hero .name-ko { margin-top: 8px; font-size: 17px; line-height: 1.5; color: var(--muted); }
-.hero .hook-sub { margin-top: 18px; font-size: 18px; line-height: 1.55; font-weight: 400; }
-.hero .hook-sub b { font-weight: 800; }
-.chip-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 24px 0 32px; }
-.chip { display: inline-block; padding: 7px 12px; border: 1px solid var(--ink); border-radius: 2px; font-size: 14px; font-weight: 700; line-height: 1.35; background: var(--paper); color: var(--ink); }
+/* ---------- 01 브랜드 매거진 커버 · 첫 화면 ---------- */
+.hero { padding: 0 !important; text-align: left; }
+
+.cover-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #141414;
+}
+.cover-hero .cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+}
+.cover-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 96px 24px 28px;
+  background: linear-gradient(
+    to top var(--in-oklab),
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.74) 48%,
+    rgba(0, 0, 0, 0.30) 78%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  color: var(--paper);
+  pointer-events: none;
+}
+.cover-brand { display: flex; align-items: center; }
+.brand-logo {
+  display: block;
+  width: auto !important;
+  max-width: 210px;
+  object-fit: contain;
+  object-position: left center;
+}
+.brand-logo.logo-white { filter: brightness(0) invert(1); }
+.brand-logo.logo-invert { filter: invert(1); }
+.brand-wordmark {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  pointer-events: auto;
+}
+.cover-rule {
+  width: 28px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.65);
+  margin: 14px 0 12px;
+}
+.brand-blurb {
+  font-size: 14.5px;
+  line-height: 1.62;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+  pointer-events: auto;
+}
+.cover-fallback {
+  padding: 36px 24px 32px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.cover-fallback .brand-blurb { margin-top: 14px; }
+
+.hero-body { padding: 32px 24px 44px; background: var(--paper); }
+.hero .kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  border-radius: 2px;
+}
+.hero .h1 {
+  margin-top: 16px;
+  font-size: 32px;
+  line-height: 1.22;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.hero .name-ko { margin-top: 8px; font-size: 15px; line-height: 1.5; font-weight: 500; color: var(--muted); }
+.hero .hook-sub { margin-top: 16px; font-size: 16.5px; line-height: 1.62; font-weight: 400; color: #1a1a1a; }
+.hero .hook-sub b { font-weight: 800; color: var(--ink); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 13px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  background: var(--paper);
+  color: var(--ink);
+}
 .inv .chip { background: transparent; border-color: var(--paper); color: var(--paper); }
-.hero .shot { margin: 0 -24px; }
 
-/* ---------- 02 걱정 목록 ---------- */
-.qlist { margin-top: 28px; display: grid; gap: 10px; }
-.q { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--hair); }
-.q:first-child { border-top: 1px solid var(--ink); }
-.q .num { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--paper); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; }
-.q p { font-size: 17px; line-height: 1.45; }
+/* ---------- 02 구매 전 체크포인트 ---------- */
+.qlist { margin-top: 26px; display: grid; gap: 0; border-top: 2px solid var(--ink); }
+.q { display: grid; grid-template-columns: 36px 1fr; align-items: baseline; gap: 12px; padding: 17px 0; border-bottom: 1px solid var(--hair); }
+.q-num { font-size: 15px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.q p { font-size: 16.5px; line-height: 1.5; }
 .q p b { font-weight: 800; }
-.arrow-down { width: 0; height: 0; margin: 32px auto 0; border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 20px solid var(--ink); }
-.answer-line { margin-top: 18px; text-align: center; font-size: 20px; line-height: 1.5; font-weight: 800; }
+.worry-bridge {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.bridge-arrow {
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+.answer-line { text-align: center; font-size: 19px; line-height: 1.5; font-weight: 800; letter-spacing: -0.02em; }
 
-/* ---------- 03 약속 (큰 숫자) ---------- */
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 32px; background: #3a3a3a; border: 1px solid #3a3a3a; }
+/* ---------- 03 RICKY 운영 기준 (굵은 아이콘 포인트) ---------- */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 28px; background: #2e2e2e; border: 1px solid #2e2e2e; }
 .stat { background: var(--ink); padding: 24px 14px 22px; text-align: center; }
-.stat strong { display: block; font-size: 44px; line-height: 1.05; font-weight: 800; letter-spacing: -0.04em; }
-.stat strong small { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin-left: 2px; }
-.stat span { display: block; margin-top: 10px; font-size: 14px; line-height: 1.45; color: #dedede; }
-.facts { margin-top: 28px; display: grid; gap: 0; }
-.fact { padding: 16px 0; border-bottom: 1px solid #333; }
-.fact h4 { font-size: 18px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em; }
-.fact p { margin-top: 6px; font-size: 15px; line-height: 1.55; color: #d8d8d8; }
+.stat-ic { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin: 0 auto 12px; color: var(--paper); }
+.stat-ic .ic { width: 26px; height: 26px; }
+.stat strong { display: block; font-size: 36px; line-height: 1.08; font-weight: 800; letter-spacing: -0.04em; }
+.stat strong small { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; margin-left: 2px; }
+.stat span:last-child { display: block; margin-top: 8px; font-size: 13.5px; line-height: 1.45; color: #d6d6d6; }
+
+.facts { margin-top: 28px; display: grid; gap: 0; border-top: 1px solid #2e2e2e; }
+.fact { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 18px 0; border-bottom: 1px solid #2c2c2c; align-items: baseline; }
+.fact-num { font-size: 14px; font-weight: 800; color: var(--inv-muted); font-variant-numeric: tabular-nums; }
+.fact h4 { font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em; }
+.fact p { margin-top: 6px; font-size: 14.5px; line-height: 1.62; color: #d4d4d4; }
 
 /* ---------- 04 소개 ---------- */
-.intro-shot { margin: 28px -24px 0; }
-.desc p { font-size: 17px; line-height: 1.7; }
+.intro-shot { margin: 24px -24px 0; }
+.desc p { font-size: 16.5px; line-height: 1.72; color: #161616; }
 .desc p + p { margin-top: 14px; }
-.tipbox { margin-top: 24px; padding: 18px 0 0; border-top: 1px solid var(--ink); font-size: 15px; line-height: 1.6; }
-.tipbox b { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.tipbox { margin-top: 24px; padding: 18px 0 0; border-top: 1.5px solid var(--ink); font-size: 15px; line-height: 1.6; }
+.tipbox b { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 
-/* ---------- 05 핵심 기능 ---------- */
-.chips-big { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-.chips-big .chip { font-size: 16px; padding: 9px 16px; }
-.rows { margin-top: 28px; border-top: 1px solid var(--ink); }
-.row { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
-.row .badge { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
-.row h4 { font-size: 18px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em; padding-top: 3px; }
-.row li { margin-top: 6px; font-size: 15px; line-height: 1.55; padding-left: 12px; position: relative; }
+/* ---------- 05 소재·기능 특징 ---------- */
+.chips-big { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chips-big .chip { font-size: 15px; padding: 9px 14px; }
+.rows { margin-top: 24px; border-top: 2px solid var(--ink); }
+.row { display: grid; grid-template-columns: 38px 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
+.row .badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 2px;
+  border: 1.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.row h4 { font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em; padding-top: 4px; }
+.row li { margin-top: 6px; font-size: 15px; line-height: 1.58; padding-left: 12px; position: relative; color: #222; }
 .row li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 4px; height: 4px; background: var(--ink); border-radius: 50%; }
 
 /* ---------- 06 디테일 컷 ---------- */
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
 .grid2 figure, .colors figure { margin: 0; }
 .grid2 figure.wide { grid-column: 1 / -1; }
-.grid2 figcaption { margin-top: 8px; font-size: 14px; line-height: 1.45; font-weight: 700; }
-.pic { background: #f2f2f2; overflow: hidden; }
+.grid2 figcaption { margin-top: 8px; font-size: 13.5px; line-height: 1.45; font-weight: 700; }
+.pic { background: #f3f3f3; overflow: hidden; }
 .pic img { aspect-ratio: 4 / 5; object-fit: cover; }
 
 /* ---------- 07 컬러 ---------- */
-.colors { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 10px; margin-top: 28px; }
+.colors { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 10px; margin-top: 24px; }
 .colors.n1 { grid-template-columns: 1fr; }
 .colors figcaption { margin-top: 10px; }
-.colors figcaption b { display: block; font-size: 16px; line-height: 1.4; font-weight: 700; }
+.colors figcaption b { display: block; font-size: 15.5px; line-height: 1.4; font-weight: 700; }
 .colors figcaption span { display: block; font-size: 13px; line-height: 1.4; color: var(--muted); }
 
 /* ---------- 08 핏·사이즈 ---------- */
-.fit-label { display: inline-block; margin-top: 24px; padding: 6px 12px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; border-radius: 2px; }
+.fit-label {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 6px 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 2px;
+}
 .size-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.size-chips .chip { min-width: 52px; text-align: center; }
-.measure { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--ink); }
-.measure li { font-size: 15px; line-height: 1.6; padding: 4px 0; }
+.size-chips .chip { min-width: 52px; justify-content: center; }
+.measure { margin-top: 22px; padding-top: 16px; border-top: 1.5px solid var(--ink); }
+.measure li { font-size: 15px; line-height: 1.62; padding: 4px 0; }
 
 /* ---------- 09 상품 정보 표 ---------- */
-.spec { margin-top: 28px; border-top: 2px solid var(--ink); }
+.spec { margin-top: 24px; border-top: 2px solid var(--ink); }
 .spec .tr { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--hair); font-size: 14px; line-height: 1.6; }
 .spec .th { font-weight: 700; }
 .spec .td { color: #222; }
 
-/* ---------- 10 검수 ---------- */
-.checks { margin-top: 28px; display: grid; gap: 0; border-top: 1px solid var(--ink); }
-.checks li { display: flex; gap: 12px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--hair); font-size: 17px; line-height: 1.5; }
-.checks li::before { content: "\2713"; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+/* ---------- 10 출고 전 검수 ---------- */
+.checks { margin-top: 24px; display: grid; gap: 0; border-top: 2px solid var(--ink); }
+.checks li { display: flex; gap: 12px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--hair); font-size: 16px; line-height: 1.5; }
+.checks li::before { content: "\2713"; flex: none; width: 24px; height: 24px; border-radius: 2px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
 .checks b { font-weight: 800; }
-.proof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+.proof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
 
-/* ---------- 포장 (캐나다구스) ----------
-   공식몰 원본이 248×372 다. 860px 로 내보내면 1.79배가 되므로 화면 폭 138px 를 넘기면
-   원본보다 키워져 흐려진다 (public/images/packaging/canada-goose/README.md).
-   운영자가 실제 박스를 찍어 바꿔 넣으면(.replaced) 제한을 푼다. */
-.pack { display: flex; justify-content: center; gap: 16px; margin-top: 28px; }
+/* ---------- 포장 (캐나다구스) ---------- */
+.pack { display: flex; justify-content: center; gap: 16px; margin-top: 24px; }
 .pack figure { margin: 0; text-align: center; }
 .pack img { width: 138px; max-width: 138px; height: auto; }
 .pack img.replaced { width: 100%; max-width: 208px; }
 .pack figcaption { margin-top: 8px; font-size: 14px; line-height: 1.45; font-weight: 700; }
 
 /* ---------- 11 배송 ---------- */
-.bignum { margin-top: 28px; padding: 28px 16px; border: 1px solid var(--ink); text-align: center; }
+.bignum { margin-top: 24px; padding: 26px 16px; border: 1.5px solid var(--ink); text-align: center; }
 .inv .bignum { border-color: #444; }
-.bignum small { display: block; font-size: 15px; line-height: 1.4; color: var(--muted); }
+.bignum small { display: block; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
 .inv .bignum small { color: var(--inv-muted); }
-.bignum strong { display: block; margin-top: 6px; font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
-.bignum strong sub { font-size: 22px; font-weight: 700; vertical-align: baseline; letter-spacing: -0.02em; margin-left: 4px; }
-.bignum p { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.bignum strong { display: block; margin-top: 8px; font-size: 56px; line-height: 1.05; font-weight: 800; letter-spacing: -0.04em; }
+.bignum strong sub { font-size: 20px; font-weight: 700; vertical-align: baseline; letter-spacing: -0.02em; margin-left: 4px; }
+.bignum p { margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
 .inv .bignum p { color: var(--inv-muted); }
-.steps { margin-top: 28px; display: grid; gap: 0; }
+
+.steps { margin-top: 26px; display: grid; gap: 0; border-top: 2px solid var(--ink); }
 .step { display: grid; grid-template-columns: 56px 1fr; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--hair); align-items: start; }
-.step em { font-style: normal; display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
-.step .n { font-size: 26px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
-.step h4 { font-size: 18px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em; }
-.step p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: #333; }
+.step-no em { font-style: normal; display: block; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+.step-no .n { font-size: 24px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.step h4 { font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em; }
+.step p { margin-top: 4px; font-size: 14.5px; line-height: 1.58; color: #333; }
 
 /* ---------- 12 관세 ---------- */
-.rule-list { margin-top: 28px; display: grid; gap: 12px; }
+.rule-list { margin-top: 24px; display: grid; gap: 10px; }
 .rule { padding: 18px; border: 1px solid var(--line); }
-.rule h4 { font-size: 18px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em; }
-.rule p { margin-top: 6px; font-size: 15px; line-height: 1.6; }
+.rule h4 { font-size: 16.5px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em; }
+.rule p { margin-top: 6px; font-size: 14.5px; line-height: 1.62; color: #222; }
 .rule.strong { border: 2px solid var(--ink); }
 
 /* ---------- 13 FAQ ---------- */
-.faq { margin-top: 28px; border-top: 1px solid var(--ink); }
-.qa { padding: 20px 0; border-bottom: 1px solid var(--hair); }
-.qa .qq { display: flex; gap: 10px; font-size: 18px; line-height: 1.45; font-weight: 700; letter-spacing: -0.02em; }
+.faq { margin-top: 24px; border-top: 2px solid var(--ink); }
+.qa { padding: 18px 0; border-bottom: 1px solid var(--hair); }
+.qa .qq { display: flex; gap: 10px; font-size: 17px; line-height: 1.45; font-weight: 700; letter-spacing: -0.02em; }
 .qa .qq::before { content: "Q"; flex: none; font-weight: 800; }
-.qa .aa { display: flex; gap: 10px; margin-top: 8px; font-size: 15px; line-height: 1.6; color: #222; }
+.qa .aa { display: flex; gap: 10px; margin-top: 8px; font-size: 14.5px; line-height: 1.62; color: #222; }
 .qa .aa::before { content: "A"; flex: none; font-weight: 800; color: var(--muted); }
 
 /* ---------- 14 교환·반품·고지 ---------- */
-.cmp { width: 100%; margin-top: 28px; border-collapse: collapse; font-size: 14px; line-height: 1.5; text-align: left; }
+.cmp { width: 100%; margin-top: 24px; border-collapse: collapse; font-size: 14px; line-height: 1.55; text-align: left; }
 .cmp th, .cmp td { padding: 14px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
 .cmp thead th { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: 700; }
 .cmp td:first-child { font-weight: 700; width: 34%; }
-.legal { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--ink); font-size: 13px; line-height: 1.7; color: var(--muted); }
+.legal { margin-top: 24px; padding-top: 18px; border-top: 1.5px solid var(--ink); font-size: 13px; line-height: 1.7; color: var(--muted); }
 .legal b { color: var(--ink); }
 .legal p + p { margin-top: 8px; }
 
-/* ---------- 15 마지막 요약 ---------- */
-.sum { margin-top: 28px; border-top: 1px solid #444; }
-.sum li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 15px 0; border-bottom: 1px solid #333; font-size: 15px; line-height: 1.5; }
+/* ---------- 15 카카오톡 채널 소개 (#FEE500 노란 배경) ---------- */
+.page > section.kakao-sec {
+  background: var(--kakao);
+  color: var(--ink);
+  border-top: 0;
+}
+.kakao-sec .eyebrow { color: rgba(0, 0, 0, 0.72); margin-bottom: 4px; }
+.kakao-sec .lead { color: #111111; }
+.kakao-sec .note { color: rgba(0, 0, 0, 0.72); }
+
+.kakao-head { display: flex; align-items: flex-start; gap: 16px; }
+.kakao-badge {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--kakao);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+}
+.kakao-svg { width: 27px; height: 27px; display: block; }
+
+.kakao-search {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.kakao-search b {
+  font-weight: 800;
+  background: var(--ink);
+  color: var(--kakao);
+  padding: 2px 9px;
+  border-radius: 2px;
+  letter-spacing: 0.02em;
+}
+
+.kakao-list { margin-top: 24px; border-top: 2px solid var(--ink); }
+.kakao-item {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.16);
+  align-items: baseline;
+}
+.kakao-num { font-size: 14px; font-weight: 800; color: rgba(0, 0, 0, 0.65); font-variant-numeric: tabular-nums; }
+.kakao-item h4 { font-size: 16.5px; line-height: 1.4; font-weight: 800; letter-spacing: -0.02em; }
+.kakao-item p { margin-top: 4px; font-size: 14.5px; line-height: 1.58; color: rgba(0, 0, 0, 0.84); }
+
+/* ---------- 16 마지막 요약 ---------- */
+.sum { margin-top: 24px; border-top: 1px solid #3c3c3c; }
+.sum li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid #2e2e2e; font-size: 14.5px; line-height: 1.5; }
 .sum li b { font-weight: 700; color: var(--inv-muted); }
-.cta { display: block; margin-top: 32px; padding: 20px; background: var(--paper); color: var(--ink); text-align: center; font-size: 20px; line-height: 1.3; font-weight: 800; border-radius: 2px; }
+.cta { display: block; margin-top: 28px; padding: 19px; background: var(--paper); color: var(--ink); text-align: center; font-size: 18px; line-height: 1.3; font-weight: 800; border-radius: 2px; }
 .cta-note { margin-top: 12px; text-align: center; font-size: 13px; color: var(--inv-muted); }
 
 /* ---------- 스튜디오 전용 (내보내기에서 빠짐) ---------- */
