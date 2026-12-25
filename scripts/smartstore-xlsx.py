@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """스마트스토어 일괄등록 양식에 행을 채워 넣는다 (표준 라이브러리만 쓴다).
 
-  python3 -I scripts/smartstore-xlsx.py <양식.xlsx> <rows.json> <출력.xlsx>
+  python3 -I scripts/smartstore-xlsx.py <양식.xlsx> <rows.json> <출력.xlsx> [숫자 열: N,O,AK]
+
+숫자 열을 주지 않으면 스마트스토어 양식(E,L)이다. LTC 운송장(scripts/ltc-waybill.mjs)도 이 파일로 채운다.
 
 rows.json 은 scripts/smartstore-excel.mjs 가 만든다: [{"A": ..., "B": ..., ...}, ...]
 양식의 1~2행(묶음 제목·열 이름)은 그대로 두고, 3~6행 작성 가이드는 지운다
@@ -22,17 +24,18 @@ def col_index(col):
     return n
 
 
-def cell(ref, value, col):
+def cell(ref, value, col, numeric):
     if value is None or value == "":
         return ""
-    if col in NUMERIC and isinstance(value, (int, float)):
-        return f'<c r="{ref}"><v>{int(value)}</v></c>'
+    if col in numeric and isinstance(value, (int, float)):
+        return f'<c r="{ref}"><v>{int(value) if value == int(value) else value}</v></c>'
     text = escape(str(value))
     # 앞뒤 공백·줄바꿈을 지키려면 xml:space="preserve" 가 필요하다
     return f'<c r="{ref}" t="inlineStr"><is><t xml:space="preserve">{text}</t></is></c>'
 
 
-def main(template, rows_path, out_path):
+def main(template, rows_path, out_path, numeric_cols=None):
+    numeric = set(numeric_cols.split(",")) if numeric_cols else NUMERIC
     rows = json.load(open(rows_path, encoding="utf-8"))
     src = zipfile.ZipFile(template)
     xml = src.read(SHEET).decode("utf-8")
@@ -47,11 +50,11 @@ def main(template, rows_path, out_path):
     for i, row in enumerate(rows):
         r = i + 3
         cols = sorted(row.keys(), key=col_index)
-        cells = "".join(cell(f"{c}{r}", row[c], c) for c in cols)
+        cells = "".join(cell(f"{c}{r}", row[c], c, numeric) for c in cols)
         out_rows.append(f'<row r="{r}">{cells}</row>')
 
     last = len(rows) + 2
-    head = re.sub(r'<dimension ref="[^"]*"/>', f'<dimension ref="A1:CO{max(last, 2)}"/>', head)
+    head = re.sub(r'<dimension ref="[^"]*"/>', f'<dimension ref="A1:{"AN" if numeric_cols else "CO"}{max(last, 2)}"/>', head)
     new_xml = head + "<sheetData>" + "".join(kept) + "".join(out_rows) + "</sheetData>" + tail
 
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as dst:
@@ -61,6 +64,6 @@ def main(template, rows_path, out_path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     main(*sys.argv[1:])

@@ -25,6 +25,7 @@
     "db:export-catalog": "tsx scripts/export-db-catalog.mjs",
     "cs:talktalk": "tsx scripts/cs-talktalk-server.ts",
     "cs:qna-copilot": "tsx scripts/cs-qna-worker.ts --dry-run",
+    "ltc:waybill": "tsx scripts/ltc-waybill.mjs",
     "urls": "tsx scripts/list-urls.mjs"
   },
   "dependencies": {

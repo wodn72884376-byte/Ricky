@@ -1,0 +1,10 @@
+{
+  "_주석": [
+    "LTC럭키운송 운송장 엑셀(scripts/ltc-waybill.mjs) 설정. 드랍박스 계약, 2026-12-24.",
+    "code: LTC 가 준 사업자 코드. 화물 번호는 출고일마다 1번부터 다시 센다.",
+    "sender: 보내는 사람 칸은 영문만 받는다. 상호와 주소는 src/lib/business.ts 를 쓴다."
+  ],
+  "code": "DY",
+  "senderPhone": "1-587-579-6583",
+  "homepage": "https://rickyca.com"
+}
