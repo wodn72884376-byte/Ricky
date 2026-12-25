@@ -14,6 +14,14 @@ describe('swatchHex — 캐나다구스 디스크 접두사', () => {
   });
 });
 
+describe('swatchHex — 이름의 색 단어와 옷 색이 다른 것', () => {
+  it('끝에 붙은 Black·Heather 를 옷 색으로 읽지 않는다', () => {
+    expect(swatchHex('Euphoria Black')).not.toBe(swatchHex('Black'));
+    expect(swatchHex('Aged Wine Heather')).not.toBe(swatchHex('Andover Heather'));
+    expect(swatchHex('Navy Heather')).not.toBe(swatchHex('Andover Heather'));
+  });
+});
+
 describe('swatchHex — 카탈로그 전체', () => {
   it('칩 색을 모르는 색상이 없다 (있으면 SWATCHES 에 상품 사진의 색을 더한다)', () => {
     const missing = new Set(CATALOG.flatMap((p) => p.variants.filter((v) => swatchHex(v.color) === null).map((v) => `${p.brandSlug} ${v.color}`)));
